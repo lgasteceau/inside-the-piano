@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { LocalePreference } from "../components/LocalePreference";
+import { ServiceWorker } from "../components/ServiceWorker";
 import { translations } from "../data/i18n";
 import { localeHeader, localePaths, type Locale } from "../data/locales";
 import { alternatePaths, siteName, siteUrl } from "./site";
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <LocalePreference initialLocale={locale}>{children}</LocalePreference>
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -50,7 +50,10 @@ test("publie les icônes, le manifeste et les directives d’indexation", { tag:
   expect(appleBytes.readUInt32BE(20)).toBe(180);
 
   const { icons } = await manifest.json();
-  expect(icons).toHaveLength(2);
+  expect(icons).toEqual(expect.arrayContaining([
+    expect.objectContaining({ sizes: "192x192" }),
+    expect.objectContaining({ sizes: "512x512", purpose: "maskable" }),
+  ]));
   for (const { src, sizes } of icons) {
     const icon = await request.get(src);
     await expect(icon).toBeOK();
