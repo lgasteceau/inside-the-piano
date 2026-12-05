@@ -58,6 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is serialized from site metadata and escapes opening angle brackets. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <LocalePreference initialLocale={locale}>{children}</LocalePreference>
         <ServiceWorker />

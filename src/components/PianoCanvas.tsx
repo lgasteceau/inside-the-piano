@@ -75,6 +75,7 @@ function SceneControls({ preset, navigation, onContextLost, instrument }: {
     invalidate();
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Camera framing must reset when these inputs change, even though the Effect Event reads them.
   useLayoutEffect(() => {
     moveCamera("reset", 1);
   }, [baseZoom, camera, chapter, grand, preset]);

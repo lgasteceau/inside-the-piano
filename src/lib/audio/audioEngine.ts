@@ -48,7 +48,8 @@ async function loadSampler(tone: typeof Tone) {
 
 export async function initializeAudio() {
   if (typeof window === "undefined") return;
-  const tone = runtime ??= await import("tone");
+  runtime ??= await import("tone");
+  const tone = runtime;
   if (tone.getContext().state !== "running") {
     startup ??= tone.start().finally(() => { startup = undefined; });
     await startup;

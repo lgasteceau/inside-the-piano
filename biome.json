@@ -1,0 +1,107 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**", "!package-lock.json"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/app/icon.svg",
+        "src/app/social-image.tsx",
+        "src/components/PianoBoard.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noSvgWithoutTitle": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/components/LessonInspector.tsx",
+        "src/components/PianoModel.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/components/PianoBoard.tsx",
+        "src/components/PianoDiagram.tsx",
+        "src/components/PianoLab.tsx",
+        "src/components/SettingsPanel.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/PianoBoard.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useAriaPropsSupportedByRole": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/LessonInspector.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/PianoModel.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noStaticElementInteractions": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/SettingsPanel.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useAriaPropsForRole": "warn",
+            "useKeyWithClickEvents": "warn",
+            "noAutofocus": "warn"
+          }
+        }
+      }
+    }
+  ]
+}

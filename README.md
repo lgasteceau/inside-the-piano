@@ -25,6 +25,7 @@ npm run dev
 Le laboratoire est accessible sur [localhost:3000](http://localhost:3000).
 
 ```sh
+npm run lint       # Vérifier le code avec Biome
 npm run typecheck  # Générer les types Next.js et vérifier TypeScript
 npm test           # Exécuter les tests Vitest
 npm run build      # Compiler l’application pour la production
@@ -36,7 +37,7 @@ Pour lancer les tests de bout en bout, installe Chromium pour Playwright et util
 ```sh
 npx playwright install chromium
 npm run build
-npx playwright test
+npm run test:e2e
 ```
 
 ## Installer sur un téléphone
@@ -50,7 +51,7 @@ Ouvre la démo dans Safari sur iOS et choisis **Partager → Sur l’écran d’
 - **Zustand et Tone.js** pour l’état partagé et la lecture des échantillons, avec **Web MIDI** pour les claviers compatibles.
 - **Vitest et Playwright** pour les tests unitaires et de bout en bout.
 
-Les leçons et traductions se trouvent dans `src/data/`, la cinématique dans `src/lib/mechanics/` et l’audio et le MIDI dans `src/lib/audio/`. Les règles de rendu et d’interaction figurent dans le [système de design 3D](docs/3d-design-system.md). Le programme pédagogique et la convention de commit Gitmoji figurent dans [AGENTS.md](AGENTS.md).
+Le [guide de contribution](CONTRIBUTING.md) décrit les vérifications et la préparation d’une pull request. Pour explorer le code, consulte l’[architecture du laboratoire](docs/architecture.md) et le [système de design 3D](docs/3d-design-system.md).
 
 ## Licence et crédits audio
 
