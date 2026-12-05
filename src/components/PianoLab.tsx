@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, AudioLines, ChevronLeft, ChevronRight, ListOrdered, Play, RotateCcw, Usb } from "lucide-react";
 import { useMedia, WIDE_VIEW } from "../lib/useMedia";
 import { usePianoStore } from "../store/usePianoStore";
 import { CHAPTERS, CHAPTER_IDS, noteName, type ChapterId } from "../types/piano";
 import { ACTION_PHASE, computeActionState, PHASE_STEPS } from "../lib/mechanics/kinematics";
 import { useActionPlayback } from "../lib/mechanics/useActionPlayback";
-import { useMidi, MIDI_STATUS_LABELS } from "../lib/audio/useMidi";
+import { useMidi } from "../lib/audio/useMidi";
 import { PianoBoard } from "./PianoBoard";
 import { LessonInspector } from "./LessonInspector";
 import { SettingsPanel } from "./SettingsPanel";
 import { keyLabel, shortcutCodes } from "../lib/preferences";
+import { localeNames, localePaths, type Locale } from "../data/locales";
+import { PianoMark } from "./PianoMark";
+import { useLocale, useTranslations } from "./LocalePreference";
 
 type Playback = ReturnType<typeof useActionPlayback>;
 
@@ -19,37 +23,48 @@ function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange }: {
   selectChapter: Playback["selectChapter"]; prepareAudio: Playback["prepareAudio"]; midi: ReturnType<typeof useMidi>;
   onSettingsChange: (open: boolean) => void;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const setLocale = usePianoStore((state) => state.setLocale);
   const chapter = usePianoStore((state) => state.chapter);
+  const router = useRouter();
+
+  function chooseLocale(next: Locale) {
+    setLocale(next);
+    router.replace(localePaths[next], { scroll: false });
+  }
+
   return (
     <>
       <header className="masthead">
         <div className="brand">
           <div className="brand-icon" aria-hidden="true">
-            <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
-              <rect x="3" y="5" width="19" height="15" rx="1.5" /><path d="M8 5v15m4.5-15v15m4.5-15v15" />
-              <path d="M7 5h2v8H7zm4.5 0h2v8h-2zM16 5h2v8h-2z" fill="currentColor" />
-            </svg>
+            <PianoMark size={25} />
           </div>
           <h1>Inside the Piano</h1>
         </div>
         <div className="header-controls">
-          <button type="button" className="midi-button" aria-label={MIDI_STATUS_LABELS[midi.status]} title={MIDI_STATUS_LABELS[midi.status]}
+          <div className="locale-selector" role="group" aria-label={t.language}>
+            <button type="button" lang="fr" aria-label={localeNames.fr} aria-pressed={locale === "fr"} onClick={() => chooseLocale("fr")}>FR</button>
+            <button type="button" lang="en" aria-label={localeNames.en} aria-pressed={locale === "en"} onClick={() => chooseLocale("en")}>EN</button>
+          </div>
+          <button type="button" className="midi-button" aria-label={t.midi[midi.status]} title={t.midi[midi.status]}
             disabled={["connecting", "connected", "waiting", "unavailable"].includes(midi.status)}
             onClick={() => { prepareAudio(); void midi.connect(); }}>
-            <Usb size={17} aria-hidden="true" /><span>{MIDI_STATUS_LABELS[midi.status]}</span>
+            <Usb size={17} aria-hidden="true" /><span>{t.midi[midi.status]}</span>
           </button>
           <SettingsPanel midi={midi} onOpenChange={onSettingsChange} prepareAudio={prepareAudio} />
         </div>
       </header>
       <div className="lesson-heading">
         <div>
-          <p className="chapter-index">CHAPITRE {String(chapter).padStart(2, "0")} <span>/ 04</span></p>
-          <h2>{CHAPTERS[chapter].title}</h2>
+          <p className="chapter-index">{t.chapter.toLocaleUpperCase(locale)} {String(chapter).padStart(2, "0")} <span>/ 04</span></p>
+          <h2>{t.chapters[chapter].title}</h2>
         </div>
-        <nav className="chapters" aria-label="Chapitres">
+        <nav className="chapters" aria-label={t.chapterList}>
           {CHAPTER_IDS.map((id) => <button type="button" key={id} onClick={() => selectChapter(id)}
-            aria-current={id === chapter ? "step" : undefined} aria-label={`Chapitre ${id} · ${CHAPTERS[id].title}`}>
-            <span>{String(id).padStart(2, "0")}</span><strong>{CHAPTERS[id].shortTitle}</strong>
+            aria-current={id === chapter ? "step" : undefined} aria-label={`${t.chapter} ${id} · ${t.chapters[id].title}`}>
+            <span>{String(id).padStart(2, "0")}</span><strong>{t.chapters[id].shortTitle}</strong>
           </button>)}
         </nav>
       </div>
@@ -58,24 +73,27 @@ function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange }: {
 }
 
 function PhaseControls({ seek, id }: { seek: Playback["seek"]; id: string }) {
+  const t = useTranslations();
   const phase = usePianoStore((state) => state.phase);
   const active = PHASE_STEPS.findLast((step) => phase >= step.phase) ?? PHASE_STEPS[0];
   const previous = PHASE_STEPS.findLast((step) => phase - step.phase > 0.001);
   const next = PHASE_STEPS.find((step) => step.phase - phase > 0.001);
   return (
     <div className="phase-controls" id={id}>
-      <div className="phase-label"><label htmlFor="phase">Progression mécanique</label><span>{active.label} · {Math.round(phase * 100)} %</span></div>
+      <div className="phase-label"><label htmlFor="phase">{t.actionProgress}</label><span>{t.phases[active.id]} · {Math.round(phase * 100)} %</span></div>
       <input id="phase" type="range" min="0" max="1" step="0.01" value={phase} onChange={(event) => seek(Number(event.target.value))} />
       <div className="phase-options">
-        <button type="button" className="icon-button" aria-label="Phase précédente" disabled={!previous} onClick={() => previous && seek(previous.phase)}><ChevronLeft size={17} /></button>
-        {PHASE_STEPS.map((step) => <button type="button" key={step.phase} aria-pressed={step === active} onClick={() => seek(step.phase)}>{step.label}</button>)}
-        <button type="button" className="icon-button" aria-label="Phase suivante" disabled={!next} onClick={() => next && seek(next.phase)}><ChevronRight size={17} /></button>
+        <button type="button" className="icon-button" aria-label={t.previousPhase} disabled={!previous} onClick={() => previous && seek(previous.phase)}><ChevronLeft size={17} /></button>
+        {PHASE_STEPS.map((step) => <button type="button" key={step.phase} aria-pressed={step === active} onClick={() => seek(step.phase)}>{t.phases[step.id]}</button>)}
+        <button type="button" className="icon-button" aria-label={t.nextPhase} disabled={!next} onClick={() => next && seek(next.phase)}><ChevronRight size={17} /></button>
       </div>
     </div>
   );
 }
 
 function ActionBar({ playback }: { playback: Playback }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const id = useId();
   const [steps, setSteps] = useState(false);
   const chapter = usePianoStore((state) => state.chapter);
@@ -88,31 +106,31 @@ function ActionBar({ playback }: { playback: Playback }) {
   const playing = usePianoStore((state) => state.isPlaying);
   const preferences = usePianoStore((state) => state.preferences);
   const playCodes = shortcutCodes("play", preferences);
-  const playKeys = playCodes.map((code) => keyLabel(code, preferences.layout)).join(" / ");
+  const playKeys = playCodes.map((code) => keyLabel(code, preferences.layout, locale)).join(" / ");
   const pedal = CHAPTERS[chapter].pedal;
   const needsRelease = chapter === 4 && phase >= ACTION_PHASE.held && phase < 1
     && !computeActionState(phase, desktop ? "grand" : instrument, pedals, chapter).canRepeat;
   const notes = [33, 45, 64, 84, 96];
   return (
-    <section className="action-area" aria-label="Commandes de l’expérience">
-      {chapter === 2 && <div className="note-picker" role="group" aria-label="Registre de la note">
-        {[["Grave", 33], ["Médium", 45], ["Aigu", 84]].map(([label, midi]) => (
-          <button key={midi} type="button" aria-pressed={note === midi} onClick={() => playback.selectNote(Number(midi))}>
-            {label} <small>{noteName(Number(midi))}</small>
+    <section className="action-area" aria-label={t.labControls}>
+      {chapter === 2 && <div className="note-picker" role="group" aria-label={t.noteRegister}>
+        {([[t.bass, 33], [t.middle, 45], [t.treble, 84]] as const).map(([label, midi]) => (
+          <button key={midi} type="button" aria-pressed={note === midi} onClick={() => playback.selectNote(midi)}>
+            {label} <small>{noteName(midi, locale)}</small>
           </button>
         ))}
       </div>}
       {chapter === 3 && <div className="note-picker">
-        <label htmlFor="damper-note">Note à tester</label>
+        <label htmlFor="damper-note">{t.testNote}</label>
         <select id="damper-note" value={note} onChange={(event) => playback.selectNote(Number(event.target.value))}>
-          {Array.from(new Set([...notes, note])).sort((a, b) => a - b).map((midi) => <option key={midi} value={midi}>{noteName(midi)}</option>)}
+          {Array.from(new Set([...notes, note])).sort((a, b) => a - b).map((midi) => <option key={midi} value={midi}>{noteName(midi, locale)}</option>)}
         </select>
       </div>}
       {steps && <PhaseControls seek={playback.seek} id={id} />}
       <div className="action-bar">
         <div className="action-controls">
-          <button type="button" className="primary-button" title={playKeys ? `Jouer la note (${playKeys})` : undefined} disabled={playing || needsRelease} onClick={() => playback.play()}>
-            <Play size={16} fill="currentColor" aria-hidden="true" /> {playing ? "Lecture…" : "Jouer la note"}
+          <button type="button" className="primary-button" title={playKeys ? `${t.playNote} (${playKeys})` : undefined} disabled={playing || needsRelease} onClick={() => playback.play()}>
+            <Play size={16} fill="currentColor" aria-hidden="true" /> {playing ? t.playing : t.playNote}
           </button>
           <button type="button" className="soft-button" aria-expanded={steps} aria-controls={steps ? id : undefined} onClick={() => {
             setSteps(!steps);
@@ -120,24 +138,24 @@ function ActionBar({ playback }: { playback: Playback }) {
               requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
             }
           }}>
-            <ListOrdered size={17} aria-hidden="true" /> Pas à pas
+            <ListOrdered size={17} aria-hidden="true" /> {t.stepByStep}
           </button>
           <button type="button" className="soft-button" onClick={() => playback.play(true)}>
-            <RotateCcw size={16} aria-hidden="true" /> Rejouer
+            <RotateCcw size={16} aria-hidden="true" /> {t.replay}
           </button>
           {pedal && <button type="button" className="soft-button pedal-button" aria-pressed={pedals[pedal]} onClick={() => setPedal(pedal, !pedals[pedal])}>
-            <AudioLines size={17} aria-hidden="true" /> {pedal === "sustain" ? "Pédale forte" : "Pédale douce"}
+            <AudioLines size={17} aria-hidden="true" /> {pedal === "sustain" ? t.sustainPedal : t.softPedal}
           </button>}
         </div>
-        <div className="chapter-arrows" aria-label="Navigation entre chapitres">
-          <button type="button" className="icon-button" aria-label="Chapitre précédent" disabled={chapter === 1}
+        <div className="chapter-arrows" role="group" aria-label={t.chapterNavigation}>
+          <button type="button" className="icon-button" aria-label={t.previousChapter} disabled={chapter === 1}
             onClick={() => playback.selectChapter((chapter - 1) as ChapterId)}><ArrowLeft size={17} /></button>
-          <button type="button" className="soft-button next-chapter" aria-label="Chapitre suivant" disabled={chapter === 4}
-            onClick={() => playback.selectChapter((chapter + 1) as ChapterId)}><span>Chapitre suivant</span><ArrowRight size={17} /></button>
+          <button type="button" className="soft-button next-chapter" aria-label={t.nextChapter} disabled={chapter === 4}
+            onClick={() => playback.selectChapter((chapter + 1) as ChapterId)}><span>{t.nextChapter}</span><ArrowRight size={17} /></button>
         </div>
       </div>
-      {needsRelease && <p className="feedback" role="status">Relâchez davantage la touche pour réarmer le piano droit.</p>}
-      {playback.audioError && <p className="feedback" role="status">Les échantillons audio sont indisponibles. Appuyez sur Rejouer pour réessayer.</p>}
+      {needsRelease && <p className="feedback" role="status">{t.releaseFurther}</p>}
+      {playback.audioError && <p className="feedback" role="status">{t.audioError}</p>}
     </section>
   );
 }
@@ -149,10 +167,6 @@ export function PianoLab() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const motionPreference = usePianoStore((state) => state.preferences.reducedMotion);
   const systemReduced = useMedia("(prefers-reduced-motion: reduce)");
-
-  useEffect(() => {
-    void usePianoStore.persist?.rehydrate();
-  }, []);
 
   return (
     <main className="lab mx-auto w-full" data-reduced-motion={motionPreference ?? systemReduced}>

@@ -259,3 +259,46 @@ test.describe("Mobile Portrait", { tag: "@mobile" }, () => {
     await expectNoOverflow(page.locator("html"));
   });
 });
+
+test.describe("Bilinguisme", () => {
+  test.use({ locale: "en-GB" });
+
+  test("détecte l’anglais puis conserve la sélection FR et EN", async ({ page }) => {
+    const english = page.getByRole("button", { name: "English", exact: true });
+    const french = page.getByRole("button", { name: "Français", exact: true });
+
+    await expect(english).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "From key to hammer" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "View controls" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
+    await expectNoOverflow(page.locator("html"));
+
+    await page.getByRole("tab", { name: "Parts" }).click();
+    await page.getByRole("button", { name: "Wippen", exact: true }).click();
+    await page.getByRole("button", { name: "Step by step" }).click();
+    await page.getByRole("slider", { name: "Action progress" }).fill("0.5");
+
+    await french.click();
+    await expect(page).toHaveURL(/\/fr$/);
+    await expect(french).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page).toHaveTitle("Inside the Piano — Laboratoire mécanique");
+    await expect(page.getByRole("slider", { name: "Progression mécanique" })).toHaveValue("0.5");
+    await expect(page.getByRole("button", { name: "Chevalet de mécanique", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "L’impulsion" })).toBeVisible();
+    await expect(french).toHaveAttribute("aria-pressed", "true");
+
+    await english.click();
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveTitle("Inside the Piano — Piano Mechanics Lab");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "From key to hammer" })).toBeVisible();
+    await expect(english).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/fr");
+    await expect(french).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/");
+    await expect(english).toHaveAttribute("aria-pressed", "true");
+  });
+});

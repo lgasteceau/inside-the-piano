@@ -353,10 +353,24 @@ body:has(.settings-dialog[open]) { overflow: hidden; }
 .binding-reset { min-width: 28px; min-height: 28px; padding: 3px; }
 .binding-message { width: 100%; margin-top: 0; padding-bottom: 4px; font-size: 11px; color: var(--accent-dark); }
 @media (max-width: 380px) {
-  .header-controls .midi-button { min-width: 36px; justify-content: center; }
-  .header-controls .midi-button span { display: none; }
   .settings-head, .settings-footer, .settings-body { padding-inline: 14px; }
 }
 @media (pointer: coarse) {
   .setting-segments button { min-height: 36px; }
+}
+
+.locale-selector {
+  display: inline-flex; align-items: center; min-height: 38px;
+  border: 1px solid var(--rule); border-radius: 6px; color: var(--secondary);
+  font: 11px var(--mono);
+}
+.locale-selector button { min-width: 32px; min-height: 36px; border-radius: 5px; }
+.locale-selector button:hover { background: var(--surface); }
+.locale-selector button[aria-pressed=true] {
+  background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 -2px var(--accent);
+}
+@media (max-width: 500px) {
+  .header-controls .midi-button { min-width: 36px; justify-content: center; }
+  .header-controls .midi-button span { display: none; }
 }

@@ -39,6 +39,30 @@ it("réhydrate uniquement les préférences et évite les écritures pendant la 
   } }));
   await usePianoStore.persist.rehydrate();
   expect(usePianoStore.getState()).toMatchObject({
-    phase: 0, preferences: { volume: 37, muted: true, bindings: { play: "KeyF" }, shadowSize: 1024 },
+    locale: null, phase: 0, preferences: { volume: 37, muted: true, bindings: { play: "KeyF" }, shadowSize: 1024 },
   });
+});
+
+it("persiste la langue indépendamment des réglages et de la phase", async () => {
+  let saved: string | null = null;
+  const localStorage = {
+    getItem: () => saved,
+    setItem: vi.fn((_key: string, value: string) => { saved = value; }),
+  };
+  vi.stubGlobal("window", { localStorage });
+  const state = usePianoStore.getState();
+  state.setPhase(0.5);
+  state.setLocale("en");
+  state.resetPreferences();
+  state.setPhase(0.79);
+
+  const persisted = saved;
+  expect(JSON.parse(persisted!).state).toMatchObject({ locale: "en" });
+  expect(JSON.parse(persisted!).state).not.toHaveProperty("phase");
+  expect(usePianoStore.getState()).toMatchObject({ locale: "en", phase: 0.79 });
+
+  usePianoStore.setState(usePianoStore.getInitialState(), true);
+  saved = persisted;
+  await usePianoStore.persist.rehydrate();
+  expect(usePianoStore.getState()).toMatchObject({ locale: "en", phase: 0 });
 });

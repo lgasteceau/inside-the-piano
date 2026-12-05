@@ -1,3 +1,6 @@
+import { translations } from "../data/i18n";
+import type { Locale } from "../data/locales";
+
 export const CAMERA_PAN = {
   "pan-left": [-1, 0],
   "pan-right": [1, 0],
@@ -12,19 +15,11 @@ export const CAMERA_ORBIT = {
   down: [0, 1],
 } as const;
 
-export const SHORTCUT_LABELS = {
-  left: "Orbite à gauche", right: "Orbite à droite", up: "Orbite vers le haut", down: "Orbite vers le bas",
-  "pan-left": "Translation à gauche", "pan-right": "Translation à droite",
-  "pan-up": "Translation vers le haut", "pan-down": "Translation vers le bas",
-  "zoom-in": "Zoom avant", "zoom-out": "Zoom arrière",
-  reset: "Réinitialiser la vue", top: "Vue de dessus", play: "Jouer la note",
-} as const;
-
-export type ShortcutAction = keyof typeof SHORTCUT_LABELS;
+export type ShortcutAction = keyof typeof CAMERA_ORBIT | keyof typeof CAMERA_PAN | "zoom-in" | "zoom-out" | "reset" | "top" | "play";
 export type CameraAction = Exclude<ShortcutAction, "top" | "play">;
 export type KeyboardLayout = "azerty" | "qwerty";
 export type ArrowMode = "orbit" | "pan";
-export const SHORTCUT_ACTIONS = Object.keys(SHORTCUT_LABELS) as ShortcutAction[];
+export const SHORTCUT_ACTIONS = [...Object.keys(CAMERA_ORBIT), ...Object.keys(CAMERA_PAN), "zoom-in", "zoom-out", "reset", "top", "play"] as ShortcutAction[];
 
 export interface Preferences {
   layout: KeyboardLayout;
@@ -72,14 +67,13 @@ export function resolveShortcut(code: string, preferences: Pick<Preferences, "ar
 
 const labels: Partial<Record<string, string>> = {
   ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓",
-  Equal: "+", Minus: "−", NumpadAdd: "+ pavé", NumpadSubtract: "− pavé",
-  Space: "Espace", Backspace: "Retour arrière", Enter: "Entrée", Delete: "Suppr.",
+  Equal: "+", Minus: "−",
 };
 const azerty: Partial<Record<string, string>> = { KeyA: "Q", KeyQ: "A", KeyW: "Z", KeyZ: "W" };
 
-export function keyLabel(code: string, layout: KeyboardLayout) {
+export function keyLabel(code: string, layout: KeyboardLayout, locale: Locale) {
   return (layout === "azerty" ? azerty[code] : undefined)
-    ?? labels[code] ?? code.replace(/^Key|^Digit/, "");
+    ?? labels[code] ?? (translations[locale].keyNames as Partial<Record<string, string>>)[code] ?? code.replace(/^Key|^Digit/, "");
 }
 
 export function canBindCode(code: string) {

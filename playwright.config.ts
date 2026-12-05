@@ -8,6 +8,7 @@ export default defineConfig({
   timeout: 45_000,
   use: {
     baseURL,
+    locale: "fr-FR",
     reducedMotion: "no-preference",
     launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
     trace: "retain-on-failure",

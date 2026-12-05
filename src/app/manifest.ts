@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+import { translations } from "../data/i18n";
+import { siteName } from "./site";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: siteName,
+    short_name: siteName,
+    description: translations.fr.description,
+    lang: "fr",
+    display: "standalone",
+    background_color: "#f3f0e9",
+    theme_color: "#f3f0e9",
+    start_url: "/",
+    icons: [
+      { src: "/icon1", sizes: "192x192", type: "image/png" },
+      { src: "/icon2", sizes: "512x512", type: "image/png" },
+    ],
+  };
+}

@@ -3,17 +3,20 @@
 import type { ReactNode } from "react";
 import { usePianoStore } from "../store/usePianoStore";
 import { computeActionState, phaseDuringRepeat } from "../lib/mechanics/kinematics";
-import { INSTRUMENT_NAMES, PARTS, stringCount, type CameraPreset, type InstrumentType, type PartId } from "../types/piano";
+import { stringCount, type CameraPreset, type InstrumentType, type PartId } from "../types/piano";
 import { partForInstrument, partVisible } from "./piano-view";
+
+import { useTranslations } from "./LocalePreference";
 
 function DiagramPart({ id, visible, selected, highlighted, children }: {
   id: PartId; visible: boolean; selected: boolean; highlighted: boolean; children: ReactNode;
 }) {
+  const t = useTranslations();
   if (!visible) return null;
   const select = () => usePianoStore.getState().selectPart(id);
   return (
     <g className="diagram-part" data-highlighted={highlighted}
-      role="button" tabIndex={0} aria-label={PARTS[id].name} aria-pressed={selected}
+      role="button" tabIndex={0} aria-label={t.parts[id].name} aria-pressed={selected}
       onClick={select}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -30,6 +33,7 @@ function DiagramPart({ id, visible, selected, highlighted, children }: {
 export function PianoDiagram({ instrument, preset, zoom, turn = 0, tilt = 1, pan = [0, 0] }: {
   instrument: InstrumentType; preset: CameraPreset; zoom: number; turn?: number; tilt?: number; pan?: [number, number];
 }) {
+  const t = useTranslations();
   const phase = usePianoStore((state) => state.phase);
   const repeatFrom = usePianoStore((state) => state.repeatFrom);
   const pedals = usePianoStore((state) => state.pedals);
@@ -53,7 +57,7 @@ export function PianoDiagram({ instrument, preset, zoom, turn = 0, tilt = 1, pan
     </DiagramPart>
   );
   return (
-    <svg className="piano-diagram" viewBox="0 0 360 270" aria-label={`Schéma interactif · ${INSTRUMENT_NAMES[instrument]}`}>
+    <svg className="piano-diagram" viewBox="0 0 360 270" aria-label={`${t.interactiveDiagram} · ${t.instruments[instrument]}`}>
       <g transform={`translate(${180 + pan[0]} ${140 + pan[1]}) scale(${zoom} ${zoom * tilt}) rotate(${turn}) translate(-180 -140)`}
         fill="none" stroke="#48392e" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
         {top ? (

@@ -4,8 +4,9 @@ import { Component, useEffect, useEffectEvent, useLayoutEffect, useRef, type Com
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { Box3, MathUtils, OrthographicCamera, Spherical, Vector3 } from "three";
+import { useTranslations } from "./LocalePreference";
 import { usePianoStore } from "../store/usePianoStore";
-import { INSTRUMENT_NAMES, type CameraPreset, type InstrumentType } from "../types/piano";
+import { type CameraPreset, type InstrumentType } from "../types/piano";
 import { PianoModel } from "./PianoModel";
 import { partForInstrument, partObjectName } from "./piano-view";
 import { CAMERA_ORBIT, CAMERA_PAN, type CameraAction } from "../lib/preferences";
@@ -139,13 +140,14 @@ export function PianoCanvas({ instrument, preset, navigation, gestures, onContex
   instrument: InstrumentType; preset: CameraPreset; navigation: CameraNavigation; gestures: boolean;
   onContextLost: () => void; fallback: ReactNode;
 }) {
+  const t = useTranslations();
   const shadowSize = usePianoStore((state) => state.preferences.shadowSize);
   return (
     <SceneBoundary fallback={fallback} onFailure={onContextLost}>
       <Canvas orthographic shadows="percentage" dpr={[1, 1.65]} frameloop="demand"
         camera={{ near: 0.1, far: 45, position: [5, 5, 7] }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
-        aria-label={`Vue 3D · ${INSTRUMENT_NAMES[instrument]}`}
+        aria-label={`${t.view3d} · ${t.instruments[instrument]}`}
         onPointerMissed={(event) => {
           if (event.type === "click") usePianoStore.getState().selectPart(null);
         }}

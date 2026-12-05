@@ -5,11 +5,6 @@ import { decodeMidiMessage } from "./midiMessage";
 
 export type MidiStatus = "idle" | "connecting" | "unavailable" | "denied" | "waiting" | "connected";
 
-export const MIDI_STATUS_LABELS: Record<MidiStatus, string> = {
-  idle: "Connecter le MIDI", connecting: "Connexion MIDI…", unavailable: "MIDI indisponible",
-  denied: "Réessayer le MIDI", waiting: "Brancher un clavier MIDI", connected: "MIDI connecté",
-};
-
 interface MidiPort { id: string; name: string; }
 type MidiActivity = ( { kind: "note"; note: number; velocity: number } | { kind: "sustain"; value: number; down: boolean } ) & { port: MidiPort };
 

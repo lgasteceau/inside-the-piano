@@ -90,11 +90,11 @@ export function phaseDuringRepeat(phase: number, repeatFrom: number | null, inst
 export type ActionState = ReturnType<typeof computeActionState>;
 
 export const PHASE_STEPS = [
-  { phase: ACTION_PHASE.rest, label: "Repos" },
-  { phase: transmission, label: "Transmission" },
-  { phase: escapement, label: "Échappement" },
-  { phase: strike, label: "Frappe" },
-  { phase: held, label: "Touche maintenue" },
-  { phase: ACTION_PHASE.partialRelease, label: "Relâchement partiel" },
-  { phase: ACTION_PHASE.released, label: "Relâchement complet" },
-];
+  { phase: ACTION_PHASE.rest, id: "rest" },
+  { phase: transmission, id: "transmission" },
+  { phase: escapement, id: "escapement" },
+  { phase: strike, id: "strike" },
+  { phase: held, id: "held" },
+  { phase: ACTION_PHASE.partialRelease, id: "partialRelease" },
+  { phase: ACTION_PHASE.released, id: "released" },
+] as const;

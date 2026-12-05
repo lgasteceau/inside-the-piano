@@ -1,3 +1,4 @@
+import type { Locale } from "../data/locales";
 import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
 import { DEFAULT_PREFERENCES, readPreferences, type Preferences } from "../lib/preferences";
@@ -6,8 +7,8 @@ import {
   type CameraPreset, type ChapterId, type InstrumentType, type PartId, type PedalState,
 } from "../types/piano";
 
-type StoredPreferences = { preferences: Preferences };
-let lastSavedPreferences: Preferences | undefined;
+type StoredPreferences = { preferences: Preferences; locale: Locale | null };
+let lastSaved: StoredPreferences | undefined;
 
 const preferenceStorage: PersistStorage<StoredPreferences> = {
   getItem(name) {
@@ -21,10 +22,10 @@ const preferenceStorage: PersistStorage<StoredPreferences> = {
   },
   setItem(name, value) {
     // Playback updates the store each frame. Only changed preferences need a write.
-    if (typeof window === "undefined" || value.state.preferences === lastSavedPreferences) return;
+    if (typeof window === "undefined" || (value.state.preferences === lastSaved?.preferences && value.state.locale === lastSaved.locale)) return;
     try {
       window.localStorage.setItem(name, JSON.stringify(value));
-      lastSavedPreferences = value.state.preferences;
+      lastSaved = value.state;
     } catch {
       // The settings remain usable when browser storage is unavailable.
     }
@@ -33,12 +34,14 @@ const preferenceStorage: PersistStorage<StoredPreferences> = {
     try {
       if (typeof window !== "undefined") window.localStorage.removeItem(name);
     } finally {
-      lastSavedPreferences = undefined;
+      lastSaved = undefined;
     }
   },
 };
 
 interface PianoStore {
+  locale: Locale | null;
+  setLocale: (locale: Locale) => void;
   preferences: Preferences;
   updatePreferences: (patch: Partial<Preferences>) => void;
   resetPreferences: () => void;
@@ -68,6 +71,8 @@ interface PianoStore {
 }
 
 export const usePianoStore = create<PianoStore>()(persist((set) => ({
+  locale: null,
+  setLocale: (locale) => set({ locale }),
   preferences: DEFAULT_PREFERENCES,
   updatePreferences: (patch) => set(({ preferences }) => ({ preferences: { ...preferences, ...patch } })),
   resetPreferences: () => set({ preferences: DEFAULT_PREFERENCES }),
@@ -114,9 +119,13 @@ export const usePianoStore = create<PianoStore>()(persist((set) => ({
   name: "inside-the-piano-preferences",
   storage: preferenceStorage,
   skipHydration: true,
-  partialize: ({ preferences }) => ({ preferences }),
-  merge: (persisted, current) => ({
-    ...current,
-    preferences: readPreferences((persisted as { preferences?: unknown } | undefined)?.preferences),
-  }),
+  partialize: ({ preferences, locale }) => ({ preferences, locale }),
+  merge: (persisted, current) => {
+    const saved = persisted as Partial<StoredPreferences> | undefined;
+    return {
+      ...current,
+      preferences: readPreferences(saved?.preferences),
+      locale: saved?.locale === "en" || saved?.locale === "fr" ? saved.locale : null,
+    };
+  },
 }));
