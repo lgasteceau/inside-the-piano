@@ -45,8 +45,8 @@ function DiagramNavigation({ instrument, preset, navigation }: {
   return <PianoDiagram {...{ instrument, preset, zoom, turn, tilt, pan }} />;
 }
 
-function InstrumentPanel({ instrument, schematic, mobile, gestures, preset, navigation }: {
-  instrument: InstrumentType; schematic: boolean; mobile: boolean; gestures: boolean; preset: CameraPreset;
+function InstrumentPanel({ instrument, schematic, preset, navigation }: {
+  instrument: InstrumentType; schematic: boolean; preset: CameraPreset;
   navigation: CameraNavigation;
 }) {
   const t = useTranslations();
@@ -58,9 +58,9 @@ function InstrumentPanel({ instrument, schematic, mobile, gestures, preset, navi
   const diagram = <DiagramNavigation {...{ instrument, preset, navigation }} />;
   return (
     <section className="instrument-panel" aria-label={t.instruments[instrument]} data-instrument={instrument}>
-      <div className="instrument-viewport" data-gestures={!mobile || gestures}>
+      <div className="instrument-viewport">
         {schematic || lost ? diagram : <PianoCanvas instrument={instrument} preset={preset} navigation={navigation}
-          gestures={!mobile || gestures} onContextLost={onContextLost} fallback={diagram} />}
+          onContextLost={onContextLost} fallback={diagram} />}
       </div>
       <div className="instrument-heading">
         <span className="instrument-number">{instrument === "grand" ? "A" : "B"}</span>
@@ -112,7 +112,6 @@ export function PianoBoard({ onPlay, shortcutsEnabled }: { onPlay: () => void; s
   const preferences = usePianoStore((state) => state.preferences);
   const reduced = preferences.reducedMotion ?? systemReduced;
   const [webgl, setWebgl] = useState(false);
-  const [gestures, setGestures] = useState(false);
   const [navigation] = useState(createCameraNavigation);
   const active = usePianoStore((state) => state.activeInstrument);
   const setInstrument = usePianoStore((state) => state.setInstrument);
@@ -170,8 +169,8 @@ export function PianoBoard({ onPlay, shortcutsEnabled }: { onPlay: () => void; s
       </div>
       <div className="instrument-grid" data-paired={desktop}>
         {(desktop ? instruments : [active]).map((instrument) => <InstrumentPanel key={instrument}
-          instrument={instrument} schematic={reduced || !webgl} mobile={!desktop}
-          {...{ gestures, preset, navigation }} />)}
+          instrument={instrument} schematic={reduced || !webgl}
+          {...{ preset, navigation }} />)}
       </div>
       <div className="board-tools" aria-label={t.cameraControls} role="group">
         <div className="view-presets">
@@ -187,9 +186,6 @@ export function PianoBoard({ onPlay, shortcutsEnabled }: { onPlay: () => void; s
         </div>
         <CameraShortcuts preferences={preferences} />
         <button type="button" className="cutaway-button" aria-pressed={cutaway} onClick={() => setCutaway(!cutaway)}><ScanLine size={16} /> {t.cutaway}</button>
-        {!desktop && webgl && !reduced && (
-          <button type="button" className="gesture-button" aria-pressed={gestures} onClick={() => setGestures(!gestures)}>{t.gestures}</button>
-        )}
       </div>
     </section>
   );

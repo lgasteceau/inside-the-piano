@@ -94,8 +94,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .instrument-panel { position: relative; min-width: 0; min-height: clamp(375px, 43vh, 545px); }
 .instrument-panel + .instrument-panel { border-left: 1px dashed #c9c0af; }
 .instrument-viewport { position: absolute; inset: 30px 0 24px; }
-.instrument-viewport[data-gestures=false] > div,
-.instrument-viewport[data-gestures=false] canvas { touch-action: pan-y !important; }
 .instrument-viewport canvas { display: block; }
 .piano-diagram { display: block; height: 100%; width: 100%; overflow: hidden; }
 .diagram-part { cursor: pointer; }
@@ -112,7 +110,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .instrument-heading h3 { font-weight: 630; font-size: 15px; line-height: 1.35; letter-spacing: -.02em; }
 .instrument-heading p { color: var(--secondary); font-size: 11px; margin-top: 2px; }
-.schematic-label { position: absolute; right: 12px; top: 16px; color: var(--secondary); font: 10px var(--mono); }
+.schematic-label { position: absolute; right: 12px; top: 16px; color: var(--secondary); font: 10px var(--mono); pointer-events: none; }
 .model-axis { color: #84796a; position: absolute; bottom: 12px; right: 12px; pointer-events: none; }
 .part-tag {
   pointer-events: none; position: absolute; bottom: 15px; left: 16px; max-width: calc(100% - 65px);
@@ -138,7 +136,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .camera-shortcuts span { white-space: nowrap; }
 .camera-shortcuts kbd { color: var(--ink); font: 550 10px var(--mono); }
-.board-tools .gesture-button { margin-left: auto; border: 1px solid var(--rule); }
 
 .inspector { display: flex; flex-direction: column; background: var(--surface); }
 .inspector-tab-list { display: flex; gap: clamp(9px, 1vw, 15px); border-bottom: 1px solid var(--rule); padding: 0 13px; overflow-x: auto; }

@@ -221,6 +221,57 @@ test.describe("Desktop", { tag: "@desktop" }, () => {
 });
 
 test.describe("Mobile Portrait", { tag: "@mobile" }, () => {
+  for (const gesture of ["orbite", "pincement", "translation"] as const) {
+    test(`manipule la caméra au toucher dès le premier geste (${gesture})`, async ({ page, context }) => {
+      const touch = await context.newCDPSession(page);
+      const canvas = page.locator(".instrument-viewport canvas");
+      const initialView = await canvas.screenshot();
+      const bounds = await canvas.boundingBox();
+      if (!bounds) throw new Error("La planche 3D est hors écran");
+      const x = Math.round(bounds.x + bounds.width * 0.4);
+      const y = Math.round(bounds.y + bounds.height * 0.4);
+      function touchPoints(offset: number) {
+        if (gesture === "orbite") return [{ x: x - 40 + offset, y, id: 0 }];
+        const leftOffset = gesture === "pincement" ? -offset : offset;
+        return [{ x: x - 35 + leftOffset, y, id: 0 }, { x: x + 35 + offset, y, id: 1 }];
+      }
+
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: touchPoints(0) });
+      try {
+        for (const offset of [15, 30, 45]) {
+          await touch.send("Input.dispatchTouchEvent", {
+            type: "touchMove", touchPoints: touchPoints(offset),
+          });
+        }
+        await expect.poll(async () => (await canvas.screenshot()).equals(initialView),
+          { message: "Le rendu doit refléter le mouvement de caméra pendant le geste" }).toBe(false);
+      } finally {
+        await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      }
+    });
+  }
+
+  test("garde le défilement tactile depuis l’en-tête", async ({ page, context }) => {
+    const heading = page.getByRole("heading", { name: "L’impulsion", exact: true });
+    const bounds = await heading.boundingBox();
+    if (!bounds) throw new Error("L’en-tête est hors écran");
+    const x = Math.round(bounds.x + bounds.width / 2);
+    const y = Math.round(bounds.y + bounds.height / 2);
+    const touch = await context.newCDPSession(page);
+
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    try {
+      for (const offset of [20, 40, 60]) {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchMove", touchPoints: [{ x, y: y - offset }],
+        });
+      }
+    } finally {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  });
+
   test("conserve le contexte en changeant de piano et ferme les réglages sans débordement", async ({ page }) => {
     await chapter(page, 2).tap();
     await page.getByRole("button", { name: /^Aigu/ }).tap();

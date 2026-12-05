@@ -3,7 +3,7 @@
 import { Component, useEffect, useEffectEvent, useLayoutEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Box3, MathUtils, OrthographicCamera, Spherical, Vector3 } from "three";
+import { Box3, MathUtils, OrthographicCamera, Spherical, TOUCH, Vector3 } from "three";
 import { useTranslations } from "./LocalePreference";
 import { usePianoStore } from "../store/usePianoStore";
 import { type CameraPreset, type InstrumentType } from "../types/piano";
@@ -16,6 +16,7 @@ type FocusMove = { from: Vector3; to: Vector3; current: Vector3; start: number }
 const FOCUS_DURATION_MS = 350;
 const MIN_POLAR_ANGLE = 0.0001;
 const MAX_POLAR_ANGLE = Math.PI * 0.52;
+const CAMERA_TOUCHES = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN };
 
 const presets: Record<CameraPreset, [number, number, number]> = {
   "three-quarter": [5.45, 4.65, 7.6],
@@ -23,8 +24,8 @@ const presets: Record<CameraPreset, [number, number, number]> = {
   top: [0, 9, 0.002],
 };
 
-function SceneControls({ preset, navigation, gestures, onContextLost, instrument }: {
-  preset: CameraPreset; navigation: CameraNavigation; gestures: boolean; onContextLost: () => void;
+function SceneControls({ preset, navigation, onContextLost, instrument }: {
+  preset: CameraPreset; navigation: CameraNavigation; onContextLost: () => void;
   instrument: InstrumentType;
 }) {
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -124,7 +125,8 @@ function SceneControls({ preset, navigation, gestures, onContextLost, instrument
     return () => canvas.removeEventListener("webglcontextlost", onContextLost);
   }, [canvas, onContextLost]);
 
-  return <OrbitControls ref={ref} makeDefault enabled={gestures} enableDamping dampingFactor={0.14}
+  return <OrbitControls ref={ref} makeDefault enableRotate enableZoom enablePan touches={CAMERA_TOUCHES}
+    enableDamping dampingFactor={0.14} onChange={() => invalidate()}
     onStart={() => { focusMove.current = null; }}
     minZoom={baseZoom * 0.65} maxZoom={baseZoom * 2.4} minPolarAngle={MIN_POLAR_ANGLE} maxPolarAngle={MAX_POLAR_ANGLE} />;
 }
@@ -136,8 +138,8 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function PianoCanvas({ instrument, preset, navigation, gestures, onContextLost, fallback }: {
-  instrument: InstrumentType; preset: CameraPreset; navigation: CameraNavigation; gestures: boolean;
+export function PianoCanvas({ instrument, preset, navigation, onContextLost, fallback }: {
+  instrument: InstrumentType; preset: CameraPreset; navigation: CameraNavigation;
   onContextLost: () => void; fallback: ReactNode;
 }) {
   const t = useTranslations();
@@ -145,6 +147,7 @@ export function PianoCanvas({ instrument, preset, navigation, gestures, onContex
   return (
     <SceneBoundary fallback={fallback} onFailure={onContextLost}>
       <Canvas orthographic shadows="percentage" dpr={[1, 1.65]} frameloop="demand"
+        style={{ touchAction: "none" }}
         camera={{ near: 0.1, far: 45, position: [5, 5, 7] }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
         aria-label={`${t.view3d} · ${t.instruments[instrument]}`}
@@ -164,7 +167,7 @@ export function PianoCanvas({ instrument, preset, navigation, gestures, onContex
           <shadowMaterial color="#66503a" opacity={0.24} />
         </mesh>
         <PianoModel instrument={instrument} preset={preset} />
-        <SceneControls {...{ preset, navigation, gestures, onContextLost, instrument }} />
+        <SceneControls {...{ preset, navigation, onContextLost, instrument }} />
       </Canvas>
     </SceneBoundary>
   );
