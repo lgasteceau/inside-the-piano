@@ -2,11 +2,19 @@
   "name": "inside-the-piano",
   "version": "0.1.0",
   "private": true,
+  "description": "Laboratoire interactif en 3D sur la mécanique du piano à queue et du piano droit.",
+  "author": "Loïc Gasteceau",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lgasteceau/inside-the-piano.git"
+  },
+  "homepage": "https://inside-the-piano.vercel.app/",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
