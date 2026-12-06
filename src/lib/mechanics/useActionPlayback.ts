@@ -161,7 +161,7 @@ export function useActionPlayback() {
   function onNoteOff(note: number) {
     releaseNote(note);
     const run = visual.current;
-    if (!run || run.source !== "midi" || run.note !== note) return;
+    if (run?.source !== "midi" || run.note !== note) return;
     if (run.frame != null) cancelAnimationFrame(run.frame);
     animate(run, Math.max(held, store.getState().phase), 1, 200, undefined, () => {
       visual.current = null;

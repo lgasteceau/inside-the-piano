@@ -69,12 +69,12 @@ export function partVisibility(part: AnatomyPart, instrument: InstrumentType, ma
 
 export const EXPLODED_OFFSETS: Record<InstrumentType, Record<System, Vector>> = {
   grand: {
-    cabinet: [0, 0, 0], structure: [0, 0.45, -0.035], strings: [0, 0.77, -0.07],
-    soundboard: [0, 0.19, 0.03], action: [0, 0.03, 0.24],
+    cabinet: [0, 0, 0], structure: [0, 0.49, -0.035], strings: [0, 0.86, -0.07],
+    soundboard: [0, 0.22, 0.03], action: [0, 0.03, 0.24],
   },
   upright: {
-    cabinet: [0, 0, 0], structure: [0, 0.02, -0.23], strings: [0, 0.06, 0.28],
-    soundboard: [0, 0, -0.45], action: [0, 0.01, 0.53],
+    cabinet: [0, 0, 0], structure: [0.09, 0.06, -0.27], strings: [-0.16, 0.15, 0.38],
+    soundboard: [0.64, 0.32, -0.54], action: [-0.03, 0.01, 0.55],
   },
 };
 

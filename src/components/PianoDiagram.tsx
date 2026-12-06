@@ -16,17 +16,17 @@ function DiagramPart({ id, visible, selected, highlighted, children }: {
   const select = () => usePianoStore.getState().selectPart(id);
   return (
     <g className="diagram-part" data-highlighted={highlighted}
-      role="button" tabIndex={0} aria-label={t.parts[id].name} aria-pressed={selected}
-      onClick={select}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          select();
-        }
+      onPointerUp={(event) => {
+        if (event.button === 0) select();
       }}
       onPointerEnter={() => usePianoStore.getState().hoverPart(id)}
       onPointerLeave={() => usePianoStore.getState().hoverPart(null)}
-    >{children}</g>
+    >
+      <foreignObject width="1" height="1" pointerEvents="none">
+        <button type="button" className="sr-only" aria-label={t.parts[id].name} aria-pressed={selected} onClick={select} />
+      </foreignObject>
+      {children}
+    </g>
   );
 }
 

@@ -72,7 +72,7 @@ function InstrumentPanel({ instrument, schematic, preset, navigation }: {
       )}
       {(schematic || lost) && <span className="schematic-label">{t.schematic}</span>}
       <span className="model-axis" aria-hidden="true">
-        <svg viewBox="0 0 34 29" width="31" height="27" fill="none" stroke="currentColor">
+        <svg aria-hidden="true" viewBox="0 0 34 29" width="31" height="27" fill="none" stroke="currentColor">
           <path d="M17 16V2m0 14 13 8m-13-8L4 24m13-22-2 3m2-3 2 3" /><circle cx="17" cy="16" r="2" fill="currentColor" />
         </svg>
       </span>
@@ -92,7 +92,7 @@ function CameraShortcuts({ preferences }: { preferences: Preferences }) {
     { label: t.play, actions: ["play"] },
   ];
 
-  return <p className="camera-shortcuts" aria-label={t.shortcuts}>
+  return <div className="camera-shortcuts" role="note" aria-label={t.shortcuts}>
     {groups.map(({ label, actions }) => {
       const keys = actions.flatMap((action) => {
         const codes = shortcutCodes(action, preferences);
@@ -100,7 +100,7 @@ function CameraShortcuts({ preferences }: { preferences: Preferences }) {
       });
       return keys.length > 0 && <span key={label}><kbd>{keys.map((code) => keyLabel(code, preferences.layout, locale)).join(" ")}</kbd> {label}</span>;
     })}
-  </p>;
+  </div>;
 }
 
 export function PianoBoard({ onPlay, shortcutsEnabled }: { onPlay: () => void; shortcutsEnabled: boolean }) {
@@ -163,16 +163,16 @@ export function PianoBoard({ onPlay, shortcutsEnabled }: { onPlay: () => void; s
           <h2 id="board-title">{t.board}</h2></div>
         <span className="board-note"><span>{t.note}</span> {noteName(note, locale)}</span>
       </header>
-      <div className="instrument-switch" role="group" aria-label={t.instrument}>
+      <fieldset className="instrument-switch" aria-label={t.instrument}>
         {instruments.map((instrument) => <button key={instrument} type="button" aria-pressed={active === instrument}
           onClick={() => setInstrument(instrument)}>{t.instruments[instrument]}</button>)}
-      </div>
+      </fieldset>
       <div className="instrument-grid" data-paired={desktop}>
         {(desktop ? instruments : [active]).map((instrument) => <InstrumentPanel key={instrument}
           instrument={instrument} schematic={reduced || !webgl}
           {...{ preset, navigation }} />)}
       </div>
-      <div className="board-tools" aria-label={t.cameraControls} role="group">
+      <fieldset className="board-tools" aria-label={t.cameraControls}>
         <div className="view-presets">
           {views.map(([value, name]) => <button key={value} type="button" aria-pressed={preset === value}
             onClick={() => chooseView(value)}>{name}</button>)}
@@ -186,7 +186,7 @@ export function PianoBoard({ onPlay, shortcutsEnabled }: { onPlay: () => void; s
         </div>
         <CameraShortcuts preferences={preferences} />
         <button type="button" className="cutaway-button" aria-pressed={cutaway} onClick={() => setCutaway(!cutaway)}><ScanLine size={16} /> {t.cutaway}</button>
-      </div>
+      </fieldset>
     </section>
   );
 }

@@ -57,8 +57,10 @@ it("persiste la langue indépendamment des réglages et de la phase", async () =
   state.setPhase(0.79);
 
   const persisted = saved;
-  expect(JSON.parse(persisted!).state).toMatchObject({ locale: "en" });
-  expect(JSON.parse(persisted!).state).not.toHaveProperty("phase");
+  if (persisted === null) throw new Error("Expected persisted piano preferences");
+  const persistedState = JSON.parse(persisted).state;
+  expect(persistedState).toMatchObject({ locale: "en" });
+  expect(persistedState).not.toHaveProperty("phase");
   expect(usePianoStore.getState()).toMatchObject({ locale: "en", phase: 0.79 });
 
   usePianoStore.setState(usePianoStore.getInitialState(), true);

@@ -1,7 +1,7 @@
 "use client";
 
 import { Component, type ComponentRef, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import {
   BoxGeometry, BufferGeometry, CylinderGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Mesh,
@@ -12,6 +12,7 @@ import { comparisonScale, FRAMES } from "./anatomy-framing";
 import { type AnatomyCamera, type AnatomyView, MAX_PHI, MIN_PHI } from "./anatomy-camera";
 import { GEOMETRY, lidAngle, PALETTE, type Finish, type Piece, type Plate } from "./anatomy-geometry";
 import { type ModelState, shownParts } from "./anatomy-render";
+import { useScenePick } from "../use-scene-pick";
 
 const BOX = new BoxGeometry();
 const ROD = new CylinderGeometry(1, 1, 1, 7);
@@ -122,14 +123,9 @@ function GeometryPart({ pieces, part, presentation, ghost, selected, acoustic, o
 }) {
   const batches = useMemo(() => acquireBatches(pieces), [pieces]);
 
-  function pick(event: ThreeEvent<MouseEvent>) {
-    if (event.delta > 5) return;
-    event.stopPropagation();
-    onSelect?.(part);
-  }
+  const pick = useScenePick(!ghost && onSelect ? () => onSelect(part) : undefined);
 
-  // biome-ignore lint/a11y/noStaticElementInteractions: R3F group has a matching HTML part picker outside the canvas.
-  return <group onClick={ghost || !onSelect ? undefined : pick}>
+  return <group {...pick}>
     {Array.from(batches, ([key, batch]) => <Instances key={key} {...{ batch, ghost, selected, acoustic }} />)}
     {!ghost && Array.from(batches, ([key, batch]) => (batch.kind === "rod" && (batch.finish === "copper" || batch.finish === "steel"))
       ? <Instances key={`${key}-hit`} {...{ batch, ghost, selected, acoustic }} hit /> : null)}
@@ -164,16 +160,20 @@ function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState;
   const camera = useThree((state) => state.camera) as OrthographicCamera;
   const canvas = useThree((state) => state.gl.domElement);
   const framing = model.isolated === "prop" && model.presentation === "whole" ? "open" : model.presentation;
-  const scale = comparisonScale(size.width, size.height, framing);
-  const [x, y, z] = FRAMES[framing].target[model.instrument];
+  const { width, height } = size;
+  const { instrument } = model;
 
   useLayoutEffect(() => {
     const controls = ref.current;
-    if (!controls || scale === 0) return;
+    if (!controls || width === 0 || height === 0) return;
 
     function apply(view: AnatomyView) {
       if (!controls) return;
+      const scale = comparisonScale(width, height, framing, view.preset);
+      const [x, y, z] = FRAMES[framing][view.preset].target[instrument];
       isApplying.current = true;
+      controls.minZoom = scale * 0.65;
+      controls.maxZoom = scale * 2.4;
       controls.target.set(x + view.pan[0], y + view.pan[1], z + view.pan[2]);
       camera.position.copy(controls.target).add(new Vector3().setFromSpherical(new Spherical(CAMERA_DISTANCE, view.phi, view.theta)));
       camera.zoom = scale * view.zoom;
@@ -185,7 +185,7 @@ function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState;
 
     apply(rig.getView());
     return rig.subscribe(apply);
-  }, [camera, invalidate, rig, scale, x, y, z]);
+  }, [camera, framing, height, instrument, invalidate, rig, width]);
 
   useEffect(() => {
     canvas.addEventListener("webglcontextlost", onLost);
@@ -195,14 +195,17 @@ function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState;
   function sync() {
     invalidate();
     const controls = ref.current;
-    if (!controls || isApplying.current || scale === 0) return;
+    if (!controls || isApplying.current || width === 0 || height === 0) return;
+    const { preset } = rig.getView();
+    const scale = comparisonScale(width, height, framing, preset);
+    const [x, y, z] = FRAMES[framing][preset].target[instrument];
     rig.publish({
-      theta: controls.getAzimuthalAngle(), phi: controls.getPolarAngle(), zoom: camera.zoom / scale,
+      preset, theta: controls.getAzimuthalAngle(), phi: controls.getPolarAngle(), zoom: camera.zoom / scale,
       pan: [controls.target.x - x, controls.target.y - y, controls.target.z - z],
     });
   }
 
-  return <OrbitControls ref={ref} touches={TOUCHES} minZoom={scale * 0.65} maxZoom={scale * 2.4}
+  return <OrbitControls ref={ref} touches={TOUCHES}
     minPolarAngle={MIN_PHI} maxPolarAngle={MAX_PHI} onChange={sync} enableDamping={false} />;
 }
 

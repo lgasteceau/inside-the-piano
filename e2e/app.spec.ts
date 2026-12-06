@@ -1,6 +1,6 @@
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
-const test = base.extend<{ browserHealth: void }>({
+const test = base.extend<{ browserHealth: undefined }>({
   browserHealth: [async ({ page }, use) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -26,7 +26,7 @@ const test = base.extend<{ browserHealth: void }>({
       }, true);
     });
 
-    await use();
+    await use(undefined);
     expect(errors).toEqual([]);
   }, { auto: true }],
 });
@@ -190,6 +190,11 @@ test.describe("Desktop", { tag: "@desktop" }, () => {
     await expect(dialog).toBeVisible();
     await expect(radio("AZERTY")).toBeChecked();
     await expect(radio("Orbite")).toBeChecked();
+    await radio("AZERTY").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(radio("QWERTY")).toBeChecked();
+    await page.keyboard.press("ArrowLeft");
+    await expect(radio("AZERTY")).toBeChecked();
     for (const name of ["QWERTY", "Translation", "0,25×"]) {
       await radio(name).click();
       await expect(radio(name)).toBeChecked();

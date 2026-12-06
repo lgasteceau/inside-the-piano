@@ -3,10 +3,10 @@
 import { Component, useEffect, useEffectEvent, useLayoutEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Box3, MathUtils, OrthographicCamera, Spherical, TOUCH, Vector3 } from "three";
+import { Box3, MathUtils, type OrthographicCamera, Spherical, TOUCH, Vector3 } from "three";
 import { useTranslations } from "./LocalePreference";
 import { usePianoStore } from "../store/usePianoStore";
-import { type CameraPreset, type InstrumentType } from "../types/piano";
+import type { CameraPreset, InstrumentType } from "../types/piano";
 import { PianoModel } from "./PianoModel";
 import { partForInstrument, partObjectName } from "./piano-view";
 import { CAMERA_ORBIT, CAMERA_PAN, type CameraAction } from "../lib/preferences";

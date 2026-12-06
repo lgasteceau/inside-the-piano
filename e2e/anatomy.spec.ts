@@ -5,6 +5,8 @@ const modes = (page: Page) => page.getByRole("navigation", { name: "Mode du labo
 const mode = (page: Page, name: string) => modes(page).getByRole("button", { name, exact: true });
 const presentation = (page: Page, name: string) =>
   page.getByRole("group", { name: "Présentation" }).getByRole("button", { name, exact: true });
+const camera = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Commandes de vue" }).getByRole("button", { name, exact: true });
 const system = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const part = (page: Page, family: string, name: string) => system(page, family).getByRole("button", { name, exact: true });
 
@@ -35,6 +37,24 @@ test("compare les deux silhouettes 3D et distingue les trois présentations", { 
     await expect.poll(async () => (await canvases.first().screenshot()).equals(previous)).toBe(false);
   }
 
+  for (const name of ["Profil", "Dessus", "3/4"]) {
+    const previous = await Promise.all((await canvases.all()).map((canvas) => canvas.screenshot()));
+    await camera(page, name).click();
+    await expect(camera(page, name)).toHaveAttribute("aria-pressed", "true");
+    for (const [index, before] of previous.entries()) {
+      await expect.poll(async () => (await canvases.nth(index).screenshot()).equals(before)).toBe(false);
+    }
+  }
+  await camera(page, "Dessus").click();
+  await camera(page, "Dessus").click();
+  await expect(camera(page, "Dessus")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("KeyT");
+  await expect(camera(page, "3/4")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("KeyT");
+  await expect(camera(page, "Dessus")).toHaveAttribute("aria-pressed", "true");
+  await camera(page, "Réinitialiser la vue").click();
+  await expect(camera(page, "3/4")).toHaveAttribute("aria-pressed", "true");
+
   const upright = panels(page).last();
   const bounds = await upright.locator("canvas").boundingBox();
   if (!bounds) throw new Error("La scène du piano droit est hors écran");
@@ -60,6 +80,10 @@ test("compare les deux silhouettes 3D et distingue les trois présentations", { 
 
 test("préserve les calques et retrouve une pièce avec ou sans équivalent", { tag: "@mobile" }, async ({ page }) => {
   await showAnatomy(page);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await presentation(page, "Éclaté").tap();
+  await camera(page, "Profil").tap();
+  expect(await page.locator("html").evaluate((root) => root.scrollWidth === root.clientWidth)).toBe(true);
   const switchPiano = page.getByRole("group", { name: "Instrument" });
   const cabinet = system(page, "Meuble");
   await expect(panels(page)).toHaveCount(1);
@@ -69,6 +93,8 @@ test("préserve les calques et retrouve une pièce avec ou sans équivalent", { 
   await part(page, "Meuble", "Couvercle").tap();
   await switchPiano.getByRole("button", { name: "Piano droit", exact: true }).tap();
   await expect(panels(page).locator(".part-tag")).toHaveText("Panneau supérieur");
+  await expect(presentation(page, "Éclaté")).toHaveAttribute("aria-pressed", "true");
+  await expect(camera(page, "Profil")).toHaveAttribute("aria-pressed", "true");
   await expect(cabinet.getByRole("button", { name: "Fantôme", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   await part(page, "Meuble", "Panneau inférieur").tap();
@@ -136,6 +162,15 @@ test("conserve l’inspection et le trajet quand WebGL est indisponible", async 
   await showAnatomy(page);
   await expect(panels(page).locator("canvas")).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Schéma anatomique · Piano à queue" })).toBeVisible();
+  const diagram = page.getByRole("img", { name: "Schéma anatomique · Piano à queue" });
+  const overview = await diagram.getAttribute("viewBox");
+  await camera(page, "Profil").click();
+  await expect(camera(page, "Profil")).toHaveAttribute("aria-pressed", "true");
+  await expect(diagram).not.toHaveAttribute("viewBox", overview ?? "");
+  await camera(page, "Dessus").click();
+  await expect(camera(page, "Dessus")).toHaveAttribute("aria-pressed", "true");
+  await camera(page, "Réinitialiser la vue").click();
+  await expect(diagram).toHaveAttribute("viewBox", overview ?? "");
   const outline = system(page, "Structure porteuse").locator("summary");
   await outline.focus();
   await page.keyboard.press("Enter");
@@ -181,4 +216,20 @@ test("joue un échantillon et montre successivement les trois étapes", { tag: "
   await expect(path).toHaveAttribute("data-stages-observed", "Corde → Chevalet → Table d’harmonie");
   await page.getByRole("button", { name: "Grave La1" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-anatomy-samples", "2");
+});
+
+test("garde les commandes clavier et le mouvement réduit dans le schéma de mécanique", { tag: "@desktop" }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  const hammer = page.locator(".piano-diagram").first().getByRole("button", { name: "Marteau", exact: true });
+  await hammer.focus();
+  await expect(hammer).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-instrument="grand"] .part-tag')).toHaveText("Marteau");
+
+  const firstTab = page.getByRole("tab").first();
+  await firstTab.focus();
+  expect(await firstTab.evaluate((button) => getComputedStyle(button).transitionDuration)).toBe("0s");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tabpanel")).toBeFocused();
 });

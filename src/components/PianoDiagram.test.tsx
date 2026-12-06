@@ -12,7 +12,7 @@ it("rend un schéma interactif et identifiable côté serveur sans contexte WebG
     </LocalePreference>,
   );
   expect(diagram).toContain('aria-label="Schéma interactif · Piano à queue"');
-  expect(diagram).toContain('role="button" tabindex="0" aria-label="Marteau"');
+  expect(diagram).toContain('class="sr-only" aria-label="Marteau"');
   expect(diagram).toContain('aria-label="Bâton d’échappement"');
   expect(diagram).not.toContain("<canvas");
 });

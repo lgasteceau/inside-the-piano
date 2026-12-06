@@ -34,7 +34,7 @@
 
 ## Explore both instruments
 
-Choose **Anatomy** to compare a full grand and upright piano at the same scale. Open the cabinet or switch to **Exploded**, change the visibility of the five systems, and isolate a part to locate it on each instrument. Play one of three reference notes to trace the vibration from the string through the bridge to the soundboard. **Explore the action** opens the first mechanics lesson at the chosen note.
+Choose **Anatomy** to compare a full grand and upright piano at the same scale. Open the cabinet or switch to **Exploded**, choose a three-quarter, side, or top view, change the visibility of the five systems, and isolate a part to locate it on each instrument. Play one of three reference notes to trace the vibration from the string through the bridge to the soundboard. **Explore the action** opens the first mechanics lesson at the chosen note.
 
 ## 🎹 Explore the piano action
 

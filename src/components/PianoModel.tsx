@@ -8,6 +8,7 @@ import { ACTION_PHASE, computeActionState, phaseDuringRepeat } from "../lib/mech
 import { stringCount, type CameraPreset, type InstrumentType, type PartId } from "../types/piano";
 import { MATERIALS, type MaterialName } from "./model-materials";
 import { partForInstrument, partObjectName, partVisible } from "./piano-view";
+import { useScenePick } from "./use-scene-pick";
 
 type Triple = [number, number, number];
 const crown = new Shape()
@@ -70,14 +71,10 @@ function ShapeMesh({ at, size, material, rotation, quaternion, shape = "box", hi
 }
 
 function Part({ id, visible, context = false, children }: { id: PartId; visible: boolean; context?: boolean; children: ReactNode }) {
+  const pick = useScenePick(visible ? () => usePianoStore.getState().selectPart(id) : undefined);
   if (!visible) return context ? <group>{children}</group> : null;
   return (
-    <group name={partObjectName(id)}
-      onClick={(event) => {
-        if (event.delta > 5) return;
-        event.stopPropagation();
-        usePianoStore.getState().selectPart(id);
-      }}
+    <group name={partObjectName(id)} {...pick}
       onPointerOver={(event) => {
         event.stopPropagation();
         usePianoStore.getState().hoverPart(id);
@@ -261,8 +258,8 @@ export function PianoModel({ instrument, preset }: { instrument: InstrumentType;
         <ShapeMesh at={[0, grand ? stringY : 3.24, grand ? GRAND_STRINGS.rear : stringZ]} size={grand ? [2.86, 0.10, 0.12] : [2.86, 0.10, 0.16]} material="brass" />
         {grand && <ShapeMesh at={[0, stringY - 0.045, GRAND_STRINGS.front]} size={[2.86, 0.08, 0.12]} material="brass" />}
         <group ref={strings}>
-          {Array.from({ length: numberOfStrings }, (_, index) => (
-            <StringMesh key={index} x={(index - (numberOfStrings - 1) / 2) * 0.125}
+          {Array.from({ length: numberOfStrings }, (_, index) => (index - (numberOfStrings - 1) / 2) * 0.125).map((x) => (
+            <StringMesh key={x} x={x}
               grand={grand} stringY={stringY} stringZ={stringZ} bass={bass} single={numberOfStrings === 1}
               highlight={highlighted("strings")} />
           ))}

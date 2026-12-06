@@ -18,8 +18,11 @@ describe("full instrument comparison", () => {
   it("uses common dimensions and framing for both instruments", () => {
     expect(DIMENSIONS.grand).toEqual({ width: 1.46, height: 0.99, depth: 1.51 });
     expect(DIMENSIONS.upright).toEqual({ width: 1.53, height: 1.21, depth: 0.62 });
-    expect(comparisonScale(480, 410, "whole")).toBeCloseTo(Math.min(480 / FRAMES.whole.width, 410 / FRAMES.whole.height));
-    expect(comparisonScale(480, 410, "exploded")).toBeLessThan(comparisonScale(480, 410, "whole"));
+    for (const preset of ["three-quarter", "profile", "top"] as const) {
+      const frame = FRAMES.whole[preset];
+      expect(comparisonScale(480, 410, "whole", preset)).toBeCloseTo(Math.min(480 / frame.width, 410 / frame.height));
+      expect(comparisonScale(480, 410, "exploded", preset)).toBeLessThan(comparisonScale(480, 410, "whole", preset));
+    }
     expect(EXPLODED_OFFSETS.grand.strings[1]).toBeGreaterThan(EXPLODED_OFFSETS.grand.strings[2]);
     expect(EXPLODED_OFFSETS.upright.strings[2]).toBeGreaterThan(EXPLODED_OFFSETS.upright.strings[1]);
   });
@@ -93,5 +96,25 @@ describe("full instrument comparison", () => {
     expect(rig.getView().theta).not.toBe(initial.theta);
     rig.move("reset");
     expect(rig.getView()).toEqual(initial);
+  });
+  it("applies named angles deterministically and keeps framing after orbiting", () => {
+    const rig = createAnatomyCamera();
+    rig.choosePreset("profile");
+    expect(rig.getPreset()).toBe("profile");
+    expect(rig.getView()).toMatchObject({ theta: Math.PI / 2, phi: Math.PI / 2, zoom: 1 });
+    rig.move("zoom-in");
+    expect(rig.getPreset()).toBe("profile");
+    rig.move("right");
+    expect(rig.getPreset()).toBeNull();
+    expect(rig.getView().preset).toBe("profile");
+    rig.toggleTop();
+    expect(rig.getPreset()).toBe("top");
+    rig.toggleTop();
+    expect(rig.getPreset()).toBe("three-quarter");
+    rig.choosePreset("top");
+    rig.choosePreset("top");
+    expect(rig.getPreset()).toBe("top");
+    rig.move("reset");
+    expect(rig.getPreset()).toBe("three-quarter");
   });
 });

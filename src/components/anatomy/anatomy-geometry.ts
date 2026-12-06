@@ -59,14 +59,14 @@ function curvedOutline() {
 export const GRAND_OUTLINE = curvedOutline();
 
 export function lidAngle(presentation: Presentation) {
-  return presentation === "whole" ? 0 : presentation === "open" ? 0.68 : 0.48;
+  return presentation === "whole" ? 0 : presentation === "open" ? 0.68 : 0.60;
 }
 
 export function coverPosition(part: AnatomyPart, instrument: InstrumentType, presentation: Presentation): Vector {
-  if (part === "cover" && instrument === "grand" && presentation === "exploded") return [0, 0.54, -0.47];
+  if (part === "cover" && instrument === "grand" && presentation === "exploded") return [-0.05, 0.84, -0.51];
   if (instrument === "upright" && presentation === "exploded") {
-    if (part === "cover") return [0, 0.08, 0.91];
-    if (part === "lowerPanel") return [0, -0.02, 0.90];
+    if (part === "cover") return [-0.07, 0.19, 1.04];
+    if (part === "lowerPanel") return [-0.09, -0.04, 1.01];
   }
   return [0, 0, 0];
 }

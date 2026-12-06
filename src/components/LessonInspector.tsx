@@ -135,6 +135,14 @@ export function LessonInspector() {
   const part = usePianoStore((state) => partForInstrument(state.selectedPartId, state.activeInstrument));
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key === "Tab" && !event.shiftKey) {
+      const panel = document.getElementById(`inspector-panel-${index}`);
+      if (panel) {
+        event.preventDefault();
+        panel.focus();
+      }
+      return;
+    }
     const next = {
       ArrowRight: (index + 1) % tabs.length,
       ArrowLeft: (index - 1 + tabs.length) % tabs.length,
@@ -150,11 +158,11 @@ export function LessonInspector() {
   return (
     <aside className="inspector" aria-label={t.inspector}>
       <div className="inspector-tab-list" role="tablist" aria-label={t.lessonInfo}>
-        {tabs.map((tab, index) => <button key={index} type="button" id={`inspector-tab-${index}`} role="tab"
+        {tabs.map((tab, index) => <button key={tab} type="button" id={`inspector-tab-${index}`} role="tab"
           aria-selected={active === index} aria-controls={`inspector-panel-${index}`} tabIndex={active === index ? 0 : -1}
           onClick={() => setActive(index)} onKeyDown={(event) => navigate(event, index)}>{tab}</button>)}
       </div>
-      <div className="inspector-content" role="tabpanel" id={`inspector-panel-${active}`} aria-labelledby={`inspector-tab-${active}`} tabIndex={0}>
+      <section className="inspector-content" role="tabpanel" id={`inspector-panel-${active}`} aria-labelledby={`inspector-tab-${active}`} tabIndex={-1}>
         {active === 0 && <Overview />}
         {active === 1 && <Pieces />}
         {active === 2 && <Mechanism />}
@@ -164,7 +172,7 @@ export function LessonInspector() {
             <Crosshair size={15} /> {t.parts[part].name} <ArrowRight size={14} />
           </button>
         )}
-      </div>
+      </section>
     </aside>
   );
 }

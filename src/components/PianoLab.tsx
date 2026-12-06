@@ -55,10 +55,10 @@ function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange, mode, 
           <h1>Inside the Piano</h1>
         </div>
         <div className="header-controls">
-          <div className="locale-selector" role="group" aria-label={t.language}>
+          <fieldset className="locale-selector" aria-label={t.language}>
             <button type="button" lang="fr" aria-label={localeNames.fr} aria-pressed={locale === "fr"} onClick={() => chooseLocale("fr")}>FR</button>
             <button type="button" lang="en" aria-label={localeNames.en} aria-pressed={locale === "en"} onClick={() => chooseLocale("en")}>EN</button>
-          </div>
+          </fieldset>
           <button type="button" className="midi-button" aria-label={t.midi[midi.status]} title={t.midi[midi.status]}
             disabled={["connecting", "connected", "waiting", "unavailable"].includes(midi.status)}
             onClick={() => { prepareAudio(); void midi.connect(); }}>
@@ -128,13 +128,13 @@ function ActionBar({ playback }: { playback: Playback }) {
   const notes = [33, 45, 64, 84, 96];
   return (
     <section className="action-area" aria-label={t.labControls}>
-      {chapter === 2 && <div className="note-picker" role="group" aria-label={t.noteRegister}>
+      {chapter === 2 && <fieldset className="note-picker" aria-label={t.noteRegister}>
         {([[t.bass, 33], [t.middle, 45], [t.treble, 84]] as const).map(([label, midi]) => (
           <button key={midi} type="button" aria-pressed={note === midi} onClick={() => playback.selectNote(midi)}>
             {label} <small>{noteName(midi, locale)}</small>
           </button>
         ))}
-      </div>}
+      </fieldset>}
       {chapter === 3 && <div className="note-picker">
         <label htmlFor="damper-note">{t.testNote}</label>
         <select id="damper-note" value={note} onChange={(event) => playback.selectNote(Number(event.target.value))}>
@@ -162,12 +162,12 @@ function ActionBar({ playback }: { playback: Playback }) {
             <AudioLines size={17} aria-hidden="true" /> {pedal === "sustain" ? t.sustainPedal : t.softPedal}
           </button>}
         </div>
-        <div className="chapter-arrows" role="group" aria-label={t.chapterNavigation}>
+        <fieldset className="chapter-arrows" aria-label={t.chapterNavigation}>
           <button type="button" className="icon-button" aria-label={t.previousChapter} disabled={chapter === 1}
             onClick={() => playback.selectChapter((chapter - 1) as ChapterId)}><ArrowLeft size={17} /></button>
           <button type="button" className="soft-button next-chapter" aria-label={t.nextChapter} disabled={chapter === 4}
             onClick={() => playback.selectChapter((chapter + 1) as ChapterId)}><span>{t.nextChapter}</span><ArrowRight size={17} /></button>
-        </div>
+        </fieldset>
       </div>
       {needsRelease && <p className="feedback" role="status">{t.releaseFurther}</p>}
       {playback.audioError && <p className="feedback" role="status">{t.audioError}</p>}

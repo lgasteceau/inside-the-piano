@@ -27,7 +27,7 @@ function makeProjection(view: AnatomyView, [targetX, targetY, targetZ]: Vector) 
 function diagramPaths(model: ModelState, view: AnatomyView) {
   const { presentation, instrument, isolated } = model;
   const framing = isolated === "prop" && presentation === "whole" ? "open" : presentation;
-  const project = makeProjection(view, FRAMES[framing].target[instrument]);
+  const project = makeProjection(view, FRAMES[framing][view.preset].target[instrument]);
   const parts = shownParts(model);
   const geometry = GEOMETRY[instrument];
 
@@ -114,7 +114,7 @@ export function AnatomyDiagram({ model, rig, label }: { model: ModelState; rig: 
   const view = useSyncExternalStore(rig.subscribe, rig.getView, rig.getView);
   const paths = useMemo(() => diagramPaths(model, view), [model, view]);
   const framing = model.isolated === "prop" && model.presentation === "whole" ? "open" : model.presentation;
-  const { width, height } = FRAMES[framing];
+  const { width, height } = FRAMES[framing][view.preset];
   const viewBox = `${-width / 2} ${-height / 2} ${width} ${height}`;
   return <svg className="anatomy-diagram" role="img" aria-label={label} viewBox={viewBox}>
     {paths.map(({ key, d, fill, color, opacity, width }) =>

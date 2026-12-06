@@ -5,7 +5,7 @@ const CACHE_PREFIX = "inside-the-piano-";
 const CACHE = CACHE_PREFIX + version;
 const pagePaths = new Set(pages);
 const assetPaths = new Set(assets);
-const flightKey = (path) => path + "?__offline_rsc=1";
+const flightKey = (path) => `${path}?__offline_rsc=1`;
 
 async function savePage(cache, path, flight = false) {
   const response = await fetch(path, {

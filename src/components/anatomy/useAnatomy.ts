@@ -72,9 +72,13 @@ export function useAnatomy(reduced: boolean) {
 
     setStage(reduced ? "all" : "strings");
     if (!reduced) {
-      later(330, () => setStage("bridge"));
-      later(680, () => setStage("board"));
-      later(1350, () => setStage(null));
+      later(330, () => {
+        setStage("bridge");
+        later(350, () => {
+          setStage("board");
+          later(670, () => setStage(null));
+        });
+      });
     }
     const note = REFERENCE_NOTES[next];
     if (!usePianoStore.getState().preferences.muted) {

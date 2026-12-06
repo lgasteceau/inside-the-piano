@@ -1,19 +1,15 @@
-import type { InstrumentType } from "../../types/piano";
-import { INSTRUMENTS, PRESENTATIONS, type Presentation, type Vector, VISIBLE_SYSTEMS } from "./anatomy";
-import { OVERVIEW } from "./anatomy-camera";
+import type { CameraPreset, InstrumentType } from "../../types/piano";
+import { INSTRUMENTS, type Presentation, type Vector, VISIBLE_SYSTEMS } from "./anatomy";
+import { PRESET_ANGLES } from "./anatomy-camera";
 import { GEOMETRY, lidAngle, type Piece } from "./anatomy-geometry";
 import { shownParts } from "./anatomy-render";
 
-const horizontal: Vector = [Math.cos(OVERVIEW.theta), 0, -Math.sin(OVERVIEW.theta)];
-const vertical: Vector = [
-  -Math.sin(OVERVIEW.theta) * Math.cos(OVERVIEW.phi), Math.sin(OVERVIEW.phi),
-  -Math.cos(OVERVIEW.theta) * Math.cos(OVERVIEW.phi),
-];
-
-const forward: Vector = [
-  Math.sin(OVERVIEW.theta) * Math.sin(OVERVIEW.phi), Math.cos(OVERVIEW.phi),
-  Math.cos(OVERVIEW.theta) * Math.sin(OVERVIEW.phi),
-];
+function cameraAxes({ theta, phi }: { theta: number; phi: number }) {
+  const horizontal: Vector = [Math.cos(theta), 0, -Math.sin(theta)];
+  const vertical: Vector = [-Math.sin(theta) * Math.cos(phi), Math.sin(phi), -Math.cos(theta) * Math.cos(phi)];
+  const forward: Vector = [Math.sin(theta) * Math.sin(phi), Math.cos(phi), Math.cos(theta) * Math.sin(phi)];
+  return { horizontal, vertical, forward };
+}
 
 function project(vector: Vector, axis: Vector) {
   return vector[0] * axis[0] + vector[1] * axis[1] + vector[2] * axis[2];
@@ -36,13 +32,16 @@ function pieceVertices(piece: Piece, presentation: Presentation): Vector[] {
     : [x, axis, level + step]));
 }
 
-function projectedBounds(instrument: InstrumentType, presentation: Presentation) {
+function modelVertices(instrument: InstrumentType, presentation: Presentation) {
   const parts = shownParts({
     instrument, presentation, masks: VISIBLE_SYSTEMS, selected: null, isolated: null, register: null, stage: null,
   });
-  const points = parts.flatMap(({ part, offset }) => (GEOMETRY[instrument][part] ?? []).flatMap((piece) =>
+  return parts.flatMap(({ part, offset }) => (GEOMETRY[instrument][part] ?? []).flatMap((piece) =>
     pieceVertices(piece, presentation).map((vertex): Vector =>
       [vertex[0] + offset[0], vertex[1] + offset[1], vertex[2] + offset[2]])));
+}
+
+function projectedBounds(points: Vector[], { horizontal, vertical, forward }: ReturnType<typeof cameraAxes>) {
   const x = points.map((point) => project(point, horizontal));
   const y = points.map((point) => project(point, vertical));
   const depth = points.map((point) => project(point, forward));
@@ -61,22 +60,30 @@ function projectedBounds(instrument: InstrumentType, presentation: Presentation)
   };
 }
 
-function comparisonFrame(presentation: Presentation) {
-  const [grand, upright] = INSTRUMENTS.map((instrument) => projectedBounds(instrument, presentation));
-  return {
-    width: Math.max(grand.width, upright.width) + 0.35,
-    height: Math.max(grand.height, upright.height) + 0.32,
-    target: { grand: grand.target, upright: upright.target },
-  };
+function presentationFrames(presentation: Presentation) {
+  const [grand, upright] = INSTRUMENTS.map((instrument) => modelVertices(instrument, presentation));
+
+  function frame(preset: CameraPreset) {
+    const axes = cameraAxes(PRESET_ANGLES[preset]);
+    const a = projectedBounds(grand, axes);
+    const b = projectedBounds(upright, axes);
+    return {
+      width: Math.max(a.width, b.width) + 0.35,
+      height: Math.max(a.height, b.height) + 0.32,
+      target: { grand: a.target, upright: b.target },
+    };
+  }
+
+  return { "three-quarter": frame("three-quarter"), profile: frame("profile"), top: frame("top") };
 }
 
 export const FRAMES = {
-  whole: comparisonFrame(PRESENTATIONS[0]),
-  open: comparisonFrame(PRESENTATIONS[1]),
-  exploded: comparisonFrame(PRESENTATIONS[2]),
+  whole: presentationFrames("whole"),
+  open: presentationFrames("open"),
+  exploded: presentationFrames("exploded"),
 };
 
-export function comparisonScale(width: number, height: number, presentation: Presentation) {
-  const frame = FRAMES[presentation];
+export function comparisonScale(width: number, height: number, presentation: Presentation, preset: CameraPreset) {
+  const frame = FRAMES[presentation][preset];
   return Math.min(width / frame.width, height / frame.height);
 }

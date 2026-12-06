@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Box, Maximize, Minus, Plus, RotateCcw, RotateCw, ScanLine, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Box, Maximize, Minus, Plus, RotateCcw, RotateCw, X } from "lucide-react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useMedia, WIDE_VIEW } from "../../lib/useMedia";
 import { usePianoStore } from "../../store/usePianoStore";
 import { type InstrumentType, noteHasDamper, noteName } from "../../types/piano";
@@ -145,6 +145,8 @@ export function AnatomyLab({ anatomy, reduced, shortcutsEnabled, onMechanics }: 
   const setInstrument = usePianoStore((state) => state.setInstrument);
   const [webgl, setWebgl] = useState(false);
   const { rig, presentation, setPresentation, masks, selected, isolated, register, stage } = anatomy;
+  const preset = useSyncExternalStore(rig.subscribe, rig.getPreset, rig.getPreset);
+  const views = [["three-quarter", "3/4"], ["profile", t.profile], ["top", t.top]] as const;
 
   useEffect(() => {
     if (reduced) return;
@@ -163,7 +165,7 @@ export function AnatomyLab({ anatomy, reduced, shortcutsEnabled, onMechanics }: 
     if (!shortcutsEnabled) return;
     return bindCameraKeyboard(window, rig.move, (action) => {
       if (action === "reset") rig.move("reset");
-      if (action === "top") rig.top();
+      if (action === "top") rig.toggleTop();
     }, () => usePianoStore.getState().preferences, false);
   }, [rig, shortcutsEnabled]);
 
@@ -189,13 +191,18 @@ export function AnatomyLab({ anatomy, reduced, shortcutsEnabled, onMechanics }: 
             {PRESENTATIONS.map((item) => <button type="button" key={item}
               aria-pressed={presentation === item} onClick={() => setPresentation(item)}>{copy.presentations[item]}</button>)}
           </fieldset>
-          <fieldset className="icon-tools" aria-label={t.cameraControls}>
-            <button type="button" aria-label={t.rotateLeft} title={t.rotateLeft} onClick={() => rig.move("left")}><RotateCcw size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label={t.rotateRight} title={t.rotateRight} onClick={() => rig.move("right")}><RotateCw size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label={t.zoomOut} title={t.zoomOut} onClick={() => rig.move("zoom-out")}><Minus size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label={t.zoomIn} title={t.zoomIn} onClick={() => rig.move("zoom-in")}><Plus size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label={t.top} title={t.top} onClick={rig.top}><ScanLine size={16} aria-hidden="true" /></button>
-            <button type="button" aria-label={t.resetView} title={t.resetView} onClick={() => rig.move("reset")}><Maximize size={16} aria-hidden="true" /></button>
+          <fieldset className="anatomy-camera-tools" aria-label={t.cameraControls}>
+            <div className="view-presets">
+              {views.map(([value, name]) => <button key={value} type="button" aria-pressed={preset === value}
+                onClick={() => rig.choosePreset(value)}>{name}</button>)}
+            </div>
+            <div className="icon-tools">
+              <button type="button" aria-label={t.rotateLeft} title={t.rotateLeft} onClick={() => rig.move("left")}><RotateCcw size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={t.rotateRight} title={t.rotateRight} onClick={() => rig.move("right")}><RotateCw size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={t.zoomOut} title={t.zoomOut} onClick={() => rig.move("zoom-out")}><Minus size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={t.zoomIn} title={t.zoomIn} onClick={() => rig.move("zoom-in")}><Plus size={16} aria-hidden="true" /></button>
+              <button type="button" aria-label={t.resetView} title={t.resetView} onClick={() => rig.move("reset")}><Maximize size={16} aria-hidden="true" /></button>
+            </div>
           </fieldset>
         </div>
         <ReferenceNotes anatomy={anatomy} onMechanics={onMechanics} />

@@ -4,7 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { AudioLines, Keyboard, Monitor, RotateCcw, Settings, Usb, X } from "lucide-react";
 import { usePianoStore } from "../store/usePianoStore";
 import { useMedia } from "../lib/useMedia";
-import { type useMidi } from "../lib/audio/useMidi";
+import type { useMidi } from "../lib/audio/useMidi";
 import {
   canBindCode, keyLabel, resolveShortcut, SHORTCUT_ACTIONS, shortcutCodes,
   type Preferences, type ShortcutAction,
@@ -23,49 +23,19 @@ function SegmentedControl<Value extends string | number | boolean>({
   onChange: (value: Value) => void;
 }) {
   const labelId = useId();
-  const group = useRef<HTMLDivElement>(null);
-
-  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let next: number;
-    switch (event.key) {
-      case "ArrowLeft":
-      case "ArrowUp":
-        next = (index + options.length - 1) % options.length;
-        break;
-      case "ArrowRight":
-      case "ArrowDown":
-        next = (index + 1) % options.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = options.length - 1;
-        break;
-      default:
-        return;
-    }
-
-    event.preventDefault();
-    group.current?.querySelectorAll<HTMLButtonElement>('button[role="radio"]')[next]?.focus();
-    onChange(options[next].value);
-  }
 
   return (
     <div className="setting-row">
       <span id={labelId}>{label}</span>
-      <div ref={group} className="setting-segments" role="radiogroup" aria-labelledby={labelId}>
-        {options.map((option, index) => {
-          const checked = option.value === value;
-          return (
-            <button key={option.label} type="button" role="radio" aria-checked={checked} tabIndex={checked ? 0 : -1}
-              aria-description={option.description} title={option.description}
-              onClick={() => onChange(option.value)} onKeyDown={(event) => navigate(event, index)}>
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <fieldset className="setting-segments" aria-labelledby={labelId}>
+        {options.map((option) => (
+          <label key={option.label} className="setting-option" title={option.description}>
+            <input type="radio" name={labelId} checked={option.value === value} onChange={() => onChange(option.value)}
+              aria-description={option.description} />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </fieldset>
     </div>
   );
 }
@@ -73,7 +43,7 @@ function SegmentedControl<Value extends string | number | boolean>({
 function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return <label className="setting-row">
     <span>{label}</span>
-    <input className="setting-switch" type="checkbox" role="switch" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    <input className="setting-switch" type="checkbox" role="switch" aria-checked={checked} checked={checked} onChange={(event) => onChange(event.target.checked)} />
   </label>;
 }
 
@@ -150,6 +120,8 @@ export function SettingsPanel({ midi, onOpenChange, prepareAudio }: {
   const locale = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const backdropPress = useRef(false);
   const titleId = useId();
   const preferences = usePianoStore((state) => state.preferences);
   const update = usePianoStore((state) => state.updatePreferences);
@@ -160,6 +132,7 @@ export function SettingsPanel({ midi, onOpenChange, prepareAudio }: {
     <button ref={trigger} type="button" className="settings-button icon-button" aria-label={t.settings}
       aria-haspopup="dialog" title={t.settings} onClick={() => {
         dialog.current?.showModal();
+        closeButton.current?.focus();
         onOpenChange(true);
       }}>
       <Settings size={17} strokeWidth={1.7} aria-hidden="true" />
@@ -169,13 +142,17 @@ export function SettingsPanel({ midi, onOpenChange, prepareAudio }: {
         onOpenChange(false);
         trigger.current?.focus();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close();
+      onPointerDown={(event) => {
+        backdropPress.current = event.target === event.currentTarget;
+      }}
+      onPointerUp={(event) => {
+        if (backdropPress.current && event.target === event.currentTarget) dialog.current?.close();
+        backdropPress.current = false;
       }}>
       <div className="settings-shell">
         <header className="settings-head">
           <h2 id={titleId}>{t.settings}</h2>
-          <button type="button" className="icon-button" aria-label={t.closeSettings} autoFocus
+          <button ref={closeButton} type="button" className="icon-button" aria-label={t.closeSettings}
             onClick={() => dialog.current?.close()}><X size={19} aria-hidden="true" /></button>
         </header>
         <div className="settings-body">
