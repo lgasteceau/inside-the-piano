@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="./src/app/icon.svg" width="72" height="72" alt="">
+<img src="./src/app/icon.svg" width="84" alt="Inside the Piano">
 
-<h1>Inside the Piano</h1>
+# Inside the Piano
 
 <p>Follow a keystroke from motion to sound.<br>Compare grand and upright piano actions in 3D at the same note and phase.</p>
 
 <p>
   <strong><a href="https://inside-the-piano.vercel.app/">Open the live demo</a></strong><br>
-  <a href="https://inside-the-piano.vercel.app/en">English</a> · <a href="https://inside-the-piano.vercel.app/fr">French</a>
+  <a href="https://inside-the-piano.vercel.app/en">English</a> · <a href="https://inside-the-piano.vercel.app/fr" lang="fr">Français</a>
 </p>
 
 <p>
@@ -16,9 +16,21 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-625d52" alt="MIT License"></a>
 </p>
 
+<p>
+  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16.5.0-000000?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16.5.0"></a>
+  <a href="https://threejs.org/"><img src="https://img.shields.io/badge/Three.js-0.187.0-000000?logo=threedotjs&amp;logoColor=white" alt="Three.js 0.187.0"></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-7.0.2-2f6db3?logo=typescript&amp;logoColor=white" alt="TypeScript 7.0.2"></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind%20CSS-4.3.5-0c6d86?logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS 4.3.5"></a>
+  <a href="https://tonejs.github.io/"><img src="https://img.shields.io/badge/Tone.js-15.1.22-6a3d8f?logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAABEAAAARCAMAAAAMs7fIAAAA7VBMVEUA3MAC2sD5JtkA4b%2F%2FG9oB28AA5776Jdn3J9n4Jtn5JdkD2sB%2Fgs0D2cAA478A28D8Idn%2FGtr%2BHtoA5L%2F3Jtn%2FHdoA4L8B2sBCsMadbs%2F5JNnKTNMB3b8M18F2i8sA5r%2F2KNklxcPpM9chyML%2BIdn9H9kA5r7lN9akas%2F3J9j8IdoL2cAC2cDITNMC3cAA4r9HrMYA6L5AscZvj8oB3MD%2FGdqAgM1%2Bgs2ha8%2FcPdUA5b4G2MBDsMYU0sEJ2sAD4b8A674E2cDHUNN6iMv%2FHdl9hMxwj8r%2FHNovvsTJTdP0Kdj6JNn%2FF9r2KtiFfM3DrqX2AAAACXBIWXMAABYlAAAWJQFJUiTwAAAAo0lEQVQY013I5RaCQBhF0Y8YZEAa7O7u7m59%2F8fRBYMi589dd0PAH5DF%2BF9oXi3SHhGqwnDaLNBfwaaFJ8u9xhOhM7XDbrHejFhXYlq5vzLmszERDDiaLw2oLRe0BfM6ROSQBCDaIvAqGwcZhYGIKbC5VBIoBRw536x7JZtOgJPIHR%2F6tdNmJERE6r6ep7pBUeCGmN6Fa%2F3%2BJ4VhGgj%2BQr7v6Q13wA%2F4NAxSrgAAAABJRU5ErkJggg%3D%3D" alt="Tone.js 15.1.22"></a>
+  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-4.1.12-4d682f?logo=vitest&amp;logoColor=white" alt="Vitest 4.1.12"></a>
+  <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-1.65.2-286b37?logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAABEAAAARCAMAAAAMs7fIAAABL1BMVEVMaXEvbz8qP1UilSYinjAurTIurDIurDQuoi4zf0wAf3%2FgUVEtqzMekCMrRFAvrDMulzourTMuRVwimicyiDEtrjMurTIiliIsVEguRVEtojUzTEwkii%2FWU0gkSEgtoTUqqjgtrTOSTU1TfS8trDPcVk3EUkrhVU0gkSUekSMekCQdjiNtWEXWU0jaVEnVUke5UUvJU0nZVUlXS1MhlCfWUkfXU0gqiiXWU0m2UUutWkPRU0q7T0jaSEgqXEYmnisejiMgkSUurDIocjwekCQlgTYtojYtrDIsqTIuekAjjS0ulDourDMrVE4unDcuqTMurDItqjMtrTIurDMdjSIurTPWU0gejSPbVErXVEgyiCfJV0XTUUe7WUJ6bjcpoy4djiMooi4jmigsqzIfkSQTG%2FRmAAAAVHRSTlMAIAzZJYR%2BXQsKAhm%2B%2FSk7g58LorBPdBaUFskK2vQHzBKHdv2tjqBF8%2Fn9%2Fsrz0P6p18493vz9%2FvSz6t%2FWDpfB%2Fvd%2Fg%2FqbqPuysd%2FA%2FoLEx%2FPe%2FPi5%2F6XsAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAo0lEQVQY02NgoAAwMrOgiYiE8AqLwzjcDLbqqsohISHaHopirOwMDFyyYWGREVFaGiEpoUDABlRjHWahGx1i4uqV5BMQGioKFDHQNzKLBWoKT3Tz9Q5WAIoYm4aFWYW4OIYnhwYFqoCNtgzTszF3cLbz9HMP5QeLSBqGxcSFJNg7%2BYcKQu2XVlLT0QyJDw3l4UC4UE5CRl5KgBPF1UJ8TMR7GgCilR0Efwf9dgAAAABJRU5ErkJggg%3D%3D" alt="Playwright 1.65.2"></a>
+</p>
+
+<img src="./docs/images/lab-preview.webp" width="850" alt="The 3D lab shows grand and upright piano actions side by side, with horizontal strings on the grand and vertical strings on the upright.">
+
 </div>
 
-![The 3D lab shows grand and upright piano actions side by side, with horizontal strings on the grand and vertical strings on the upright.](docs/images/lab-preview.webp)
+---
 
 ## 🎹 Explore the piano action
 
