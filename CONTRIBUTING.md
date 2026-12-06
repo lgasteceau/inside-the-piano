@@ -1,12 +1,12 @@
-# Contribuer à Inside the Piano
+# Contributing to Inside the Piano
 
-## Préparer l’environnement
+## Set up your environment
 
-Utilise Node.js 22.12 ou une version LTS plus récente. Depuis la racine du dépôt, lance `npm ci`, puis `npm run dev`.
+Use Node.js 22.12 or a newer LTS release. From the repository root, run `npm ci`, then `npm run dev`.
 
-Lis l’[architecture](docs/architecture.md) pour repérer les points d’entrée et le [système de design 3D](docs/3d-design-system.md) avant de modifier la scène, la caméra ou une leçon. Le programme pédagogique et les conventions de commit figurent dans [AGENTS.md](AGENTS.md).
+Read the [architecture guide](docs/architecture.md) to find the entry points and the [3D design system](docs/3d-design-system.md) before changing a scene, camera, or lesson. See [AGENTS.md](AGENTS.md) for the curriculum and commit conventions.
 
-## Vérifier une modification
+## Verify a change
 
 ```sh
 npm run lint
@@ -15,14 +15,14 @@ npm test
 npm run build
 ```
 
-Biome vérifie le code avec `npm run lint`. Pour formater les fichiers d’un changement, exécute `npm run format -- chemin/du/fichier.ts`. Pour contrôler leur format, utilise `npm run format:check -- chemin/du/fichier.ts`. La CI bloque sur les erreurs de lint et affiche les avertissements pour examen.
+Run `npm run lint` to check the code with Biome. To format a changed file, use `npm run format -- path/to/file.ts`. Check its formatting with `npm run format:check -- path/to/file.ts`. CI fails on lint errors and displays warnings for review.
 
-Pour vérifier un parcours dans le navigateur, installe Chromium avec `npx playwright install chromium`, puis exécute `npm run test:e2e` après le build. Playwright démarre le serveur de production et utilise des profils ordinateur et mobile.
+To test a flow in the browser, install Chromium with `npx playwright install chromium`, then run `npm run test:e2e` after building. Playwright starts the production server and uses desktop and mobile profiles.
 
-Pour une modification pédagogique, vérifie le chapitre concerné dans les deux langues et sur les deux instruments. Le changement d’instrument doit conserver la note et la phase. Pour une modification de la scène, vérifie aussi le schéma de secours sans WebGL.
+For changes to a lesson, verify the affected chapter in both languages and on both instruments. Switching instruments must preserve the note and phase. For scene changes, also verify the fallback diagram without WebGL.
 
-## Proposer une modification
+## Propose a change
 
-Pour signaler un problème, indique le chapitre, l’instrument, la note, la phase et la pédale si ces éléments aident à le reproduire. Une capture peut préciser ce que tu observes.
+When reporting a problem, include the chapter, instrument, note, phase, and pedal when they help reproduce it. A screenshot can clarify what you see.
 
-Pour ouvrir une pull request, résume le changement, indique comment tu l’as vérifié et ajoute des captures pour les changements visuels. Commence chaque message de commit par un Gitmoji Unicode, suivi du type, du scope facultatif et de la description. Par exemple, `📝 docs(repo): préciser les étapes de validation`.
+When opening a pull request, summarize the change, list your checks, and add screenshots for visual changes. Start each commit message with a Unicode Gitmoji, followed by the type, optional scope, and description. For example, `📝 docs(repo): clarify the verification steps`.

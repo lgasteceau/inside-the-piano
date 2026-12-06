@@ -2,7 +2,7 @@
   "name": "inside-the-piano",
   "version": "0.1.0",
   "private": true,
-  "description": "Laboratoire interactif en 3D sur la mécanique du piano à queue et du piano droit.",
+  "description": "An interactive 3D lab for exploring grand and upright piano actions.",
   "author": "Loïc Gasteceau",
   "license": "MIT",
   "repository": {

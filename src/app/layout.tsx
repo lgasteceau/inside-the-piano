@@ -5,12 +5,12 @@ import { GeistMono } from "geist/font/mono";
 import { LocalePreference } from "../components/LocalePreference";
 import { ServiceWorker } from "../components/ServiceWorker";
 import { translations } from "../data/i18n";
-import { localeHeader, localePaths, type Locale } from "../data/locales";
+import { defaultLocale, localeHeader, localePaths, type Locale } from "../data/locales";
 import { alternatePaths, siteName, siteUrl } from "./site";
 import "./globals.css";
 
 async function requestLocale(): Promise<Locale> {
-  return (await headers()).get(localeHeader) === "en" ? "en" : "fr";
+  return (await headers()).get(localeHeader) === "fr" ? "fr" : defaultLocale;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,8 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonical = localePaths[locale];
   return {
     metadataBase: siteUrl,
-    title,
-    description,
     keywords,
     alternates: { canonical, languages: alternatePaths },
     openGraph: {

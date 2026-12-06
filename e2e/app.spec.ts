@@ -311,6 +311,29 @@ test.describe("Mobile Portrait", { tag: "@mobile" }, () => {
   });
 });
 
+test("follows a French browser on the home page", { tag: "@desktop" }, async ({ page }) => {
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("heading", { name: "L’impulsion" })).toBeVisible();
+  await expect(page.locator("title")).toHaveCount(1);
+  await expect(page).toHaveTitle("Inside the Piano — Laboratoire mécanique");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Explorez en 3D la mécanique du piano à queue et du piano droit, du geste à la vibration.",
+  );
+});
+
+test.describe("Unsupported browser language", () => {
+  test.use({ locale: "de-DE" });
+
+  test("falls back to English on the home page", { tag: "@desktop" }, async ({ page }) => {
+    expect(await page.evaluate(() => navigator.languages)).toEqual(["de-DE"]);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "From key to hammer" })).toBeVisible();
+    await expect(page).toHaveTitle("Inside the Piano — Piano Mechanics Lab");
+  });
+});
+
 test.describe("Bilinguisme", () => {
   test.use({ locale: "en-GB" });
 
@@ -335,15 +358,24 @@ test.describe("Bilinguisme", () => {
     await expect(french).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     await expect(page).toHaveTitle("Inside the Piano — Laboratoire mécanique");
+    await expect(page.locator("title")).toHaveCount(1);
+    await expect(page.locator('meta[name="description"]')).toHaveCount(1);
     await expect(page.getByRole("slider", { name: "Progression mécanique" })).toHaveValue("0.5");
     await expect(page.getByRole("button", { name: "Chevalet de mécanique", exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.reload();
     await expect(page.getByRole("heading", { name: "L’impulsion" })).toBeVisible();
     await expect(french).toHaveAttribute("aria-pressed", "true");
 
+    await page.goto("/en");
+    await expect(english).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/");
+    await expect(french).toHaveAttribute("aria-pressed", "true");
+
     await english.click();
     await expect(page).toHaveURL(/\/en$/);
     await expect(page).toHaveTitle("Inside the Piano — Piano Mechanics Lab");
+    await expect(page.locator("title")).toHaveCount(1);
+    await expect(page.locator('meta[name="description"]')).toHaveCount(1);
     await page.reload();
     await expect(page.getByRole("heading", { name: "From key to hammer" })).toBeVisible();
     await expect(english).toHaveAttribute("aria-pressed", "true");

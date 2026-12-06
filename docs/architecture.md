@@ -1,23 +1,23 @@
-# Architecture d’Inside the Piano
+# Inside the Piano architecture
 
-## Routes et interface
+## Routing and interface
 
-[Le groupe de routes du laboratoire](../src/app/(lab)) dessert `/`, `/fr` et `/en`. Le [proxy](../src/proxy.ts) indique au layout la langue de la route. [LocalePreference](../src/components/LocalePreference.tsx) gère la préférence de langue côté client. Les libellés de l’interface et le texte des leçons se trouvent dans [i18n.ts](../src/data/i18n.ts) et [lesson-copy.ts](../src/data/lesson-copy.ts).
+The [lab route group](../src/app/(lab)) serves `/`, `/fr`, and `/en`. The [proxy](../src/proxy.ts) passes the route locale to the layout. The server renders the home page in English. On the client, [LocalePreference](../src/components/LocalePreference.tsx) resolves the language in order from the explicit URL to the saved preference to the first supported language in the browser’s list. It falls back to English. Interface labels and lesson copy live in [i18n.ts](../src/data/i18n.ts) and [lesson-copy.ts](../src/data/lesson-copy.ts).
 
-[PianoLab](../src/components/PianoLab.tsx) assemble la navigation, la planche, l’inspecteur et les commandes de lecture. [PianoBoard](../src/components/PianoBoard.tsx) affiche les deux instruments sur écran large et l’instrument sélectionné en portrait. [PianoCanvas](../src/components/PianoCanvas.tsx) orchestre la scène et la caméra, avec [PianoDiagram](../src/components/PianoDiagram.tsx) comme solution de secours lorsque WebGL est indisponible. Les choix de rendu figurent dans le [système de design 3D](3d-design-system.md).
+[PianoLab](../src/components/PianoLab.tsx) assembles the navigation, board, inspector, and playback controls. [PianoBoard](../src/components/PianoBoard.tsx) displays both instruments on wide screens and the selected one in portrait. [PianoCanvas](../src/components/PianoCanvas.tsx) coordinates the scene and camera, with [PianoDiagram](../src/components/PianoDiagram.tsx) as the fallback when WebGL is unavailable. See the [3D design system](3d-design-system.md) for rendering decisions.
 
-## État et mouvement
+## State and motion
 
-[Le store Zustand](../src/store/usePianoStore.ts) contient le chapitre, la note MIDI, la phase, les pédales, la sélection de pièce et les paramètres de vue. Seules la langue et les préférences sont persistées dans le navigateur. Un changement de chapitre initialise la note de la nouvelle leçon. Un changement d’instrument conserve la note, la phase et les pédales, et associe la pièce sélectionnée à son équivalent lorsqu’il existe.
+The [Zustand store](../src/store/usePianoStore.ts) holds the chapter, MIDI note, phase, pedals, selected part, and view settings. The browser persists the language choice and user preferences. Changing chapters sets the note for the new lesson. Switching instruments preserves the note, phase, and pedals, and maps the selected part to its counterpart if one exists.
 
-[useActionPlayback](../src/lib/mechanics/useActionPlayback.ts) coordonne les commandes de jeu, le pas à pas, le défilement de la phase et les événements audio. Les fonctions de [cinématique](../src/lib/mechanics/kinematics.ts) calculent l’état mécanique à partir de la phase, de l’instrument, des pédales et du chapitre. Le modèle 3D et le schéma exploitent ces fonctions. Les règles pédagogiques par chapitre figurent dans [AGENTS.md](../AGENTS.md).
+[useActionPlayback](../src/lib/mechanics/useActionPlayback.ts) coordinates note playback, step-by-step mode, phase scrubbing, and audio events. The [kinematics functions](../src/lib/mechanics/kinematics.ts) calculate the mechanical state from the phase, instrument, pedals, and chapter. The 3D model and diagram share these functions. See [AGENTS.md](../AGENTS.md) for the teaching goals of each chapter.
 
-## Audio et MIDI
+## Audio and MIDI
 
-[Le moteur audio](../src/lib/audio/audioEngine.ts) initialise Tone.js à la demande et lit les fichiers du [manifeste d’échantillons](../public/piano-samples.json). Le [hook Web MIDI](../src/lib/audio/useMidi.ts) transmet les attaques, relâchements et changements de pédale forte aux commandes du laboratoire. Le [décodeur](../src/lib/audio/midiMessage.ts) normalise les messages MIDI.
+The [audio engine](../src/lib/audio/audioEngine.ts) initializes Tone.js on demand and plays the files listed in the [sample manifest](../public/piano-samples.json). The [Web MIDI hook](../src/lib/audio/useMidi.ts) passes note-on, note-off, and sustain pedal events to the lab controls. The [decoder](../src/lib/audio/midiMessage.ts) normalizes MIDI messages.
 
-## Production et hors ligne
+## Production and offline use
 
-[ServiceWorker](../src/components/ServiceWorker.tsx) inscrit [le service worker](../public/sw.js) en production. La [route de précache](../src/app/pwa-precache.js/route.ts) produit au build une liste versionnée des pages, des ressources statiques et des échantillons audio à conserver pour un démarrage hors ligne.
+[ServiceWorker](../src/components/ServiceWorker.tsx) registers the [service worker](../public/sw.js) in production. The [precache route](../src/app/pwa-precache.js/route.ts) generates a versioned list of pages, static assets, and audio samples at build time for offline startup.
 
-[Vitest](../vitest.config.mts) couvre notamment la cinématique, les transitions du store et le décodage MIDI. [Playwright](../playwright.config.ts) lance le build de production déjà compilé et teste les parcours sur ordinateur et mobile, dont le changement de langue, les gestes tactiles et le démarrage hors ligne.
+[Vitest](../vitest.config.mts) covers kinematics, store transitions, and MIDI decoding, among other behavior. [Playwright](../playwright.config.ts) serves the existing production build and tests desktop and mobile flows, including language switching, touch gestures, and offline startup.

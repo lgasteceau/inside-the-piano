@@ -1,34 +1,34 @@
 # Inside the Piano
 
-Inside the Piano est un laboratoire éducatif interactif en 3D. Il permet de suivre le geste du doigt jusqu’au son et de comparer directement le piano à queue et le piano droit. Conserver la même note et la même phase de l’expérience lors d’un changement d’instrument. Respecter l’orientation réelle des cordes et des marteaux pour rendre les différences de mécanique visibles.
+Inside the Piano is an interactive 3D learning lab. It follows the motion of a finger all the way to sound and lets users compare grand and upright pianos directly. Preserve the note and phase when switching instruments. Match the real orientation of strings and hammers so the differences in the actions stay visible.
 
 ## Stack
 
-- `Next.js`, `TypeScript` et `Tailwind CSS` pour l’application et ses commandes.
-- `three`, `@react-three/fiber` et `@react-three/drei` pour les scènes côté client, leur caméra et leurs interactions.
-- `tone` pour le Salamander Grand Piano et `zustand` pour l’état partagé de l’expérience.
-- `vitest` pour vérifier la logique mécanique et les transitions d’état.
+- `Next.js`, `TypeScript`, and `Tailwind CSS` for the application and its controls.
+- `three`, `@react-three/fiber`, and `@react-three/drei` for client-side scenes, cameras, and interactions.
+- `tone` for the Salamander Grand Piano and `zustand` for shared lab state.
+- `vitest` for mechanics and state transitions.
 
-Scène 3D, caméra, matériaux ou mise en page des leçons → lire le [système de design 3D](docs/3d-design-system.md). Pour une intégration audio ou MIDI, consulter la section réutilisation de ce document avant de reprendre le code de Behind the Keys.
+**3D scenes, cameras, materials, and lesson layouts.** Read the [3D design system](docs/3d-design-system.md). **Audio or MIDI integration.** Read its [reuse section](docs/3d-design-system.md#reuse-from-behind-the-keys) before reusing code from Behind the Keys.
 
-## Programme pédagogique
+## Curriculum
 
-### Chapitre 1 — L’impulsion (Touche, Chevalet & Marteau)
+### Chapter 1 — From key to hammer (Key, Wippen, and Hammer)
 
-Suivre la transmission de la touche pivotante au chevalet de mécanique, puis au bâton d’échappement et au marteau. Montrer le dégagement avant l’impact et le rebond après la frappe. Comparer un piano à queue dont le marteau monte vers les cordes horizontales et revient principalement sous son propre poids à un piano droit dont le marteau frappe des cordes verticales et dont le retour est assisté par un ressort et une lanière. [Mécanique du piano, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html) · [Comparaison du piano à queue et du piano droit, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/selection/) · [Schéma du mécanisme du piano droit](https://www.mbsgb.org.uk/TMB/V12_B2.pdf#page=26)
+Follow the motion from the pivoting key to the wippen, then to the jack and hammer. Show the jack clearing the hammer before impact and the hammer rebounding after the strike. Compare the grand piano hammer, which rises toward horizontal strings and returns mainly under its own weight, with the upright hammer, which strikes vertical strings and returns with help from a spring and bridle strap. [Piano action, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html) · [Grand and upright piano comparison, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/selection/) · [Upright action diagram](https://www.mbsgb.org.uk/TMB/V12_B2.pdf#page=26)
 
-### Chapitre 2 — La vibration (Cordes, Chevalet de table & Table d’harmonie)
+### Chapter 2 — Vibration (Strings, Bridge, and Soundboard)
 
-Comparer une note de l’extrême grave sur une grosse corde à âme d’acier filée de cuivre, une note intermédiaire à deux cordes et une note aiguë sur trois cordes fines en acier. Le filage augmente la masse linéique et permet d’atteindre une fréquence basse malgré la longueur disponible. Les trois cordes aiguës forment un chœur à l’unisson qui enrichit la réponse sonore. Suivre la vibration jusqu’au chevalet de table, qui la transmet à la table d’harmonie. [Disposition des cordes, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism004.html) · [Production du son et table d’harmonie, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html)
+Compare a very low note on a thick copper-wound steel string, a middle-register note on two strings, and a high note on three thin steel strings. Winding increases the mass per unit length, allowing a lower frequency within the available string length. The three treble strings are tuned in unison and enrich the sound. Follow the vibration to the bridge, which transfers it to the soundboard. [String layout, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism004.html) · [Sound production and the soundboard, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html)
 
-### Chapitre 3 — Le silence & la résonance (Étouffoirs & Pédale Forte)
+### Chapter 3 — Silence and resonance (Dampers and Sustain Pedal)
 
-Comparer le relâchement d’une touche avec et sans pédale forte. La pédale de droite lève tous les étouffoirs présents, ce qui prolonge la vibration des cordes frappées et permet à d’autres cordes de résonner par sympathie à des fréquences communes. Montrer l’aigu extrême, où certaines cordes sont déjà libres car elles sont dépourvues d’étouffoir. [Fonctionnement des étouffoirs et de la pédale forte, Yamaha](https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/)
+Compare releasing a key with and without the sustain pedal. The right pedal lifts all the dampers, keeping the struck strings free to vibrate and allowing other strings to resonate sympathetically at shared frequencies. Show the highest treble range, where some strings can already vibrate freely because they have no dampers. [Dampers and the sustain pedal, Yamaha](https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/)
 
-### Chapitre 4 — Nuances & Répétition (Pédale Douce & Double Échappement)
+### Chapter 4 — Dynamics and repetition (Soft Pedal and Double Escapement)
 
-Sur le piano à queue, montrer le déplacement latéral du clavier et de la mécanique par la pédale douce, dite *una corda*. Le point de frappe change sur le feutre du marteau et, dans les chœurs concernés, moins de cordes sont frappées. Sur le piano droit conventionnel, la pédale douce rapproche les marteaux des cordes. Pour la répétition, faire relâcher partiellement la touche du piano à queue et montrer comment le levier de répétition soutient le marteau pendant le réarmement du bâton d’échappement. Rejouer au même relâchement sur le droit pour observer la différence. [Pédales et double échappement, Yamaha](https://hub.yamaha.com/pianos/p-acoustic/whats-the-difference-between-a-grand-piano-and-an-upright-piano/) · [Levier de répétition, Steinway](https://www.steinway.com/piano-action)
+On a grand piano, show how the soft pedal, or *una corda*, shifts the keyboard and action sideways. The strike moves to a different area of the hammer felt and strikes fewer strings in the affected string groups. On a conventional upright, the soft pedal brings the hammers closer to the strings. For repetition, release the grand piano key partway and show how the repetition lever supports the hammer while the jack resets. Try playing the upright again after releasing the key by the same amount to see the difference. [Pedals and double escapement, Yamaha](https://hub.yamaha.com/pianos/p-acoustic/whats-the-difference-between-a-grand-piano-and-an-upright-piano/) · [Repetition lever, Steinway](https://www.steinway.com/piano-action)
 
-## Conventions de développement
+## Development conventions
 
-Chaque message de commit commence obligatoirement par un **Gitmoji en caractère Unicode**, suivi du format `<emoji> type(scope): description`. Le scope est facultatif selon la convention de Behind the Keys. Exemples valides `✨ feat(mecanique): simuler le retour du marteau` et `📝 docs: préciser le rôle des étouffoirs`.
+Start every commit message with a **Unicode Gitmoji**, followed by `<emoji> type(scope): description`. The scope is optional, following the Behind the Keys convention. Valid examples are `✨ feat(action): simulate hammer return` and `📝 docs: explain what dampers do`.

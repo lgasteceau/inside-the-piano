@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { translations } from "../data/i18n";
+import { defaultLocale } from "../data/locales";
 import { siteName } from "./site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteName,
     short_name: "Inside Piano",
-    description: translations.fr.description,
-    lang: "fr",
+    description: translations[defaultLocale].description,
+    lang: defaultLocale,
     display: "standalone",
     background_color: "#f3f0e9",
     theme_color: "#f3f0e9",

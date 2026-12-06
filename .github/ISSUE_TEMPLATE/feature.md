@@ -1,19 +1,19 @@
 ---
-name: Proposer une amélioration
-about: Suggérer une amélioration du laboratoire
+name: Suggest an improvement
+about: Suggest an improvement to the lab
 title: ""
 labels: ""
 assignees: ""
 ---
 
-## Besoin
+## Need
 
-<!-- Quel geste, quelle notion ou quel parcours souhaites-tu mieux comprendre ou utiliser ? -->
+<!-- What movement, concept, or workflow would you like to understand or use more easily? -->
 
-## Proposition
+## Proposal
 
-<!-- Décris le résultat souhaité et le chapitre ou l’instrument concerné, si pertinent. -->
+<!-- Describe the desired outcome and the chapter or instrument it applies to, if relevant. -->
 
-## Exemple ou référence
+## Example or reference
 
-<!-- Une capture, un lien ou une situation concrète peut aider à comprendre la proposition. -->
+<!-- A screenshot, link, or concrete example can help explain the proposal. -->

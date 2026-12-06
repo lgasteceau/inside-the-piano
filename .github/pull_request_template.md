@@ -1,11 +1,11 @@
-## Changements
+## Changes
 
-<!-- Résume ce que la personne qui relit doit vérifier. Relie le ticket s’il existe. -->
+<!-- Summarize what the reviewer should verify. Link to the issue if there is one. -->
 
-## Vérifications
+## Verification
 
-<!-- Indique les commandes exécutées et les parcours testés. Pour un changement pédagogique, précise les instruments et les langues vérifiés. -->
+<!-- List the commands you ran and the flows you tested. For changes to a lesson, specify the instruments and languages you checked. -->
 
-## Captures
+## Screenshots
 
-<!-- Ajoute des captures pour les changements visuels. -->
+<!-- Add screenshots for visual changes. -->

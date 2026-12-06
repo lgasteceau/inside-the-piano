@@ -1,25 +1,25 @@
 ---
-name: Signaler un problème
-about: Décrire un problème reproductible dans le laboratoire
+name: Report a bug
+about: Describe a reproducible problem in the lab
 title: ""
 labels: ""
 assignees: ""
 ---
 
-## Résultat observé
+## Actual behavior
 
-<!-- Que se passe-t-il ? Une capture ou une erreur de console peut aider. -->
+<!-- What happens? A screenshot or console error can help. -->
 
-## Résultat attendu
+## Expected behavior
 
-<!-- Qu’aurais-tu dû voir ou entendre ? -->
+<!-- What did you expect to see or hear? -->
 
-## Étapes de reproduction
+## Steps to reproduce
 
 1.
 2.
 3.
 
-## Contexte
+## Environment
 
-<!-- Indique le navigateur, l’appareil et la langue. Si pertinent, précise le chapitre, l’instrument, la note, la phase, la pédale et le type de clavier. -->
+<!-- Include your browser, device, and language. If relevant, include the chapter, instrument, note, phase, pedal, and keyboard type. -->
