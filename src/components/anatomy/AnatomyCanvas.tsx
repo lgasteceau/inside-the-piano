@@ -4,18 +4,25 @@ import { Component, type ComponentRef, type ReactNode, useEffect, useLayoutEffec
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import {
-  BoxGeometry, BufferGeometry, CylinderGeometry, ExtrudeGeometry, InstancedMesh, Matrix4, Mesh,
+  BoxGeometry, BufferGeometry, CylinderGeometry, ExtrudeGeometry, InstancedMesh, LatheGeometry, Matrix4, Mesh,
   type OrthographicCamera, Path, Quaternion, Shape, Spherical, TOUCH, Vector2, Vector3,
 } from "three";
-import type { AnatomyPart, Presentation } from "./anatomy";
-import { comparisonScale, FRAMES } from "./anatomy-framing";
+import { type AnatomyPart, PARTS, PRESENTATION_AMOUNTS, separationProgress } from "./anatomy";
+import { getAnatomyFrame, type SceneFrame } from "./anatomy-framing";
 import { type AnatomyCamera, type AnatomyView, MAX_PHI, MIN_PHI } from "./anatomy-camera";
-import { GEOMETRY, lidAngle, PALETTE, type Finish, type Piece, type Plate } from "./anatomy-geometry";
+import { GEOMETRY, jointAngle, PALETTE, type Finish, type Piece, type Plate } from "./anatomy-geometry";
 import { type ModelState, shownParts } from "./anatomy-render";
 import { useScenePick } from "../use-scene-pick";
 
-const BOX = new BoxGeometry();
-const ROD = new CylinderGeometry(1, 1, 1, 7);
+const INSTANCED_GEOMETRY = {
+  box: new BoxGeometry(),
+  rod: new CylinderGeometry(1, 1, 1, 10),
+  turned: new LatheGeometry([
+    [0, -0.5], [0.42, -0.5], [0.42, -0.44], [0.51, -0.38],
+    [0.52, -0.32], [0.68, 0.06], [0.88, 0.33], [0.99, 0.38],
+    [0.91, 0.42], [1, 0.45], [1, 0.5], [0, 0.5],
+  ].map(([x, y]) => new Vector2(x, y)), 14),
+};
 const UP = new Vector3(0, 1, 0);
 const NO_PICK = () => undefined;
 const TOUCHES = { ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN };
@@ -34,16 +41,20 @@ function makeMatrix(piece: Exclude<Piece, Plate>, enlarged: boolean) {
     new Vector3(radius, axis.length(), radius));
 }
 
-type Batch = { finish: Finish; kind: "box" | "rod"; pieces: Exclude<Piece, Plate>[] };
+type Batch = {
+  finish: Finish; kind: Exclude<Piece, Plate>["kind"]; joint?: Piece["joint"]; pieces: Exclude<Piece, Plate>[];
+};
 
 function acquireBatches(pieces: Piece[]) {
   const batches = new Map<string, Batch>();
+  const joints = new Map<Piece["joint"], number>();
   for (const piece of pieces) {
     if (piece.kind === "plate") continue;
-    const key = `${piece.kind}-${piece.finish}`;
+    if (!joints.has(piece.joint)) joints.set(piece.joint, joints.size);
+    const key = `${piece.kind}-${piece.finish}-${joints.get(piece.joint)}`;
     const batch = batches.get(key);
     if (batch) batch.pieces.push(piece);
-    else batches.set(key, { finish: piece.finish, kind: piece.kind, pieces: [piece] });
+    else batches.set(key, { finish: piece.finish, kind: piece.kind, joint: piece.joint, pieces: [piece] });
   }
   return batches;
 }
@@ -51,7 +62,7 @@ function acquireBatches(pieces: Piece[]) {
 function SurfaceMaterial({ finish, ghost, selected, acoustic, hit }: {
   finish: Finish; ghost: boolean; selected: boolean; acoustic: boolean; hit?: boolean;
 }) {
-  const metal = finish === "brass" || finish === "steel" || finish === "copper";
+  const metal = finish === "brass" || finish === "steel" || finish === "copper" || finish === "cast";
   return <meshStandardMaterial color={acoustic ? "#ce7e35" : selected ? "#aa503c" : PALETTE[finish]}
     emissive={acoustic ? "#dc641d" : "#000000"} emissiveIntensity={acoustic ? 0.22 : 0}
     roughness={metal ? 0.48 : 0.68} metalness={metal ? 0.32 : 0}
@@ -59,9 +70,9 @@ function SurfaceMaterial({ finish, ghost, selected, acoustic, hit }: {
     depthWrite={!ghost && !hit} colorWrite={!hit} />;
 }
 
-function Instances({ batch, ghost, selected, acoustic, hit }: {
+function Instances({ batch, ghost, selected, acoustic, hit, ignorePick }: {
   batch: Batch;
-  ghost: boolean; selected: boolean; acoustic: boolean; hit?: boolean;
+  ghost: boolean; selected: boolean; acoustic: boolean; hit?: boolean; ignorePick?: boolean;
 }) {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -74,16 +85,24 @@ function Instances({ batch, ghost, selected, acoustic, hit }: {
     mesh.computeBoundingSphere();
   }, [batch, hit]);
 
-  return <instancedMesh ref={ref} args={[batch.kind === "box" ? BOX : ROD, undefined, batch.pieces.length]}
-    castShadow={!ghost && !hit && batch.kind === "box"} receiveShadow={!ghost && !hit}
-    raycast={ghost || (!hit && batch.kind === "rod" && (batch.finish === "copper" || batch.finish === "steel"))
-      ? NO_PICK : InstancedMesh.prototype.raycast}>
+  return <instancedMesh ref={ref} args={[INSTANCED_GEOMETRY[batch.kind], undefined, batch.pieces.length]}
+    castShadow={!ghost && !hit && batch.kind !== "rod"} receiveShadow={!ghost && !hit}
+    raycast={ghost || ignorePick ? NO_PICK : InstancedMesh.prototype.raycast}>
     <SurfaceMaterial {...{ ghost, selected, acoustic, hit }} finish={batch.finish} />
   </instancedMesh>;
 }
 
-function PlateMesh({ piece, presentation, ghost, selected, acoustic }: {
-  piece: Plate; presentation: Presentation; ghost: boolean; selected: boolean; acoustic: boolean;
+function JointTransform({ joint, amount, children }: { joint?: Piece["joint"]; amount: number; children: ReactNode }) {
+  if (!joint) return children;
+  const angle = jointAngle(joint, amount);
+  const [x, y, z] = joint.pivot;
+  return <group position={joint.pivot} rotation={joint.axis === "x" ? [angle, 0, 0] : [0, 0, angle]}>
+    <group position={[-x, -y, -z]}>{children}</group>
+  </group>;
+}
+
+function PlateMesh({ piece, ghost, selected, acoustic }: {
+  piece: Plate; ghost: boolean; selected: boolean; acoustic: boolean;
 }) {
   const geometry = useMemo(() => {
     const shape = new Shape(piece.points.map(([x, y]) => new Vector2(x, y)));
@@ -98,68 +117,69 @@ function PlateMesh({ piece, presentation, ghost, selected, acoustic }: {
     outline.dispose();
   }, [geometry, outline]);
 
-  const xz = piece.plane === "xz";
-  const mesh = <>
+  const { plane, level } = piece;
+  const position = plane === "xz" ? [0, level, 0] : plane === "yz" ? [level, 0, 0] : [0, 0, level];
+  return <group position={position as [number, number, number]}
+    rotation={[plane === "xz" ? Math.PI / 2 : 0, plane === "yz" ? -Math.PI / 2 : 0, 0]}>
     <mesh geometry={geometry} castShadow={!ghost} receiveShadow={!ghost} raycast={ghost ? NO_PICK : Mesh.prototype.raycast}>
       <SurfaceMaterial {...{ ghost, selected, acoustic }} finish={piece.finish} />
     </mesh>
     {acoustic && <lineLoop geometry={outline} renderOrder={5} raycast={NO_PICK}>
       <lineBasicMaterial color="#a94423" transparent opacity={ghost ? 0.36 : 0.84} depthTest={false} depthWrite={false} />
     </lineLoop>}
-  </>;
-  if (piece.hinge === undefined) {
-    return <group position={[0, xz ? piece.level : 0, xz ? 0 : piece.level]} rotation={[xz ? Math.PI / 2 : 0, 0, 0]}>
-      {mesh}
-    </group>;
-  }
-  return <group position={[piece.hinge, piece.level, 0]} rotation={[0, 0, lidAngle(presentation)]}>
-    <group position={[-piece.hinge, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>{mesh}</group>
   </group>;
 }
 
-function GeometryPart({ pieces, part, presentation, ghost, selected, acoustic, onSelect }: {
-  pieces: Piece[]; part: AnatomyPart; presentation: Presentation; ghost: boolean;
+function GeometryPart({ pieces, part, amount, ghost, selected, acoustic, onSelect }: {
+  pieces: Piece[]; part: AnatomyPart; amount: number; ghost: boolean;
   selected: boolean; acoustic: boolean; onSelect?: (part: AnatomyPart) => void;
 }) {
   const batches = useMemo(() => acquireBatches(pieces), [pieces]);
 
   const pick = useScenePick(!ghost && onSelect ? () => onSelect(part) : undefined);
+  const stringRank = PARTS[part] === "strings";
 
   return <group {...pick}>
-    {Array.from(batches, ([key, batch]) => <Instances key={key} {...{ batch, ghost, selected, acoustic }} />)}
-    {!ghost && Array.from(batches, ([key, batch]) => (batch.kind === "rod" && (batch.finish === "copper" || batch.finish === "steel"))
-      ? <Instances key={`${key}-hit`} {...{ batch, ghost, selected, acoustic }} hit /> : null)}
-    {pieces.map((piece) => piece.kind === "plate" && <PlateMesh key={`${piece.finish}-${piece.points[0]?.join(",")}`} {...{ piece, presentation, ghost, selected, acoustic }} />)}
+    {Array.from(batches, ([key, batch]) => <JointTransform key={key} joint={batch.joint} amount={amount}>
+      <Instances {...{ batch, ghost, selected, acoustic }} ignorePick={stringRank} />
+      {stringRank && !ghost && onSelect && <Instances {...{ batch, ghost, selected, acoustic }} hit />}
+    </JointTransform>)}
+    {pieces.map((piece) => piece.kind === "plate" &&
+      <JointTransform key={`${piece.finish}-${piece.level}-${piece.points[0]?.join(",")}`} joint={piece.joint} amount={amount}>
+        <PlateMesh {...{ piece, ghost, selected, acoustic }} />
+      </JointTransform>)}
   </group>;
 }
 
-function Model({ model, onSelect }: { model: ModelState; onSelect: (part: AnatomyPart) => void }) {
+function Model({ model, onSelect }: { model: ModelState; onSelect?: (part: AnatomyPart) => void }) {
   const pieces = GEOMETRY[model.instrument];
   return <>
     {model.isolated && <>
-      {(["shell", "cover", "lowerPanel"] as const).map((part) => {
+      {(["shell", "cover", "lowerPanel", "topLid"] as const).map((part) => {
         if (part === model.isolated || !pieces[part]) return null;
-        return <GeometryPart key={`outline-${part}`} pieces={pieces[part]} part={part} presentation="whole" ghost selected={false} acoustic={false} />;
+        return <GeometryPart key={`outline-${part}`} pieces={pieces[part]} part={part} amount={0} ghost selected={false} acoustic={false} />;
       })}
     </>}
-    {shownParts(model).map(({ part, offset, ghost, selected, acoustic }) => {
+    {shownParts(model).map(({ part, offset, amount, ghost, selected, acoustic }) => {
       const geometry = pieces[part];
       if (!geometry) return null;
       return <group key={part} position={offset}>
-        <GeometryPart pieces={geometry} {...{ part, ghost, selected, acoustic, onSelect }} presentation={model.presentation} />
+        <GeometryPart pieces={geometry} {...{ part, amount, ghost, selected, acoustic, onSelect }} />
       </group>;
     })}
   </>;
 }
 
-function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState; onLost: () => void }) {
+function Camera({ rig, model, onLost, frame }: {
+  rig: AnatomyCamera; model: ModelState; onLost: () => void; frame?: SceneFrame;
+}) {
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null);
   const isApplying = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
   const size = useThree((state) => state.size);
   const camera = useThree((state) => state.camera) as OrthographicCamera;
   const canvas = useThree((state) => state.gl.domElement);
-  const framing = model.isolated === "prop" && model.presentation === "whole" ? "open" : model.presentation;
+  const amount = model.isolated === "prop" && model.amount === 0 ? PRESENTATION_AMOUNTS.open : model.amount;
   const { width, height } = size;
   const { instrument } = model;
 
@@ -169,15 +189,20 @@ function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState;
 
     function apply(view: AnatomyView) {
       if (!controls) return;
-      const scale = comparisonScale(width, height, framing, view.preset);
-      const [x, y, z] = FRAMES[framing][view.preset].target[instrument];
+      const bounds = getAnatomyFrame(amount, view.preset);
+      const scale = Math.min((frame?.width ?? width) / bounds.width, (frame?.height ?? height) / bounds.height);
+      const [x, y, z] = bounds.target[instrument];
       isApplying.current = true;
       controls.minZoom = scale * 0.65;
       controls.maxZoom = scale * 2.4;
       controls.target.set(x + view.pan[0], y + view.pan[1], z + view.pan[2]);
       camera.position.copy(controls.target).add(new Vector3().setFromSpherical(new Spherical(CAMERA_DISTANCE, view.phi, view.theta)));
       camera.zoom = scale * view.zoom;
-      camera.updateProjectionMatrix();
+      if (frame) {
+        camera.setViewOffset(width, height, (width - frame.width) / 2 - frame.x, (height - frame.height) / 2 - frame.y, width, height);
+      } else {
+        camera.clearViewOffset();
+      }
       controls.update();
       isApplying.current = false;
       invalidate();
@@ -185,7 +210,7 @@ function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState;
 
     apply(rig.getView());
     return rig.subscribe(apply);
-  }, [camera, framing, height, instrument, invalidate, rig, width]);
+  }, [camera, amount, frame, height, instrument, invalidate, rig, width]);
 
   useEffect(() => {
     canvas.addEventListener("webglcontextlost", onLost);
@@ -197,8 +222,9 @@ function Camera({ rig, model, onLost }: { rig: AnatomyCamera; model: ModelState;
     const controls = ref.current;
     if (!controls || isApplying.current || width === 0 || height === 0) return;
     const { preset } = rig.getView();
-    const scale = comparisonScale(width, height, framing, preset);
-    const [x, y, z] = FRAMES[framing][preset].target[instrument];
+    const bounds = getAnatomyFrame(amount, preset);
+    const scale = Math.min((frame?.width ?? width) / bounds.width, (frame?.height ?? height) / bounds.height);
+    const [x, y, z] = bounds.target[instrument];
     rig.publish({
       preset, theta: controls.getAzimuthalAngle(), phi: controls.getPolarAngle(), zoom: camera.zoom / scale,
       pan: [controls.target.x - x, controls.target.y - y, controls.target.z - z],
@@ -216,25 +242,26 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function AnatomyCanvas({ model, rig, label, onSelect, onLost, fallback }: {
-  model: ModelState; rig: AnatomyCamera; label: string; onSelect: (part: AnatomyPart) => void;
-  onLost: () => void; fallback: ReactNode;
+export function AnatomyCanvas({ model, rig, label, onSelect, onLost, fallback, frame }: {
+  model: ModelState; rig: AnatomyCamera; label: string; onSelect?: (part: AnatomyPart) => void;
+  onLost: () => void; fallback: ReactNode; frame?: SceneFrame;
 }) {
+  const groundShadow = 0.24 * (1 - separationProgress(model.amount));
   return <SceneBoundary fallback={fallback} onLost={onLost}>
     <Canvas orthographic shadows="percentage" frameloop="demand" dpr={[1, 1.5]}
       style={{ touchAction: "none" }} camera={{ near: 0.1, far: 20, position: [3, 3, 4] }}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }} aria-label={label} fallback={fallback}>
       <hemisphereLight args={["#fff6e5", "#c5a17e", 2.2]} />
-      <directionalLight position={[3, 5, 4]} color="#fff4e6" intensity={2.2} castShadow shadow-mapSize={[512, 512]}
+      <directionalLight position={[3, 5, 4]} color="#fff4e6" intensity={2.2} castShadow={groundShadow > 0} shadow-mapSize={[512, 512]}
         shadow-camera-left={-2} shadow-camera-right={2} shadow-camera-top={2} shadow-camera-bottom={-2}
         shadow-normalBias={0.018} />
       <directionalLight position={[-3, 3, -4]} color="#fff9f0" intensity={0.7} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.003, 0]} receiveShadow raycast={NO_PICK}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.003, 0]} visible={groundShadow > 0} receiveShadow raycast={NO_PICK}>
         <planeGeometry args={[15, 15]} />
-        <shadowMaterial color="#66503a" opacity={0.24} />
+        <shadowMaterial color="#66503a" opacity={groundShadow} />
       </mesh>
       <Model {...{ model, onSelect }} />
-      <Camera {...{ model, rig, onLost }} />
+      <Camera {...{ model, rig, onLost, frame }} />
     </Canvas>
   </SceneBoundary>;
 }

@@ -2,6 +2,7 @@ import type { InstrumentType, PartId } from "../../types/piano";
 
 export const INSTRUMENTS = ["grand", "upright"] as const;
 export const PRESENTATIONS = ["whole", "open", "exploded"] as const;
+export const PRESENTATION_AMOUNTS = { whole: 0, open: 25, exploded: 100 } as const;
 export const VISIBILITIES = ["visible", "ghost", "hidden"] as const;
 export const SYSTEMS = ["cabinet", "structure", "strings", "soundboard", "action"] as const;
 export type Presentation = typeof PRESENTATIONS[number];
@@ -9,6 +10,19 @@ export type Visibility = typeof VISIBILITIES[number];
 export type System = typeof SYSTEMS[number];
 export type SystemVisibility = Record<System, Visibility>;
 export type Vector = [number, number, number];
+
+export function presentationFor(amount: number): Presentation {
+  if (amount === PRESENTATION_AMOUNTS.whole) return "whole";
+  return amount <= PRESENTATION_AMOUNTS.open ? "open" : "exploded";
+}
+
+export function openingProgress(amount: number) {
+  return Math.min(1, amount / PRESENTATION_AMOUNTS.open);
+}
+
+export function separationProgress(amount: number) {
+  return Math.max(0, (amount - PRESENTATION_AMOUNTS.open) / (100 - PRESENTATION_AMOUNTS.open));
+}
 
 export const VISIBLE_SYSTEMS: SystemVisibility = {
   cabinet: "visible", structure: "visible", strings: "visible", soundboard: "visible", action: "visible",
@@ -23,6 +37,7 @@ export const PARTS = {
   shell: "cabinet",
   cover: "cabinet",
   lowerPanel: "cabinet",
+  topLid: "cabinet",
   prop: "cabinet",
   frame: "structure",
   braces: "structure",
@@ -44,7 +59,7 @@ export const PARTS = {
 
 export type AnatomyPart = keyof typeof PARTS;
 export const PART_IDS = Object.keys(PARTS) as AnatomyPart[];
-const ONLY_IN = { prop: "grand", lowerPanel: "upright" } as const;
+const ONLY_IN = { prop: "grand", lowerPanel: "upright", topLid: "upright" } as const;
 
 export function counterpart(part: AnatomyPart, instrument: InstrumentType) {
   return part in ONLY_IN && ONLY_IN[part as keyof typeof ONLY_IN] !== instrument ? null : part;
@@ -54,10 +69,9 @@ export const INTERNAL_PARTS: ReadonlySet<AnatomyPart> = new Set([
   "prop", "frame", "braces", "stringPlane", "bass", "middle", "treble", "board", "bassBridge", "trebleBridge", "action", "hammers", "dampers",
 ]);
 
-export function isPresented(part: AnatomyPart, instrument: InstrumentType, presentation: Presentation) {
+export function isPresented(part: AnatomyPart, instrument: InstrumentType, amount: number) {
   if (!counterpart(part, instrument)) return false;
-  if (part === "prop" && presentation === "whole") return false;
-  return instrument !== "upright" || presentation !== "open" || (part !== "cover" && part !== "lowerPanel");
+  return part !== "prop" || amount > 0;
 }
 
 export function partVisibility(part: AnatomyPart, instrument: InstrumentType, masks: SystemVisibility, isolated: AnatomyPart | null): Visibility {
@@ -69,12 +83,12 @@ export function partVisibility(part: AnatomyPart, instrument: InstrumentType, ma
 
 export const EXPLODED_OFFSETS: Record<InstrumentType, Record<System, Vector>> = {
   grand: {
-    cabinet: [0, 0, 0], structure: [0, 0.49, -0.035], strings: [0, 0.86, -0.07],
-    soundboard: [0, 0.22, 0.03], action: [0, 0.03, 0.24],
+    cabinet: [0, 0, 0], structure: [1.50, 0.78, -0.35], strings: [0.05, 0.90, -1.15],
+    soundboard: [-1.67, 0.54, 0.37], action: [-1.35, 0.03, 0.61],
   },
   upright: {
-    cabinet: [0, 0, 0], structure: [0.09, 0.06, -0.27], strings: [-0.16, 0.15, 0.38],
-    soundboard: [0.64, 0.32, -0.54], action: [-0.03, 0.01, 0.55],
+    cabinet: [0, 0, 0], structure: [1.38, 0.54, -0.56], strings: [-1.23, 0.80, 0.72],
+    soundboard: [0.41, 1.46, -1.26], action: [2.17, 0.01, 0.41],
   },
 };
 

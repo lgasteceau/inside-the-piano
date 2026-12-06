@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { attackNote, releaseNote, stopAllNotes } from "../../lib/audio/audioEngine";
 import { usePianoStore } from "../../store/usePianoStore";
 import {
-  type AnatomyPart, type Presentation, type Register, type SoundStage, type Visibility, type System,
-  INTERNAL_PARTS, PARTS, REFERENCE_NOTES, VISIBLE_SYSTEMS,
+  type AnatomyPart, type Register, type SoundStage, type Visibility, type System,
+  INTERNAL_PARTS, PARTS, PRESENTATION_AMOUNTS, REFERENCE_NOTES, VISIBLE_SYSTEMS,
 } from "./anatomy";
 import { createAnatomyCamera } from "./anatomy-camera";
 
@@ -20,7 +20,7 @@ function clearRun(run: ReferenceRun) {
 
 export function useAnatomy(reduced: boolean) {
   const [rig] = useState(createAnatomyCamera);
-  const [presentation, setPresentation] = useState<Presentation>("whole");
+  const [amount, setAmount] = useState<number>(PRESENTATION_AMOUNTS.whole);
   const [masks, setMasks] = useState(VISIBLE_SYSTEMS);
   const [selected, setSelected] = useState<AnatomyPart | null>(null);
   const [isolated, setIsolated] = useState(false);
@@ -36,8 +36,8 @@ export function useAnatomy(reduced: boolean) {
 
   function choosePart(part: AnatomyPart, fromList: boolean) {
     setSelected(part);
-    if (fromList && !isolated && presentation === "whole" && masks[PARTS[part]] !== "hidden" && INTERNAL_PARTS.has(part)) {
-      setPresentation("open");
+    if (fromList && !isolated && amount === PRESENTATION_AMOUNTS.whole && masks[PARTS[part]] !== "hidden" && INTERNAL_PARTS.has(part)) {
+      setAmount(PRESENTATION_AMOUNTS.open);
     }
   }
 
@@ -56,9 +56,11 @@ export function useAnatomy(reduced: boolean) {
     setStage(null);
   }
 
-  function play(next: Register) {
+  function play(next: Register, allowOpenWhenIsolated = false) {
     stop();
-    if (presentation === "whole" && masks.cabinet === "visible" && !isolated) setPresentation("open");
+    if (amount === PRESENTATION_AMOUNTS.whole && masks.cabinet === "visible" && (allowOpenWhenIsolated || !isolated)) {
+      setAmount(PRESENTATION_AMOUNTS.open);
+    }
     setRegister(next);
     setFailedAudio(false);
     const current: ReferenceRun = { timers: [] };
@@ -91,7 +93,7 @@ export function useAnatomy(reduced: boolean) {
   }
 
   return {
-    rig, presentation, setPresentation, masks, changeMask, resetMasks: () => setMasks(VISIBLE_SYSTEMS),
+    rig, amount, setAmount, masks, changeMask, resetMasks: () => setMasks(VISIBLE_SYSTEMS),
     selected, choosePart, clearSelection, isolated, setIsolated, register, stage: reduced && stage ? "all" : stage, play, stop, failedAudio,
   };
 }

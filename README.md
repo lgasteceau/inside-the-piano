@@ -34,7 +34,9 @@
 
 ## Explore both instruments
 
-Choose **Anatomy** to compare a full grand and upright piano at the same scale. Open the cabinet or switch to **Exploded**, choose a three-quarter, side, or top view, change the visibility of the five systems, and isolate a part to locate it on each instrument. Play one of three reference notes to trace the vibration from the string through the bridge to the soundboard. **Explore the action** opens the first mechanics lesson at the chosen note.
+Choose **Anatomy** to compare detailed grand and upright pianos at the same scale. Use the slider to open the cabinet and separate the layers from 0% to 100%, choose a three-quarter, side, or top view, and isolate a part to locate it on each instrument. Play one of three reference notes to trace the vibration from the string through the bridge to the soundboard. **Explore the action** opens the first mechanics lesson at the chosen note.
+
+Open the **Observatory** from either instrument card or press `F` in Anatomy. The full-screen view lets you switch instruments, change the camera and exploded view, cycle each system through Visible, Ghost, and Hidden, and play the reference notes. Press `Escape` or use **Exit observatory** to return to the comparison with the same settings.
 
 ## 🎹 Explore the piano action
 

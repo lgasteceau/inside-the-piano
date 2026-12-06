@@ -1,15 +1,15 @@
 # Anatomie des pianos à queue et droit
 
-Spécification du Lot 1 validée le 6 décembre 2026.
+Spécification des lots 1 et 2.
 
 ## Objectif et périmètre
 
-Reconnaître les deux pianos à la même échelle, repérer une pièce et son équivalent, puis suivre le trajet de la vibration. Les pianos entiers représentent des instruments acoustiques types. Le laboratoire de mécanique fournit le gros plan articulé d’une note. Le Lot 1 livre la comparaison, les trois présentations, les systèmes et leurs fiches, trois notes repères et le passage au chapitre 01. Les coupes mobiles, le clavier intégral jouable et la simulation acoustique restent des pistes pour un lot ultérieur.
+Reconnaître les deux pianos à la même échelle, repérer une pièce et son équivalent, puis suivre le trajet de la vibration. Les pianos entiers représentent des instruments acoustiques types. Le laboratoire de mécanique fournit le gros plan articulé d’une note. Le Lot 1 livre la comparaison, les systèmes et leurs fiches, trois notes repères et le passage au chapitre 01. Le Lot 2 détaille la facture des deux instruments et ajoute un éclatement continu et l’Observatoire plein écran. Les coupes mobiles, le clavier intégral jouable et la simulation acoustique restent des pistes pour un lot ultérieur.
 
 ## Parcours et intégration
 
 - Afficher **Anatomie · Mécanique** dans l’en-tête du labo sur les entrées FR et EN existantes. Ouvrir Mécanique par défaut pour préserver l’accès direct aux chapitres. Le passage par Anatomie conserve le chapitre, la note, la phase, les pédales et la sélection de mécanique. Une lecture en cours peut être interrompue en conservant la pose. La navigation générale et les réglages partagés restent accessibles. Les raccourcis et entrées MIDI des leçons agissent dans Mécanique.
-- En Anatomie, commencer en **Entier**, avec les cinq familles visibles et aucune pièce sélectionnée. L’état d’anatomie dure pendant la session du labo. Le conserver en changeant de mode, d’instrument ou de largeur d’écran. Le sélecteur d’instrument utilise le même choix que le labo. Le registre d’écoute de l’Anatomie a son propre état jusqu’au passage explicite vers une leçon.
+- En Anatomie, commencer à **0 % · Fermé**, avec les cinq familles visibles et aucune pièce sélectionnée. L’état d’anatomie dure pendant la session du labo. Le conserver en changeant de mode, d’instrument ou de largeur d’écran. Le sélecteur d’instrument utilise le même choix que le labo. Le registre d’écoute de l’Anatomie a son propre état jusqu’au passage explicite vers une leçon.
 - Sur grand écran, placer les deux modèles côte à côte avec la même échelle orthographique, les mêmes commandes de caméra et un plan de sol commun à la comparaison. Sur écran étroit, montrer un seul panneau et placer **Piano à queue · Piano droit** près de la scène. Garder l’échelle et le cadrage de comparaison au changement d’instrument, avec un ancrage adapté à la silhouette.
 - Les commandes de vue proposent **3/4**, **Profil** et **Dessus**, indépendamment de la présentation. Le profil suit l’axe latéral et la vue de dessus permet de comparer le plan des cordes. Le cadrage orthographique tient compte de l’angle et de la présentation pour les deux instruments. La bascule mobile conserve la caméra. **Réinitialiser la vue** rétablit le trois-quarts et **T** alterne entre le dessus et le trois-quarts.
 - Proposer **Voir la mécanique** en Anatomie. Ce bouton ouvre le chapitre 01 et positionne la note repère sélectionnée, ou la note courante du labo si aucune note repère n’a été choisie. Pour rester cohérent avec le changement de chapitre existant, ce passage explicite commence à la phase de repos. Cette action ouvre l’expérience de lecture sans déclencher le son. Réutiliser la correspondance d’une pièce lorsqu’elle appartient au chapitre 01, par exemple clavier vers touche et marteau vers marteau.
@@ -27,11 +27,17 @@ Employer un repère en mètres, X le long du clavier, Y vertical et Z en profond
 
 | Présentation | Piano à queue | Piano droit |
 | --- | --- | --- |
-| **Entier** | Silhouette courbe, couvercle en place, clavier, pieds et lyre visibles. | Silhouette verticale, panneaux en place, clavier et pédales visibles. |
-| **Ouvert** | Couvercle basculé autour de sa charnière, avec béquille, et intérieur à sa position assemblée. | Panneaux de façade déposés ou temporairement retirés, intérieur et clavier à leur position assemblée. |
-| **Éclaté** | Sous-ensembles espacés principalement en hauteur. | Sous-ensembles espacés principalement en profondeur, par rapport au plan des cordes. |
+| **0 % · Fermé** | Silhouette courbe, grand couvercle en place et cylindre entrouvert pour montrer les touches. | Silhouette verticale, panneaux en place, clavier et pédales visibles. |
+| **25 % · Ouvert** | Couvercle basculé autour de sa charnière, avec béquille, pupitre et cylindre relevés. Intérieur à sa position assemblée. | Couvercle relevé et panneaux de façade écartés. Intérieur et clavier à leur position assemblée. |
+| **100 % · Éclaté** | Sous-ensembles étagés en hauteur et décalés latéralement, couvercle détaché. | Couvercle, panneaux et sous-ensembles écartés autour du plan vertical des cordes. |
 
-Les cordes courent principalement dans le plan horizontal sur le piano à queue et dans le plan vertical sur le piano droit. Représenter les basses filées et le croisement des plans de cordes, le cadre distinct du barrage et de la table, et le sens de frappe des marteaux. La vue éclatée montre des relations spatiales. Un décalage latéral de la table et des chevalets du piano droit les dégage du meuble en trois-quarts. Donner à chaque groupe un décalage défini par instrument, garder les silhouettes et pièces lisibles et cadrer les deux vues avec le même nombre de pixels par mètre. Employer le [système de design 3D](3d-design-system.md) pour les matériaux, la grille et les repères visuels.
+Le curseur actionne les ouvertures de 0 à 25 %, puis écarte les cinq familles jusqu’à 100 %. Les commandes rapides rejoignent les trois positions du tableau. Les cordes courent principalement dans le plan horizontal sur le piano à queue et dans le plan vertical sur le piano droit. Les décalages dégagent les silhouettes dans les trois vues prédéfinies tout en gardant les deux instruments à la même échelle. Les modèles procéduraux comprennent les ferrures en laiton, les chevilles d’accord et le barrage. Le grand montre aussi les pieds tournés, le pupitre ajouré, les étouffoirs au-dessus des cordes et les barres en épicéa sous la table. Le droit montre les consoles avant, l’entrée de serrure et les poteaux de barrage arrière. Les répétitions utilisent les géométries partagées et les instances du [système de design 3D](3d-design-system.md).
+
+## Observatoire
+
+Chaque carte ouvre l’**Observatoire** sur son instrument. Le raccourci `F` ouvre l’instrument actif et `Échap` referme le dialogue. La scène occupe le viewport et conserve la caméra, l’éclatement, les systèmes et la note en basculant d’instrument ou en revenant à la comparaison. L’isolation est suspendue pendant le plein écran et rétablie à la fermeture.
+
+Le HUD regroupe les trois angles, la réinitialisation de la caméra, le curseur d’éclatement et les notes repères avec leur trajet. Les icônes de système passent de **Visible** à **Fantôme**, puis à **Masqué** à chaque activation. Le nom et l’état apparaissent dans l’infobulle et dans le libellé accessible. En portrait, les commandes flottantes se placent sous le modèle. Le schéma reste disponible avec les mêmes commandes lorsque le rendu 3D est désactivé.
 
 ## Systèmes, fiches et homologie
 
@@ -61,7 +67,7 @@ Les identifiants ci-dessous décrivent des rôles stables. Des identifiants loca
 
 Chaque bouton joue une seule note de référence via [audioEngine](../src/lib/audio/audioEngine.ts), à partir d’une interaction utilisateur. Utiliser le même timbre de référence pour les deux instruments. Respecter les réglages audio existants. Un clic rapide remplace l’animation et termine proprement la note précédente. Annuler les temporisations et les attaques en attente lorsqu’on quitte Anatomie. Éviter qu’un ancien relâchement coupe une nouvelle attaque de la même note. Un échec audio garde la démonstration visuelle disponible.
 
-Mettre successivement en valeur le groupe de cordes joué, son chevalet, puis la table d’harmonie, sur les deux instruments. Depuis Entier, ouvrir le meuble à la lecture quand la caisse est visible et qu’aucune pièce n’est isolée. Conserver un libellé visible du trajet et du registre même si une pièce est masquée ou occultée. Respecter les masques choisis par l’utilisateur. Le réglage de mouvement réduit donne une mise en évidence fixe ou des poses sans interpolation. [Transmission de la vibration, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html)
+Mettre successivement en valeur le groupe de cordes joué, son chevalet, puis la table d’harmonie, sur les deux instruments. Depuis 0 %, ouvrir le meuble à la lecture quand la caisse est visible et que l’isolation est inactive. Conserver un libellé visible du trajet et du registre même si une pièce est masquée ou occultée. Respecter les masques choisis par l’utilisateur. Le réglage de mouvement réduit donne une mise en évidence fixe ou des poses sans interpolation. [Transmission de la vibration, Yamaha](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html)
 
 ## Architecture et contraintes
 

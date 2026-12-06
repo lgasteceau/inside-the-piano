@@ -1,7 +1,7 @@
 import type { CameraPreset, InstrumentType } from "../../types/piano";
-import { INSTRUMENTS, type Presentation, type Vector, VISIBLE_SYSTEMS } from "./anatomy";
+import { INSTRUMENTS, type Vector, VISIBLE_SYSTEMS } from "./anatomy";
 import { PRESET_ANGLES } from "./anatomy-camera";
-import { GEOMETRY, lidAngle, type Piece } from "./anatomy-geometry";
+import { GEOMETRY, piecePoint, platePoint, type Piece } from "./anatomy-geometry";
 import { shownParts } from "./anatomy-render";
 
 function cameraAxes({ theta, phi }: { theta: number; phi: number }) {
@@ -15,30 +15,41 @@ function project(vector: Vector, axis: Vector) {
   return vector[0] * axis[0] + vector[1] * axis[1] + vector[2] * axis[2];
 }
 
-function pieceVertices(piece: Piece, presentation: Presentation): Vector[] {
+export interface SceneFrame {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function pieceVertices(piece: Piece): Vector[] {
   if (piece.kind === "box") {
     const [x, y, z] = piece.center;
     const [w, h, d] = piece.size;
     return [-0.5, 0.5].flatMap((a) => [-0.5, 0.5].flatMap((b) => [-0.5, 0.5].map((c): Vector =>
       [x + a * w, y + b * h, z + c * d])));
   }
-  if (piece.kind === "rod") return [piece.start, piece.end];
-  const { level, plane, depth } = piece;
-  const hinge = piece.hinge ?? 0;
-  const angle = piece.hinge === undefined ? 0 : lidAngle(presentation);
-  return piece.points.flatMap(([x, axis]) => [0, depth].map((step): Vector => plane === "xz"
-    ? [hinge + (x - hinge) * Math.cos(angle) + step * Math.sin(angle),
-      level + (x - hinge) * Math.sin(angle) - step * Math.cos(angle), axis]
-    : [x, axis, level + step]));
+  if (piece.kind !== "plate") return [piece.start, piece.end];
+  return piece.points.flatMap((point) => [0, piece.depth].map((step) => platePoint(piece, point, step)));
 }
 
-function modelVertices(instrument: InstrumentType, presentation: Presentation) {
+const vertices = new Map<Piece, Vector[]>();
+
+function modelVertices(instrument: InstrumentType, amount: number) {
   const parts = shownParts({
-    instrument, presentation, masks: VISIBLE_SYSTEMS, selected: null, isolated: null, register: null, stage: null,
+    instrument, amount, masks: VISIBLE_SYSTEMS, selected: null, isolated: null, register: null, stage: null,
   });
-  return parts.flatMap(({ part, offset }) => (GEOMETRY[instrument][part] ?? []).flatMap((piece) =>
-    pieceVertices(piece, presentation).map((vertex): Vector =>
-      [vertex[0] + offset[0], vertex[1] + offset[1], vertex[2] + offset[2]])));
+  return parts.flatMap(({ part, offset }) => (GEOMETRY[instrument][part] ?? []).flatMap((piece) => {
+    let points = vertices.get(piece);
+    if (!points) {
+      points = pieceVertices(piece);
+      vertices.set(piece, points);
+    }
+    return points.map((point): Vector => {
+      const [x, y, z] = piecePoint(piece, point, amount);
+      return [x + offset[0], y + offset[1], z + offset[2]];
+    });
+  }));
 }
 
 function projectedBounds(points: Vector[], { horizontal, vertical, forward }: ReturnType<typeof cameraAxes>) {
@@ -60,30 +71,23 @@ function projectedBounds(points: Vector[], { horizontal, vertical, forward }: Re
   };
 }
 
-function presentationFrames(presentation: Presentation) {
-  const [grand, upright] = INSTRUMENTS.map((instrument) => modelVertices(instrument, presentation));
-
-  function frame(preset: CameraPreset) {
-    const axes = cameraAxes(PRESET_ANGLES[preset]);
-    const a = projectedBounds(grand, axes);
-    const b = projectedBounds(upright, axes);
-    return {
-      width: Math.max(a.width, b.width) + 0.35,
-      height: Math.max(a.height, b.height) + 0.32,
-      target: { grand: a.target, upright: b.target },
-    };
-  }
-
-  return { "three-quarter": frame("three-quarter"), profile: frame("profile"), top: frame("top") };
+function projectFrame(amount: number, preset: CameraPreset) {
+  const axes = cameraAxes(PRESET_ANGLES[preset]);
+  const [grand, upright] = INSTRUMENTS.map((instrument) => projectedBounds(modelVertices(instrument, amount), axes));
+  return {
+    width: Math.max(grand.width, upright.width) + 0.35,
+    height: Math.max(grand.height, upright.height) + 0.32,
+    target: { grand: grand.target, upright: upright.target },
+  };
 }
 
-export const FRAMES = {
-  whole: presentationFrames("whole"),
-  open: presentationFrames("open"),
-  exploded: presentationFrames("exploded"),
-};
+const frames = new Map<string, ReturnType<typeof projectFrame>>();
 
-export function comparisonScale(width: number, height: number, presentation: Presentation, preset: CameraPreset) {
-  const frame = FRAMES[presentation][preset];
-  return Math.min(width / frame.width, height / frame.height);
+export function getAnatomyFrame(amount: number, preset: CameraPreset) {
+  const key = `${amount}-${preset}`;
+  const cached = frames.get(key);
+  if (cached) return cached;
+  const frame = projectFrame(amount, preset);
+  frames.set(key, frame);
+  return frame;
 }

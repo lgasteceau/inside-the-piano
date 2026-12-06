@@ -26,6 +26,7 @@ export function bindCameraKeyboard(
   runAction: (action: "reset" | "top" | "play") => void,
   getPreferences: () => Preferences,
   allowPlayback = true,
+  activeDialog?: () => HTMLDialogElement | null,
 ) {
   const held = new Map<string, { action: CameraAction; since: number }>();
   let frame: number | null = null;
@@ -43,10 +44,13 @@ export function bindCameraKeyboard(
   }
 
   function keydown(event: KeyboardEvent) {
+    if (event.defaultPrevented) return;
     const action = resolveShortcut(event.code, getPreferences());
     if (!action || (action === "play" && !allowPlayback) || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target instanceof Element) {
-      if (event.target.closest("input, select, textarea, [contenteditable=true], dialog[open]")) return;
+      if (event.target.closest("input, select, textarea, [contenteditable=true]")) return;
+      const dialog = event.target.closest("dialog[open]");
+      if (dialog && dialog !== activeDialog?.()) return;
       if (event.code.startsWith("Arrow") && event.target.closest("[role=tablist]")) return;
       if (event.code === "Space" && event.target.closest("button, a[href], summary, [role=button], [role=tab]")) return;
     }

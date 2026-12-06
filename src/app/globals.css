@@ -417,6 +417,36 @@ body:has(.settings-dialog[open]) { overflow: hidden; }
 .anatomy-scale { text-align: right; }
 .anatomy-panel .schematic-label { top: auto; bottom: 13px; }
 .anatomy-panel .part-tag { bottom: 9px; z-index: 1; }
+.anatomy-panel .anatomy-observatory-entry {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  min-height: 39px;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--accent-dark);
+  background: var(--surface);
+}
+.anatomy-presentation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: 2px;
+}
+.anatomy-explosion-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.anatomy-explosion-label span { color: var(--accent-dark); font: 600 11px var(--mono); }
+.anatomy-presentation input { width: 100%; min-width: 0; height: 24px; accent-color: var(--accent); cursor: ew-resize; }
+.anatomy-presentation-presets button { white-space: nowrap; }
+.anatomy-tools .anatomy-presentation { flex: 1 1 240px; padding: 3px 4px; max-width: 420px; }
 .anatomy-camera-tools {
   display: flex;
   flex-wrap: wrap;
@@ -492,6 +522,160 @@ body:has(.settings-dialog[open]) { overflow: hidden; }
   cursor: pointer;
 }
 .anatomy-parts :where(.part-list) button { width: 100%; min-height: 38px; text-align: start; }
+
+html:has(.anatomy-observatory[open]) { overflow: hidden; overscroll-behavior: none; }
+.anatomy-observatory {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--board);
+  overflow: hidden;
+}
+.anatomy-observatory::backdrop { background: var(--board); }
+.observatory-viewport { display: block; position: absolute; inset: 0; }
+.observatory-viewport canvas { display: block; }
+.observatory-diagram { position: absolute; }
+.observatory-layout {
+  position: absolute;
+  inset: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: grid;
+  grid-template: "header header" auto "view layers" minmax(0, 1fr) "controls layers" auto / minmax(0, 1fr) auto;
+  gap: 9px 13px;
+  pointer-events: none;
+}
+.observatory-glass {
+  background: rgb(255 253 249 / 90%);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+  color: var(--ink);
+}
+.observatory-header {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.observatory-header h2 { font-size: clamp(20px, 2.4vw, 29px); font-weight: 630; letter-spacing: -.03em; }
+.observatory-switch { display: flex; padding: 3px; gap: 3px; }
+.observatory-switch button, .observatory-exit, .observatory-controls :where(.view-presets) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  border-radius: 7px;
+  padding: 5px 10px;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.observatory-switch button:where([aria-pressed=true]), .observatory-controls :where(.view-presets) button:where([aria-pressed=true]) {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+}
+.observatory-switch button:where(:hover:not([aria-pressed=true])),
+.observatory-controls :where(.view-presets) button:where(:hover:not([aria-pressed=true])), .observatory-exit:where(:hover) { background: var(--paper); color: var(--ink); }
+.observatory-exit { grid-column: 3; justify-self: end; border-radius: 12px; }
+.observatory-frame { grid-area: view; position: relative; }
+.observatory-frame .schematic-label { top: 5px; }
+.observatory-frame .part-tag { bottom: 2px; left: 3px; }
+.observatory-layers {
+  grid-area: layers;
+  align-self: center;
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  min-inline-size: 0;
+}
+.observatory-layer { position: relative; width: 42px; height: 42px; padding: 0; justify-content: center; }
+.observatory-layer[data-visibility=ghost] { border-style: dashed; color: var(--secondary); }
+.observatory-layer[data-visibility=hidden] { background: var(--paper); color: var(--secondary); }
+.observatory-layer[data-visibility=hidden]::after {
+  content: "";
+  width: 23px;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(-42deg);
+  position: absolute;
+}
+.observatory-tooltip {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  right: calc(100% + 10px);
+  padding: 6px 9px;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.observatory-layer:where(:hover, :focus-visible) .observatory-tooltip { display: block; }
+.observatory-controls {
+  grid-area: controls;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 15px;
+  padding: 9px 12px;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 58dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.observatory-controls > .anatomy-presentation { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.observatory-controls > .anatomy-camera-tools { grid-column: 2; grid-row: 1; }
+.observatory-controls .anatomy-notes {
+  display: grid;
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 7px 0 1px;
+}
+.observatory-controls .anatomy-note-head { gap: 5px 9px; }
+.observatory-controls .anatomy-note-controls { min-inline-size: 0; }
+.observatory-controls .anatomy-note-controls button { min-height: 42px; padding: 4px 8px; }
+
+@media (max-width: 699px) {
+  .observatory-layout {
+    inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    grid-template: "header" auto "view" minmax(0, 1fr) "layers" auto "controls" auto / minmax(0, 1fr);
+    gap: 6px;
+  }
+  .observatory-header { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .observatory-switch { grid-column: 1 / -1; grid-row: 2; }
+  .observatory-switch button { flex: 1; }
+  .observatory-exit { grid-column: 2; grid-row: 1; min-width: 44px; }
+  .observatory-layers { grid-auto-flow: column; grid-auto-columns: minmax(42px, 1fr); justify-self: stretch; gap: 5px; }
+  .observatory-layer { width: 100%; }
+  .observatory-tooltip { right: auto; bottom: calc(100% + 8px); }
+  .observatory-layer:nth-child(-n+2) .observatory-tooltip { left: 0; }
+  .observatory-layer:nth-last-child(-n+2) .observatory-tooltip { right: 0; }
+  .observatory-controls { display: flex; flex-direction: column; justify-self: stretch; gap: 4px; padding: 7px 8px; }
+  .observatory-controls > .anatomy-presentation { width: 100%; }
+  .observatory-controls .view-presets { width: 100%; }
+  .observatory-controls .view-presets button { flex: 1; padding-inline: 5px; }
+  .observatory-controls .anatomy-note-head { justify-content: space-between; }
+}
+@media (max-width: 355px) {
+  .observatory-controls .anatomy-note-head { align-items: flex-start; flex-direction: column; }
+  .observatory-controls .anatomy-note-controls { width: 100%; }
+  .observatory-controls .anatomy-note-controls button { flex: 1; }
+}
+@media (max-height: 530px) and (min-width: 700px) {
+  .observatory-layers { align-self: stretch; overflow: auto; overflow-x: hidden; }
+}
 
 @media (max-width: 859px) {
   .lab[data-lab-mode=anatomy] { padding-bottom: max(24px, env(safe-area-inset-bottom)); }

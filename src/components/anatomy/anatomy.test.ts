@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { noteHasDamper } from "../../types/piano";
 import {
   acousticPart, counterpart, DIMENSIONS, EXPLODED_OFFSETS, isPresented,
-  type Presentation, REFERENCE_NOTES, VISIBLE_SYSTEMS,
+  PRESENTATION_AMOUNTS, REFERENCE_NOTES, VISIBLE_SYSTEMS,
 } from "./anatomy";
 import { createAnatomyCamera } from "./anatomy-camera";
-import { comparisonScale, FRAMES } from "./anatomy-framing";
-import { coverPosition, GEOMETRY, lidAngle } from "./anatomy-geometry";
+import { getAnatomyFrame } from "./anatomy-framing";
+import { cabinetOffset, GEOMETRY, jointAngle } from "./anatomy-geometry";
 import { type ModelState, shownParts } from "./anatomy-render";
 
 const grand: ModelState = {
-  instrument: "grand", presentation: "whole", masks: VISIBLE_SYSTEMS,
+  instrument: "grand", amount: 0, masks: VISIBLE_SYSTEMS,
   selected: null, isolated: null, register: null, stage: null,
 };
 
@@ -19,23 +19,30 @@ describe("full instrument comparison", () => {
     expect(DIMENSIONS.grand).toEqual({ width: 1.46, height: 0.99, depth: 1.51 });
     expect(DIMENSIONS.upright).toEqual({ width: 1.53, height: 1.21, depth: 0.62 });
     for (const preset of ["three-quarter", "profile", "top"] as const) {
-      const frame = FRAMES.whole[preset];
-      expect(comparisonScale(480, 410, "whole", preset)).toBeCloseTo(Math.min(480 / frame.width, 410 / frame.height));
-      expect(comparisonScale(480, 410, "exploded", preset)).toBeLessThan(comparisonScale(480, 410, "whole", preset));
+      const whole = getAnatomyFrame(0, preset);
+      const exploded = getAnatomyFrame(100, preset);
+      expect(exploded.width).toBeGreaterThan(whole.width);
+      expect(exploded.height).toBeGreaterThan(whole.height);
+      expect(exploded.target.grand).not.toEqual(exploded.target.upright);
     }
     expect(EXPLODED_OFFSETS.grand.strings[1]).toBeGreaterThan(EXPLODED_OFFSETS.grand.strings[2]);
-    expect(EXPLODED_OFFSETS.upright.strings[2]).toBeGreaterThan(EXPLODED_OFFSETS.upright.strings[1]);
+    expect(EXPLODED_OFFSETS.upright.strings[2]).toBeGreaterThan(EXPLODED_OFFSETS.upright.structure[2]);
   });
 
-  it("opens what covers the assembly and moves the internal groups only when exploded", () => {
-    expect(lidAngle("whole")).toBe(0);
-    expect(lidAngle("open")).toBeGreaterThan(0);
-    expect(isPresented("cover", "upright", "open")).toBe(false);
-    expect(isPresented("lowerPanel", "upright", "open")).toBe(false);
-    expect(coverPosition("lowerPanel", "upright", "exploded")[2]).toBeGreaterThan(0);
-    for (const presentation of ["whole", "open", "exploded"] as Presentation[]) {
-      const strings = shownParts({ ...grand, presentation }).find(({ part }) => part === "bass");
-      expect(strings?.offset).toEqual(presentation === "exploded" ? EXPLODED_OFFSETS.grand.strings : [0, 0, 0]);
+  it("opens the covers continuously and then separates the internal groups", () => {
+    const { open } = PRESENTATION_AMOUNTS;
+    const lid = GEOMETRY.grand.cover?.[0].joint;
+    if (!lid) throw new Error("Missing grand lid hinge");
+    expect(jointAngle(lid, 0)).toBe(0);
+    expect(jointAngle(lid, open / 2)).toBeCloseTo(jointAngle(lid, open) / 2);
+    expect(isPresented("prop", "grand", 0)).toBe(false);
+    expect(cabinetOffset("lowerPanel", "upright", 4)[0]).toBeCloseTo(0);
+    expect(cabinetOffset("lowerPanel", "upright", 4)[2]).toBeGreaterThan(0);
+    expect(cabinetOffset("lowerPanel", "upright", open / 2)[0]).toBeGreaterThan(cabinetOffset("lowerPanel", "upright", open)[0]);
+    expect(cabinetOffset("cover", "grand", 100)).not.toEqual([0, 0, 0]);
+    for (const [amount, multiplier] of [[0, 0], [open, 0], [55, 0.4], [100, 1]]) {
+      const strings = shownParts({ ...grand, amount }).find(({ part }) => part === "bass");
+      expect(strings?.offset).toEqual(EXPLODED_OFFSETS.grand.strings.map((value) => value * multiplier + 0));
     }
   });
 
@@ -71,7 +78,7 @@ describe("full instrument comparison", () => {
       expect(steel.start[axis]).toBe(steel.end[axis]);
       expect(bass.start[axis]).toBeGreaterThan(steel.start[axis]);
       expect(model.keyboard).toHaveLength(88);
-      expect(model.dampers).toHaveLength(68);
+      expect(model.dampers?.filter(({ finish }) => finish === "felt")).toHaveLength(68);
     }
   });
 

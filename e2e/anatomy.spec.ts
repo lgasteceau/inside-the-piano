@@ -1,11 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const panels = (page: Page) => page.locator("[data-anatomy-instrument]");
 const modes = (page: Page) => page.getByRole("navigation", { name: "Mode du labo" });
 const mode = (page: Page, name: string) => modes(page).getByRole("button", { name, exact: true });
 const presentation = (page: Page, name: string) =>
-  page.getByRole("group", { name: "Présentation" }).getByRole("button", { name, exact: true });
-const camera = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Présentation" }).getByRole("button", { name: new RegExp(`${name}$`) });
+const camera = (page: Page | Locator, name: string) =>
   page.getByRole("group", { name: "Commandes de vue" }).getByRole("button", { name, exact: true });
 const system = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const part = (page: Page, family: string, name: string) => system(page, family).getByRole("button", { name, exact: true });
@@ -29,7 +29,7 @@ test("compare les deux silhouettes 3D et distingue les trois présentations", { 
   }));
   expect(sizes[0]).toEqual(sizes[1]);
 
-  for (const [label, value] of [["Ouvert", "open"], ["Éclaté", "exploded"], ["Entier", "whole"]]) {
+  for (const [label, value] of [["Ouvert", "open"], ["Éclaté", "exploded"], ["Fermé", "whole"]]) {
     const previous = await canvases.first().screenshot();
     await presentation(page, label).click();
     await expect(presentation(page, label)).toHaveAttribute("aria-pressed", "true");
@@ -232,4 +232,89 @@ test("garde les commandes clavier et le mouvement réduit dans le schéma de mé
   expect(await firstTab.evaluate((button) => getComputedStyle(button).transitionDuration)).toBe("0s");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("tabpanel")).toBeFocused();
+});
+
+test("plein écran, raccourcis et état partagé de l’Observatoire", { tag: "@desktop" }, async ({ page }) => {
+  await showAnatomy(page);
+  const slider = page.getByRole("slider", { name: "Éclatement" });
+  await slider.fill("48");
+  await camera(page, "Profil").click();
+  const entry = panels(page).last().getByRole("button", { name: /Ouvrir l’observatoire/ });
+  await entry.click();
+  const observatory = page.getByRole("dialog", { name: "Observatoire" });
+  await expect(observatory).toBeVisible();
+  expect(await observatory.evaluate((element) => element.matches(":modal"))).toBe(true);
+  const exit = observatory.getByRole("button", { name: "Quitter l’observatoire" });
+  await expect(exit).toBeFocused();
+  await entry.evaluate((button: HTMLButtonElement) => button.focus());
+  await expect(exit).toBeFocused();
+  expect(await page.locator("html").evaluate((root) => getComputedStyle(root).overflow)).toBe("hidden");
+  await expect(page.locator("canvas")).toHaveCount(1);
+  const viewport = page.viewportSize();
+  expect(viewport).toBeTruthy();
+  const scene = await observatory.locator("canvas").boundingBox();
+  expect(scene).toEqual({ x: 0, y: 0, ...viewport });
+  await expect(observatory.getByRole("button", { name: "Piano droit", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const focusSlider = observatory.getByRole("slider", { name: "Éclatement" });
+  await expect(focusSlider).toHaveValue("48");
+  await expect(camera(observatory, "Profil")).toHaveAttribute("aria-pressed", "true");
+
+  const layers = observatory.getByRole("group", { name: "Systèmes" });
+  await expect(layers.getByRole("button")).toHaveCount(5);
+  await layers.getByRole("button", { name: "Cordes · Visible" }).click();
+  await layers.getByRole("button", { name: "Cordes · Fantôme" }).click();
+  await expect(layers.getByRole("button", { name: "Cordes · Masqué" })).toBeVisible();
+
+  await focusSlider.fill("76");
+  await observatory.getByRole("button", { name: "Piano à queue", exact: true }).click();
+  await expect(camera(observatory, "Profil")).toHaveAttribute("aria-pressed", "true");
+  await expect(focusSlider).toHaveValue("76");
+  await expect(layers.getByRole("button", { name: "Cordes · Masqué" })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(1);
+  await page.keyboard.press("KeyT");
+  await expect(camera(observatory, "Dessus")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(observatory).toHaveCount(0);
+  await expect(entry).toBeFocused();
+  await expect(slider).toHaveValue("76");
+  await expect(camera(page, "Dessus")).toHaveAttribute("aria-pressed", "true");
+  await expect(system(page, "Cordes").getByRole("button", { name: "Masqué" })).toHaveAttribute("aria-pressed", "true");
+
+  await slider.focus();
+  await page.keyboard.press("KeyF");
+  await expect(observatory).toHaveCount(0);
+  await entry.focus();
+  await page.keyboard.press("KeyF");
+  await expect(observatory.getByRole("button", { name: "Piano à queue", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await exit.click();
+  await expect(entry).toBeFocused();
+});
+
+test("HUD anglais en portrait étroit, schéma et trajet de vibration", { tag: "@mobile" }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Anatomy", exact: true }).tap();
+  await page.getByRole("button", { name: /Open observatory/ }).tap();
+  const observatory = page.getByRole("dialog", { name: "Observatory" });
+  await expect(observatory.getByRole("img", { name: /Anatomy diagram/ })).toBeVisible();
+  await expect(observatory.getByRole("slider", { name: "Exploded view" })).toHaveValue("0");
+  await observatory.getByRole("button", { name: "Low A1" }).tap();
+  await expect(observatory.getByRole("slider", { name: "Exploded view" })).toHaveValue("25");
+  const path = observatory.getByRole("list", { name: "Vibration path" });
+  await expect(path.locator('[data-active="true"]')).toHaveCount(3);
+  await observatory.getByRole("button", { name: "Middle C4" }).tap();
+  await observatory.getByRole("button", { name: "High C7" }).tap();
+  await expect(observatory.getByRole("button", { name: "High C7" })).toHaveAttribute("aria-pressed", "true");
+  await observatory.getByRole("button", { name: "100% Exploded" }).tap();
+  await expect(observatory.getByRole("slider")).toHaveValue("100");
+  await observatory.getByRole("button", { name: /Upright/ }).tap();
+  await expect(observatory.getByRole("img", { name: /Upright/ })).toBeVisible();
+  await expect(observatory.getByRole("slider")).toHaveValue("100");
+  expect(await observatory.evaluate((root) => root.scrollWidth === root.clientWidth)).toBe(true);
+  const hud = observatory.locator(".observatory-controls");
+  expect(await hud.evaluate((root) => root.scrollWidth === root.clientWidth)).toBe(true);
+  await observatory.getByRole("button", { name: "Exit observatory" }).tap();
+  await expect(observatory).toHaveCount(0);
+  await expect(page.getByRole("slider", { name: "Exploded view" })).toHaveValue("100");
 });

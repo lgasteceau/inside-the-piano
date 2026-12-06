@@ -1,33 +1,31 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { Box, Maximize, Minus, Plus, RotateCcw, RotateCw, X } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { Box, Maximize, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMedia, WIDE_VIEW } from "../../lib/useMedia";
 import { usePianoStore } from "../../store/usePianoStore";
-import { type InstrumentType, noteHasDamper, noteName } from "../../types/piano";
+import { type InstrumentType, noteHasDamper } from "../../types/piano";
 import { useLocale, useTranslations } from "../LocalePreference";
 import { bindCameraKeyboard } from "../camera-navigation";
 import {
   type AnatomyPart, counterpart, DIMENSIONS, INSTRUMENTS, isPresented, PART_IDS, PARTS,
-  PRESENTATIONS, REFERENCE_NOTES, REGISTERS, SOUND_PATH, SYSTEMS, VISIBILITIES,
+  presentationFor, REFERENCE_NOTES, SYSTEMS, VISIBILITIES,
 } from "./anatomy";
 import { anatomyCopy, anatomyPartName } from "./anatomy-copy";
 import type { ModelState } from "./anatomy-render";
-import { AnatomyDiagram } from "./AnatomyDiagram";
+import { CameraControls, InstrumentSwitch, PresentationControls, ReferenceNotes } from "./AnatomyControls";
+import { AnatomyObservatory } from "./AnatomyObservatory";
+import { AnatomyScene, type SceneProps } from "./AnatomyScene";
 import type { AnatomyState } from "./useAnatomy";
 
-const AnatomyCanvas = dynamic(() => import("./AnatomyCanvas").then((module) => module.AnatomyCanvas), { ssr: false });
-
-function AnatomyPanel({ model, sceneEnabled, anatomy }: {
-  model: ModelState; sceneEnabled: boolean; anatomy: AnatomyState;
+function AnatomyPanel({ model, sceneEnabled, onSceneLost, anatomy, paused, onObservatory }: {
+  model: ModelState; sceneEnabled: boolean; onSceneLost: SceneProps["onSceneLost"]; anatomy: AnatomyState;
+  paused: boolean; onObservatory: (instrument: InstrumentType) => void;
 }) {
   const locale = useLocale();
   const t = useTranslations();
   const copy = anatomyCopy[locale];
-  const [lost, setLost] = useState(false);
-  const onLost = useCallback(() => setLost(true), []);
-  const { instrument, selected, presentation } = model;
+  const { instrument, selected, amount } = model;
 
   function select(part: AnatomyPart) {
     usePianoStore.getState().setInstrument(instrument, true);
@@ -35,9 +33,7 @@ function AnatomyPanel({ model, sceneEnabled, anatomy }: {
   }
   const { width, height, depth } = DIMENSIONS[instrument];
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
-  const diagram = <AnatomyDiagram model={model} rig={anatomy.rig} label={`${copy.preview} · ${t.instruments[instrument]}`} />;
   const part = selected && counterpart(selected, instrument);
-  const fallback = !sceneEnabled || lost;
 
   return <section className="instrument-panel anatomy-panel" aria-label={t.instruments[instrument]} data-anatomy-instrument={instrument}>
     <header className="instrument-heading">
@@ -46,16 +42,20 @@ function AnatomyPanel({ model, sceneEnabled, anatomy }: {
         <p title={copy.dimensions}>{[width, height, depth].map((value) => format.format(value)).join(" × ")} m</p>
       </div>
     </header>
+    <button type="button" className="anatomy-observatory-entry soft-button" aria-label={`${copy.openObservatory} · ${t.instruments[instrument]}`}
+      aria-haspopup="dialog" aria-keyshortcuts="F" title={`${copy.openObservatory} (F)`}
+      onClick={() => onObservatory(instrument)}>
+      <Maximize size={15} aria-hidden="true" /> <span>{copy.observatory}</span>
+    </button>
     <div className="instrument-viewport anatomy-viewport">
-      {fallback ? diagram : <AnatomyCanvas {...{ model, onLost }} rig={anatomy.rig}
-        label={`${t.view3d} · ${t.instruments[instrument]}`} onSelect={select} fallback={diagram} />}
+      {!paused && <AnatomyScene {...{ model, sceneEnabled, onSceneLost }} rig={anatomy.rig} onSelect={select} />}
     </div>
-    {fallback && <span className="schematic-label">{copy.preview}</span>}
+    {!sceneEnabled && !paused && <span className="schematic-label">{copy.preview}</span>}
     {selected && <p className="part-tag" data-counterpart={Boolean(part)}>
       {part ? anatomyPartName(copy, part, instrument) : `${copy.families[PARTS[selected]]} · ${copy.noCounterpart}`}
       {part && !model.isolated && model.masks[PARTS[part]] === "hidden" ? ` · ${copy.visibilities.hidden}` : ""}
-      {part && !model.isolated && model.masks[PARTS[part]] !== "hidden" && !isPresented(part, instrument, presentation)
-        ? ` · ${copy.presentations[presentation]}` : ""}
+      {part && !model.isolated && model.masks[PARTS[part]] !== "hidden" && !isPresented(part, instrument, amount)
+        ? ` · ${copy.closed}` : ""}
     </p>}
   </section>;
 }
@@ -109,44 +109,42 @@ function Systems({ anatomy, instrument, wide }: { anatomy: AnatomyState; instrum
   </aside>;
 }
 
-function ReferenceNotes({ anatomy, onMechanics }: { anatomy: AnatomyState; onMechanics: () => void }) {
-  const locale = useLocale();
-  const t = useTranslations();
-  const copy = anatomyCopy[locale];
-  return <section className="anatomy-notes" aria-labelledby="anatomy-notes">
-    <div className="anatomy-note-head">
-      <h3 id="anatomy-notes">{copy.notes}</h3>
-      <fieldset className="anatomy-note-controls" aria-labelledby="anatomy-notes">
-        {REGISTERS.map((register) => <button key={register} type="button" className="soft-button"
-          aria-pressed={anatomy.register === register} onClick={() => anatomy.play(register)}>
-          {copy.registers[register]} <span>{noteName(REFERENCE_NOTES[register], locale)}</span>
-        </button>)}
-      </fieldset>
-    </div>
-    <ol className="anatomy-sound-path" aria-label={copy.path}>
-      {SOUND_PATH.map((stage) => <li key={stage} data-active={anatomy.stage === stage || anatomy.stage === "all"}>
-        {copy.stages[stage]}
-      </li>)}
-    </ol>
-    {anatomy.register === "treble" && <p className="anatomy-note-detail">{copy.noDamper}</p>}
-    {anatomy.failedAudio && <p className="anatomy-note-detail" role="status">{t.audioError}</p>}
-    <button type="button" className="primary-button anatomy-mechanics" onClick={onMechanics}>{copy.seeMechanics}</button>
-  </section>;
-}
-
 export function AnatomyLab({ anatomy, reduced, shortcutsEnabled, onMechanics }: {
   anatomy: AnatomyState; reduced: boolean; shortcutsEnabled: boolean; onMechanics: () => void;
 }) {
   const locale = useLocale();
-  const t = useTranslations();
   const copy = anatomyCopy[locale];
   const wide = useMedia(WIDE_VIEW);
   const instrument = usePianoStore((state) => state.activeInstrument);
   const setInstrument = usePianoStore((state) => state.setInstrument);
   const [webgl, setWebgl] = useState(false);
-  const { rig, presentation, setPresentation, masks, selected, isolated, register, stage } = anatomy;
-  const preset = useSyncExternalStore(rig.subscribe, rig.getPreset, rig.getPreset);
-  const views = [["three-quarter", "3/4"], ["profile", t.profile], ["top", t.top]] as const;
+  const [observatory, setObservatory] = useState(false);
+  const [lost, setLost] = useState<Partial<Record<InstrumentType, boolean>>>({});
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const entryFocus = useRef<HTMLElement | null>(null);
+  const { rig, amount, setAmount, masks, selected, isolated, register, stage } = anatomy;
+
+  const onSceneLost = useCallback((type: InstrumentType) => {
+    setLost((previous) => previous[type] ? previous : { ...previous, [type]: true });
+  }, []);
+
+  const openObservatory = useCallback((type: InstrumentType) => {
+    const active = document.activeElement;
+    entryFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    setInstrument(type, true);
+    setObservatory(true);
+  }, [setInstrument]);
+
+  function dismissObservatory() {
+    setObservatory(false);
+    requestAnimationFrame(() => {
+      const trigger = entryFocus.current;
+      const current = usePianoStore.getState().activeInstrument;
+      const entry = trigger?.isConnected ? trigger
+        : document.querySelector<HTMLElement>(`[data-anatomy-instrument="${current}"] .anatomy-observatory-entry`);
+      entry?.focus({ preventScroll: true });
+    });
+  }
 
   useEffect(() => {
     if (reduced) return;
@@ -163,11 +161,34 @@ export function AnatomyLab({ anatomy, reduced, shortcutsEnabled, onMechanics }: 
 
   useEffect(() => {
     if (!shortcutsEnabled) return;
+    function openWithKeyboard(event: KeyboardEvent) {
+      if (event.code !== "KeyF" || event.defaultPrevented || event.isComposing
+        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof Element && event.target.closest("input, select, textarea, [contenteditable]:not([contenteditable=false])")) return;
+      event.preventDefault();
+      if (event.repeat || dialogRef.current?.open) return;
+      openObservatory(usePianoStore.getState().activeInstrument);
+    }
+
+    window.addEventListener("keydown", openWithKeyboard, true);
+    return () => window.removeEventListener("keydown", openWithKeyboard, true);
+  }, [openObservatory, shortcutsEnabled]);
+
+  useEffect(() => {
+    if (!shortcutsEnabled) return;
     return bindCameraKeyboard(window, rig.move, (action) => {
       if (action === "reset") rig.move("reset");
       if (action === "top") rig.toggleTop();
-    }, () => usePianoStore.getState().preferences, false);
+    }, () => usePianoStore.getState().preferences, false, () => dialogRef.current);
   }, [rig, shortcutsEnabled]);
+
+  function setComparisonInstrument(type: InstrumentType) {
+    setInstrument(type, true);
+  }
+
+  function sceneEnabled(type: InstrumentType) {
+    return webgl && !reduced && !lost[type];
+  }
 
   return <>
     <div className="lesson-heading anatomy-heading"><h2>{copy.heading}</h2></div>
@@ -177,37 +198,23 @@ export function AnatomyLab({ anatomy, reduced, shortcutsEnabled, onMechanics }: 
           <div className="board-heading"><Box size={17} aria-hidden="true" /><h2 id="anatomy-comparison">{copy.comparison}</h2></div>
           <span className="anatomy-scale">{copy.scale}</span>
         </div>
-        <fieldset className="instrument-switch" aria-label={t.instrument}>
-          {INSTRUMENTS.map((item) => <button key={item} type="button" aria-pressed={item === instrument}
-            onClick={() => setInstrument(item, true)}>{t.instruments[item]}</button>)}
-        </fieldset>
-        <div className="instrument-grid" data-paired={wide} data-presentation={presentation}>
+        <InstrumentSwitch instrument={instrument} setInstrument={setComparisonInstrument} className="instrument-switch" />
+        <div className="instrument-grid" data-paired={wide} data-presentation={presentationFor(amount)}>
           {(wide ? INSTRUMENTS : [instrument]).map((type) => <AnatomyPanel key={type}
-            model={{ instrument: type, presentation, masks, selected, isolated: isolated ? selected : null, register, stage }}
-            sceneEnabled={webgl && !reduced} anatomy={anatomy} />)}
+            model={{ instrument: type, amount, masks, selected, isolated: isolated ? selected : null, register, stage }}
+            sceneEnabled={sceneEnabled(type)} anatomy={anatomy} paused={observatory} {...{ onSceneLost }} onObservatory={openObservatory} />)}
         </div>
         <div className="board-tools anatomy-tools">
-          <fieldset className="view-presets" aria-label={copy.presentation}>
-            {PRESENTATIONS.map((item) => <button type="button" key={item}
-              aria-pressed={presentation === item} onClick={() => setPresentation(item)}>{copy.presentations[item]}</button>)}
-          </fieldset>
-          <fieldset className="anatomy-camera-tools" aria-label={t.cameraControls}>
-            <div className="view-presets">
-              {views.map(([value, name]) => <button key={value} type="button" aria-pressed={preset === value}
-                onClick={() => rig.choosePreset(value)}>{name}</button>)}
-            </div>
-            <div className="icon-tools">
-              <button type="button" aria-label={t.rotateLeft} title={t.rotateLeft} onClick={() => rig.move("left")}><RotateCcw size={16} aria-hidden="true" /></button>
-              <button type="button" aria-label={t.rotateRight} title={t.rotateRight} onClick={() => rig.move("right")}><RotateCw size={16} aria-hidden="true" /></button>
-              <button type="button" aria-label={t.zoomOut} title={t.zoomOut} onClick={() => rig.move("zoom-out")}><Minus size={16} aria-hidden="true" /></button>
-              <button type="button" aria-label={t.zoomIn} title={t.zoomIn} onClick={() => rig.move("zoom-in")}><Plus size={16} aria-hidden="true" /></button>
-              <button type="button" aria-label={t.resetView} title={t.resetView} onClick={() => rig.move("reset")}><Maximize size={16} aria-hidden="true" /></button>
-            </div>
-          </fieldset>
+          <PresentationControls {...{ amount, setAmount }} />
+          <CameraControls rig={rig} />
         </div>
         <ReferenceNotes anatomy={anatomy} onMechanics={onMechanics} />
       </section>
       <Systems anatomy={anatomy} instrument={instrument} wide={wide} />
     </div>
+    {observatory && <AnatomyObservatory anatomy={anatomy} rig={rig} dialogRef={dialogRef} onDismiss={dismissObservatory}
+      setInstrument={setComparisonInstrument} sceneEnabled={sceneEnabled(instrument)} onSceneLost={onSceneLost}
+      model={{ instrument, amount, masks, selected: isolated ? null : selected, isolated: null, register, stage }}
+      onSelect={isolated ? undefined : (part) => anatomy.choosePart(part, false)} />}
   </>;
 }

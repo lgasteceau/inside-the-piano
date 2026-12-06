@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import type { Vector } from "./anatomy";
+import { PRESENTATION_AMOUNTS, type Vector } from "./anatomy";
 import type { AnatomyCamera, AnatomyView } from "./anatomy-camera";
-import { FRAMES } from "./anatomy-framing";
-import { GEOMETRY, lidAngle, PALETTE, type Piece } from "./anatomy-geometry";
+import { getAnatomyFrame } from "./anatomy-framing";
+import { GEOMETRY, PALETTE, piecePoint, platePoint, type Piece } from "./anatomy-geometry";
 import { type ModelState, shownParts } from "./anatomy-render";
 
 function makeProjection(view: AnatomyView, [targetX, targetY, targetZ]: Vector) {
@@ -25,22 +25,23 @@ function makeProjection(view: AnatomyView, [targetX, targetY, targetZ]: Vector) 
 }
 
 function diagramPaths(model: ModelState, view: AnatomyView) {
-  const { presentation, instrument, isolated } = model;
-  const framing = isolated === "prop" && presentation === "whole" ? "open" : presentation;
-  const project = makeProjection(view, FRAMES[framing][view.preset].target[instrument]);
+  const { amount, instrument, isolated } = model;
+  const framing = isolated === "prop" && amount === 0 ? PRESENTATION_AMOUNTS.open : amount;
+  const project = makeProjection(view, getAnatomyFrame(framing, view.preset).target[instrument]);
   const parts = shownParts(model);
   const geometry = GEOMETRY[instrument];
 
   if (isolated) {
-    for (const part of ["shell", "cover", "lowerPanel"] as const) {
+    for (const part of ["shell", "cover", "lowerPanel", "topLid"] as const) {
       if (part !== isolated && geometry[part]) {
-        parts.unshift({ part, offset: [0, 0, 0], ghost: true, selected: false, acoustic: false });
+        parts.unshift({ part, offset: [0, 0, 0], ghost: true, selected: false, acoustic: false, amount: 0 });
       }
     }
   }
 
-  return parts.flatMap(({ part, offset, ghost, selected, acoustic }, i) => (geometry[part] ?? []).flatMap((piece, index) => {
-    function mapped([x, y, z]: Vector) {
+  return parts.flatMap(({ part, offset, amount, ghost, selected, acoustic }, i) => (geometry[part] ?? []).flatMap((piece, index) => {
+    function mapped(point: Vector) {
+      const [x, y, z] = piecePoint(piece, point, amount);
       return project([x + offset[0], y + offset[1], z + offset[2]]);
     }
 
@@ -60,7 +61,7 @@ function diagramPaths(model: ModelState, view: AnatomyView) {
       };
     };
 
-    if (piece.kind === "rod") {
+    if (piece.kind !== "box" && piece.kind !== "plate") {
       const a = mapped(piece.start);
       const b = mapped(piece.end);
       return [{
@@ -71,13 +72,10 @@ function diagramPaths(model: ModelState, view: AnatomyView) {
     }
 
     if (piece.kind === "plate") {
-      const { plane, level, depth } = piece;
-      const angle = piece.hinge === undefined ? 0 : lidAngle(ghost && isolated ? "whole" : presentation);
-      const hinge = piece.hinge ?? 0;
+      const step = piece.plane === "xy" ? piece.depth : 0;
+      const surface = piece;
       function face(points: [number, number][]) {
-        return polygon(points.map(([x, axis]) => plane === "xz"
-          ? [hinge + (x - hinge) * Math.cos(angle), level + (x - hinge) * Math.sin(angle), axis]
-          : [x, axis, level + depth]));
+        return polygon(points.map((point) => platePoint(surface, point, step)));
       }
 
       const outline = face(piece.points);
@@ -113,8 +111,8 @@ function boxFaces({ center, size }: Extract<Piece, { kind: "box" }>, view: Anato
 export function AnatomyDiagram({ model, rig, label }: { model: ModelState; rig: AnatomyCamera; label: string }) {
   const view = useSyncExternalStore(rig.subscribe, rig.getView, rig.getView);
   const paths = useMemo(() => diagramPaths(model, view), [model, view]);
-  const framing = model.isolated === "prop" && model.presentation === "whole" ? "open" : model.presentation;
-  const { width, height } = FRAMES[framing][view.preset];
+  const framing = model.isolated === "prop" && model.amount === 0 ? PRESENTATION_AMOUNTS.open : model.amount;
+  const { width, height } = getAnatomyFrame(framing, view.preset);
   const viewBox = `${-width / 2} ${-height / 2} ${width} ${height}`;
   return <svg className="anatomy-diagram" role="img" aria-label={label} viewBox={viewBox}>
     {paths.map(({ key, d, fill, color, opacity, width }) =>
