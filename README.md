@@ -1,10 +1,26 @@
-# Inside the Piano
+<div align="center">
 
-An interactive 3D lab that follows the motion of your finger all the way to sound. Compare grand and upright pianos at the same note and phase as you switch instruments.
+<img src="./src/app/icon.svg" width="72" height="72" alt="">
 
-[Open the live demo](https://inside-the-piano.vercel.app/)
+<h1>Inside the Piano</h1>
 
-## Explore the piano action
+<p>Follow a keystroke from motion to sound.<br>Compare grand and upright piano actions in 3D at the same note and phase.</p>
+
+<p>
+  <strong><a href="https://inside-the-piano.vercel.app/">Open the live demo</a></strong><br>
+  <a href="https://inside-the-piano.vercel.app/en">English</a> · <a href="https://inside-the-piano.vercel.app/fr">French</a>
+</p>
+
+<p>
+  <a href="https://github.com/lgasteceau/inside-the-piano/actions/workflows/ci.yml"><img src="https://github.com/lgasteceau/inside-the-piano/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous integration status"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-625d52" alt="MIT License"></a>
+</p>
+
+</div>
+
+![The 3D lab shows grand and upright piano actions side by side, with horizontal strings on the grand and vertical strings on the upright.](docs/images/lab-preview.webp)
+
+## 🎹 Explore the piano action
 
 1. **From key to hammer** — Follow the motion of the key through the wippen and jack to the hammer. See the jack slip clear before impact and the hammer rebound after the strike. A grand piano hammer rises toward horizontal strings. An upright hammer strikes vertical strings, and a spring and bridle strap help it return.
 2. **Vibration** — Compare a copper-wound bass string, two strings in the middle register, and three steel strings tuned in unison in the treble. Follow the vibration from the strings through the bridge to the soundboard.
@@ -13,9 +29,9 @@ An interactive 3D lab that follows the motion of your finger all the way to soun
 
 Play with the on-screen controls, your computer keyboard, or a MIDI keyboard in a browser that supports Web MIDI. Use step-by-step mode to examine each phase. An interactive diagram takes over when WebGL is unavailable.
 
-The lab is available in English and French. The home page uses your saved choice or the first supported language from your browser, with English as the fallback. You can choose a language in the lab or go directly to [/en](https://inside-the-piano.vercel.app/en) or [/fr](https://inside-the-piano.vercel.app/fr).
+The home page uses your saved language choice or the first supported language from your browser, with English as the fallback. You can switch between English and French in the lab.
 
-## Run locally
+## 🚀 Run locally
 
 Install Node.js 22.12 or a newer LTS release, then run these commands from the repository root.
 
@@ -42,7 +58,7 @@ npm run build
 npm run test:e2e
 ```
 
-## Install on your phone
+## 📱 Install on your phone
 
 On iOS, open the demo in Safari and choose **Share → Add to Home Screen**. On Android, open Chrome’s menu and choose **Install app** or **Add to Home screen**. Leave the page open during the first load to make the assets and sounds available offline.
 
