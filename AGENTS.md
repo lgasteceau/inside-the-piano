@@ -31,4 +31,4 @@ On a grand piano, show how the soft pedal, or *una corda*, shifts the keyboard a
 
 ## Development conventions
 
-Start every commit message with a **Unicode Gitmoji**, followed by `<emoji> type(scope): description`. The scope is optional, following the Behind the Keys convention. Valid examples are `✨ feat(action): simulate hammer return` and `📝 docs: explain what dampers do`.
+Write every commit message in English. Start with a **Unicode Gitmoji** and use the format `<emoji> type(scope): English description`. The scope is optional, following the Behind the Keys convention. For example, use `✨ feat(kinematics): simulate hammer return` or `📝 docs: explain what dampers do`.
