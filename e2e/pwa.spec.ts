@@ -76,4 +76,10 @@ test("démarre hors ligne, change de langue et joue avec les neuf échantillons"
   const english = await offline.reload();
   expect(english?.fromServiceWorker()).toBe(true);
   await expect(offline.getByRole("heading", { name: "From key to hammer" })).toBeVisible();
+  await offline.getByRole("button", { name: "Anatomy", exact: true }).click();
+  await expect(offline.getByRole("heading", { name: "Instrument anatomy" })).toBeVisible();
+  await expect(offline.locator("[data-anatomy-instrument] canvas")).not.toHaveCount(0);
+  await offline.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(offline.getByRole("button", { name: "Open", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
 });

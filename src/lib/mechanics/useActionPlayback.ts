@@ -48,12 +48,12 @@ export function useActionPlayback() {
     if (!store.getState().preferences.muted) void attackNote(note, velocity).catch(reportAudioError);
   }
 
-  function cancelVisual() {
+  function cancelVisual(repeatFrom: number | null = null) {
     const run = visual.current;
     if (run?.frame != null) cancelAnimationFrame(run.frame);
     if (run?.source === "demo") releaseNote(run.note);
     visual.current = null;
-    store.getState().setPlaying(false);
+    store.getState().setPlaying(false, repeatFrom);
   }
 
   function animate(
@@ -182,5 +182,10 @@ export function useActionPlayback() {
     store.getState().setPhase(0);
   }
 
-  return { audioError, play, seek, selectChapter, selectNote, onNoteOn, onNoteOff, prepareAudio };
+  function pause() {
+    cancelVisual(store.getState().repeatFrom);
+    stopAllNotes();
+  }
+
+  return { audioError, play, seek, selectChapter, selectNote, onNoteOn, onNoteOff, prepareAudio, pause };
 }

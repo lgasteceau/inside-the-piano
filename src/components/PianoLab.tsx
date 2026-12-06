@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type RefObject, useId, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, AudioLines, ChevronLeft, ChevronRight, ListOrdered, Play, RotateCcw, Usb } from "lucide-react";
 import { useMedia, WIDE_VIEW } from "../lib/useMedia";
 import { usePianoStore } from "../store/usePianoStore";
-import { CHAPTERS, CHAPTER_IDS, noteName, type ChapterId } from "../types/piano";
+import { CHAPTERS, CHAPTER_IDS, noteHasDamper, noteName, type ChapterId } from "../types/piano";
 import { ACTION_PHASE, computeActionState, PHASE_STEPS } from "../lib/mechanics/kinematics";
 import { useActionPlayback } from "../lib/mechanics/useActionPlayback";
 import { useMidi } from "../lib/audio/useMidi";
@@ -16,15 +17,25 @@ import { keyLabel, shortcutCodes } from "../lib/preferences";
 import { localeNames, localePaths, type Locale } from "../data/locales";
 import { PianoMark } from "./PianoMark";
 import { useLocale, useTranslations } from "./LocalePreference";
+import { CHAPTER_ONE_PART, REFERENCE_NOTES } from "./anatomy/anatomy";
+import { anatomyCopy } from "./anatomy/anatomy-copy";
+import { useAnatomy } from "./anatomy/useAnatomy";
+
+const AnatomyLab = dynamic(() => import("./anatomy/AnatomyLab").then((module) => module.AnatomyLab), { ssr: false });
 
 type Playback = ReturnType<typeof useActionPlayback>;
+type LabMode = "anatomy" | "mechanics";
 
-function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange }: {
+function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange, mode, onMode, mechanicsButton }: {
   selectChapter: Playback["selectChapter"]; prepareAudio: Playback["prepareAudio"]; midi: ReturnType<typeof useMidi>;
   onSettingsChange: (open: boolean) => void;
+  mode: LabMode;
+  onMode: (mode: LabMode) => void;
+  mechanicsButton: RefObject<HTMLButtonElement | null>;
 }) {
   const t = useTranslations();
   const locale = useLocale();
+  const copy = anatomyCopy[locale];
   const setLocale = usePianoStore((state) => state.setLocale);
   const chapter = usePianoStore((state) => state.chapter);
   const router = useRouter();
@@ -56,7 +67,11 @@ function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange }: {
           <SettingsPanel midi={midi} onOpenChange={onSettingsChange} prepareAudio={prepareAudio} />
         </div>
       </header>
-      <div className="lesson-heading">
+      <nav className="lab-mode" aria-label={copy.mode}>
+        {(["anatomy", "mechanics"] as const).map((item) => <button key={item} type="button"
+          ref={item === "mechanics" ? mechanicsButton : undefined} aria-pressed={mode === item} onClick={() => onMode(item)}>{copy[item]}</button>)}
+      </nav>
+      {mode === "mechanics" && <div className="lesson-heading">
         <div>
           <p className="chapter-index">{t.chapter.toLocaleUpperCase(locale)} {String(chapter).padStart(2, "0")} <span>/ 04</span></p>
           <h2>{t.chapters[chapter].title}</h2>
@@ -67,7 +82,7 @@ function LabHeader({ selectChapter, prepareAudio, midi, onSettingsChange }: {
             <span>{String(id).padStart(2, "0")}</span><strong>{t.chapters[id].shortTitle}</strong>
           </button>)}
         </nav>
-      </div>
+      </div>}
     </>
   );
 }
@@ -162,22 +177,53 @@ function ActionBar({ playback }: { playback: Playback }) {
 
 export function PianoLab() {
   const playback = useActionPlayback();
-  const setPedal = usePianoStore((state) => state.setPedal);
-  const midi = useMidi({ onNoteOn: playback.onNoteOn, onNoteOff: playback.onNoteOff, onSustain: (down) => setPedal("sustain", down) });
+  const [mode, setMode] = useState<LabMode>("mechanics");
+  const mechanicsButton = useRef<HTMLButtonElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const motionPreference = usePianoStore((state) => state.preferences.reducedMotion);
   const systemReduced = useMedia("(prefers-reduced-motion: reduce)");
+  const reduced = motionPreference ?? systemReduced;
+  const anatomy = useAnatomy(reduced);
+  const midi = useMidi({
+    onNoteOn: (note, velocity) => { if (mode === "mechanics") playback.onNoteOn(note, velocity); },
+    onNoteOff: (note) => { if (mode === "mechanics") playback.onNoteOff(note); },
+    onSustain: (down) => { if (mode === "mechanics") usePianoStore.getState().setPedal("sustain", down); },
+  });
+
+  function changeMode(next: LabMode) {
+    if (mode === next) return;
+    if (next === "anatomy") playback.pause();
+    else anatomy.stop();
+    setMode(next);
+  }
+
+  function openMechanics() {
+    const store = usePianoStore.getState();
+    const note = anatomy.register ? REFERENCE_NOTES[anatomy.register] : store.note;
+    const part = anatomy.selected && CHAPTER_ONE_PART[anatomy.selected];
+    changeMode("mechanics");
+    playback.selectChapter(1);
+    playback.selectNote(note);
+    if (part && (part !== "damper" || noteHasDamper(note))) store.selectPart(part);
+    mechanicsButton.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }
 
   return (
-    <main className="lab mx-auto w-full" data-reduced-motion={motionPreference ?? systemReduced}>
-      <LabHeader selectChapter={playback.selectChapter} prepareAudio={playback.prepareAudio} midi={midi} onSettingsChange={setSettingsOpen} />
-      <div className="workspace grid items-stretch">
-        <PianoBoard shortcutsEnabled={!settingsOpen} onPlay={() => {
-          if (!usePianoStore.getState().isPlaying) void playback.play();
-        }} />
-        <LessonInspector />
-      </div>
-      <ActionBar playback={playback} />
+    <main className="lab mx-auto w-full" data-reduced-motion={reduced} data-lab-mode={mode}>
+      <LabHeader selectChapter={playback.selectChapter} prepareAudio={playback.prepareAudio} midi={midi}
+        onSettingsChange={setSettingsOpen} mode={mode} onMode={changeMode} mechanicsButton={mechanicsButton} />
+      {mode === "anatomy"
+        ? <AnatomyLab {...{ anatomy, reduced }} shortcutsEnabled={!settingsOpen} onMechanics={openMechanics} />
+        : <>
+          <div className="workspace grid items-stretch">
+            <PianoBoard shortcutsEnabled={!settingsOpen} onPlay={() => {
+              if (!usePianoStore.getState().isPlaying) void playback.play();
+            }} />
+            <LessonInspector />
+          </div>
+          <ActionBar playback={playback} />
+        </>}
     </main>
   );
 }

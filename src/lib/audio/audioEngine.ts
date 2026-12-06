@@ -81,9 +81,9 @@ function stopNote(midi: number) {
   sounding.delete(midi);
 }
 
-export function releaseNote(midi: number) {
+export function releaseNote(midi: number, { ignoreSustain = false } = {}) {
   held.delete(midi);
-  if (!pedals.sustain && noteHasDamper(midi)) stopNote(midi);
+  if ((!pedals.sustain || ignoreSustain) && noteHasDamper(midi)) stopNote(midi);
   // Undamped notes finish naturally in the sample.
   if (!noteHasDamper(midi)) sounding.delete(midi);
 }

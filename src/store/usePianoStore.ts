@@ -58,7 +58,7 @@ interface PianoStore {
   cameraPreset: CameraPreset;
   cutawayMode: boolean;
   setChapter: (chapter: ChapterId) => void;
-  setInstrument: (instrument: InstrumentType) => void;
+  setInstrument: (instrument: InstrumentType, preservePart?: boolean) => void;
   setNote: (note: number) => void;
   setPhase: (phase: number) => void;
   setPlaying: (playing: boolean, repeatFrom?: number | null) => void;
@@ -99,9 +99,9 @@ export const usePianoStore = create<PianoStore>()(persist((set) => ({
     hoveredPartId: null,
     partFocus: null,
   }),
-  setInstrument: (activeInstrument) => set(({ selectedPartId }) => ({
+  setInstrument: (activeInstrument, preservePart = false) => set(({ selectedPartId }) => ({
     activeInstrument,
-    selectedPartId: selectedPartId ? PART_HOMOLOGY[selectedPartId][activeInstrument] : null,
+    selectedPartId: !preservePart && selectedPartId ? PART_HOMOLOGY[selectedPartId][activeInstrument] : selectedPartId,
     hoveredPartId: null,
   })),
   setNote: (note) => {

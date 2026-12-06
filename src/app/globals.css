@@ -371,3 +371,133 @@ body:has(.settings-dialog[open]) { overflow: hidden; }
   .header-controls .midi-button { min-width: 36px; justify-content: center; }
   .header-controls .midi-button span { display: none; }
 }
+
+.lab-mode {
+  display: flex;
+  gap: 18px;
+  padding-inline: 1px;
+  border-bottom: 1px solid var(--rule);
+}
+.lab-mode button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  padding: 2px 6px 0;
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 560;
+}
+.lab-mode button[aria-pressed=true] {
+  border-bottom-color: var(--accent);
+  color: var(--accent-dark);
+}
+.lab-mode button:hover { color: var(--ink); }
+.anatomy-heading { padding-block: 21px 17px; }
+.anatomy-heading h2 { font-size: clamp(31px, 3.5vw, 46px); }
+.anatomy-panel + .anatomy-panel { border-left: none; }
+.anatomy-panel + .anatomy-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-left: 1px dashed #c9c0af;
+  pointer-events: none;
+}
+.anatomy-panel { min-height: clamp(390px, 47vh, 550px); }
+.anatomy-viewport { inset: 49px 0 34px; }
+.anatomy-diagram { display: block; width: 100%; height: 100%; }
+.anatomy-panel .instrument-heading { z-index: 1; }
+.anatomy-panel .instrument-heading p, .anatomy-scale {
+  font: 11px/1.45 var(--mono);
+  color: var(--secondary);
+}
+.anatomy-scale { text-align: right; }
+.anatomy-panel .schematic-label { top: auto; bottom: 13px; }
+.anatomy-panel .part-tag { bottom: 9px; z-index: 1; }
+.anatomy-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 11px 15px;
+  padding: 13px 15px;
+  border-top: 1px solid var(--rule);
+}
+.anatomy-note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; }
+.anatomy-note-head h3, .anatomy-inspector h2 { font-size: 14px; font-weight: 630; }
+.anatomy-note-controls { display: flex; flex-wrap: wrap; gap: 4px; }
+.anatomy-note-controls button { min-height: 37px; font-size: 12px; }
+.anatomy-note-controls span { font: 11px var(--mono); color: var(--secondary); }
+.anatomy-sound-path {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  padding: 0;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.anatomy-sound-path li { display: flex; align-items: baseline; gap: 9px; }
+.anatomy-sound-path li + li::before { content: "→" / ""; color: var(--secondary); }
+.anatomy-sound-path li[data-active=true] { color: var(--accent-dark); font-weight: 680; text-decoration: underline; }
+.anatomy-mechanics { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.anatomy-note-detail { grid-column: 1 / -1; color: var(--secondary); font-size: 12px; }
+.anatomy-reset { min-height: 34px; color: var(--accent-dark); font-size: 12px; text-align: end; }
+.anatomy-reset:not(:disabled):hover { text-decoration: underline; }
+.anatomy-detail {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--accent-light);
+}
+.anatomy-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.anatomy-detail h3 { font-weight: 640; font-size: 15px; }
+.anatomy-detail p { margin: 4px 0 8px; color: var(--secondary); font-size: 13px; line-height: 1.5; }
+.anatomy-detail button { min-height: 36px; }
+.anatomy-system { min-width: 0; padding: 11px 15px 7px; }
+.anatomy-system + .anatomy-system { border-top: 1px solid var(--rule); }
+.anatomy-system h3 { margin-bottom: 6px; font-size: 13px; font-weight: 620; }
+.anatomy-mask { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.anatomy-mask button {
+  min-height: 34px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.anatomy-mask button[aria-pressed=true] {
+  border-color: #bca294;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  font-weight: 620;
+}
+.anatomy-mask button:hover { color: var(--ink); }
+.anatomy-parts summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 32px;
+  padding: 7px 4px 3px 0;
+  color: var(--accent-dark);
+  font-size: 12px;
+  cursor: pointer;
+}
+.anatomy-parts .part-list button { width: 100%; min-height: 38px; text-align: start; }
+
+@media (max-width: 859px) {
+  .lab[data-lab-mode=anatomy] { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .anatomy-panel { min-height: clamp(278px, 40vh, 410px); }
+  .anatomy-viewport { inset: 45px 0 32px; }
+  .anatomy-tools { justify-content: space-between; }
+  .anatomy-tools .icon-tools button { min-width: 36px; }
+  .anatomy-mask button, .anatomy-parts summary { min-height: 42px; }
+  .anatomy-parts summary { padding-top: 11px; }
+}
+@media (max-width: 520px) {
+  .anatomy-notes { display: flex; flex-direction: column; align-items: stretch; padding-inline: 11px; }
+  .anatomy-note-head { gap: 5px 9px; }
+  .anatomy-mechanics { align-self: flex-start; }
+  .anatomy-tools > * { justify-content: space-between; }
+}
+@media (max-width: 355px) {
+  .masthead { gap: 7px; }
+  .header-controls { gap: 4px; }
+  .midi-button span { display: none; }
+}

@@ -25,6 +25,7 @@ export function bindCameraKeyboard(
   move: CameraListener,
   runAction: (action: "reset" | "top" | "play") => void,
   getPreferences: () => Preferences,
+  allowPlayback = true,
 ) {
   const held = new Map<string, { action: CameraAction; since: number }>();
   let frame: number | null = null;
@@ -43,11 +44,11 @@ export function bindCameraKeyboard(
 
   function keydown(event: KeyboardEvent) {
     const action = resolveShortcut(event.code, getPreferences());
-    if (!action || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!action || (action === "play" && !allowPlayback) || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target instanceof Element) {
       if (event.target.closest("input, select, textarea, [contenteditable=true], dialog[open]")) return;
       if (event.code.startsWith("Arrow") && event.target.closest("[role=tablist]")) return;
-      if (event.code === "Space" && event.target.closest("button, a[href], [role=button], [role=tab]")) return;
+      if (event.code === "Space" && event.target.closest("button, a[href], summary, [role=button], [role=tab]")) return;
     }
     event.preventDefault();
     if (event.repeat || held.has(event.code)) return;

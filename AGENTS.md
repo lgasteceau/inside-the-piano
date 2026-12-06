@@ -11,6 +11,10 @@ Inside the Piano is an interactive 3D learning lab. It follows the motion of a f
 
 **3D scenes, cameras, materials, and lesson layouts.** Read the [3D design system](docs/3d-design-system.md). **Audio or MIDI integration.** Read its [reuse section](docs/3d-design-system.md#reuse-from-behind-the-keys) before reusing code from Behind the Keys.
 
+## Instrument anatomy
+
+**Full-instrument models, anatomy controls, part homology, or the anatomy-to-mechanics link.** Read the [anatomy specification](docs/full-piano-anatomy.md) for the comparison scale, supported interactions, and acceptance checks.
+
 ## Curriculum
 
 ### Chapter 1 — From key to hammer (Key, Wippen, and Hammer)

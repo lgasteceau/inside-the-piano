@@ -1,0 +1,184 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const panels = (page: Page) => page.locator("[data-anatomy-instrument]");
+const modes = (page: Page) => page.getByRole("navigation", { name: "Mode du labo" });
+const mode = (page: Page, name: string) => modes(page).getByRole("button", { name, exact: true });
+const presentation = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Présentation" }).getByRole("button", { name, exact: true });
+const system = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+const part = (page: Page, family: string, name: string) => system(page, family).getByRole("button", { name, exact: true });
+
+async function showAnatomy(page: Page) {
+  await page.goto("/fr");
+  await mode(page, "Anatomie").click();
+  await expect(page.getByRole("heading", { name: "Anatomie de l’instrument" })).toBeVisible();
+}
+
+test("compare les deux silhouettes 3D et distingue les trois présentations", { tag: "@desktop" }, async ({ page }) => {
+  await showAnatomy(page);
+  await expect(panels(page)).toHaveCount(2);
+  await expect(panels(page).locator("canvas")).toHaveCount(2);
+  await expect(panels(page).first()).toContainText("1,46 × 0,99 × 1,51 m");
+  await expect(panels(page).last()).toContainText("1,53 × 1,21 × 0,62 m");
+  const canvases = panels(page).locator("canvas");
+  const sizes = await canvases.evaluateAll((elements) => elements.map((element) => {
+    const rect = element.getBoundingClientRect();
+    return [rect.width, rect.height];
+  }));
+  expect(sizes[0]).toEqual(sizes[1]);
+
+  for (const [label, value] of [["Ouvert", "open"], ["Éclaté", "exploded"], ["Entier", "whole"]]) {
+    const previous = await canvases.first().screenshot();
+    await presentation(page, label).click();
+    await expect(presentation(page, label)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".anatomy-workspace .instrument-grid")).toHaveAttribute("data-presentation", value);
+    await expect.poll(async () => (await canvases.first().screenshot()).equals(previous)).toBe(false);
+  }
+
+  const upright = panels(page).last();
+  const bounds = await upright.locator("canvas").boundingBox();
+  if (!bounds) throw new Error("La scène du piano droit est hors écran");
+  const x = bounds.x + bounds.width * 0.45;
+  const y = bounds.y + bounds.height * 0.42;
+  const cabinetMask = system(page, "Meuble");
+  await cabinetMask.getByRole("button", { name: "Fantôme", exact: true }).click();
+  await cabinetMask.getByRole("button", { name: "Visible", exact: true }).click();
+  await page.mouse.click(x, y);
+  await expect(upright.locator(".part-tag")).toHaveText("Panneau supérieur");
+  await page.mouse.move(x, y + 36);
+  await page.mouse.down();
+  await page.mouse.move(x + 38, y + 36, { steps: 4 });
+  await page.mouse.up();
+  await expect(upright.locator(".part-tag")).toHaveText("Panneau supérieur");
+  await page.getByRole("button", { name: "Réinitialiser la vue" }).click();
+
+  await system(page, "Meuble").locator("summary").click();
+  await part(page, "Meuble", "Panneau supérieur").click();
+  await expect(panels(page).first().locator(".part-tag")).toHaveText("Couvercle");
+  await expect(panels(page).last().locator(".part-tag")).toHaveText("Panneau supérieur");
+});
+
+test("préserve les calques et retrouve une pièce avec ou sans équivalent", { tag: "@mobile" }, async ({ page }) => {
+  await showAnatomy(page);
+  const switchPiano = page.getByRole("group", { name: "Instrument" });
+  const cabinet = system(page, "Meuble");
+  await expect(panels(page)).toHaveCount(1);
+  await expect(panels(page).locator("canvas")).toHaveCount(1);
+  await cabinet.getByRole("button", { name: "Fantôme", exact: true }).tap();
+  await cabinet.locator("summary").tap();
+  await part(page, "Meuble", "Couvercle").tap();
+  await switchPiano.getByRole("button", { name: "Piano droit", exact: true }).tap();
+  await expect(panels(page).locator(".part-tag")).toHaveText("Panneau supérieur");
+  await expect(cabinet.getByRole("button", { name: "Fantôme", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  await part(page, "Meuble", "Panneau inférieur").tap();
+  await page.getByRole("button", { name: "Isoler", exact: true }).tap();
+  await switchPiano.getByRole("button", { name: "Piano à queue", exact: true }).tap();
+  await expect(panels(page).locator(".part-tag")).toHaveText("Meuble · Sans équivalent");
+  await expect(panels(page).locator(".part-tag")).toHaveAttribute("data-counterpart", "false");
+  await switchPiano.getByRole("button", { name: "Piano droit", exact: true }).tap();
+  await expect(panels(page).locator(".part-tag")).toHaveText("Panneau inférieur");
+  await page.getByRole("button", { name: "Quitter l’isolement" }).tap();
+  await expect(cabinet.getByRole("button", { name: "Fantôme", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await cabinet.getByRole("button", { name: "Masqué", exact: true }).tap();
+  await expect(panels(page).locator(".part-tag")).toContainText("Masqué");
+  expect(await page.locator("html").evaluate((root) => root.scrollWidth === root.clientWidth)).toBe(true);
+});
+
+test("garde la pose des leçons lors d’une visite puis transmet une note à L’impulsion", async ({ page }) => {
+  await page.goto("/fr");
+  const step = page.getByRole("button", { name: "Pas à pas" });
+  const slider = page.getByRole("slider", { name: "Progression mécanique" });
+  const chapter = (number: number) => page.getByRole("button", { name: new RegExp(`^Chapitre ${number} ·`) });
+
+  await chapter(3).click();
+  await step.click();
+  await slider.fill("0.5");
+  await page.getByRole("button", { name: "Pédale forte", exact: true }).click();
+  await mode(page, "Anatomie").click();
+  const notes = page.getByRole("group", { name: "Notes repères" });
+  for (const [register, note] of [["Grave", "La1"], ["Médium", "Do4"], ["Aigu", "Do7"]]) {
+    const button = notes.getByRole("button", { name: `${register} ${note}` });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("list", { name: "Trajet de la vibration" })).toContainText(/Corde.*Chevalet.*Table d’harmonie/);
+  }
+  await expect(page.getByText("Cette note aiguë est dépourvue d’étouffoir.")).toBeVisible();
+  await mode(page, "Mécanique").click();
+  await expect(chapter(3)).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("button", { name: "Pédale forte", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await step.click();
+  await expect(slider).toHaveValue("0.5");
+
+  await mode(page, "Anatomie").click();
+  await expect(notes.getByRole("button", { name: "Aigu Do7" })).toHaveAttribute("aria-pressed", "true");
+  await system(page, "Clavier, mécanique et pédales").locator("summary").click();
+  await part(page, "Clavier, mécanique et pédales", "Marteaux").click();
+  await page.getByRole("button", { name: "Voir la mécanique", exact: true }).click();
+  await expect(chapter(1)).toHaveAttribute("aria-current", "step");
+  await expect(page.locator(".board-note")).toContainText("Do7");
+  await expect(page.locator(".part-tag").first()).toHaveText("Marteau");
+  await step.click();
+  await expect(slider).toHaveValue("0");
+});
+
+test("conserve l’inspection et le trajet quand WebGL est indisponible", async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        if (type.startsWith("webgl")) return null;
+        return Reflect.apply(getContext, this, [type, ...args]);
+      },
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await showAnatomy(page);
+  await expect(panels(page).locator("canvas")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Schéma anatomique · Piano à queue" })).toBeVisible();
+  const outline = system(page, "Structure porteuse").locator("summary");
+  await outline.focus();
+  await page.keyboard.press("Enter");
+  await part(page, "Structure porteuse", "Cadre en fonte").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Cadre en fonte", exact: true })).toBeVisible();
+  await expect(presentation(page, "Ouvert")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Médium Do4" }).click();
+  await expect(page.getByRole("list", { name: "Trajet de la vibration" }).locator('[data-active="true"]')).toHaveCount(3);
+  await page.getByRole("button", { name: "Voir la mécanique" }).click();
+  await expect(page.locator(".board-note")).toContainText("Do4");
+});
+
+test("joue un échantillon et montre successivement les trois étapes", { tag: "@desktop" }, async ({ page }) => {
+  await showAnatomy(page);
+  await page.evaluate(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...args: Parameters<typeof start>) {
+      start.apply(this, args);
+      // Tone uses tiny buffers internally. The Salamander sample contains the sustained piano recording.
+      if (this.context instanceof AudioContext && this.buffer && this.buffer.duration > 1) {
+        const html = document.documentElement;
+        html.dataset.anatomySamples = String(Number(html.dataset.anatomySamples ?? 0) + 1);
+      }
+    };
+  });
+
+  const path = page.getByRole("list", { name: "Trajet de la vibration" });
+  await path.evaluate((element) => {
+    const stages = new Set<string>();
+    const observer = new MutationObserver(() => {
+      for (const stage of element.querySelectorAll('[data-active="true"]')) {
+        stages.add(stage.textContent ?? "");
+      }
+      element.setAttribute("data-stages-observed", [...stages].join(" → "));
+    });
+    observer.observe(element, { attributeFilter: ["data-active"], subtree: true });
+  });
+
+  await page.getByRole("button", { name: "Grave La1" }).click();
+  await expect(presentation(page, "Ouvert")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-anatomy-samples", "1");
+  await expect(path).toHaveAttribute("data-stages-observed", "Corde → Chevalet → Table d’harmonie");
+  await page.getByRole("button", { name: "Grave La1" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-anatomy-samples", "2");
+});
