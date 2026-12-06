@@ -34,12 +34,19 @@
 
 ## 🎹 Explore the piano action
 
-1. **From key to hammer** — Follow the motion of the key through the wippen and jack to the hammer. See the jack slip clear before impact and the hammer rebound after the strike. A grand piano hammer rises toward horizontal strings. An upright hammer strikes vertical strings, and a spring and bridle strap help it return.
-2. **Vibration** — Compare a copper-wound bass string, two strings in the middle register, and three steel strings tuned in unison in the treble. Follow the vibration from the strings through the bridge to the soundboard.
-3. **Silence and resonance** — Release a key with and without the sustain pedal. See the dampers lift, explore sympathetic resonance, and find the highest treble strings that vibrate freely because they have no dampers.
-4. **Dynamics and repetition** — Compare how the soft pedal shifts the grand piano action sideways and brings the upright hammers closer to the strings. Release a key partway to see how the repetition lever works and compare how the two actions reset.
+| Chapter | Mechanical focus | Grand Piano | Upright Piano |
+| --- | --- | --- | --- |
+| **From key to hammer** | The key lifts the wippen. The jack drives the hammer, then slips clear before impact so the hammer can rebound. | The hammer rises to strike and returns mainly by gravity. | The hammer strikes forward. A spring and bridle strap help it return. |
+| **Vibration** | One copper-wound bass string, two in the middle, three steel treble strings in unison. The bridge transfers vibration to the soundboard. | Horizontal strings and soundboard. | Vertical strings and soundboard. |
+| **Silence and resonance** | Compare key release with and without sustain. Struck strings keep ringing and others can resonate in sympathy. The highest treble includes undamped strings. | Dampers lift above the strings. | Dampers move forward, away from the strings. |
+| **Dynamics and repetition** | Soft pedal and repetition after a partial key release. | The soft pedal shifts the action sideways. The repetition lever lets the jack reset before the key rises fully. | The soft pedal brings hammers closer to the strings. The key must rise farther to reset the jack. |
 
-Play with the on-screen controls, your computer keyboard, or a MIDI keyboard in a browser that supports Web MIDI. Use step-by-step mode to examine each phase. An interactive diagram takes over when WebGL is unavailable.
+Use the on-screen controls or step-by-step mode to examine each phase. An interactive diagram takes over when WebGL is unavailable.
+
+> [!TIP]
+> Use the arrow keys to orbit and `+` / `-` to zoom. Pan with the same physical keys on either layout, `WASD` on QWERTY or `ZQSD` on AZERTY. Press `T` to toggle Top view, `R` to reset the view, and `Space` to play the note.
+>
+> Connect a MIDI keyboard in a browser that supports Web MIDI. The lab accepts `CC64` for the sustain pedal.
 
 The home page uses your saved language choice or the first supported language from your browser, with English as the fallback. You can switch between English and French in the lab.
 
@@ -53,6 +60,9 @@ npm run dev
 ```
 
 Open [localhost:3000](http://localhost:3000).
+
+<details>
+<summary>Development commands and source tree</summary>
 
 ```sh
 npm run lint       # Check the code with Biome
@@ -69,6 +79,21 @@ npx playwright install chromium
 npm run build
 npm run test:e2e
 ```
+
+The application source is organized as follows.
+
+```text
+src/
+├── app/          Routes, metadata, and styles
+├── components/   Lab interface and 3D scenes
+├── data/         Lessons and translations
+├── lib/          Mechanics, audio, and MIDI
+├── store/        Shared lab state and preferences
+├── types/        Piano domain types
+└── proxy.ts      Route locale for server rendering
+```
+
+</details>
 
 ## 📱 Install on your phone
 
