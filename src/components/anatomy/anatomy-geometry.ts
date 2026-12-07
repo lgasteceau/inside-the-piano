@@ -1,16 +1,16 @@
-import { noteHasDamper, type InstrumentType } from "../../types/piano";
-import { DIMENSIONS, openingProgress, separationProgress, type AnatomyPart, type Vector } from "./anatomy";
+import { noteHasDamper, stringCount, type InstrumentType } from "../../types/piano";
+import { DIMENSIONS, openingProgress, separationProgress, type AnatomyPart, type Register, type Vector } from "./anatomy";
 
 export const PALETTE = {
-  ebony: "#342623", walnut: "#76503b", spruce: "#d6ac6c", maple: "#ad784b",
-  white: "#f5ebd6", black: "#282324", felt: "#983e37", brass: "#b89446",
-  cast: "#ae8040", spruceRib: "#e8c68a",
-  copper: "#ab613a", steel: "#687581",
+  ebony: "#3a2b27", walnut: "#76503b", spruce: "#d6ac6c", maple: "#ad784b",
+  white: "#f5ebd6", black: "#282324", felt: "#9b3d42", hammerFelt: "#f3e8d8",
+  brass: "#b89446", pedalBrass: "#cfaa59", cast: "#c1934b", spruceRib: "#e8c68a",
+  copper: "#b86b35", steel: "#85919c", wire: "#a7afb8",
 } as const;
 export type Finish = keyof typeof PALETTE;
 type PlanePoint = [number, number];
 type Solid = { finish: Finish; joint?: Joint };
-export type Box = Solid & { kind: "box"; center: Vector; size: Vector };
+export type Box = Solid & { kind: "box"; center: Vector; size: Vector; rounded?: true };
 export type Rod = Solid & { kind: "rod" | "turned"; start: Vector; end: Vector; radius: number };
 export type Plate = Solid & {
   kind: "plate"; points: PlanePoint[]; holes: PlanePoint[][]; level: number; depth: number; plane: "xz" | "xy" | "yz";
@@ -29,6 +29,11 @@ const GRAND_RACK: Joint = { axis: "x", pivot: [0, 0.945, 0.37], angles: [-1.5, -
 const FALLBOARD: Joint = { axis: "x", pivot: [0, 0.785, 0.556], angles: [-1.10, -1.48, -1.48] };
 const GRAND_PROP: Joint = { axis: "x", pivot: [0.622, 0.923, 0.29], angles: [-Math.PI / 2, 0, -Math.PI / 2] };
 const UPRIGHT_LID: Joint = { axis: "x", pivot: [0, 1.174, -0.291], angles: [0, -0.90, -0.20] };
+const LOWEST_NOTE = 21;
+const HIGHEST_NOTE = 108;
+const FIRST_STEEL_NOTE = 47;
+const FIRST_TREBLE_NOTE = 81;
+const BOARD_FACE = { grand: 0.844, upright: -0.161 };
 
 export function jointAngle({ angles: [closed, open, exploded] }: Joint, amount: number) {
   return closed + (open - closed) * openingProgress(amount) + (exploded - open) * separationProgress(amount);
@@ -54,6 +59,10 @@ export function platePoint({ plane, level }: Plate, [x, y]: PlanePoint, step = 0
 
 function box(finish: Finish, center: Vector, size: Vector): Box {
   return { kind: "box", finish, center, size };
+}
+
+function roundedBox(finish: Finish, center: Vector, size: Vector): Box {
+  return { ...box(finish, center, size), rounded: true };
 }
 
 function rod(finish: Finish, start: Vector, end: Vector, radius: number): Rod {
@@ -119,43 +128,56 @@ function keyGeometry(instrument: InstrumentType) {
   const pitch = (width - 0.168) / 52;
   const keys: Piece[] = [];
   let whiteIndex = 0;
-  for (let midi = 21; midi <= 108; midi++) {
+  for (let midi = LOWEST_NOTE; midi <= HIGHEST_NOTE; midi++) {
     const black = [1, 3, 6, 8, 10].includes(midi % 12);
     const x = (whiteIndex - 26 + (black ? 0 : 0.5)) * pitch;
     keys.push(black
-      ? box("black", [x, deck + 0.018, front - 0.132], [pitch * 0.59, 0.027, 0.092])
-      : box("white", [x, deck, front - 0.095], [pitch * 0.94, 0.025, 0.172]));
+      ? roundedBox("black", [x, deck + 0.018, front - 0.132], [pitch * 0.59, 0.027, 0.092])
+      : roundedBox("white", [x, deck, front - 0.095], [pitch * 0.94, 0.025, 0.172]));
     if (!black) whiteIndex++;
   }
   return keys;
 }
 
-function actionGeometry(instrument: InstrumentType): Geometry {
+interface StringCourse {
+  midi: number;
+  strike: Vector;
+  damper: Vector;
+  wires: Rod[];
+}
+
+function actionGeometry(instrument: InstrumentType, courses: StringCourse[]): Geometry {
   const grand = instrument === "grand";
   const front = DIMENSIONS[instrument].depth / 2;
+  const deck = grand ? 0.75 : 0.725;
   const mechanics: Piece[] = [
     box("maple", [0, grand ? 0.787 : 0.778, front - 0.266], [1.32, 0.027, 0.071]),
     box("walnut", [0, grand ? 0.777 : 0.808, front - 0.324], [1.32, 0.024, 0.032]),
+    box("felt", [0, deck + 0.013, front - 0.186], [DIMENSIONS[instrument].width - 0.168, 0.006, 0.015]),
   ];
   const hammers: Piece[] = [];
   const dampers: Piece[] = [];
-  for (let midi = 21; midi <= 108; midi++) {
-    const x = (midi - 64.5) * 0.0147;
+  for (const { midi, strike: [x, y, z], damper: [damperX, damperY, damperZ], wires } of courses) {
+    const bassWeight = (HIGHEST_NOTE - midi) / (HIGHEST_NOTE - LOWEST_NOTE);
+    const width = 0.0105 + 0.0031 * bassWeight;
+    const height = 0.016 + 0.019 * bassWeight;
+    const depth = 0.013 + 0.013 * bassWeight;
+    const head: Vector = grand ? [x, y - 0.062, z] : [x, y, z + 0.042];
     hammers.push(grand
-      ? rod("maple", [x, 0.81, 0.48], [x, 0.842, 0.321], 0.0031)
-      : rod("maple", [x, 0.8, 0.115], [x, 0.917, 0.068], 0.0031));
-    hammers.push(grand
-      ? box("white", [x, 0.846, 0.315], [0.011, 0.025, 0.019])
-      : box("white", [x, 0.915, 0.055], [0.011, 0.026, 0.019]));
+      ? rod("maple", [x, 0.81, 0.48], head, 0.0024 + 0.0014 * bassWeight)
+      : rod("maple", [x, 0.8, 0.115], head, 0.0024 + 0.0014 * bassWeight));
+    hammers.push(roundedBox("hammerFelt", head, [width, height, depth]));
     if (noteHasDamper(midi)) {
+      const padWidth = 0.006 + (wires.length - 1) * 0.0035;
+      const surface = wires[0].radius;
       if (grand) {
-        const y = midi < 45 ? 0.92 : 0.902;
-        const z = midi < 45 ? 0.247 : 0.285;
-        dampers.push(box("felt", [x, y + 0.007, z], [0.011, 0.014, 0.040]));
-        dampers.push(box("walnut", [x, y + 0.019, z], [0.012, 0.012, 0.046]));
-        dampers.push(rod("steel", [x, y + 0.017, z], [x, 0.863, z], 0.0016));
+        dampers.push(box("felt", [damperX, damperY + surface + 0.007, damperZ], [padWidth, 0.014, 0.036]));
+        dampers.push(box("walnut", [damperX, damperY + surface + 0.019, damperZ], [padWidth + 0.001, 0.01, 0.040]));
+        dampers.push(rod("steel", [damperX, damperY + 0.017, damperZ], [x, 0.863, damperZ], 0.0016));
       } else {
-        dampers.push(box("felt", [x, 0.869, 0.005], [0.0105, 0.026, 0.015]));
+        dampers.push(box("felt", [damperX, damperY, damperZ + surface + 0.006], [padWidth, 0.026, 0.012]));
+        dampers.push(box("walnut", [damperX, damperY, damperZ + surface + 0.017], [padWidth + 0.001, 0.027, 0.010]));
+        dampers.push(rod("steel", [damperX, damperY, damperZ + 0.017], [x, 0.807, 0.095], 0.0016));
       }
     }
   }
@@ -169,43 +191,80 @@ function actionGeometry(instrument: InstrumentType): Geometry {
       box("ebony", [-0.115, 0.325, 0.43], [0.034, 0.51, 0.054]),
       box("ebony", [0.115, 0.325, 0.43], [0.034, 0.51, 0.054]),
       box("ebony", [0, 0.075, 0.43], [0.28, 0.068, 0.083]),
-      box("brass", [0, 0.061, 0.506], [0.035, 0.018, 0.117]),
+      roundedBox("pedalBrass", [0, 0.061, 0.506], [0.035, 0.018, 0.117]),
     ] : [
       box("ebony", [0, 0.094, 0.224], [0.43, 0.096, 0.083]),
-      box("brass", [0, 0.065, 0.265], [0.035, 0.018, 0.086]),
+      roundedBox("pedalBrass", [0, 0.065, 0.265], [0.035, 0.018, 0.086]),
     ],
-    sustain: [box("brass", [0.075, 0.060, grand ? 0.503 : 0.265], [0.036, 0.018, grand ? 0.117 : 0.086])],
-    soft: [box("brass", [-0.075, 0.060, grand ? 0.503 : 0.265], [0.036, 0.018, grand ? 0.117 : 0.086])],
+    sustain: [roundedBox("pedalBrass", [0.075, 0.060, grand ? 0.503 : 0.265], [0.036, 0.018, grand ? 0.117 : 0.086])],
+    soft: [roundedBox("pedalBrass", [-0.075, 0.060, grand ? 0.503 : 0.265], [0.036, 0.018, grand ? 0.117 : 0.086])],
   };
 }
 
-function strings(instrument: InstrumentType) {
+function stringBed(instrument: InstrumentType) {
   const grand = instrument === "grand";
-  const bass: Rod[] = [];
-  const middle: Rod[] = [];
-  const treble: Rod[] = [];
-  // Bass strings cross the steel ranks on an offset plane.
-  for (let i = 0; i < 29; i++) {
-    const t = i / 28;
-    bass.push(grand
-      ? rod("copper", [-0.642 + t * 0.342, 0.920, 0.382], [-0.503 + t * 0.49, 0.920, -0.668 + t * 0.175], 0.0026)
-      : rod("copper", [-0.666 + t * 0.382, 1.13, 0.028], [-0.15 + t * 0.718, 0.22 + t * 0.12, 0.028], 0.0027));
+  const plane = grand ? "xz" : "xy";
+  const point = (x: number, along: number, level: number): Vector => grand ? [x, level, along] : [x, along, level];
+  const bass = {
+    level: grand ? 0.920 : 0.028,
+    radius: 0.00245,
+    center: (t: number): PlanePoint => grand
+      ? [-0.51 + 0.465 * t, -0.61 + 0.148 * t + 0.032 * t * (1 - t)]
+      : [-0.162 + 0.728 * t, 0.246 + 0.123 * t - 0.044 * t * (1 - t)],
+  };
+  const steel = {
+    level: grand ? 0.902 : 0.010,
+    radius: 0.00145,
+    center: (t: number): PlanePoint => grand
+      ? [-0.54 + 1.175 * t, -0.526 + 0.913 * t - 0.155 * t ** 3]
+      : [-0.631 + 1.260 * t, 0.245 + 0.451 * t * Math.sqrt(Math.max(0, t))],
+  };
+  const ranks: Record<Register, Rod[]> = { bass: [], middle: [], treble: [] };
+  const pins: Rod[] = [];
+  const courses: StringCourse[] = [];
+  const strikeLine = grand ? 0.321 : 0.915;
+  for (let midi = LOWEST_NOTE; midi <= HIGHEST_NOTE; midi++) {
+    const register = midi < FIRST_STEEL_NOTE ? "bass" : midi < FIRST_TREBLE_NOTE ? "middle" : "treble";
+    const isBass = register === "bass";
+    const { level, radius, center } = isBass ? bass : steel;
+    const t = isBass
+      ? (midi - LOWEST_NOTE) / (FIRST_STEEL_NOTE - 1 - LOWEST_NOTE)
+      : (midi - FIRST_STEEL_NOTE) / (HIGHEST_NOTE - FIRST_STEEL_NOTE);
+    const [bridgeX, bridgeAlong] = center(t);
+    const x = (midi - (LOWEST_NOTE + HIGHEST_NOTE) / 2) * 0.0147;
+    const slope = (bridgeX - x) / (bridgeAlong - strikeLine);
+    const xAt = (along: number) => x + slope * (along - strikeLine);
+    const count = stringCount(midi);
+    const wires = Array.from({ length: count }, (_, voice) => {
+      const offset = (voice - (count - 1) / 2) * 0.0035;
+      const near = grand ? 0.382 + voice * 0.013 : 1.143 - voice * 0.014;
+      const far = bridgeAlong - 0.025;
+      const tuningX = xAt(near) + offset;
+      pins.push(rod("steel", point(tuningX, near, grand ? 0.885 : -0.024),
+        point(tuningX, near, level + 0.033), 0.0021));
+      return rod(isBass ? "copper" : "wire", point(tuningX, near, level), point(xAt(far) + offset, far, level), radius);
+    });
+    ranks[register].push(...wires);
+    const damperLine = grand ? 0.266 : 0.962;
+    courses.push({ midi, strike: point(x, strikeLine, level),
+      damper: point(xAt(damperLine), damperLine, level), wires });
   }
-  for (let i = 0; i < 105; i++) {
-    const t = i / 104;
-    const rank = i < 57 ? middle : treble;
-    const x = -0.28 + t * 0.96;
-    rank.push(grand
-      ? rod("steel", [x, 0.902, 0.375], [x - 0.24 * (1 - t), 0.902, -0.54 + 0.924 * t - 0.16 * t ** 3], 0.00155)
-      : rod("steel", [-0.33 + t * 0.99, 1.116, 0.010], [-0.64 + t * 1.30, 0.21 + 0.49 * t ** 1.55, 0.010], 0.00155));
-  }
-  const pins = [...bass, ...middle, ...treble].map(({ start: [x, y, z] }, index) => {
-    const stagger = index % 3;
-    return grand
-      ? rod("steel", [x, 0.885, z + 0.013 * stagger], [x, y + 0.039, z + 0.013 * stagger], 0.0031)
-      : rod("steel", [x, y - 0.009 * stagger, -0.024], [x, y - 0.009 * stagger, 0.060], 0.0033);
-  });
-  return { bass, middle, treble, pins };
+  const bridge = ({ center, level, radius }: typeof bass, halfWidth: number) => {
+    const face = level - radius;
+    // Sample one continuous ribbon, extending past the first and last string courses.
+    const edges = Array.from({ length: 25 }, (_, i): [PlanePoint, PlanePoint] => {
+      const t = -0.018 + 1.036 * i / 24;
+      const [x, y] = center(t);
+      const [nextX, nextY] = center(t + 0.001);
+      const length = Math.hypot(nextX - x, nextY - y);
+      const dx = -(nextY - y) * halfWidth / length;
+      const dy = (nextX - x) * halfWidth / length;
+      return [[x + dx, y + dy], [x - dx, y - dy]];
+    });
+    return plate("maple", [...edges.map(([left]) => left), ...edges.map(([, right]) => right).reverse()],
+      grand ? face : BOARD_FACE.upright, face - BOARD_FACE[instrument], plane);
+  };
+  return { ...ranks, pins, courses, bassBridge: [bridge(bass, 0.017)], trebleBridge: [bridge(steel, 0.016)] };
 }
 
 function bridgeSegment(start: PlanePoint, end: PlanePoint, thickness: number, base: number, face: number,
@@ -249,12 +308,12 @@ function grandKeyboardFittings(): Piece[] {
 
 function pianoGrand(): Geometry {
   const outline = GRAND_OUTLINE;
-  const { pins, ...ranks } = strings("grand");
+  const { pins, courses, ...ranksAndBridges } = stringBed("grand");
   const propEnd: Vector = [
     -0.73 + 1.34 * Math.cos(GRAND_LID.angles[1]), 0.958 + 1.34 * Math.sin(GRAND_LID.angles[1]), 0.29,
   ];
   return {
-    ...ranks,
+    ...ranksAndBridges,
     shell: [
       plate("ebony", outline, 0.961, 0.152, "xz", [inset(outline, 0.953)]),
       plate("walnut", inset(outline, 0.986), 0.798, 0.023, "xz", [inset(outline, 0.919)]),
@@ -283,32 +342,26 @@ function pianoGrand(): Geometry {
       rod("walnut", [-0.36, 0.791, -0.61], [-0.10, 0.791, 0.36], 0.029),
     ],
     board: [
-      plate("spruce", inset(outline, 0.94), 0.844, 0.026, "xz"),
+      plate("spruce", inset(outline, 0.94), BOARD_FACE.grand, 0.026, "xz"),
       ...([[-0.60, -0.48, -0.14, -0.59], [-0.65, -0.34, 0.13, -0.49],
         [-0.66, -0.19, 0.29, -0.34], [-0.67, -0.04, 0.39, -0.21],
         [-0.67, 0.11, 0.49, -0.08], [-0.67, 0.26, 0.61, 0.05],
         [-0.66, 0.39, 0.66, 0.20]] as const).map(([x, z, endX, endZ]) =>
         bridgeSegment([x, z], [endX, endZ], 0.011, 0.792, 0.822, "xz", "spruceRib")),
     ],
-    bassBridge: [bridgeSegment([-0.50, -0.642], [0.026, -0.455], 0.019, 0.842, 0.920, "xz")],
-    trebleBridge: [
-      bridgeSegment([-0.52, -0.510], [-0.187, -0.231], 0.016, 0.842, 0.902, "xz"),
-      bridgeSegment([-0.187, -0.231], [0.348, 0.057], 0.016, 0.842, 0.902, "xz"),
-      bridgeSegment([0.348, 0.057], [0.669, 0.206], 0.016, 0.842, 0.902, "xz"),
-    ],
-    ...actionGeometry("grand"),
+    ...actionGeometry("grand", courses),
   };
 }
 
 function pianoUpright(): Geometry {
   const outer: PlanePoint[] = [[-0.69, 0.16], [0.69, 0.16], [0.69, 1.16], [-0.69, 1.16]];
-  const { pins, ...ranks } = strings("upright");
+  const { pins, courses, ...ranksAndBridges } = stringBed("upright");
   const console: PlanePoint[] = [
     [0.055, 0.667], [0.271, 0.667], [0.257, 0.637], [0.218, 0.608],
     [0.178, 0.587], [0.145, 0.544], [0.121, 0.496], [0.055, 0.48],
   ];
   return {
-    ...ranks,
+    ...ranksAndBridges,
     shell: [
       box("ebony", [-0.737, 0.609, -0.013], [0.056, 1.135, 0.565]),
       box("ebony", [0.737, 0.609, -0.013], [0.056, 1.135, 0.565]),
@@ -345,13 +398,8 @@ function pianoUpright(): Geometry {
       box("walnut", [0, 1.143, -0.253], [1.34, 0.082, 0.101]),
       box("walnut", [0, 0.167, -0.253], [1.34, 0.074, 0.101]),
     ],
-    board: [plate("spruce", inset(outer, 0.965, [0, 0.66]), -0.189, 0.028, "xy")],
-    bassBridge: [bridgeSegment([-0.17, 0.249], [0.59, 0.371], 0.02, -0.163, 0.028, "xy")],
-    trebleBridge: [
-      bridgeSegment([-0.642, 0.249], [0.01, 0.412], 0.017, -0.163, 0.010, "xy"),
-      bridgeSegment([0.01, 0.412], [0.659, 0.711], 0.017, -0.163, 0.010, "xy"),
-    ],
-    ...actionGeometry("upright"),
+    board: [plate("spruce", inset(outer, 0.965, [0, 0.66]), BOARD_FACE.upright - 0.028, 0.028, "xy")],
+    ...actionGeometry("upright", courses),
   };
 }
 

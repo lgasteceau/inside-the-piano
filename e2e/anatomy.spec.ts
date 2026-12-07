@@ -20,6 +20,7 @@ test("compare les deux silhouettes 3D et distingue les trois présentations", { 
   await showAnatomy(page);
   await expect(panels(page)).toHaveCount(2);
   await expect(panels(page).locator("canvas")).toHaveCount(2);
+  await expect(panels(page).locator("svg.anatomy-diagram")).toHaveCount(0);
   await expect(panels(page).first()).toContainText("1,46 × 0,99 × 1,51 m");
   await expect(panels(page).last()).toContainText("1,53 × 1,21 × 0,62 m");
   const canvases = panels(page).locator("canvas");
@@ -252,8 +253,7 @@ test("plein écran, raccourcis et état partagé de l’Observatoire", { tag: "@
   await expect(page.locator("canvas")).toHaveCount(1);
   const viewport = page.viewportSize();
   expect(viewport).toBeTruthy();
-  const scene = await observatory.locator("canvas").boundingBox();
-  expect(scene).toEqual({ x: 0, y: 0, ...viewport });
+  await expect.poll(() => observatory.locator("canvas").boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
   await expect(observatory.getByRole("button", { name: "Piano droit", exact: true })).toHaveAttribute("aria-pressed", "true");
   const focusSlider = observatory.getByRole("slider", { name: "Éclatement" });
   await expect(focusSlider).toHaveValue("48");

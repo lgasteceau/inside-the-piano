@@ -1,6 +1,6 @@
 # Anatomie des pianos à queue et droit
 
-Spécification des lots 1 et 2.
+Spécification des lots 1 à 3.
 
 ## Objectif et périmètre
 
@@ -38,6 +38,12 @@ Le curseur actionne les ouvertures de 0 à 25 %, puis écarte les cinq familles 
 Chaque carte ouvre l’**Observatoire** sur son instrument. Le raccourci `F` ouvre l’instrument actif et `Échap` referme le dialogue. La scène occupe le viewport et conserve la caméra, l’éclatement, les systèmes et la note en basculant d’instrument ou en revenant à la comparaison. L’isolation est suspendue pendant le plein écran et rétablie à la fermeture.
 
 Le HUD regroupe les trois angles, la réinitialisation de la caméra, le curseur d’éclatement et les notes repères avec leur trajet. Les icônes de système passent de **Visible** à **Fantôme**, puis à **Masqué** à chaque activation. Le nom et l’état apparaissent dans l’infobulle et dans le libellé accessible. En portrait, les commandes flottantes se placent sous le modèle. Le schéma reste disponible avec les mêmes commandes lorsque le rendu 3D est désactivé.
+
+## Finition studio
+
+L’éclairage studio est commun à l’Anatomie et à l’Observatoire. Les panneaux lumineux, le grain de l’épicéa, le relief de la fonte et le filage cuivre sont générés en mémoire. Les ombres se recalculent lors des changements de présentation, de visibilité, d’isolation ou d’instrument. Les surfaces en Fantôme restent translucides et laissent les pièces derrière elles visibles et sélectionnables.
+
+Le clavier présente 88 touches aux arêtes adoucies et un bandeau de feutre rouge sous le cylindre. Les 88 têtes de marteaux s’amincissent du grave à l’aigu. Chaque rangée d’étouffoirs suit le plan des cordes de l’instrument et s’arrête au registre non amorti. En position assemblée, les cordes s’appuient sur deux chevalets courbes en érable, fixés au plan de la table d’harmonie.
 
 ## Systèmes, fiches et homologie
 

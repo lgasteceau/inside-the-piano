@@ -38,6 +38,8 @@ Choose **Anatomy** to compare detailed grand and upright pianos at the same scal
 
 Open the **Observatory** from either instrument card or press `F` in Anatomy. The full-screen view lets you switch instruments, change the camera and exploded view, cycle each system through Visible, Ghost, and Hidden, and play the reference notes. Press `Escape` or use **Exit observatory** to return to the comparison with the same settings.
 
+Anatomy and the Observatory share procedural studio lighting. Open the cabinet to see the copper-wound bass strings and polished steel strings resting on curved maple bridges. Zoom in on the keyboard to compare hammer sizes and see where the damper row ends.
+
 ## 🎹 Explore the piano action
 
 | Chapter | Mechanical focus | Grand Piano | Upright Piano |
