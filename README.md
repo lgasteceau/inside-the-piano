@@ -7,8 +7,8 @@
 <p>Follow a keystroke from motion to sound.<br>Compare grand and upright piano actions in 3D at the same note and phase.</p>
 
 <p>
-  <strong><a href="https://inside-the-piano.vercel.app/">Open the live demo</a></strong><br>
-  <a href="https://inside-the-piano.vercel.app/en">English</a> · <a href="https://inside-the-piano.vercel.app/fr" lang="fr">Français</a>
+  <strong><a href="https://inside-the-piano.sourceae.dev/">Open the live demo</a></strong><br>
+  <a href="https://inside-the-piano.sourceae.dev/en">English</a> · <a href="https://inside-the-piano.sourceae.dev/fr" lang="fr">Français</a>
 </p>
 
 <p>

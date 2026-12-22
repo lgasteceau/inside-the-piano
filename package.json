@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/lgasteceau/inside-the-piano.git"
   },
-  "homepage": "https://inside-the-piano.vercel.app/",
+  "homepage": "https://inside-the-piano.sourceae.dev/",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
