@@ -1,0 +1,345 @@
+import { createStore } from "zustand/vanilla";
+import type { Part } from "../grand-key/assembly";
+import { clamp } from "../grand-key/motion";
+import { Playback } from "../grand-key/playback";
+import { focus, full, type View, views } from "../grand-key/views";
+import {
+  type Angle,
+  advance,
+  angles,
+  atlas,
+  type Item,
+  lesson,
+  phaseFrom,
+  phasesLink,
+  type Reading,
+  readings,
+  type Setting,
+  settings,
+  stepIndex,
+} from "./course";
+export type Model = "observer" | "comprendre";
+export type Controls =
+  | "in"
+  | "out"
+  | "left"
+  | "right"
+  | "up"
+  | "down"
+  | "pan-left"
+  | "pan-right"
+  | "pan-up"
+  | "pan-down"
+  | "reset";
+export type Mask = 0 | 1 | 2;
+export type Nav = {
+  mode: Model;
+  setting: Setting;
+  angle: Angle;
+  piece: Item;
+  isolated: boolean;
+  macro: boolean;
+  masks: Mask[];
+  labels: boolean;
+  loupe: boolean;
+  full: boolean;
+  reading: Reading;
+  // Keep the chosen detail stable while the mechanism moves through a cycle.
+  detail: View | null;
+  selected: Part | null;
+  setup: "auto" | "still" | "move";
+  fallback: boolean;
+};
+export type Framing = {
+  target: [number, number, number];
+  az: number;
+  el: number;
+  zoom: number;
+};
+export type Instrument = {
+  send?: (key: Controls) => void;
+  read?: () => Record<string, unknown>;
+  orbit?: (angle: number) => void;
+  settle?: () => void;
+  before?: () => void;
+  after?: (calls: number, faces: number) => void;
+  rendered?: (time: number) => void;
+  tags: HTMLDivElement | null;
+  lens: HTMLCanvasElement | null;
+};
+function match<T extends object>(
+  dictionary: T,
+  entry: string | null,
+  defaultKey: keyof T,
+): keyof T {
+  return entry && Object.hasOwn(dictionary, entry)
+    ? (entry as keyof T)
+    : defaultKey;
+}
+export function navFrom(q: URLSearchParams): Nav {
+  const a = q.get("vue");
+  const config = q.get("configuration");
+  const plan = q.get("plan");
+  const masks = q.get("calques") ?? "";
+  return {
+    mode: q.get("mode") === "comprendre" ? "comprendre" : "observer",
+    setting: match(
+      settings,
+      config,
+      config === "0"
+        ? "ferme"
+        : config === "60"
+          ? "demonte"
+          : config === "100"
+            ? "eclate"
+            : "ouvert",
+    ),
+    angle: match(
+      angles,
+      a,
+      a === "side" ? "profil" : a === "top" ? "dessus" : "ensemble",
+    ),
+    piece: match(atlas, q.get("piece"), "keys"),
+    isolated: q.get("isoler") === "1",
+    macro: q.get("macro") === "1",
+    labels: q.get("reperes") !== "0",
+    loupe: false,
+    full: q.get("grand") === "1",
+    masks: [...(/^[012]{5}$/.test(masks) ? masks : "00000")].map(
+      Number,
+    ) as Mask[],
+    reading: match(readings, plan, "action"),
+    detail: null,
+    selected: null,
+    setup: "auto",
+    fallback: q.has("diagramme"),
+  };
+}
+export function frameKey(n: Nav) {
+  if (n.mode === "comprendre")
+    return n.reading === "coupe"
+      ? "action"
+      : n.reading === "detail"
+        ? `detail-${n.detail ?? "escape"}`
+        : n.reading;
+  return n.isolated
+    ? `isolated-${n.piece}`
+    : n.macro
+      ? `focus-${n.piece}`
+      : `${n.angle}-${n.setting}`;
+}
+function frameFrom(s: string | null): Framing | null {
+  if (!s) return null;
+  const [x, y, z, az, el, zoom, ...extra] = s.split(",").map(Number);
+  if (
+    extra.length ||
+    ![x, y, z, az, el, zoom].every(Number.isFinite) ||
+    Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) > 6 ||
+    zoom < 0.15 ||
+    zoom > 90 ||
+    Math.abs(az) > Math.PI + 0.001 ||
+    Math.abs(el) > 1.571
+  )
+    return null;
+  return { target: [x, y, z], az, el, zoom };
+}
+export class Visit {
+  readonly store: ReturnType<typeof createStore<Nav, []>>;
+  readonly clock: Playback;
+  readonly api: Instrument = { tags: null, lens: null };
+  readonly frames = new Map<string, Framing>();
+  readonly inspect: boolean;
+  readonly capture: boolean;
+  private reference: View | null = null;
+  readonly openingRotation: number;
+  onMessage: (text: string) => void = () => {};
+  constructor(q: URLSearchParams, clock = new Playback()) {
+    const init = navFrom(q);
+    this.clock = clock;
+    const theta = Number(q.get("tour"));
+    this.openingRotation = Number.isFinite(theta)
+      ? clamp(theta, -Math.PI, Math.PI)
+      : 0;
+    this.capture = q.has("capture");
+    this.inspect = q.has("inspect") || this.capture;
+    this.lessonRate = q.get("vitesse") === "reel" ? "real" : "slow";
+    clock.rate = init.mode === "observer" ? "real" : this.lessonRate;
+    if (q.get("son") === "0") clock.muted = true;
+    const p = phaseFrom(q.get("phase"));
+    if (p > 0) void clock.seek(p);
+    if (init.reading === "detail")
+      init.detail = match(
+        focusViews,
+        q.get("detail"),
+        lesson[stepIndex(p)].view,
+      );
+    if (this.capture) init.labels = false;
+    this.store = createStore<Nav>(() => init);
+    const saved = frameFrom(q.get("cadre"));
+    if (saved) this.frames.set(frameKey(init), saved);
+    const view = q.get("temoin");
+    if (this.capture && view && Object.hasOwn(views, view))
+      this.calibrate(view as View);
+    this.clock.subscribe(() => {
+      if (
+        this.clock.failed &&
+        this.clock.state !== "loading" &&
+        !this.lastError
+      )
+        this.onMessage(
+          "Le son n’a pas pu démarrer. Rejouez le Do4 pour réessayer.",
+        );
+      this.lastError = this.clock.failed && this.clock.state !== "loading";
+    });
+  }
+  private lessonRate: Playback["rate"] = "slow";
+  private lastError = false;
+  get nav() {
+    return this.store.getState();
+  }
+  get path() {
+    return this.reference;
+  }
+  // Review only. No change of geometry, clock or materials for the capture.
+  calibrate(view: View) {
+    if (!this.capture || !Object.hasOwn(views, view)) return;
+    this.reference = view;
+    this.patch({
+      mode: full(view) ? "observer" : "comprendre",
+      setting: view === "cordes" || view === "lane" ? "demonte" : "ouvert",
+      reading:
+        view === "ghost" ? "ghost" : view === "action" ? "action" : "detail",
+      detail: view,
+      selected: null,
+      labels: false,
+      loupe: false,
+      angle: "ensemble",
+      masks: [0, 0, 0, 0, 0],
+      isolated: false,
+      macro: false,
+    });
+  }
+  patch(p: Partial<Nav>) {
+    this.store.setState(p);
+  }
+  get index() {
+    return stepIndex(this.clock.p);
+  }
+  get spot() {
+    return lesson[this.index];
+  }
+  toggle(next: Model) {
+    if (this.nav.mode === next) return;
+    if (this.clock.live || this.clock.sounding) this.clock.pause();
+    if (this.nav.mode === "comprendre") this.lessonRate = this.clock.rate;
+    this.clock.setRate(next === "observer" ? "real" : this.lessonRate);
+    this.patch({ mode: next, loupe: false });
+  }
+  configure(setting: Setting) {
+    if (
+      this.nav.setting !== setting &&
+      setting === "eclate" &&
+      (this.clock.live || this.clock.sounding)
+    )
+      this.clock.pause();
+    this.patch({ setting, macro: false, isolated: false, loupe: false });
+  }
+  layer(i: number, state: Mask) {
+    this.patch({
+      isolated: false,
+      masks: this.nav.masks.map((x, j) => (i === j ? state : x)),
+    });
+  }
+  angle(angle: Angle) {
+    const n = this.nav;
+    const next = { ...n, angle, macro: false, isolated: false, loupe: false };
+    if (frameKey(next) === frameKey(n)) this.api.send?.("reset");
+    this.patch(next);
+  }
+  part(piece: Item) {
+    this.patch({ piece, macro: false, loupe: false });
+  }
+  inspectPart(part: Part) {
+    if (part === "key") {
+      this.play();
+      return;
+    }
+    if (this.nav.mode === "observer") {
+      this.part(part === "strings" || part === "damper" ? "strings" : "keys");
+      return;
+    }
+    this.patch({ selected: part, reading: "detail", detail: focus[part] });
+  }
+  read(reading: Reading, view: View | null = null) {
+    this.patch({
+      reading,
+      detail: reading === "detail" ? (view ?? this.spot.view) : null,
+      selected: null,
+      loupe: false,
+    });
+  }
+  step(dir: number) {
+    return this.go(advance(this.clock.p, dir), dir > 0);
+  }
+  go(p: number, sound = false) {
+    if (this.nav.selected) this.patch({ selected: null });
+    return this.clock.seek(clamp(p), sound);
+  }
+  reset() {
+    this.clock.reset();
+    if (this.nav.selected) this.patch({ selected: null });
+  }
+  play(hold = false, resume = false) {
+    if (this.nav.mode === "observer" && this.nav.setting === "eclate") {
+      this.configure("demonte");
+      this.onMessage("Les ensembles sont réunis pour jouer le Do4.");
+    }
+    if (this.nav.selected) this.patch({ selected: null });
+    void this.clock.play(hold, resume);
+  }
+  run() {
+    if (this.clock.live) this.clock.pause();
+    else this.play(false, this.clock.p > 0 && this.clock.p < 1);
+  }
+  query(withCamera = false) {
+    const n = this.nav,
+      c = this.clock,
+      q = new URLSearchParams();
+    if (n.mode === "comprendre") q.set("mode", n.mode);
+    if (n.reading !== "action") q.set("plan", n.reading);
+    if (n.detail) q.set("detail", n.detail);
+    if (c.p > 0) q.set("phase", phasesLink(c.p));
+    if ((n.mode === "observer" ? this.lessonRate : c.rate) === "real")
+      q.set("vitesse", "reel");
+    if (c.muted) q.set("son", "0");
+    if (n.angle !== "ensemble") q.set("vue", n.angle);
+    if (n.setting !== "ouvert") q.set("configuration", n.setting);
+    if (n.piece !== "keys") q.set("piece", n.piece);
+    if (n.macro) q.set("macro", "1");
+    if (n.isolated) q.set("isoler", "1");
+    if (n.masks.some(Boolean)) q.set("calques", n.masks.join(""));
+    if (!n.labels) q.set("reperes", "0");
+    if (n.full) q.set("grand", "1");
+    const frame = this.frames.get(frameKey(n));
+    if (frame && withCamera)
+      q.set(
+        "cadre",
+        [...frame.target, frame.az, frame.el, frame.zoom]
+          .map((a) => Math.round(a * 1e7) / 1e7)
+          .join(","),
+      );
+    return q;
+  }
+}
+export const focusViews = {
+  balance: "Balancier",
+  front: "Touche",
+  escape: "Échappement",
+  strike: "Frappe",
+  check: "Attrape",
+  mute: "Étouffoir",
+  vibration: "Cordes",
+  profile: "Profil",
+  top: "Dessus",
+  length: "Chevalet de table",
+};

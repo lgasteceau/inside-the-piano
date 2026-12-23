@@ -1,0 +1,649 @@
+@layer foundation {
+  :root {
+    color-scheme: light;
+    --red: #95332e;
+    --text: #221c18;
+    --rust: #765021;
+    --muted: #66594c;
+    --rule: #c5b495;
+    --paper: #f7f2e7;
+    font:
+      16px / 1.5 Geist,
+      Arial,
+      sans-serif;
+    color: var(--text);
+    background: var(--paper);
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  body {
+    margin: 0 auto;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 42% 14%, #fff 0%, transparent 77%);
+    padding: 0 max(calc((100vw - 1540px) / 2), 4vw);
+  }
+  a {
+    color: var(--red);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+  a,
+  button,
+  select {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button,
+  .primary,
+  select {
+    border: 1px solid var(--rule);
+    background: transparent;
+    padding: 0.65rem 0.96rem;
+    font-weight: 550;
+    font-size: 0.925rem;
+    border-radius: 3px;
+    min-height: 44px;
+  }
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--red);
+    border-color: var(--red);
+    text-decoration: none;
+    color: #fff;
+  }
+  .primary:hover {
+    background: #742620;
+  }
+  button:hover,
+  select:hover {
+    background: #efe2cf;
+  }
+  header,
+  footer,
+  nav,
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.55rem;
+  }
+  header {
+    height: 80px;
+    border-bottom: 1px solid var(--rule);
+  }
+  header > span,
+  .kicker,
+  figcaption b {
+    font:
+      500 13px / 1.4 Mono,
+      monospace;
+    color: var(--rust);
+  }
+  header > span {
+    margin-right: auto;
+  }
+  .brand {
+    font:
+      580 1.6rem / 1.05 Source,
+      Georgia,
+      serif;
+    letter-spacing: -0.049em;
+    color: inherit;
+    text-decoration: none;
+  }
+  .brand:before {
+    content: "◆";
+    color: var(--red);
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+    vertical-align: 3px;
+  }
+  nav {
+    gap: 1.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  nav a {
+    font-size: 0.95rem;
+    font-weight: 580;
+    text-decoration: none;
+    color: var(--muted);
+    padding: 15px 3px 12px;
+    border-bottom: 2px solid transparent;
+  }
+  nav [aria-current] {
+    color: var(--red);
+    border-color: var(--red);
+  }
+  main {
+    margin: 28px 0 42px;
+    min-height: 61vh;
+  }
+  p {
+    margin: 0.65em 0;
+    max-width: 79ch;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .kicker {
+    margin: 0 0 0.45rem;
+  }
+  h1,
+  h2 {
+    font:
+      550 clamp(2.2rem, 3.8vw, 4rem) / 1.07 Source,
+      Georgia,
+      serif;
+    letter-spacing: -0.048em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 2.4vw, 2.4rem);
+    margin: 0.8em 0 0.3em;
+  }
+}
+@layer content {
+  #current {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 96px;
+    margin-bottom: 12px;
+  }
+  aside h2,
+  #current h2 {
+    margin: 0.12em 0;
+  }
+  :where(#current) p {
+    margin: 0;
+  }
+  #stops {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    margin: 1.3rem 0 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  :where(#stops) button {
+    border: 0;
+    border-radius: 0;
+    padding: 9px 3px;
+  }
+  button b {
+    display: block;
+    color: var(--rust);
+    font:
+      500 13px / 1.55 Mono,
+      monospace;
+  }
+  button[aria-pressed="true"] {
+    color: var(--red);
+    background: #f2e6d3;
+    box-shadow: inset 0 -2px var(--red);
+  }
+  button:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+  .duo,
+  .copy,
+  .comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  figure {
+    margin: 0;
+    align-content: start;
+  }
+  figure a {
+    display: block;
+  }
+  figure img {
+    border: 1px solid #d5c6ac;
+  }
+  figure img,
+  #plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    display: flex;
+    gap: 0.8em;
+    align-items: baseline;
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 0.6em;
+  }
+  #lesson {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #layouts[data-layout="mobile"] {
+    max-width: 820px;
+    margin: auto;
+  }
+  #da-caption {
+    font-size: 0.9rem;
+  }
+  .row {
+    margin: 1.45rem 0;
+    gap: 1.25rem;
+    font-size: 0.96rem;
+  }
+  .row label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 560;
+  }
+  select {
+    max-width: 100%;
+    background: #fffcf5;
+  }
+  .seg {
+    display: flex;
+  }
+  .seg button + button {
+    border-radius: 0 3px 3px 0;
+    border-left: 0;
+  }
+  .seg button:first-child {
+    border-radius: 3px 0 0 3px;
+  }
+  .comparison {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 23vw, 355px);
+    gap: 30px;
+  }
+  #plate {
+    --fraction: 50%;
+    --ratio: 1.6;
+    position: relative;
+    align-self: start;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  #plate .left {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--fraction)) 0 0);
+  }
+  .rule {
+    position: absolute;
+    inset: 0 auto 0 var(--fraction);
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px #60221cc4;
+    transform: translateX(-1px);
+  }
+  .rule:after {
+    content: "↔";
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--red);
+    border: 2px solid #fff;
+    width: 40px;
+    height: 40px;
+    text-align: center;
+    line-height: 36px;
+    font-size: 1.35rem;
+    color: white;
+    border-radius: 50%;
+  }
+  #plate span {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 11px;
+    background: var(--text);
+    color: white;
+    font-size: 14px;
+    font-weight: 560;
+  }
+  #plate .right-badge {
+    left: auto;
+    right: 12px;
+    background: var(--red);
+  }
+  #slider {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    margin: 0;
+  }
+  #plate:focus-within {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+  #lineup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 16px;
+  }
+  #lineup figure:nth-last-child(3) {
+    grid-column: span 2;
+    width: 65%;
+    margin: auto;
+  }
+  aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+  aside p {
+    margin: 0;
+  }
+  dl {
+    margin: 7px 0 12px;
+    width: 100%;
+    font-size: 0.91rem;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.55rem;
+    border-bottom: 1px solid #d6c6ab;
+    padding: 0.52rem 0;
+  }
+  dd {
+    font:
+      500 0.9rem Mono,
+      monospace;
+    margin: 0;
+    text-align: right;
+  }
+  dt {
+    color: var(--muted);
+  }
+  .table {
+    overflow: auto;
+    max-width: 100%;
+    margin: 1.15rem 0 2.45rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: right;
+  }
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #d6c6ab;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+  th {
+    font-weight: 550;
+    text-align: left;
+    background: #f1e7d5;
+  }
+  thead th {
+    text-align: right;
+  }
+  tbody th {
+    background: transparent;
+    font-weight: 540;
+  }
+  thead th:first-child {
+    text-align: left;
+  }
+  tbody td {
+    font:
+      500 0.91rem / 1.55 Mono,
+      monospace;
+  }
+  tbody tr:hover {
+    background: #f7efdf;
+  }
+  #bench td:nth-child(4) {
+    color: var(--red);
+  }
+  .copy {
+    gap: 6%;
+  }
+  .copy section {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .copy p {
+    margin: 1em 0;
+  }
+  code {
+    font:
+      500 0.92em Mono,
+      monospace;
+  }
+  footer {
+    justify-content: space-between;
+    min-height: 70px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+  }
+  :focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+}
+@layer responsive {
+  @media (max-width: 1020px) {
+    #stops {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    #lesson {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #lesson figure:first-child {
+      grid-column: span 2;
+      max-width: 650px;
+      margin: auto;
+    }
+    .comparison {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    aside {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+    aside h2,
+    aside p {
+      grid-column: 1;
+    }
+    aside dl {
+      grid-column: 2;
+      grid-row: 1 / 5;
+    }
+    aside .primary {
+      grid-column: 1;
+    }
+  }
+  @media (max-width: 760px) {
+    :root {
+      font-size: 15px;
+    }
+    body {
+      padding: 0 16px;
+    }
+    header {
+      gap: 0.4rem;
+      justify-content: space-between;
+      height: 68px;
+    }
+    header > span {
+      display: none;
+    }
+    .brand {
+      font-size: 1.32rem;
+    }
+    .brand:before {
+      display: none;
+    }
+    header .primary {
+      font-size: 13px;
+      gap: 4px;
+      padding: 6px 9px;
+    }
+    nav {
+      gap: 0;
+      justify-content: space-between;
+    }
+    nav a {
+      font-size: 13px;
+      padding: 10px 4px;
+      min-height: 42px;
+    }
+    main {
+      margin: 20px auto;
+    }
+    #current,
+    .copy,
+    #lineup,
+    .duo,
+    #lesson,
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+    }
+    .copy,
+    #current,
+    aside {
+      align-items: flex-start;
+      gap: 8px;
+    }
+    #current {
+      margin: 20px 0;
+    }
+    #lineup figure:nth-last-child(3) {
+      width: 100%;
+    }
+    :where(#stops) button {
+      font-size: clamp(10px, 2.87vw, 13px);
+    }
+    #stops b {
+      font-size: 11px;
+    }
+    .row {
+      gap: 10px 15px;
+    }
+    .row label {
+      width: 100%;
+    }
+    .row select {
+      flex: 1;
+      min-width: 0;
+    }
+    .seg button,
+    #grid {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    #plate span {
+      font-size: 12px;
+      padding: 3px 6px;
+      top: 6px;
+      left: 6px;
+    }
+    #plate .right-badge {
+      left: auto;
+      right: 6px;
+    }
+    footer {
+      gap: 10px;
+    }
+  }
+  @media (max-width: 365px) {
+    header .primary span {
+      display: none;
+    }
+    header .primary {
+      font-size: 12px;
+    }
+    #grid {
+      width: 100%;
+    }
+  }
+}
+[hidden] {
+  display: none;
+}
+
+@layer comparisons {
+  @media (min-width: 1021px) {
+    .comparison:has(#lineup:not([hidden])) {
+      display: block;
+    }
+    #lineup:has(figure:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #lineup figure:nth-last-child(3) {
+      grid-column: auto;
+      width: 100%;
+    }
+    #lineup:not([hidden]) + aside {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr;
+      gap: 7px 3.5%;
+      align-items: center;
+    }
+    #lineup:not([hidden]) + aside :is(p, h2) {
+      grid-column: 1;
+    }
+    #lineup:not([hidden]) + aside dl {
+      grid-column: 2;
+      grid-row: 1 / 5;
+    }
+    #lineup:not([hidden]) + aside a {
+      grid-column: 3;
+      grid-row: auto;
+    }
+    #lineup:not([hidden]) + aside .primary {
+      grid-row: 1;
+    }
+    #lineup:not([hidden]) + aside #calibrated {
+      grid-row: 2;
+    }
+    #lineup:not([hidden]) + aside #timeline {
+      grid-row: 3;
+    }
+    #lineup:not([hidden]) + aside a:last-child {
+      grid-row: 4;
+    }
+  }
+}

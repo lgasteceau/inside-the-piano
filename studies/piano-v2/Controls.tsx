@@ -1,0 +1,797 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Box,
+  ChevronDown,
+  ChevronRight,
+  Crosshair,
+  Focus,
+  Info,
+  Layers,
+  Maximize,
+  Menu,
+  Minimize,
+  Minus,
+  Pause,
+  Piano,
+  Play,
+  Plus,
+  RotateCcw,
+  Ruler,
+  Scan,
+  StepBack,
+  StepForward,
+  Target,
+  Volume2,
+  VolumeX,
+  ZoomIn,
+} from "lucide-react";
+import {
+  type KeyboardEvent as Key,
+  type PointerEvent as Pointer,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import { clamp } from "../grand-key/motion";
+import { views } from "../grand-key/views";
+import {
+  angles,
+  atlas,
+  configurations,
+  fromPosition,
+  items,
+  lesson,
+  number,
+  position,
+  type Reading,
+  readings,
+  settings,
+} from "./course";
+import { Paper } from "./Paper";
+import { focusViews, type Nav, type Visit } from "./visit";
+
+export type Panel =
+  | "aide"
+  | "anatomie"
+  | "sources"
+  | "cadrages"
+  | "plan"
+  | "reglages"
+  | "lecon"
+  | "notes"
+  | "mesures"
+  | "bilan";
+export type Desk = { v: Visit; n: Nav; open: (panel: Panel) => void };
+const thumbs = import.meta.glob<string>(
+  "../../docs/piano-v2/assets/D/photod-{keys,strings,lyre,hinge,fonte,pins,table,touches,open,closed}.png",
+  { eager: true, import: "default", query: "?piano-thumbnail" },
+);
+export const picture = (key: string) => ({
+  backgroundImage: `url(${thumbs[`../../docs/piano-v2/assets/D/photod-${key}.png`]})`,
+});
+function useMoment(v: Visit) {
+  const c = v.clock;
+  useSyncExternalStore(c.subscribe, () =>
+    [v.index, c.state, c.muted, c.rate, c.failed].join(","),
+  );
+  return v.spot;
+}
+export function Header({ v, n, open }: Desk) {
+  useMoment(v);
+  return (
+    <header className="mast">
+      <button
+        type="button"
+        className="brand"
+        onClick={() => {
+          v.toggle("observer");
+          v.angle("ensemble");
+        }}
+        aria-label="Inside the Piano · vue d’ensemble"
+      >
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M3 10a8 8 0 0 1 8-8h4c8 0 10 5 10 10 0 6 3 8 7 9 4 1 5 4 5 7v9H3z"
+          />
+          <path
+            stroke="var(--base)"
+            strokeWidth="1.5"
+            d="M7 29V11m4 18V7m4 22V6m4 23V9m4 20V19m4 10v-6m4 6v-3M6 33h28"
+          />
+        </svg>
+        <span>Inside the Piano</span>
+      </button>
+      <nav aria-label="Modes">
+        <button
+          type="button"
+          onClick={() => v.toggle("observer")}
+          aria-pressed={n.mode === "observer"}
+        >
+          Observer
+        </button>
+        <button
+          type="button"
+          onClick={() => v.toggle("comprendre")}
+          aria-pressed={n.mode === "comprendre"}
+        >
+          Comprendre
+        </button>
+      </nav>
+      <div className="tools">
+        <button
+          type="button"
+          aria-label={v.clock.muted ? "Activer le son" : "Couper le son"}
+          title={v.clock.muted ? "Activer le son" : "Couper le son"}
+          onClick={() => v.clock.toggleSound()}
+        >
+          {v.clock.muted ? <VolumeX /> : <Volume2 />}
+        </button>
+        <button
+          type="button"
+          className="fullscreen"
+          aria-pressed={n.full}
+          aria-label={n.full ? "Quitter la grande vue" : "Agrandir la scène"}
+          title="Grande vue · F"
+          onClick={() => v.patch({ full: !n.full })}
+        >
+          {n.full ? <Minimize /> : <Maximize />}
+        </button>
+        <button
+          type="button"
+          onClick={() => open("aide")}
+          aria-label="Menu et aide"
+          aria-haspopup="dialog"
+        >
+          <Menu />
+        </button>
+      </div>
+    </header>
+  );
+}
+export function Title({ n, open }: Desk) {
+  return (
+    <section className="heading">
+      {n.mode === "observer" ? (
+        <>
+          <h1>Piano à queue</h1>
+          <button type="button" className="sub" onClick={() => open("notes")}>
+            <Piano />
+            Do4 · note médium
+          </button>
+        </>
+      ) : (
+        <>
+          <h1>
+            De la touche
+            <br /> au marteau
+          </h1>
+          <button type="button" className="sub" onClick={() => open("lecon")}>
+            <BookOpen />
+            Parcours 1 · Le geste
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+export function Notice({ v, n, open }: Desk) {
+  const entry = useMoment(v);
+  const piece = atlas[n.piece];
+  const hidden = !n.isolated && n.masks[piece.layer] === 2;
+  const macro = n.isolated || n.macro;
+  const drawing = n.fallback || n.reading === "coupe";
+  const final = v.index === 7;
+  return (
+    <aside
+      className="notice"
+      aria-label={n.mode === "observer" ? "Anatomie" : "Étape du parcours"}
+    >
+      {n.mode === "observer" ? (
+        <>
+          <button
+            type="button"
+            className="atlas"
+            onClick={() => open("anatomie")}
+            aria-haspopup="dialog"
+          >
+            <Layers />
+            Anatomie
+            <ChevronRight />
+          </button>
+          <div className="chapter">
+            <button
+              type="button"
+              className="photo"
+              aria-label={
+                n.fallback
+                  ? "Anatomie"
+                  : macro
+                    ? "Revenir à la vue entière"
+                    : `Voir de près · ${piece.label}`
+              }
+              onClick={() =>
+                n.fallback
+                  ? open("anatomie")
+                  : v.patch({ isolated: false, macro: !macro, loupe: false })
+              }
+            >
+              <span
+                aria-hidden="true"
+                className="thumb"
+                style={picture(piece.image)}
+              />
+            </button>
+            <div className="prose" aria-live="polite">
+              <h2>
+                <span className="ordinal">
+                  {number(items.indexOf(n.piece))}
+                </span>
+                {piece.label}
+              </h2>
+              <p>{piece.text}</p>
+            </div>
+          </div>
+          {!n.fallback && (
+            <div className="twins">
+              {hidden ? (
+                <button type="button" onClick={() => v.layer(piece.layer, 0)}>
+                  <Layers />
+                  Afficher
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    v.patch({ macro: !n.macro, isolated: false, loupe: false })
+                  }
+                  aria-pressed={n.macro}
+                >
+                  {n.macro ? <ArrowLeft /> : <Target />}
+                  {n.macro ? "Vue entière" : "Centrer"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  v.patch({ isolated: !n.isolated, macro: false, loupe: false })
+                }
+                aria-pressed={n.isolated}
+              >
+                <Scan />
+                {n.isolated ? "Tout voir" : "Isoler"}
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            className="cta"
+            onClick={() => v.toggle("comprendre")}
+          >
+            {v.clock.p > 0 && v.clock.p < 1
+              ? "Reprendre le geste"
+              : "De la touche au marteau"}
+            <ArrowRight />
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="chapter">
+            {!n.fallback && (
+              <button
+                type="button"
+                className="inset"
+                onClick={() => v.read(drawing ? "action" : "coupe")}
+                aria-label={
+                  drawing
+                    ? "Voir la mécanique 3D"
+                    : "Agrandir la coupe synchronisée"
+                }
+              >
+                {drawing ? (
+                  <span
+                    aria-hidden="true"
+                    className="thumb"
+                    style={picture("touches")}
+                  />
+                ) : (
+                  <Paper v={v} small />
+                )}
+                <span className="zoom-label">
+                  {drawing ? "Mécanique 3D" : "Coupe"}
+                  <Maximize />
+                </span>
+              </button>
+            )}
+            <div className="prose" aria-live={v.clock.live ? "off" : "polite"}>
+              <div className="count">Phase {number(v.index)} / 08</div>
+              <h2>{entry.title}</h2>
+              <p>{entry.text}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="cta"
+            onClick={() => (final ? open("bilan") : void v.step(1))}
+          >
+            {entry.next}
+            <ArrowRight />
+          </button>
+        </>
+      )}
+    </aside>
+  );
+}
+const readingKeys = Object.keys(readings) as Reading[];
+export function CameraBar({ v, n, open }: Desk) {
+  const observe = n.mode === "observer";
+  const plan = n.reading;
+  const back = n.macro || n.isolated;
+  const no3D = n.fallback || (!observe && plan === "coupe");
+  return (
+    <div className="cam-bar" data-fallback={n.fallback}>
+      {observe && !n.fallback && (
+        <div className="choices">
+          {back ? (
+            <button
+              type="button"
+              onClick={() =>
+                v.patch({ isolated: false, macro: false, loupe: false })
+              }
+            >
+              <ArrowLeft />
+              Retour
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => v.angle("ensemble")}
+                aria-pressed={n.angle === "ensemble"}
+              >
+                {angles.ensemble}
+              </button>
+              <button
+                type="button"
+                onClick={() => v.angle("profil")}
+                aria-pressed={n.angle === "profil"}
+              >
+                Profil
+              </button>
+              <button
+                type="button"
+                onClick={() => v.angle("dessus")}
+                aria-pressed={n.angle === "dessus"}
+              >
+                Dessus
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {!observe && !n.fallback && (
+        <div className="choices">
+          {readingKeys.map((k) => (
+            <button
+              type="button"
+              key={k}
+              aria-pressed={k === plan}
+              onClick={() =>
+                k === "detail" && plan === k ? open("plan") : v.read(k)
+              }
+            >
+              {k === "action" && <Box />}
+              {k === "detail" && <ZoomIn />}
+              {readings[k]}
+              {k === "detail" && plan === k && <ChevronDown />}
+            </button>
+          ))}
+        </div>
+      )}
+      {!no3D && (
+        <>
+          <div className="camera">
+            <button
+              type="button"
+              aria-label="Réduire le zoom"
+              title="Réduire · −"
+              onClick={() => v.api.send?.("out")}
+            >
+              <Minus />
+            </button>
+            <button
+              type="button"
+              aria-label="Réinitialiser la caméra"
+              title="Recentrer · R"
+              onClick={() => v.api.send?.("reset")}
+            >
+              <RotateCcw />
+            </button>
+            <button
+              type="button"
+              aria-label="Augmenter le zoom"
+              title="Agrandir · +"
+              onClick={() => v.api.send?.("in")}
+            >
+              <Plus />
+            </button>
+          </div>
+          <div className="toggles">
+            {observe && (
+              <button
+                type="button"
+                aria-label="Loupe"
+                title="Loupe"
+                aria-pressed={n.loupe}
+                onClick={() => v.patch({ loupe: !n.loupe })}
+              >
+                <ZoomIn />
+                <span>Loupe</span>
+              </button>
+            )}
+            {!back || !observe || n.piece === "keys" ? (
+              <button
+                type="button"
+                aria-label="Repères"
+                title="Repères · L"
+                aria-pressed={n.labels && !n.loupe}
+                onClick={() =>
+                  v.patch({ labels: n.loupe || !n.labels, loupe: false })
+                }
+              >
+                <Crosshair />
+                <span>Repères</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="more-views"
+              aria-label="Tous les cadrages"
+              title="Tous les cadrages"
+              onClick={() => open("cadrages")}
+            >
+              <Focus />
+            </button>
+          </div>
+        </>
+      )}
+      {no3D && (
+        <button
+          type="button"
+          className="sheet-tip"
+          onClick={() => open(n.fallback ? "reglages" : "lecon")}
+        >
+          <Info />
+          {n.fallback ? "Mode sans WebGL" : "Lire la coupe"}
+        </button>
+      )}
+    </div>
+  );
+}
+export function Guide({ n, v, open }: Desk) {
+  useMoment(v);
+  const obs = n.mode === "observer";
+  if (v.clock.failed)
+    return (
+      <button type="button" className="retry" onClick={() => v.play()}>
+        Son indisponible · Réessayer
+      </button>
+    );
+  return (
+    <div className="guide">
+      {n.fallback ? (
+        obs ? (
+          "Vue fixe du piano · ouvrez Comprendre pour jouer la coupe."
+        ) : (
+          "Schéma de profil · Do4"
+        )
+      ) : obs ? (
+        n.loupe ? (
+          "Déplacez la loupe au doigt ou avec les flèches."
+        ) : n.piece === "keys" && (n.macro || n.isolated) ? (
+          "Touchez le Do4 ou maintenez la touche K."
+        ) : n.isolated ? (
+          "Pièce isolée · Tout voir pour retrouver le piano."
+        ) : n.macro ? (
+          "Glissez pour tourner autour de la pièce."
+        ) : n.setting === "eclate" ? (
+          "Ensembles dissociés · le Do4 se joue sur le piano remonté."
+        ) : v.clock.p > 0 && v.clock.p < 1 ? (
+          <button
+            type="button"
+            className="link"
+            onClick={() => v.toggle("comprendre")}
+          >
+            Do4 · {v.spot.title} <ArrowRight />
+          </button>
+        ) : (
+          "Glissez pour tourner le piano ou choisissez un repère."
+        )
+      ) : n.reading === "coupe" ? (
+        "Do4 · glissez sur la coupe pour suivre le geste."
+      ) : n.reading === "detail" ? (
+        <button type="button" className="link" onClick={() => open("plan")}>
+          {n.detail && Object.hasOwn(focusViews, n.detail)
+            ? views[n.detail].name
+            : "Gros plans"}{" "}
+          · Changer de détail
+          <ChevronDown />
+        </button>
+      ) : n.reading === "ghost" ? (
+        "Do4 · la caisse en transparence situe la mécanique."
+      ) : (
+        "Do4 · glissez pour tourner la mécanique."
+      )}
+    </div>
+  );
+}
+
+export function Player({ n, v, open }: Desk) {
+  useMoment(v);
+  const c = v.clock,
+    obs = n.mode === "observer";
+  const hold = useRef(false);
+  const label =
+    c.state === "loading"
+      ? "Chargement"
+      : c.live
+        ? "Pause"
+        : c.p === 1
+          ? "Rejouer"
+          : c.p > 0
+            ? "Reprendre"
+            : "Lire le geste";
+  const release = () => {
+    if (hold.current) c.release();
+    hold.current = false;
+  };
+  useEffect(
+    () => () => {
+      if (hold.current) c.release();
+      hold.current = false;
+    },
+    [c],
+  );
+  return (
+    <div className="player">
+      <button
+        type="button"
+        className="play"
+        onClick={() => (obs && !c.live ? v.play() : v.run())}
+        aria-label={obs && !c.live ? "Écouter Do4" : label}
+      >
+        {c.live ? <Pause /> : obs ? <Volume2 /> : <Play />}
+        {obs && !c.live ? "Écouter Do4" : label}
+      </button>
+      {!obs && (
+        <div className="steps">
+          <button
+            type="button"
+            aria-label="Phase précédente"
+            title="Phase précédente"
+            disabled={c.p <= 0}
+            onClick={() => v.step(-1)}
+          >
+            <StepBack />
+          </button>
+          <button
+            type="button"
+            aria-label="Phase suivante"
+            title="Phase suivante"
+            disabled={c.p >= 1}
+            onClick={() => v.step(1)}
+          >
+            <StepForward />
+          </button>
+          <button
+            type="button"
+            aria-label="Revenir au repos"
+            title="Retour au repos"
+            onClick={() => v.reset()}
+          >
+            <RotateCcw />
+          </button>
+        </div>
+      )}
+      {obs ? (
+        <button type="button" className="sub" onClick={() => open("notes")}>
+          <Piano />
+          Notes et pédales
+        </button>
+      ) : (
+        <div className="rates">
+          <button
+            type="button"
+            className="hold"
+            aria-pressed={c.state === "holding"}
+            title="Maintenir le Do4 · K"
+            onPointerDown={(e) => {
+              if (e.isPrimary && e.button === 0) {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                hold.current = true;
+                v.play(true);
+              }
+            }}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onLostPointerCapture={release}
+            onBlur={release}
+            onKeyDown={(e) => {
+              if (!e.repeat && [" ", "Enter"].includes(e.key)) {
+                e.preventDefault();
+                hold.current = true;
+                v.play(true);
+              }
+            }}
+            onKeyUp={(e) => {
+              if ([" ", "Enter"].includes(e.key)) {
+                e.preventDefault();
+                release();
+              }
+            }}
+          >
+            <Piano />
+            Tenir Do4
+          </button>
+          <button
+            type="button"
+            aria-pressed={c.rate === "real"}
+            onClick={() => c.setRate("real")}
+          >
+            Réel
+          </button>
+          <button
+            type="button"
+            aria-pressed={c.rate === "slow"}
+            onClick={() => c.setRate("slow")}
+          >
+            Ralenti
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+function Scale({ v, n }: { v: Visit; n: Nav }) {
+  const c = v.clock;
+  useSyncExternalStore(c.subscribe, c.snapshot);
+  const course = n.mode === "comprendre";
+  const current = course ? position(c.p) : configurations.indexOf(n.setting);
+  const total = course ? 8 : 4;
+  const progress = current / (total - 1);
+  const input = useRef<HTMLInputElement>(null);
+  const to = (x: number) => {
+    if (course) void v.go(fromPosition(x));
+    else v.configure(configurations[Math.round(x)]);
+  };
+  const moving = (e: Pointer<HTMLInputElement>) => {
+    if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const p = (e.clientX - rect.x) / rect.width;
+    to(clamp(p * total - 0.5, 0, total - 1));
+  };
+  const down = (e: Pointer<HTMLInputElement>) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    input.current?.focus({ preventScroll: true });
+    e.preventDefault();
+    moving(e);
+  };
+  const keyboard = (e: Key<HTMLInputElement>) => {
+    if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      to(e.key === "Home" ? 0 : total - 1);
+    } else if (e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      const dir = ["ArrowLeft", "ArrowDown"].includes(e.key) ? -1 : 1;
+      if (course) void v.step(dir);
+      else to(clamp(current + dir, 0, 3));
+    }
+  };
+  const value = course
+    ? `Phase ${number(v.index)} sur 08 · ${v.spot.title}`
+    : settings[n.setting];
+  return (
+    <div className="scale">
+      <div className="rule" style={{ marginInline: `${50 / total}%` }}>
+        <div style={{ width: `${progress * 100}%` }} />
+        {Array.from({ length: total }, (_, i) => i).map((i) => (
+          <i
+            key={i}
+            style={{ left: `${(i / (total - 1)) * 100}%` }}
+            data-past={i <= current}
+          />
+        ))}
+        <b style={{ left: `${progress * 100}%` }} />
+      </div>
+      <input
+        type="range"
+        min={0}
+        step={course ? 0.001 : 1}
+        max={total - 1}
+        ref={input}
+        id="rail"
+        aria-valuetext={value}
+        title={value}
+        value={current}
+        onKeyDown={keyboard}
+        onChange={(e) => to(Number(e.currentTarget.value))}
+        onPointerDown={down}
+        onPointerMove={moving}
+      />
+    </div>
+  );
+}
+export function Rail({ v, n, open }: Desk) {
+  useMoment(v);
+  const course = n.mode === "comprendre";
+  if (!course && n.fallback)
+    return (
+      <section className="line-bar">
+        <button type="button" className="link" onClick={() => open("anatomie")}>
+          Parcourir les pièces du piano <ChevronRight />
+        </button>
+      </section>
+    );
+  return (
+    <section
+      className="line-bar"
+      aria-label={course ? "Parcours du Do4" : "Configuration"}
+    >
+      <div className="line-title">
+        <label htmlFor="rail">
+          {course ? "Phases du geste" : "Configuration du piano"}
+        </label>
+        {course ? (
+          <button
+            type="button"
+            className="link"
+            aria-label={`Mesurer · ${v.spot.title}`}
+            title="Mesures du geste"
+            onClick={() => open("mesures")}
+          >
+            <Ruler />
+            <span>{v.spot.name}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="link"
+            onClick={() => open("anatomie")}
+          >
+            <Layers />
+            Calques{n.masks.some(Boolean) ? " · actifs" : ""}
+          </button>
+        )}
+      </div>
+      <Scale v={v} n={n} />
+      <div className="stops">
+        {course
+          ? lesson.map((s, i) => (
+              <button
+                type="button"
+                key={s.id}
+                data-at={s.id}
+                aria-pressed={v.index === i}
+                onClick={() => v.go(s.at, true)}
+              >
+                <span>{number(i)}</span>
+                {s.name}
+              </button>
+            ))
+          : configurations.map((k) => (
+              <button
+                type="button"
+                key={k}
+                aria-pressed={n.setting === k}
+                onClick={() => v.configure(k)}
+              >
+                {settings[k]}
+              </button>
+            ))}
+      </div>
+    </section>
+  );
+}

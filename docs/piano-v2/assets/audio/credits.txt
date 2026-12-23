@@ -1,0 +1,7 @@
+Salamander Grand Piano — Alexander Holm
+Creative Commons Attribution 3.0 License
+https://creativecommons.org/licenses/by/3.0/
+
+One recording (C4) distributed as MP3 by Tone.js, copied without modification.
+https://github.com/Tonejs/audio/tree/master/salamander
+https://github.com/Tonejs/audio/blob/master/salamander/README

@@ -1,0 +1,215 @@
+import { describe, expect, it, vi } from "vitest";
+import { course, note, phases, sample } from "../grand-key/motion";
+import { type Engine, Playback } from "../grand-key/playback";
+import { blend, cameraPose, surface } from "./camera";
+import {
+  advance,
+  configurations,
+  fromPosition,
+  lesson,
+  phaseFrom,
+  phasesLink,
+  position,
+  stepIndex,
+} from "./course";
+import { casing } from "./layers";
+import { frameKey, navFrom, Visit } from "./visit";
+
+function session(input = "") {
+  const audio = {
+    initializeAudio: vi.fn<Engine["initializeAudio"]>(async () => {}),
+    attackNote: vi.fn<Engine["attackNote"]>(async () => {}),
+    releaseNote: vi.fn<Engine["releaseNote"]>(() => {}),
+    stopAllNotes: vi.fn<Engine["stopAllNotes"]>(() => {}),
+    setAudioPreferences: vi.fn<Engine["setAudioPreferences"]>(() => {}),
+  };
+  const clock = new Playback(audio);
+  return { v: new Visit(new URLSearchParams(input), clock), audio, clock };
+}
+
+describe("Le geste du Do4", () => {
+  it("décrit les huit arrêts, avec le contact de l’étouffoir dans le dernier retour", () => {
+    expect(note).toBe(60);
+    expect(course.voices).toHaveLength(3);
+    expect(lesson.map((e) => e.at)).toEqual([
+      0, 0.21, 0.34, 0.44, 0.54, 0.65, 0.79, 1,
+    ]);
+    expect(stepIndex(phases.damped - 0.001)).toBe(6);
+    expect(stepIndex(phases.damped)).toBe(7);
+    expect(sample(phases.damped).lifter).toBe(0);
+    expect(sample(phases.escapement).gap).toBeCloseTo(1.35, 5);
+    expect(sample(0.41).clearance).toBeGreaterThan(0);
+    expect(sample(phases.strike).gap).toBeCloseTo(0, 6);
+    expect(sample(phases.held).gap).toBeCloseTo(15, 5);
+    expect(sample(phases.held).lifter).toBeGreaterThan(0);
+  });
+  it("affecte la même place à chaque concept sur la frise", () => {
+    for (const [i, s] of lesson.entries()) {
+      expect(position(s.at)).toBe(i);
+      expect(fromPosition(i)).toBeCloseTo(s.at, 10);
+      expect(stepIndex(s.at)).toBe(i);
+      expect(advance(s.at, 1)).toBe(lesson[Math.min(7, i + 1)].at);
+      expect(advance(s.at, -1)).toBe(lesson[Math.max(0, i - 1)].at);
+    }
+    for (let i = 0; i <= 1000; i++) {
+      const p = i / 1000;
+      expect(fromPosition(position(p))).toBeCloseTo(p, 10);
+      expect(phaseFrom(phasesLink(p))).toBeCloseTo(p, 7);
+    }
+  });
+  it("retrouve le jalon adjacent même entre deux phases", () => {
+    expect(advance(0.412, 1)).toBe(0.44);
+    expect(advance(0.412, -1)).toBe(0.34);
+    expect(advance(0.93, -1)).toBe(0.79);
+    expect(advance(0.93, 1)).toBe(1);
+  });
+  it("ne lance ni l’échantillon direct ni une seconde attaque en revenant", async () => {
+    const { v, audio } = session("mode=comprendre&phase=echappement");
+    expect(audio.initializeAudio).not.toHaveBeenCalled();
+    await v.step(1);
+    await v.go(0.44, true);
+    await v.step(1);
+    await v.step(1);
+    expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+    expect(v.clock.sounding).toBe(true);
+    await v.step(1);
+    await v.step(1);
+    expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+    await v.step(-1);
+    await v.go(0.44, true);
+    expect(audio.attackNote).toHaveBeenCalledTimes(1);
+  });
+  it("arrête la note et préserve le geste et la vitesse au changement de mode", async () => {
+    const { v, audio, clock } = session();
+    expect(clock.rate).toBe("real");
+    v.toggle("comprendre");
+    expect(clock.rate).toBe("slow");
+    v.read("detail", "escape");
+    await v.go(0.44, true);
+    const pose = clock.pose;
+    v.toggle("observer");
+    expect(audio.releaseNote).toHaveBeenCalledTimes(1);
+    expect(clock.rate).toBe("real");
+    expect(clock.pose).toEqual(pose);
+    expect(clock.live).toBe(false);
+    v.toggle("comprendre");
+    expect(clock.rate).toBe("slow");
+    expect(v.nav.detail).toBe("escape");
+    expect(clock.pose).toEqual(pose);
+    clock.setRate("real");
+    v.toggle("observer");
+    v.toggle("comprendre");
+    expect(clock.rate).toBe("real");
+  });
+  it("rend le montage éclaté au piano avant toute frappe", async () => {
+    const { v, clock } = session("configuration=eclate&son=0");
+    expect(casing(v.nav).spread).toBe(true);
+    v.play();
+    expect(v.nav.setting).toBe("demonte");
+    expect(casing(v.nav).spread).toBe(false);
+    expect(clock.live).toBe(true);
+    v.reset();
+    await Promise.resolve();
+    expect(clock.live).toBe(false);
+  });
+});
+
+describe("États et cadrages indépendants", () => {
+  it("récupère les anciens liens et tolère les entrées mal formées", () => {
+    expect(phaseFrom("37")).toBe(0.37);
+    expect(phaseFrom("p0.385736")).toBe(0.385736);
+    expect(phaseFrom("etouffement")).toBe(0.93);
+    expect(phaseFrom("frappe")).toBe(0.44);
+    for (const id of ["NaN", "-2", "Infinity", "", null, "__proto__"])
+      expect(phaseFrom(id)).toBe(0);
+    const { v } = session(
+      "mode=a&vue=side&configuration=60&piece=constructor&calques=11560&cadre=0,0,0,0,0,NaN",
+    );
+    expect(v.nav).toMatchObject({
+      setting: "demonte",
+      angle: "profil",
+      piece: "keys",
+      masks: [0, 0, 0, 0, 0],
+    });
+    expect(v.frames.size).toBe(0);
+  });
+  it("reconstruit l’état partageable sans rejouer la note", async () => {
+    const { v } = session(
+      "vue=dessus&configuration=ferme&piece=pins&isoler=1&son=0&calques=01212",
+    );
+    v.toggle("comprendre");
+    v.read("detail", "check");
+    await v.go(0.581724);
+    const f = {
+      target: [-0.04, 0.8, 0.42] as [number, number, number],
+      az: 0.81,
+      el: 0.14,
+      zoom: 1.55,
+    };
+    v.frames.set(frameKey(v.nav), f);
+    const copy = new Visit(v.query(true));
+    expect(copy.nav).toEqual(v.nav);
+    expect(copy.frames.get(frameKey(copy.nav))).toEqual(f);
+    expect(copy.clock.p).toBeCloseTo(0.581724, 7);
+    expect(copy.clock.live).toBe(false);
+    expect(copy.clock.sounding).toBe(false);
+    copy.toggle("observer");
+    expect(copy.nav.isolated).toBe(true);
+    expect(copy.nav.masks).toEqual([0, 1, 2, 1, 2]);
+  });
+  it("sépare les douze cadres, l’isolation et le gros plan", () => {
+    const keys = new Set<string>();
+    for (const setting of configurations) {
+      for (const angle of ["ensemble", "dessus", "profil"] as const) {
+        const n = { ...navFrom(new URLSearchParams()), setting, angle };
+        const pose = cameraPose(n);
+        expect(pose.height).toBeGreaterThan(1);
+        expect(pose.width).toBeGreaterThan(1.4);
+        keys.add(frameKey(n));
+      }
+    }
+    expect(keys.size).toBe(12);
+    const { v } = session();
+    v.patch({ macro: true });
+    const focus = frameKey(v.nav);
+    v.patch({ isolated: true, macro: false });
+    expect(frameKey(v.nav)).not.toBe(focus);
+    expect(surface(v.nav)).toBe(0);
+    v.toggle("comprendre");
+    expect(surface(v.nav)).toBe(1);
+    v.read("ghost");
+    expect(surface(v.nav)).toBeGreaterThan(0);
+    expect(surface(v.nav)).toBeLessThan(1);
+  });
+  it("passe par le plus court arc et interpole le grandissement", () => {
+    const a = {
+      target: [0, 0, 0] as [number, number, number],
+      az: 3.1,
+      el: 0,
+      zoom: 2,
+    };
+    const b = {
+      target: [1, 2, 3] as [number, number, number],
+      az: -3.1,
+      el: 0.4,
+      zoom: 8,
+    };
+    const mid = blend(a, b, 0.5);
+    expect(Math.abs(mid.az)).toBeCloseTo(Math.PI, 7);
+    expect(mid.zoom).toBeCloseTo(4, 7);
+    expect(mid.target).toEqual([0.5, 1, 1.5]);
+    expect(blend(a, b, 1)).toEqual(b);
+  });
+  it("garde les cadrages des témoins dans les seules captures de revue", () => {
+    const live = session("temoin=escape").v;
+    live.calibrate("escape");
+    expect(live.path).toBe(null);
+    expect(live.nav.mode).toBe("observer");
+    const review = session("capture&temoin=escape").v;
+    expect(review.nav.mode).toBe("comprendre");
+    expect(review.nav.detail).toBe("escape");
+    review.calibrate("clavier");
+    expect(review.nav.mode).toBe("observer");
+    expect(review.nav.labels).toBe(false);
+  });
+});

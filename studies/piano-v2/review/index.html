@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e7">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="review.css">
+  <title>Le geste du Do4 · Revue de la V2.0</title>
+  <script defer src="data.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Inside the Piano</a>
+    <span>V2.0 · Étude privée</span>
+    <a class="primary" href="/">Manipuler le piano <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav aria-label="Revue">
+    <a href="#phases">Le geste</a>
+    <a href="#temoins">Témoins 3D</a>
+    <a href="#maquette">Ivoire &amp; Papier</a>
+    <a href="#mesures">Mesures</a>
+    <a href="#sources">Sources et limites</a>
+  </nav>
+  <main>
+    <noscript>Activez JavaScript pour comparer les rendus.</noscript>
+    <section id="phases" hidden>
+      <p class="kicker">01 · Parcours complet</p>
+      <h1>De la touche au marteau</h1>
+      <p>Choisissez une phase pour examiner la mécanique et sa coupe au même instant. Ouvrez la scène pour jouer le Do4 ou changer de point de vue.</p>
+      <fieldset id="stops" aria-label="Huit phases du geste"></fieldset>
+      <div id="current" aria-live="polite"></div>
+      <div class="duo" id="lesson"></div>
+      <div class="row"><a id="lesson-live" class="primary" href="/">Jouer ce passage ↗</a><a href="huit-phases.png">Planche des huit phases</a><a href="parcours.png">Planche du parcours</a><a href="details.png">Points de contact</a><a href="geste.webm" id="movie" hidden>Film du parcours</a></div>
+    </section>
+    <section id="temoins" hidden>
+      <p class="kicker">02 · 19 cadrages vérifiés</p>
+      <h1>Du piano D à la V2.0</h1>
+      <p>Déplacez le trait pour comparer les deux rendus. La projection, la position, la cible, la rotation et le zoom sont identiques. La vue côte à côte réunit les trois rendus lorsqu’un témoin D existe à cet angle.</p>
+      <div class="row">
+        <label>Vue <select id="pair"></select></label>
+        <fieldset class="seg" aria-label="Témoin de gauche"><button type="button" id="D">Piano D</button><button type="button" id="K">Do4 validé</button></fieldset>
+        <button type="button" id="grid" aria-pressed="false">Côte à côte</button>
+      </div>
+      <div class="comparison">
+        <div id="plate">
+          <img alt="" id="right" width="1440" height="900">
+          <div class="left"><img alt="" id="left" width="1440" height="900"></div>
+          <div class="rule" aria-hidden="true"></div>
+          <span id="badge"></span><span class="right-badge">V2.0</span>
+          <input type="range" min="0" max="1000" value="500" id="slider" aria-label="Largeur du rendu témoin">
+        </div>
+        <div class="duo" id="lineup" hidden></div>
+        <aside>
+          <p class="kicker" id="ordinal"></p><h2 id="subject">Piano ouvert</h2>
+          <p id="scope"></p><dl id="dimensions"></dl>
+          <a id="live" class="primary" href="/">Explorer en 3D ↗</a>
+          <a id="calibrated" href="/">Ouvrir au cadrage témoin</a>
+          <a id="timeline" href="/">Comparer dans Timeline</a>
+          <a href="comparaison.png">Planche D · Do4 · V2.0</a>
+        </aside>
+      </div>
+    </section>
+    <section id="maquette" hidden>
+      <p class="kicker">03 · 16 écrans appariés</p>
+      <h1>Ivoire &amp; Papier</h1>
+      <p>Le même écran et la même étape sur la maquette validée et sur l’étude manipulable. Ces vues comparent la mise en page. Les projections de la maquette et du modèle 3D sont différentes.</p>
+      <div class="row">
+        <label>Écran <select id="interface"></select></label>
+        <a id="da-live" class="primary" href="/">Ouvrir cette vue ↗</a>
+        <a href="interface.png">Planche maquette et V2.0</a>
+      </div>
+      <div class="duo" id="layouts"></div>
+      <p id="da-caption"></p>
+    </section>
+    <section id="mesures" hidden>
+      <p class="kicker">04 · Contrôles sur machine locale</p>
+      <h1>Fluidité et synchronisation</h1>
+      <p id="test-env"></p>
+      <h2>Rotation à caméra identique</h2>
+      <p>Coût GPU médian par image en millisecondes. Les fréquences correspondent à la rotation mesurée, hors préparation. D n’a pas de mécanique isolée.</p>
+      <div id="bench"></div>
+      <h2>Passage du piano à la mécanique</h2>
+      <p>Trajet depuis Observer vers Comprendre et retour dans l’interface. Les mesures vont du clic à la dernière image du déplacement. Le premier trajet inclut les éventuels à-coups de préparation.</p>
+      <div id="trips"></div>
+      <h2>De la frappe au son</h2>
+      <p>Le décalage compare la fin de soumission de l’image de frappe au premier signal détecté dans le graphe audio. Une valeur positive indique que le signal arrive après cette image. La latence de l’écran, des enceintes et d’un casque reste à mesurer.</p>
+      <div id="audio"></div>
+    </section>
+    <section id="sources" hidden>
+      <p class="kicker">05 · Provenance</p>
+      <h1>Ce que montre le modèle</h1>
+      <div class="copy">
+        <section>
+          <h2>Un seul Do4</h2>
+          <p>La touche actionne le pilote, le chevalet de mécanique, le bâton d’échappement et le marteau. Après l’impact, l’attrape reçoit le marteau. Le levier de répétition soutient le rouleau au retour partiel. L’étouffoir arrête la vibration au relâchement.</p>
+          <p><a href="https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html">Yamaha · fonctionnement de la mécanique</a> · <a href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/">Étouffoirs et pédales</a></p>
+          <p>La coupe projette les axes et contacts de la scène. Les feutres et les traits sont simplifiés. Le mouvement des cordes est amplifié et ralenti. Il s’agit d’une cinématique à une vélocité, sans calcul des forces, sans jeu des pédales et sans polyphonie.</p>
+          <p>Le modèle conserve le calage pédagogique de la V1. La levée initiale de l’étouffoir intervient lorsque le marteau est encore à environ 34 mm des cordes. Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">manuel Kawai, page 24</a> indique 23 mm pour son propre réglage. Le prototype ne constitue pas un relevé de fabrication du Yamaha GB1K.</p>
+          <h2>Son et licences</h2>
+          <p><a href="/audio/salamander/credits.txt">Salamander Grand Piano d’Alexander Holm</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Lecture locale avec le moteur de la V1. <a href="/credits/Geist-OFL.txt">Geist</a>, <a href="/credits/sourceserif4-OFL.txt">Source Serif 4</a> et <a href="/credits/lucide.txt">Lucide</a>.</p>
+        </section>
+        <section>
+          <h2>Revoir les témoins</h2>
+          <p><a href="http://127.0.0.1:5612/?v=D&amp;vue=ensemble">Variante D</a> · <a href="http://127.0.0.1:5624/">Mécanique validée</a> · <a href="http://127.0.0.1:5640/visite.html">Maquette hybride</a></p>
+          <p>La 3D est générée par le code. Les vignettes d’anatomie utilisent les rendus D. Les témoins de comparaison sont des captures privées. Aucune photo de fabricant n’est copiée.</p>
+          <p>Base mécanique <a href="https://github.com/lgasteceau/inside-the-piano/commit/dbbe5a26ed6c860837f300b0966bfbc9e684ff9a">dbbe5a2</a>. Direction graphique <a href="https://github.com/lgasteceau/inside-the-piano/commit/4080d825eab26dcb8e2ca93c28656d38a87c0d67">4080d82</a>. V2.0 locale en revue sur <code>codex/piano-v2-0</code>.</p>
+          <h2>Timeline privée</h2>
+          <p><a href="http://127.0.0.1:5469/?page=history&amp;id=grandkey">Validation du Do4</a> · <a href="http://127.0.0.1:5469/?page=history&amp;id=pianov20">Jalon V2.0</a> · <a href="http://127.0.0.1:5651/?page=history&amp;id=pianov20">Catalogue autonome</a></p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer>Inside the Piano · V2.0 · En revue <a href="/">Retour au piano</a></footer>
+</body>
+</html>

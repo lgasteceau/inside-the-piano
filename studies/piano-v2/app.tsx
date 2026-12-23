@@ -1,0 +1,476 @@
+import { Canvas } from "@react-three/fiber";
+import { ArrowLeft, Grid2x2, Info } from "lucide-react";
+import {
+  Component,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { createRoot } from "react-dom/client";
+import { useStore } from "zustand";
+import { clamp } from "../grand-key/motion";
+import {
+  CameraBar,
+  Guide,
+  Header,
+  Notice,
+  type Panel,
+  Player,
+  picture,
+  Rail,
+  Title,
+} from "./Controls";
+import { fromPosition, position } from "./course";
+import { Flags } from "./markers";
+import { Paper } from "./Paper";
+import { Sheet } from "./Sheet";
+import { Stage } from "./Stage";
+import { type Controls, type Nav, Visit } from "./visit";
+import "./style.css";
+
+class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
+  state = { broken: false };
+  static getDerivedStateFromError() {
+    return { broken: true };
+  }
+  componentDidCatch() {
+    this.props.fail();
+  }
+  render() {
+    return this.state.broken ? null : this.props.children;
+  }
+}
+declare global {
+  interface Window {
+    pianoVisit?: Visit;
+  }
+}
+const commands: Record<string, Controls> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  KeyA: "pan-left",
+  KeyD: "pan-right",
+  KeyW: "pan-up",
+  KeyS: "pan-down",
+  KeyR: "reset",
+  Equal: "in",
+  NumpadAdd: "in",
+  Minus: "out",
+  NumpadSubtract: "out",
+};
+function useKeys(v: Visit, blocking: boolean) {
+  useEffect(() => {
+    let held = false;
+    const down = (e: KeyboardEvent) => {
+      if (blocking || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented)
+        return;
+      if (
+        e.target instanceof HTMLInputElement &&
+        (e.target.type !== "range" ||
+          ["Home", "End", "PageUp", "PageDown"].includes(e.key) ||
+          e.key.startsWith("Arrow"))
+      )
+        return;
+      const n = v.nav,
+        c = v.clock;
+      const obs = n.mode === "observer";
+      const cmd =
+        e.key === "+" ? "in" : e.key === "-" ? "out" : commands[e.code];
+      if (cmd) {
+        if (n.fallback || (!obs && n.reading === "coupe")) return;
+        if (n.loupe && e.key.startsWith("Arrow")) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        v.api.send?.(cmd);
+        return;
+      }
+      if (
+        e.code === "Space" &&
+        e.target instanceof Element &&
+        e.target.closest("button,a,summary")
+      )
+        return;
+      if (e.repeat) {
+        if (e.code === "Space") e.preventDefault();
+        return;
+      }
+      switch (e.code) {
+        case "KeyO":
+          v.toggle("observer");
+          break;
+        case "KeyC":
+          v.toggle("comprendre");
+          break;
+        case "KeyK":
+          held = true;
+          v.play(true);
+          break;
+        case "Space":
+          if (obs && !c.live) v.play();
+          else v.run();
+          break;
+        case "PageDown":
+        case "PageUp":
+          if (obs) return;
+          void v.step(e.code === "PageDown" ? 1 : -1);
+          break;
+        case "KeyT":
+          if (obs) v.angle(n.angle === "dessus" ? "ensemble" : "dessus");
+          else v.read("detail", "top");
+          break;
+        case "KeyF":
+          v.patch({ full: !n.full });
+          break;
+        case "KeyL":
+          v.patch({ labels: !n.labels, loupe: false });
+          break;
+        case "Digit1":
+        case "Digit2":
+        case "Digit3": {
+          const i = Number(e.code.at(-1)) - 1;
+          if (obs) v.angle((["ensemble", "profil", "dessus"] as const)[i]);
+          else v.read((["action", "coupe", "detail"] as const)[i]);
+          break;
+        }
+        case "Escape":
+          if (n.loupe) v.patch({ loupe: false });
+          else if (n.full) v.patch({ full: false });
+          else if (obs && (n.isolated || n.macro))
+            v.patch({ isolated: false, macro: false });
+          else if (c.live || c.sounding) c.pause();
+          else if (!obs && n.reading !== "action") v.read("action");
+          else v.reset();
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === "KeyK" && held) {
+        held = false;
+        v.clock.release();
+      }
+    };
+    const leave = () => {
+      held = false;
+      if (v.clock.live || v.clock.sounding) v.clock.pause();
+    };
+    const hide = () => {
+      if (document.hidden) leave();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      if (held) v.clock.release();
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [v, blocking]);
+}
+function useVisit(v: Visit, n: Nav) {
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      v.clock.reduced =
+        n.setup === "still" || (n.setup === "auto" && media.matches);
+      if (v.clock.reduced) v.api.settle?.();
+    };
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [v, n.setup]);
+  useEffect(() => {
+    if (v.inspect) window.pianoVisit = v;
+    document.title = `${n.mode === "comprendre" ? "De la touche au marteau" : "Piano à queue"} · Inside the Piano`;
+    const update = () => {
+      if (v.inspect || v.clock.live) return;
+      const q = v.query();
+      if (n.fallback) q.set("diagramme", "1");
+      const url = location.pathname + (q.size ? `?${q}` : "");
+      if (location.pathname + location.search !== url)
+        history.replaceState(null, "", url);
+    };
+    update();
+    return v.clock.subscribe(update);
+  }, [v, n]);
+  useEffect(() => {
+    if (!n.fallback) return;
+    let f = 0;
+    function tick() {
+      f = 0;
+      if (v.clock.tick()) wake();
+    }
+    function wake() {
+      if (!f) f = requestAnimationFrame(tick);
+    }
+    v.clock.wake = wake;
+    wake();
+    return () => {
+      cancelAnimationFrame(f);
+      if (v.clock.wake === wake) v.clock.wake = () => {};
+    };
+  }, [v, n.fallback]);
+}
+function QuickPlay({ v }: { v: Visit }) {
+  const c = v.clock;
+  useSyncExternalStore(c.subscribe, () => c.live);
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        v.nav.mode === "observer" && !c.live ? v.play() : v.run()
+      }
+    >
+      {c.live ? "Pause" : "Jouer Do4"}
+    </button>
+  );
+}
+// A tap on « Centrer » can originate below the drawing on short screens.
+// Bring back only the missing part, leaving the page alone during scrubbing.
+function useStageVisibility(n: Nav) {
+  const el = useRef<HTMLDivElement>(null);
+  const context = [
+    n.mode,
+    n.macro,
+    n.isolated,
+    n.reading,
+    n.full,
+    n.piece,
+  ].join("/");
+  const last = useRef(context);
+  const reveal = useCallback(() => {
+    const rect = el.current?.getBoundingClientRect();
+    if (!rect || rect.height > window.innerHeight) return;
+    if (rect.top < 0 || rect.bottom > window.innerHeight)
+      el.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, []);
+  useEffect(() => {
+    if (context === last.current) return;
+    last.current = context;
+    const id = requestAnimationFrame(reveal);
+    return () => cancelAnimationFrame(id);
+  }, [context, reveal]);
+
+  return el;
+}
+function Study() {
+  const [v] = useState(() => {
+    const s = new Visit(new URLSearchParams(location.search));
+    if (typeof WebGL2RenderingContext === "undefined")
+      s.patch({ fallback: true });
+    s.clock.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return s;
+  });
+  const n = useStore(v.store);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [toast, setToast] = useState("");
+  const ready = useCallback(() => setLoaded(true), []);
+  const fail = useCallback(() => {
+    setLoaded(false);
+    v.patch({ fallback: true });
+  }, [v]);
+  const open = useCallback(
+    (k: Panel) => {
+      if (v.clock.live || v.clock.sounding) v.clock.pause();
+      setPanel(k);
+    },
+    [v],
+  );
+  const desk = { v, n, open };
+  const stageRef = useStageVisibility(n);
+  useVisit(v, n);
+  useKeys(v, panel !== null);
+  useEffect(() => {
+    let active = 0;
+    v.onMessage = (text) => {
+      clearTimeout(active);
+      setToast(text);
+      active = window.setTimeout(() => setToast(""), 3700);
+    };
+    return () => {
+      clearTimeout(active);
+      v.onMessage = () => {};
+      v.clock.stop();
+    };
+  }, [v]);
+  const obs = n.mode === "observer";
+  const sheet = n.fallback || (!obs && n.reading === "coupe");
+  const drag = useRef<{ pointer: number; start: number; step: number } | null>(
+    null,
+  );
+  const empty = obs && !n.isolated && n.masks.every((m) => m === 2);
+  return (
+    <div
+      className="lab"
+      data-mode={n.mode}
+      data-case={n.mode === "observer" && !n.isolated && !n.macro}
+      data-plan={n.reading}
+      data-big={n.full}
+      data-capture={v.capture}
+      data-calibrated={!!v.path}
+      data-ready={loaded || n.fallback}
+    >
+      <Header {...desk} />
+      <main>
+        <Title {...desk} />
+        <section aria-label="Scène" className="workspace">
+          <div
+            ref={stageRef}
+            className="stage"
+            data-paper={sheet}
+            data-loupe={n.loupe}
+          >
+            {!n.fallback && (
+              <Boundary fail={fail}>
+                <Canvas
+                  orthographic
+                  shadows="percentage"
+                  frameloop="demand"
+                  dpr={[1, 1.5]}
+                  style={{ touchAction: "none", position: "absolute" }}
+                  camera={{ near: 0.012, far: 20, position: [3, 3, 4] }}
+                  gl={{
+                    alpha: true,
+                    antialias: true,
+                    powerPreference: "low-power",
+                  }}
+                  onCreated={({ gl }) => {
+                    gl.domElement.addEventListener("webglcontextlost", fail, {
+                      once: true,
+                    });
+                  }}
+                  fallback="Le schéma du Do4 est disponible sans WebGL."
+                  aria-label="Piano à queue en 3D"
+                >
+                  <Stage v={v} n={n} ready={ready} />
+                </Canvas>
+              </Boundary>
+            )}
+            {n.fallback && obs ? (
+              <div
+                className="still"
+                role="img"
+                aria-label="Piano à queue D, vue fixe"
+                style={picture(n.setting === "ferme" ? "closed" : "open")}
+              />
+            ) : sheet ? (
+              <div
+                className="large-paper"
+                onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  drag.current = {
+                    pointer: e.pointerId,
+                    start: e.clientX,
+                    step: position(v.clock.p),
+                  };
+                  if (v.clock.live) v.clock.pause();
+                }}
+                onPointerMove={(e) => {
+                  const s = drag.current;
+                  if (!s || s.pointer !== e.pointerId) return;
+                  void v.go(
+                    fromPosition(
+                      clamp(
+                        s.step +
+                          (7 * (e.clientX - s.start)) /
+                            e.currentTarget.clientWidth,
+                        0,
+                        7,
+                      ),
+                    ),
+                  );
+                }}
+                onLostPointerCapture={() => {
+                  drag.current = null;
+                }}
+              >
+                <Paper v={v} />
+              </div>
+            ) : (
+              <>
+                <Flags v={v} n={n} />
+                {!loaded && (
+                  <div className="loading">Préparation du piano…</div>
+                )}
+                {n.loupe && (
+                  <canvas
+                    className="lens"
+                    width={440}
+                    height={440}
+                    ref={(c) => {
+                      v.api.lens = c;
+                    }}
+                    aria-label="Loupe de la vue active"
+                  />
+                )}
+                {empty && (
+                  <button
+                    type="button"
+                    className="empty"
+                    onClick={() => v.patch({ masks: [0, 0, 0, 0, 0] })}
+                  >
+                    Réafficher tous les calques
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+          <CameraBar {...desk} />
+          <Guide {...desk} />
+        </section>
+        <Notice {...desk} />
+        <Player {...desk} />
+        <Rail {...desk} />
+      </main>
+      <footer>
+        {import.meta.env.VITE_REVIEW === "1" ? (
+          <a href="/review/index.html" rel="noreferrer" target="_blank">
+            <Grid2x2 />
+            Comparer
+          </a>
+        ) : (
+          <button type="button" onClick={() => open("lecon")}>
+            <Grid2x2 />
+            Parcours
+          </button>
+        )}
+        <span>Inside the Piano · 2.0</span>
+        <button type="button" onClick={() => open("sources")}>
+          <Info />
+          Sources
+        </button>
+      </footer>
+      {n.full && (
+        <div className="shrink">
+          <button type="button" onClick={() => v.patch({ full: false })}>
+            <ArrowLeft />
+            Retour
+          </button>
+          <QuickPlay v={v} />
+        </div>
+      )}
+      <Sheet {...desk} panel={panel} close={() => setPanel(null)} />
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<Study />);
