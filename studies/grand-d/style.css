@@ -1,0 +1,69 @@
+@import "../grand/style.css";
+.match {
+  appearance: none;
+  font:
+    500 13px Geist,
+    sans-serif;
+  color: #544237;
+  padding: 0 27px 0 11px;
+  max-width: 170px;
+  background:
+    linear-gradient(45deg, transparent 50%, #78593a 50%) right 15px center / 5px
+    5px no-repeat,
+    linear-gradient(135deg, #78593a 50%, transparent 50%) right 10px center /
+    5px 5px no-repeat;
+  height: 38px;
+  border: 1px solid #392e2130;
+  border-radius: 5px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.match:focus-visible {
+  outline: 2px solid #126859;
+  outline-offset: 2px;
+}
+@media (max-width: 780px) {
+  .match {
+    order: 4;
+    max-width: min(31vw, 136px);
+    font-size: 12px;
+    padding-left: 7px;
+  }
+  header nav {
+    flex: 1 0 45%;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .match {
+    order: 0;
+    max-width: 112px;
+  }
+  header nav {
+    flex: 0 1 auto;
+  }
+}
+
+@media (max-width: 390px) and (orientation: portrait) {
+  .tools {
+    width: min(calc(100vw - 10px), 354px);
+  }
+  .tools button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 370px) {
+  .match {
+    max-width: 29vw;
+  }
+}
+
+.page[data-room="true"]:not(.capture) .stage {
+  border-radius: 4px;
+  overflow: hidden;
+}
+@media (min-width: 781px) and (max-width: 1099px) {
+  .match {
+    max-width: 132px;
+  }
+}

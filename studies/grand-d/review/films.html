@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr" data-mode="films">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Rotations et mesures · Inside the Piano</title>
+  <link rel="stylesheet" href="board.css">
+  <link rel="stylesheet" href="films.css">
+  <script defer src="reels.js"></script>
+  <script defer src="films.js"></script>
+</head>
+<body>
+  <header>
+    <div><small>Inside the Piano <i> / </i> Étude D</small><h1>Piano à queue</h1></div>
+    <nav aria-label="Planches">
+      <a href="planche.html" class="photoTab">GB1K et D</a>
+      <a href="comparaison.html" class="cdTab">C et D</a>
+      <a href="films.html" class="filmTab">Films et mesures</a>
+    </nav>
+    <a class="action" href="/?vue=ensemble&amp;v=D">Manipuler en 3D <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="theatre" aria-label="Films">
+      <figure>
+        <video playsinline controls muted loop preload="metadata" aria-describedby="legend"></video>
+        <figcaption id="legend" aria-live="polite">
+          <div><h2 id="title">La silhouette ouverte</h2><p id="description"></p></div>
+          <a id="direct" href="rotation.webm" download>WebM ↓</a>
+        </figcaption>
+      </figure>
+      <aside>
+        <h3>Cinq séquences <i>/</i> sans son</h3>
+        <div id="list"></div>
+        <p>Les angles sont calculés image par image. La lecture à 30 images par seconde est indépendante de la fluidité de la 3D.</p>
+        <a href="#cout">Voir les mesures ↓</a>
+      </aside>
+    </section>
+    <div class="downloads">
+      <h3>Planches JPG</h3>
+      <a href="volume.jpg">Silhouette et laque ↗</a>
+      <a href="detail.jpg">Clavier et intérieur ↗</a>
+      <a href="salle.jpg">Les sept vues de D ↗</a>
+      <a href="comparaison.html?vue=spires&amp;mode=rideau">Superposer C et D ↗</a>
+    </div>
+    <section class="evidence" id="cout">
+      <div>
+        <h3>01 <i>/</i> Rotation en direct</h3>
+        <h2>Temps de rendu</h2>
+        <p id="cost"></p>
+        <p>Plus le temps GPU est faible, plus il reste de marge avant les 16,7 ms d’une image à 60 Hz. Le 95ᵉ percentile décrit le haut de la distribution. Les images lentes sont également comptées.</p>
+      </div>
+      <div>
+        <div class="scroll"><table id="timing"><caption>GPU en millisecondes par image · quatre passages de 120 images par version et par vue</caption></table></div>
+        <p id="rig"></p>
+        <p>L’ensemble, les détails et les simulations tactiles utilisent les studios respectifs de C et D. Pour la ligne GB1K, la perspective est commune, C reste en studio et D ajoute la salle. Le format tablette et le téléphone sont simulés sur le même Mac.</p>
+      </div>
+    </section>
+    <section class="evidence">
+      <div>
+        <h3>02 <i>/</i> Stabilité des détails</h3>
+        <h2>Scintillement</h2>
+        <p id="finding"></p>
+        <p>Une valeur plus faible indique un écart temporel plus petit. La géométrie, la surface occupée et le contraste changent entre C et D. Il reste nécessaire de regarder le film et d’essayer le modèle.</p>
+      </div>
+      <div>
+        <div class="scroll"><table id="shimmer"><caption>Variation de l’erreur de luminance · échelle de 0 à 255</caption></table></div>
+        <p>Pour chaque angle, l’écart est calculé entre l’image native et une image rendue au double de la largeur et de la hauteur puis réduite. On mesure la variation de cet écart entre images successives, avec la moyenne quadratique (RMS), le 99ᵉ percentile absolu et la part de pixels à 12 niveaux ou plus.</p>
+        <p id="sampling"></p>
+      </div>
+    </section>
+    <details>
+      <summary>Protocole, matériel et limites</summary>
+      <div class="prose">
+        <p>Chrome headless avec profil temporaire. Aucune extension personnelle. Les deux modèles sont chargés dans le même onglet et la caméra est réinitialisée avant chaque passage. Ordre CD, DC, DC, CD. Après 36 images de chauffe, une oscillation de ±0,11 radian est jouée en 120 pas. Les horodatages JavaScript encadrent chaque soumission.</p>
+        <p>Une requête WebGL 2 EXT_disjoint_timer_query_webgl2 par image mesure le rendu, reflets et résolution finale compris. On vérifie l’absence de rupture d’horloge. Les captures, la lecture de pixels et l’encodage vidéo s’effectuent dans d’autres sessions. La mesure ne couvre ni un lancement à froid ni le délai jusqu’à l’écran.</p>
+        <p>Le témoin C est chargé tel quel dans l’étude commune. Les 16 PNG historiques sans interface sont inchangés. Pour les trois écrans avec commandes, la caméra est identique et l’interface de l’étude a évolué. L’évaluation visuelle et les réserves sont conservées dans <a href="http://127.0.0.1:5611/?page=history&amp;id=photod">Timeline privée ↗</a>.</p>
+      </div>
+    </details>
+  </main>
+  <footer>
+    <span>Sourceae · Étude privée · Three.js r188</span>
+    <a href="http://127.0.0.1:5610/review/planche.html">Étude A / B / C ↗</a>
+  </footer>
+</body>
+</html>
