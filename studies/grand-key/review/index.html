@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f9f8f4">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="review.css">
+  <title>Do4 · Planche de revue | Inside the Piano</title>
+  <script defer src="data.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/">
+    <svg width="37" height="35" viewBox="0 0 37 35" aria-hidden="true"><path d="M1 30V12Q22 -7 33 8Q28 13 28 20V30Z" fill="currentColor"/><path d="M5 22v8m5-12v12m5-15v15m5-11v11m5-8v8" stroke="#f8f6f1" stroke-width="2.6"/></svg>
+    Inside the Piano
+  </a>
+  <a href="#film">Film</a><a href="#mesures">Mesures</a><a href="#sources">Sources</a>
+  <a class="open" href="/">Manipuler en 3D <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+<section id="planche">
+  <div class="overline"><span>Étude mécanique</span><i></i> Piano à queue · Do4</div>
+  <div class="headline">
+    <h1>Du geste au son</h1>
+    <div><a href="planche.png">Planche PNG</a><a href="details.png">Gros plans PNG</a></div>
+  </div>
+  <div class="board">
+   <div>
+    <div id="canvas" class="split">
+      <figure><img alt="" width="1440" height="900" id="a"><figcaption id="before"></figcaption></figure>
+      <figure><img alt="" width="1440" height="900" id="b"><figcaption id="after"></figcaption></figure>
+      <label id="grip"><input aria-label="Position du volet, part de l’image de gauche" type="range" min="0" max="100" step="0.1" value="50"><b aria-hidden="true">‹ ›</b></label>
+    </div>
+    <div class="display">
+      <fieldset class="toggle" aria-label="Mode de comparaison">
+       <button type="button" aria-pressed="true" id="split">Volet</button>
+       <button type="button" aria-pressed="false" id="double">Côte à côte</button>
+       <button type="button" aria-pressed="false" id="blink">Alterner</button>
+      </fieldset>
+      <span class="hint" id="hint">Faites glisser la ligne pour comparer.</span>
+      <button type="button" id="swap" hidden>Afficher l’autre état</button>
+    </div>
+   </div>
+   <div class="guide">
+    <div class="chooser">
+      <button id="prev" type="button" aria-label="Paire précédente">‹</button>
+      <select aria-label="Cadrage" id="pick"></select>
+      <button id="next" type="button" aria-label="Paire suivante">›</button>
+    </div>
+    <div class="overline" id="type"></div>
+    <h2 id="title" aria-live="polite">Du doigt aux cordes</h2>
+    <p id="story"></p>
+    <table id="places"><caption>Distances en millimètres</caption><thead><tr><th>Mesure</th><th>A</th><th>B</th></tr></thead><tbody></tbody></table>
+    <div class="actions">
+     <a id="show" href="/">Ouvrir en 3D <span aria-hidden="true">↗</span></a>
+     <a id="timeline" href="http://127.0.0.1:5469/?page=history&amp;id=grandkey" target="_blank" rel="noreferrer">Timeline</a>
+    </div>
+   </div>
+  </div>
+  <details id="protocol"><summary>Comment lire les 19 paires</summary>
+   <p>Sélectionnez un cadrage ou utilisez les flèches du sélecteur. Les deux images sont calculées à 1 440 × 900 pixels, sans recadrage. La position, la cible, le quaternion, le zoom, la matrice de projection et le canevas ont été comparés sur les 19 paires. Chaque aller-retour restitue le même PNG.</p>
+   <p>Les quatre témoins du piano complet sont identiques aux originaux de D par SHA-256. Dans les deux extractions, seules les pièces associées au Do4 de D sont montrées, avec les mêmes conventions de coupe que le prototype. Les mesures de la mécanique sont indisponibles pour D. Les 13 autres paires montrent deux moments du Do4 actif. La superposition locale aide à examiner le mouvement. La certification humaine des nouveaux états reste ouverte dans Timeline.</p>
+   <p><a href="http://127.0.0.1:5469/?page=history&amp;id=photod" target="_blank" rel="noreferrer">D validée par Loïc</a> · <a href="http://127.0.0.1:5469/?page=history&amp;id=grandkey" target="_blank" rel="noreferrer">Do4 en revue</a></p>
+  </details>
+</section>
+<section id="film" class="duo">
+  <div>
+    <div class="overline">02 <i></i> Lecture continue</div>
+    <h2>Une note, huit plans</h2>
+    <p>Suivez le Do4 dans le clavier, puis observez la transmission, la frappe et le retour. Le ralenti allonge le mouvement et garde la hauteur du son.</p>
+    <ol id="chapters"></ol>
+    <p class="fine">Vidéo issue de la démo locale. Son de la V1, Salamander Grand Piano d’Alexander Holm, mix Tone.js, sous <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>. <a href="do4.webm">Ouvrir le film</a></p>
+  </div>
+  <video preload="metadata" playsinline controls poster="poster.png" aria-label="Les huit plans de la course du Do4, avec son de piano et textes à l’écran" src="do4.webm"><track kind="captions" src="@captions@" srclang="fr" label="Frappes et étouffements"></video>
+</section>
+<section id="mesures">
+  <div class="overline">03 <i></i> Chrome isolé · Apple M5 · Metal</div>
+  <h2>Fluidité et son</h2>
+  <p id="intro"></p>
+  <div id="tokens"></div>
+  <div id="scroll"><table class="bench"><caption>Orbite au repos, 480 images mesurées par vue et par modèle.</caption>
+    <thead><tr><th>Écran et cadrage</th><th>D · im/s</th><th>Do4 · im/s</th><th>D · GPU médian</th><th>Do4 · GPU médian</th><th>Do4 · GPU p95</th><th>Do4 · &gt; 25 ms</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="duo caption">
+   <p>Chaque passage comporte 32 images de chauffe et 120 mesures, dans l’ordre D/Do4, Do4/D, Do4/D, D/Do4. Les temps GPU sont en millisecondes. Le p95 est le seuil sous lequel se situent 95 % des durées. Les vues rapprochées de D contiennent son extrait statique, sans transmission complète.</p>
+   <p>Pour le son, une sonde Web Audio observe le signal numérique de cette page après mixage. L’écart mesuré part de la fin de la soumission graphique au contact. Il exclut le délai physique de l’écran, des haut-parleurs et de l’oreille. Téléphone et tablette sont émulés sur le même Mac.</p>
+  </div>
+</section>
+<section id="sources" class="duo caption">
+ <div>
+  <div class="overline">04 <i></i> Portée</div>
+  <h2>Un modèle d’étude</h2>
+  <p>La V1 fournit l’enfoncement, les phases et l’échantillon Do4. Le clavier et les trois cordes viennent du piano D. Les bras, butées et pivots sont ajustés à cet assemblage. Les distances cibles s’inspirent d’un manuel Kawai. Elles ne constituent pas une mesure du Yamaha GB1K.</p>
+  <p>Une seule touche, sans pédale. La vibration affichée est amplifiée et ralentie. Le feutre est traité comme une surface rigide. Les ressorts représentés n’exercent pas d’effort calculé. Le pas à pas utilise la même pose que la lecture.</p>
+ </div>
+ <div>
+  <h3>Références et provenance</h3>
+  <ul>
+   <li>Yamaha · <a href="https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html">mécanique</a>, <a href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/">étouffoirs</a> et <a href="https://europe.yamaha.com/en/musical-instruments/pianos/products/grand-pianos/gb1k/specs.html">GB1K</a></li>
+   <li>Kawai · <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=15">manuel de réglage, p. 15 à 24</a></li>
+   <li>Steinway · <a href="https://www.indyptg.org/PTG/SteinwayServiceManuals/Chp2.pdf#page=3">anatomie d’une mécanique à queue</a></li>
+   <li>Goebl, Bresin et Galembo · <a href="https://iwk.mdw.ac.at/goebl/papers/Goebl-Bresin-Galembo_JASA2005_PianoAction.pdf#page=10">mesures temporelles, JASA 2005</a></li>
+   <li><a href="/audio/salamander/credits.txt">Crédit et licence des échantillons</a></li>
+   <li><a href="http://127.0.0.1:5612/?v=D&amp;vue=ensemble">Démo D d’origine</a> · <a href="https://github.com/lgasteceau/inside-the-piano/commit/f5dec3f8a9fd3df7e91c9c292d2b07c73896d234">Base Git f5dec3f</a></li>
+  </ul>
+ </div>
+</section>
+</main>
+<footer><span>Inside the Piano · Étude privée</span><a href="#planche">Revenir à la planche ↑</a></footer>
+</body>
+</html>
