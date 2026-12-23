@@ -157,8 +157,8 @@ export function PianoCanvas({ instrument, preset, navigation, onContextLost, fal
         }}
         fallback={fallback}
       >
-        <hemisphereLight args={["#fffaf3", "#c2ae90", 2.15]} />
-        <directionalLight key={shadowSize} position={[3.8, 7, 4.5]} color="#fff4e6" intensity={2.25}
+        <hemisphereLight args={["#fffaf3", "#c2ae90", 1.15]} />
+        <directionalLight key={shadowSize} position={[3.8, 7, 4.5]} color="#fff4e6" intensity={3.05}
           castShadow shadow-mapSize={[shadowSize, shadowSize]}
           shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={5} shadow-camera-bottom={-5}
           shadow-camera-near={0.5} shadow-camera-far={18} shadow-normalBias={0.025} />

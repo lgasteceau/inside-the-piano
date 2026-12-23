@@ -128,7 +128,7 @@ function PlateMesh({ piece, ghost, selected, acoustic }: {
 }) {
   const geometry = useMemo(() => {
     const shape = new Shape(piece.points.map(([x, y]) => new Vector2(x, y)));
-    shape.holes = piece.holes.map((hole) => new Path(hole.map(([x, y]) => new Vector2(x, y))));
+    for (const hole of piece.holes) shape.holes.push(new Path(hole.map(([x, y]) => new Vector2(x, y))));
     return new ExtrudeGeometry(shape, { depth: piece.depth, bevelEnabled: false });
   }, [piece]);
   const outline = useMemo(() => new BufferGeometry().setFromPoints(
@@ -293,9 +293,9 @@ function StudioLighting({ amount, instrument, isolated, masks }: Pick<ModelState
   }, [amount, instrument, isolated, masks]);
 
   return <>
-    <Environment resolution={64} frames={1} environmentIntensity={0.72}>{STUDIO_PANELS}</Environment>
-    <hemisphereLight args={["#fff8ed", "#c5a17e", 1.05]} />
-    <directionalLight ref={key} position={[-2.2, 8.6, 2.75]} color="#fff1df" intensity={2.35} castShadow={shadowIntensity > 0}
+    <Environment resolution={64} frames={1} environmentIntensity={0.62}>{STUDIO_PANELS}</Environment>
+    <hemisphereLight args={["#fff8ed", "#c5a17e", 0.4]} />
+    <directionalLight ref={key} position={[-2.2, 8.6, 2.75]} color="#fff1df" intensity={2.85} castShadow={shadowIntensity > 0}
       shadow-autoUpdate={false} shadow-mapSize={[1024, 1024]}
       shadow-camera-left={-shadowBounds} shadow-camera-right={shadowBounds}
       shadow-camera-top={shadowBounds} shadow-camera-bottom={-shadowBounds}
