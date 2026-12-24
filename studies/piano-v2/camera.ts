@@ -39,11 +39,11 @@ export function cameraPose(n: Nav): Pose {
     if (n.sustain && n.panorama)
       return {
         name: "Pédale forte",
-        target: [0, 0.81, 0.24],
-        az: 0.13,
-        el: 0.105,
-        width: 1.86,
-        height: 1.96,
+        target: [-0.16, 0.77, 0.22],
+        az: 0.66,
+        el: 0.23,
+        width: 2.96,
+        height: 2.08,
       };
     if (boardView(n))
       return {

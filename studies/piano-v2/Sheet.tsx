@@ -433,8 +433,11 @@ export function Sheet({
           <p>
             Deux frappes du même Do4 à la même vélocité. Le doigt remonte après
             550 ms. Dans « Avec pédale », la pédale se relève environ 2,8 s
-            après la frappe. Les courbes illustrent une tendance et ne mesurent
-            pas le volume. Le fichier sonore est de durée finie.
+            après la frappe. Les courbes montrent le niveau numérique du mixage
+            mesuré au préalable par fenêtres de 50 ms, réverbération comprise.
+            La référence commune est le maximum des quatre prises. Le curseur
+            indique le temps du geste. Le dessin des cordes est amplifié et ne
+            représente ni cette mesure ni le niveau acoustique dans la pièce.
           </p>
           <p>
             <a

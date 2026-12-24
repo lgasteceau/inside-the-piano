@@ -38,6 +38,10 @@ Depuis la [V2.3 validée et sauvegardée](https://github.com/lgasteceau/inside-t
 
 Sur la [base V2.3.1 validée](https://github.com/lgasteceau/inside-the-piano/commit/df2557d0e84455a7aeb47d9becf489b4180b118b), le [troisième parcours](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale) permet de tenir le Do4 et d’actionner la pédale forte indépendamment. Relever le doigt puis la pédale, et essayer l’ordre inverse. Les deux démonstrations utilisent le même Do4 échantillonné. Seul son étouffoir est animé. La résonance sympathique reste une piste. [Comparaison](http://127.0.0.1:5685/review/index.html) · [Audit V1, contrôles et pistes V2.5](../../studies/piano-v2/README.md)
 
+## V2.4.1 · Le niveau du Do4 · validée
+
+Depuis [V2.4 validée et sauvegardée](https://github.com/lgasteceau/inside-the-piano/commit/f05cf401f422c825640b5693e0f1ebc6c8a9fab5), la [leçon Pédale forte](http://127.0.0.1:5686/?mode=comprendre&parcours=pedale) superpose deux mesures du mixage numérique du Do4. Le [piano entier](http://127.0.0.1:5686/?mode=comprendre&parcours=pedale&plan=piano) passe au trois quarts. La vignette fait partie de la commande de pédale. La scène s’arrête quand seul le curseur avance. [Méthode et limites](../../studies/piano-v2/README.md) · [Comparer les versions](http://127.0.0.1:5686/review/index.html) · [Performances](http://127.0.0.1:5686/review/perf.html).
+
 ## Feuille de route historique de la V2.1
 
 Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.

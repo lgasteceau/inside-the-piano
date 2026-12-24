@@ -65,6 +65,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const foot = useRef<ReturnType<typeof footCamera> | null>(null);
   const pedal = n.mode === "comprendre" && n.sustain;
   const whole = pedal && n.panorama;
+  const releaseWake = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(releaseWake.current), []);
   const board = boardView(n);
   const started = useRef(0);
   useLayoutEffect(() => {
@@ -352,7 +354,26 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       flight.current = false;
       setFlying(false);
     }
-    if (c.tick()) invalidate();
+    if (releaseWake.current !== undefined) {
+      window.clearTimeout(releaseWake.current);
+      releaseWake.current = undefined;
+    }
+    if (c.tick()) {
+      // Skip the hidden string animation once the overview has settled.
+      // Waking only invalidates the view. Playback owns the actual release.
+      const settledOverview = whole && !moving && d.level === 0;
+      if (c.p === 1 && (c.reduced || settledOverview)) {
+        const delay = c.releaseDelay;
+        if (delay !== null)
+          releaseWake.current = window.setTimeout(
+            () => invalidate(),
+            Math.ceil(delay),
+          );
+      } else if (!settledOverview || c.state !== "holding") {
+        // Playback.release wakes a held key in the settled overview.
+        invalidate();
+      }
+    }
     const inside = d.level > 0.087;
     const goal = inside ? (n.selected ?? "") : "";
     if (goal !== previous.current.selection) {

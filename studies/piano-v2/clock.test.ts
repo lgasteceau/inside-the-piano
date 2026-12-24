@@ -328,3 +328,56 @@ describe("Do4 et pédale forte", () => {
     expect(c.p).toBe(phases.held);
   });
 });
+
+describe("Décroissance mesurée", () => {
+  it("laisse dormir la scène dès la fin du geste sans pédale", async () => {
+    const { c, at, audio } = harness();
+    await c.compare(false);
+    at(86);
+    at(645);
+    expect(at(710)).toBe(false);
+    const version = c.version;
+    expect(at(1700)).toBe(false);
+    expect(c.version).toBe(version);
+    expect(c.comparison).toBe(false);
+    c.setPedal(true);
+    expect(c.comparison).toBeNull();
+    expect(c.ringing).toBe(false);
+    expect(audio.attackNote).toHaveBeenCalledTimes(1);
+  });
+  it("conserve une échelle commune et deux attaques superposées", async () => {
+    const { default: levels } = await import("./envelope.json");
+    for (const curve of [levels.with, levels.without]) {
+      expect(curve.length * levels.stepMs).toBe(2800);
+      expect(
+        curve.every((db) => Number.isFinite(db) && db >= -60 && db <= 0),
+      ).toBe(true);
+    }
+    for (let i = 0; i < 9; i++)
+      expect(Math.abs(levels.with[i] - levels.without[i])).toBeLessThan(1);
+    expect(levels.with[20] - levels.without[20]).toBeGreaterThan(15);
+  });
+});
+it.each([true, false])(
+  "réveille le piano entier à la fin de la démonstration (mouvement réduit %s)",
+  async (reduced) => {
+    const { c, at, audio } = harness();
+    c.reduced = reduced;
+    await c.compare(true);
+    at(90);
+    at(645);
+    at(710);
+    expect(c.releaseDelay).toBe(2180);
+    at(2890);
+    expect(c.releaseDelay).toBeNull();
+    expect(c.pedal).toBe(false);
+    expect(audio.releaseNote).toHaveBeenCalledTimes(1);
+    await c.compare(true);
+    at(3000);
+    at(3550);
+    at(3630);
+    c.reset();
+    expect(c.releaseDelay).toBeNull();
+    expect(c.sounding).toBe(false);
+  },
+);

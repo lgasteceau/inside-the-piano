@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { Piano, RotateCcw, VolumeX } from "lucide-react";
 import type { Desk } from "./Controls";
 import type { Playback } from "./clock";
+import levels from "./envelope.json";
 import { phases } from "./regulation";
 
 function usePedal(c: Playback) {
@@ -41,62 +42,53 @@ export function PedalPanel({ v, n }: Desk) {
         : "La touche seule maintient son étouffoir levé. Levez le doigt pour amortir le son.";
   return (
     <aside className="pedal-panel" aria-label="Expérience avec le Do4">
-      <div className="foot-row">
+      <div className="pedal-controls">
         <button
-          className="lyre-view"
           type="button"
+          className="do-key"
+          aria-pressed={down}
+          aria-keyshortcuts="K"
+          onClick={() => c.toggleKey()}
+        >
+          <Piano />
+          {c.manual ? "Relâcher Do4" : "Tenir Do4"}
+          <kbd>K</kbd>
+        </button>
+        <button
+          type="button"
+          className="do-pedal"
+          aria-keyshortcuts="P"
           aria-pressed={c.pedal}
-          aria-label="Actionner la pédale droite en vue rapprochée"
           onClick={() => c.setPedal(!c.pedal)}
         >
-          {n.fallback ? (
-            <svg viewBox="0 0 220 100" aria-hidden="true">
-              <path d="M22 10H198V46H22Z" fill="#362823" />
-              {[50, 110, 170].map((x) => (
-                <rect
-                  key={x}
-                  x={x - 12}
-                  y={x === 170 && c.pedal ? 44 : 33}
-                  width="24"
-                  height="42"
-                  rx="8"
-                  fill="#bd9149"
-                />
-              ))}
-            </svg>
-          ) : (
-            <canvas
-              ref={(node) => {
-                v.api.foot = node;
-              }}
-              aria-label="Les trois pédales du modèle D"
-            />
-          )}
-          <span aria-hidden="true">↓</span>
+          <span className="lyre-view" aria-hidden="true">
+            {n.fallback ? (
+              <svg viewBox="0 0 220 100" aria-hidden="true">
+                <path d="M22 10H198V46H22Z" fill="#362823" />
+                {[50, 110, 170].map((x) => (
+                  <rect
+                    key={x}
+                    x={x - 12}
+                    y={x === 170 && c.pedal ? 44 : 33}
+                    width="24"
+                    height="42"
+                    rx="8"
+                    fill="#bd9149"
+                  />
+                ))}
+              </svg>
+            ) : (
+              <canvas
+                ref={(node) => {
+                  v.api.foot = node;
+                }}
+                aria-label="Les trois pédales du modèle D"
+              />
+            )}
+          </span>
+          {c.pedal ? "Lever la pédale" : "Pédale forte"}
+          <kbd>P</kbd>
         </button>
-        <div className="pedal-controls">
-          <button
-            type="button"
-            className="do-key"
-            aria-pressed={down}
-            aria-keyshortcuts="K"
-            onClick={() => c.toggleKey()}
-          >
-            <Piano />
-            {c.manual ? "Relâcher Do4" : "Tenir Do4"}
-            <kbd>K</kbd>
-          </button>
-          <button
-            type="button"
-            className="do-pedal"
-            aria-keyshortcuts="P"
-            aria-pressed={c.pedal}
-            onClick={() => c.setPedal(!c.pedal)}
-          >
-            {c.pedal ? "Lever la pédale" : "Pédale forte"}
-            <kbd>P</kbd>
-          </button>
-        </div>
       </div>
       <div className="pedal-caption" role="status">
         <strong>{lift ? "Étouffoir levé" : "Étouffoir posé"}</strong>
@@ -149,17 +141,21 @@ export function PedalStatus({ v }: Desk) {
     </div>
   );
 }
+// Levels are precomputed from two takes per condition, on a shared scale.
+const points = (db: number[]) =>
+  db
+    .map((value, i) =>
+      [(((i + 0.5) * 600) / db.length).toFixed(2), 5 - value * 1.2].join(","),
+    )
+    .join(" ");
+const dry = points(levels.without),
+  held = points(levels.with);
 export function Compare({ v }: Desk) {
   const c = v.clock;
   usePedal(c);
-  const t = useSyncExternalStore(c.subscribe, () =>
-    c.comparison === null
-      ? 0
-      : c.p < phases.strike
-        ? 0
-        : c.p === 1 && !c.pedal && c.comparison === true
-          ? 1
-          : Math.min(1, c.seconds / 2.8),
+  const started = useSyncExternalStore(
+    c.subscribe,
+    () => c.comparison !== null && c.p >= phases.strike && !c.reduced,
   );
   return (
     <section
@@ -186,35 +182,46 @@ export function Compare({ v }: Desk) {
           viewBox="0 0 600 82"
           preserveAspectRatio="none"
           role="img"
-          aria-label="Après le relâchement du Do4, la vibration s’amortit vite sans pédale et décroît plus longtemps avec la pédale."
+          aria-label="Niveau numérique relatif de 0 à moins 60 décibels. Une seconde après la frappe, le signal est plus faible sans pédale (pointillés) qu’avec pédale (trait plein)."
         >
-          <path d="M0 74H600M99 2V77" stroke="#ad9374" strokeDasharray="3 4" />
           <path
-            d="M0 6 Q50 19 99 27 L117 30 Q126 73 173 74 H600"
-            fill="none"
-            stroke="#6b5540"
-            strokeWidth={c.comparison === false ? 4 : 2.4}
-            strokeDasharray="6 4"
+            d="M0 5H600M0 41H600M0 77H600M99.4 2V80"
+            stroke="#ad9374"
+            strokeDasharray="3 4"
           />
-          <path
-            d="M0 6 Q50 19 99 27 Q308 60 600 67"
+          <polyline
+            points={held}
             stroke="#982e25"
             fill="none"
-            strokeWidth={c.comparison === true ? 4 : 2.4}
+            strokeWidth={c.comparison === true ? 4 : 2.5}
           />
-          {c.comparison !== null && !c.reduced && (
-            <path d={`M${t * 598 + 1} 2v75`} stroke="#372922" strokeWidth="2" />
+          <polyline
+            points={dry}
+            stroke="#58402d"
+            fill="none"
+            strokeDasharray="7 4"
+            strokeWidth={c.comparison === false ? 4 : 2.5}
+          />
+          {started && (
+            <path
+              className="cursor"
+              d="M1 2v78"
+              stroke="#372922"
+              strokeWidth="2"
+            />
           )}
         </svg>
         <div>
           <span>Frappe</span>
           <span>Doigt levé</span>
-          <span>Temps →</span>
+          <span>2,8 s</span>
         </div>
       </div>
       <p>
-        Décroissance schématique · Do4 échantillonné. Seul son étouffoir est
-        animé. Aucune résonance sympathique simulée.
+        <strong>Do4 · Niveau numérique mesuré</strong>
+        <br />
+        Deux prises par courbe, de 0 à −60 dB relatifs. Tracés préenregistrés.
+        Seul l’étouffoir du Do4 est animé, sans résonance sympathique.
       </p>
     </section>
   );

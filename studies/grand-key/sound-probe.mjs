@@ -1,6 +1,6 @@
 // Instrument only the disposable headless page. Tap the page's final mix,
 // never the operating system, microphone, or another application.
-export function meters() {
+export function meters(continuous = false) {
   const study = { events: [], samples: [], faults: [], contexts: [], id: 0 };
   window.mix = study;
   const connect = AudioNode.prototype.connect;
@@ -31,7 +31,7 @@ export function meters() {
          this.done=true
        }
      }
-     if(++this.block===1||this.block%3===0){
+     if(++this.block===1||this.block%${continuous === true ? 1 : 3}===0){
        this.port.postMessage({id:this.id,time:currentFrame/sampleRate,rms:Math.sqrt(energy/signal.length),peak})
      }
      return true

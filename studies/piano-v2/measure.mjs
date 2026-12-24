@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5684)}/`;
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5685)}/`;
 
 import {
   calibrate,
@@ -85,11 +85,7 @@ try {
       await navigate(
         page,
         pedal
-          ? page === witness
-            ? view === "feutre"
-              ? "mode=comprendre&parcours=apres&etape=etouffoir"
-              : "mode=observer"
-            : "mode=comprendre&parcours=pedale" +
+          ? "mode=comprendre&parcours=pedale" +
               (view === "piano" ? "&plan=piano" : "")
           : `mode=comprendre&parcours=apres&etape=${view}&phase=tenue&plan=detail`,
         false,

@@ -331,7 +331,7 @@ export function locate(
       id === "pins";
     const nearEdge = screen || mechanics;
     const aim =
-      nearEdge && mechanics
+      nearEdge && mechanics && !(v.nav.sustain && v.nav.panorama)
         ? clamp(
             x + (side ? -1 : 1) * (0.145 * w),
             pad + size / 2,

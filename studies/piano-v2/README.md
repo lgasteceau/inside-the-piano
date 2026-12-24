@@ -1,12 +1,35 @@
-# Inside the Piano · V2.4 validée
+# Inside the Piano · V2.4.1 validée
 
-[Pourquoi le son persiste-t-il ?](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale) · [Piano entier](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale&plan=piano) · [Comparer 93 paires](http://127.0.0.1:5685/review/index.html) · [Mesures](http://127.0.0.1:5685/review/perf.html) · [Témoin V2.3.1](http://127.0.0.1:5684/)
+## Le niveau du Do4 · V2.4.1 validée
+
+[Comparer sans et avec pédale](http://127.0.0.1:5686/?mode=comprendre&parcours=pedale) · [Piano entier](http://127.0.0.1:5686/?mode=comprendre&parcours=pedale&plan=piano) · [Témoin validé](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale) · [93 paires](http://127.0.0.1:5686/review/index.html) · [Mesures](http://127.0.0.1:5686/review/perf.html)
+
+La branche locale `codex/piano-v2-4-1` part de [V2.4 validée et sauvegardée](https://github.com/lgasteceau/inside-the-piano/commit/f05cf401f422c825640b5693e0f1ebc6c8a9fab5). Le sélecteur reste inchangé. La vignette et la commande P forment une seule cible. Sur mobile, la touche et la pédale occupent une rangée. Le trois quarts montre le clavier, la lyre et la profondeur de la caisse. Les deux repères sont reportés en bord de scène.
+
+### Lire les deux courbes
+
+À l’ouverture, les tracés sont déjà visibles et aucune note ne joue. Choisir « Sans pédale » puis « Avec pédale ». Le trait vertical discontinu indique le début du retour de touche, 464 ms après l’impact. Le feutre rejoint les cordes environ 84 ms plus tard sans pédale. Dans la fenêtre de 1 à 1,05 s, les pointillés atteignent −45,4 dB et le trait plein −22 dB. Les deux courbes ont la même référence. Le plancher à −60 dB signifie que les niveaux inférieurs sont regroupés. Il ne prouve pas le silence.
+
+Les niveaux proviennent du mixage numérique du navigateur avec la réverbération du moteur. Ils décrivent le seul Do4 échantillonné du projet, et ne permettent de déduire ni la pression sonore, ni le mouvement des cordes, ni la décroissance de chaque partiel d’un piano acoustique. La 3D schématise une vibration amplifiée. Le curseur suit le temps écoulé depuis la frappe et disparaît en mouvement réduit. Aucun microphone ni analyse du son en direct dans l’application.
+
+### Reproduire la mesure
+
+Dans `studies/piano-v2`, lancer `PIANO_PORT=5685 node envelope.mjs` sur le témoin ou `node envelope.mjs` sur la candidate. Le script de test active explicitement les commandes dans Chrome. Après chauffe, deux prises par condition dans l’ordre sans, avec, avec, sans. Chaque lecture utilise C4.mp3 à vitesse normale et vélocité 0,72. Une sonde AudioWorklet lit le mixage à 48 kHz. Pour chaque échantillon, elle retient le maximum des valeurs absolues gauche et droite. Les blocs de 128 échantillons sont groupés par instant de début en fenêtres de 50 ms depuis le départ programmé de la source. Pour chaque fenêtre, moyenne quadratique des blocs puis des deux prises, en dB relatifs au plus grand RMS par fenêtre parmi les quatre prises. La réverbération et les instants de rendu peuvent faire varier les résultats. Seules 56 valeurs par tracé et les métadonnées sont conservées dans `envelope.json`.
+
+### Diagnostic des passes et choix de rendu
+
+Pour reproduire le comptage hors chronométrage, lancer `node passes.mjs` avec `PIANO_PORT=5685`, puis 5686. Le script compte les groupes successifs de dessins par cible WebGL, les copies vers la vignette et les rendus de scène. La sonde peut ralentir le dessin. Les intervalles GPU sont mesurés séparément avec `measure.mjs`.
+
+- Contrôle historique V2.3.1 → V2.4 sur le piano entier, 90 images par passage et 24 de chauffe, AB, BA, BA, AB. À 60 Hz, 6,36 → 7,82 ms GPU médians. Sans plafond, 3,33 → 3,32 ms. La sonde ne démontre aucun lien causal entre la vignette et l’écart de temps par image.
+- Observer au repos ne produit aucun nouveau rendu pendant les 600 ms contrôlées. Même résultat au retour depuis la leçon sur 700 ms. Aucune copie de vignette dans Observer. Dans le parcours, une copie à l’entrée, aucune pendant l’orbite et une à la bascule de pédale. Aucun appel WebGL à readPixels observé. La réduction de la vignette répond au besoin de place.
+- À l’angle initial, le piano de la leçon passe de cinq à six groupes de rendu. Le trois quarts rend visible le reflet du couvercle. La mécanique en gros plan reste à trois groupes. On conserve les matériaux, les reflets, les ombres et la définition. La différence de cadrage interdit d’attribuer l’écart de temps en contexte à une seule cause.
+- Sans pédale, la scène dort dès la fin du geste. Avec pédale, en vue entière, deux captures identiques de la scène encadraient encore 87 images inutiles pendant une attente de 1,2 s plus les captures. Après correction, zéro image entre ces captures. Une minuterie réveille le rendu à la fin de la tenue automatique. L’horloge du geste garde la décision de relâcher. La transition vers le gros plan retrouve le temps écoulé et l’animation des cordes. Les mesures d’orbite précèdent cette dernière mise en veille, qui concerne uniquement le maintien après le retour de touche.
 
 ## Troisième parcours · Pédale forte
 
 La branche `codex/piano-v2-4` part de [V2.3.1 validée](https://github.com/lgasteceau/inside-the-piano/commit/df2557d0e84455a7aeb47d9becf489b4180b118b). Le sélecteur natif « Parcours » dessert les trois leçons. On arrive aussi par Anatomie → Pédales, ou par la question finale d’Après la frappe. La galerie comparative reste dans la revue locale. Trois choix tiennent dans un menu sans charger d’illustrations supplémentaires.
 
-**Essai libre.** Maintenir K ou activer « Tenir Do4 ». Enfoncer la pédale avec P, la commande, la vue rapprochée ou la pédale droite du piano 3D. Relâcher d’abord la touche, puis la pédale. Recommencer en inversant l’ordre. Échap ou Repos libèrent les deux commandes. Les vues Étouffoir et Piano entier partagent le même geste. La perte de focus, un changement d’onglet ou l’ouverture d’un panneau arrêtent la démonstration. La leçon et le cadrage restent mémorisés. Le parcours quitté avant l’expérience retrouve sa phase au retour par le sélecteur.
+**Essai libre.** Maintenir K ou activer « Tenir Do4 ». Enfoncer la pédale avec P, la commande illustrée ou la pédale droite du piano 3D. Relâcher d’abord la touche, puis la pédale. Recommencer en inversant l’ordre. Échap ou Repos libèrent les deux commandes. Les vues Étouffoir et Piano entier partagent le même geste. La perte de focus, un changement d’onglet ou l’ouverture d’un panneau arrêtent la démonstration. La leçon et le cadrage restent mémorisés. Le parcours quitté avant l’expérience retrouve sa phase au retour par le sélecteur.
 
 | Touche | Pédale forte | Étouffoir du Do4 | Observation |
 | --- | --- | --- | --- |
@@ -20,14 +43,14 @@ Ces états décrivent les positions stabilisées. Le doigt met d’abord la méc
 ### Sources et réemploi
 
 - [Yamaha, mécanisme et pédales](https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/) décrit la levée individuelle par touche et la levée collective par la pédale droite. Le modèle anime uniquement le Do4 et la pédale droite. La vignette utilise les maillages de la lyre D avec un éclairage dédié. Le pivot est repris du modèle. La course de la pédale est illustrative, la transmission par tringles et la levée collective du jeu complet restent à construire.
-- [Lehtonen et coll., 2007](https://pubmed.ncbi.nlm.nih.gov/17927438/) mesurent une décroissance plus longue de certains partiels dans le médium et des vibrations sympathiques. Les courbes de lecture sont qualitatives. Elles ne mesurent ni le niveau du fichier ni ses partiels. La démonstration laisse finir un unique échantillon ou en déclenche le relâchement. Elle ne simule ni demi-pédale ni résonance sympathique.
+- [Lehtonen et coll., 2007](https://pubmed.ncbi.nlm.nih.gov/17927438/) mesurent une décroissance plus longue de certains partiels dans le médium et des vibrations sympathiques. Les courbes V2.4.1 mesurent le mixage du navigateur. Les partiels ne sont pas isolés. La démonstration laisse finir un unique échantillon ou en déclenche le relâchement. Elle ne simule ni demi-pédale ni résonance sympathique.
 - La [cinématique V1](../../src/lib/mechanics/kinematics.ts) combine la levée individuelle et la commande globale. V2.4 conserve le réglage D et remplace seulement la position du levier d’étouffoir, de sa tige et du feutre quand la pédale domine. La première leçon conserve ses huit phases. Le déplacement des cordes en 3D reste une illustration brève et amplifiée.
 - Le [moteur V1](../../src/lib/audio/audioEngine.ts) distingue les touches tenues des voix prolongées. La V2.4 garde le moteur Tone et décale la commande de relâchement jusqu’au contact du feutre via [Playback](clock.ts), pour éviter deux mémoires concurrentes de la pédale. La compilation de cette étude filtre le manifeste sur C4 et copie uniquement son MP3 et les crédits. Aucun changement dans la V1. La réverbération du moteur subsiste après l’amortissement et le fichier dure environ 16 s.
 
 ### Pistes V2.5 à arbitrer
 
 1. Vérifier avec cinq novices si la comparaison muette permet de prédire les quatre états et d’expliquer les deux ordres de relâchement. Tester aussi la commande au pied sur appareils tactiles physiques.
-2. Montrer la levée collective en conservant le Do4 comme fil conducteur, après vérification des étouffoirs réellement présents dans les aigus et de la liaison de la tringlerie.
+2. Montrer la levée collective en conservant le Do4 comme fil conducteur, après vérification des étouffoirs réellement présents dans les aigus et de la liaison de la tringlerie. Distinguer visuellement la barre de levée et les leviers individuels. Prototyper trois témoins, Do4, une autre note étouffée et une corde aiguë sans feutre. La pédale seule doit lever les deux feutres sans attaque. Une fois la pédale relevée, seul le Do4 reste libre si la touche est tenue. Évaluer les instances et le coût des ombres avant de généraliser. Aucun nouveau son requis.
 3. Distinguer une note prolongée d’une corde mise en mouvement par sympathie à partir de mesures ou d’enregistrements dédiés et autorisés. Traiter séparément la demi-pédale, qui demande un modèle de contact progressif. Voir les [sources du cadrage](../../docs/piano-v2/sources-v2-3.md#pedales).
 4. Si le nombre de leçons augmente, évaluer une galerie au clavier avec reprise de la dernière étape et chargement différé. Garder les trois onglets actuels.
 
@@ -72,20 +95,21 @@ La V2.2 intègre [V2.1.1](http://127.0.0.1:5670/) (`401b0fb`) et [Navigation II]
 - **Anatomie (N)**. Masquer le clavier, rendre les pédales translucides et isoler la mécanique. Restaurer retrouve les réglages. Observer présente le piano entier. Les masques restent mémorisés dans Anatomie pendant la session. En portrait, la visibilité et l’isolement précèdent la fiche.
 - **Comprendre (C)**. Suivre la mécanique du Do4, sa coupe et les huit phases. Maintenir K pour tenir la note. Les changements d’onglet conservent la phase.
 
-## Lancer et contrôler V2.4
+## Lancer et contrôler V2.4.1
 
-Après installation des dépendances à la racine, lancer `node studies/piano-v2/build.mjs && node studies/piano-v2/serve.mjs`. Le serveur lit `build/piano-v24` sur la boucle locale, port 5685. Les captures et la galerie de revue dépendent de preuves privées locales, exclues de Git. Les commandes suivantes partent de `studies/piano-v2`. Donner à chaque script un dossier de sortie inédit hors du dépôt sauf à `edge-check.mjs`.
+Après installation des dépendances à la racine, lancer `node studies/piano-v2/build.mjs && node studies/piano-v2/serve.mjs`. Le serveur lit `build/piano-v241` sur la boucle locale, port 5686. Les captures et la galerie de revue dépendent de preuves privées locales, exclues de Git. Les commandes suivantes partent de `studies/piano-v2`. Donner à chaque script un dossier de sortie inédit hors du dépôt sauf à `edge-check.mjs`, `passes.mjs`, `wake-check.mjs` et `envelope.mjs`.
 
 | Script | Contrôle |
 | --- | --- |
+| `wake-check.mjs` | Mise en veille du piano entier, retour au gros plan, libération après interruption et mouvement réduit. |
 | `pedal-check.mjs` | Quatre états, deux ordres, mesures du signal, focus, clavier, tactile, repli et changement de leçon. |
 | `trail-check.mjs` | Étapes libres, maintien, attaque unique, relâchement, rejeu, mouvement réduit et repli WebGL. |
 | `navigation-check.mjs`, `verify.mjs` | Sélection, masques, gestes, raccourcis, audio, frise et retour caméra. Utiliser `PIANO_LAYOUT=pc,tablet,mobile` pour la recette principale. |
-| `framing.mjs`, `edge-check.mjs` | Comparaison au serveur V2.3.1 sur 5684 et recherche de pixels sombres au bord des transitions. |
+| `framing.mjs`, `edge-check.mjs` | Comparaison au serveur V2.4 sur 5685 et recherche de pixels sombres au bord des transitions. |
 | `chronology-check.mjs` | Cinq instants mesurés, maintien manuel et retour à la coupe. |
 | `transitions.mjs`, `resilience.mjs` | Aller-retour de caméra, repos du rendu, perte WebGL et audio indisponible. |
-| `paired.mjs` | Donner à `V231_REFERENCE` le répertoire privé des captures V2.3.1. Comparaison des empreintes, caméras, phases et écarts de contact. |
-| `measure.mjs`, `sync.mjs` | Mesures GPU appariées avec le port 5684 et détection de la frappe, du signal numérique et de la retombée de l’étouffoir. |
+| `paired.mjs` | Donner à `V24_REFERENCE` le répertoire privé des captures V2.4. Comparaison des empreintes, caméras, phases et écarts de contact. |
+| `measure.mjs`, `sync.mjs` | Mesures GPU appariées avec le port 5685 et détection de la frappe, du signal numérique et de la retombée de l’étouffoir. |
 
 ### Comparaison du rendu sur PC
 
@@ -93,15 +117,71 @@ Utiliser des dossiers distincts pour chaque série, sans autre tâche GPU en par
 
 ```sh
 out=$(mktemp -d)
-export PIANO_PHASE=0.44 PIANO_VIEWS=ensemble,action,vibration,length PIANO_WARM=24 PIANO_FRAMES=72
+export PIANO_PHASE=0.44 PIANO_VIEWS=ensemble,action PIANO_WARM=24 PIANO_FRAMES=72
 PIANO_ORDERS=AB,BA node measure.mjs "$out/aller"
 PIANO_ORDERS=BA,AB node measure.mjs "$out/retour"
+PIANO_BURST=1 PIANO_FRAMES=100 PIANO_ORDERS=AB,BA,BA,AB node measure.mjs "$out/libre"
+PIANO_PORT=5685 WITNESS_PORT=5686 PIANO_VIEWS=ensemble PIANO_ORDERS=AB,BA,BA,AB node measure.mjs "$out/inverse"
 PIANO_ROUTE=pedale PIANO_ORDERS=AB,BA,BA,AB node measure.mjs "$out/parcours"
 ```
 
-A désigne V2.3.1 et B désigne V2.4. Les quatre vues communes à 1 440 × 900 sur Apple M5, Chrome 154 et Metal restent proches de 60 images/s. La médiane GPU du piano entier passe de 7,84 à 8,97 ms puis de 6,25 à 8,37 ms. La charge géométrique est inchangée. À recontrôler sur appareil moins puissant. Le troisième essai compare des vues en contexte avec des cadrages différents.
+## Performances
 
-Les 19 rendus mécaniques sont identiques au témoin. La galerie ajoute 23 paires d’interface, 27 du deuxième parcours et 24 du troisième. Pour la pédale, le témoin est le cadrage antérieur du Do4 ou du piano. Sur 24 cycles du geste dont 21 à chaud, la médiane à chaud du dessin de la frappe au signal numérique est de 8,15 ms. Pour le troisième parcours, le signal numérique moyen des blocs RMS entre 1,3 et 1,6 s après le démarrage du fichier est supérieur avec la pédale sur cinq formats. Cette comparaison porte sur la sortie du navigateur. La latence acoustique et le tactile physique restent à vérifier.
+À cadrage commun et sans plafond, la médiane GPU du piano entier passe de 3,57 à 3,56 ms. À 60 Hz, la candidate coûte davantage sur les trois séries, y compris après inversion des ports. La cause reste indéterminée. Les 389 appels et 1 417 071 triangles sont inchangés. Dans la leçon, la nouvelle vue de trois quarts montre le dessous du couvercle et ajoute sa passe de reflet. Elle conserve environ 60 images/s sur cet ordinateur. Le gain vérifié porte sur les images évitées après le retour de la touche. En 1,75 s sans pédale, le nombre de rendus supplémentaires passe de 105 à zéro dans les deux vues. Contrôle final sur deux pages de la seule V2.4.1, en AB puis BA à 60 Hz, avec les mêmes 72 images et 24 de chauffe. Les médianes GPU sont de 6,36 et 7,04 ms. Nouvelle comparaison V2.4 → V2.4.1 sans plafond en AB puis BA, 100 images par passage, 3,35 → 3,35 ms.
+
+
+PC, 1 440 × 900, Chrome 154 sur Apple M5, Metal, DPR 1. Même pose de frappe (0,44), même orbite, mêmes caméras et dimensions de rendu. A désigne V2.4 et B désigne V2.4.1. La première série enchaîne AB puis BA, la deuxième BA puis AB. Chaque passage mesure 72 images après 24 images de chauffe. Les durées sont présentées dans le même sens, témoin puis candidate. Une série supplémentaire inverse les ports et la création des pages. La mesure sans plafond désactive la synchronisation verticale et utilise 100 images par passage. Les trois dernières séries utilisent AB, BA, BA, AB. La dernière compare les deux vues au repos dans la leçon. Le cadrage du piano entier change.
+
+Les durées en millisecondes donnent la médiane puis le 95ᵉ percentile. Le CPU mesure la soumission des commandes de rendu et le GPU leur exécution via EXT_disjoint_timer_query_webgl2. L’intervalle entre deux soumissions inclut le rythme de l’écran. Les appels et triangles sont des médianes par image. Les quatre premières séries isolent la scène 3D commune. La dernière mesure la rotation en contexte. Les passages avec ports inversés sont réordonnés pour conserver la même présentation.
+
+### 60 Hz · AB puis BA
+
+|Vue|Version|Images/s|Intervalle (ms)|CPU (ms)|GPU (ms)|> 25 ms|Appels|Triangles|
+|---|---|---|---|---|---|---|---|---|
+|Piano entier|2.4|60,01|16,70 / 18,50|2,70 / 3,10|5,15 / 6,61|0|389|1 417 071|
+|Piano entier|2.4.1|60,00|16,70 / 18,40|2,60 / 2,90|6,54 / 9,23|0|389|1 417 071|
+|Mécanique|2.4|60,07|16,70 / 18,50|1,00 / 1,50|4,11 / 7,75|0|212|183 927|
+|Mécanique|2.4.1|59,98|16,70 / 18,40|1,00 / 1,50|4,19 / 6,67|0|212|183 927|
+
+### 60 Hz · BA puis AB
+
+|Vue|Version|Images/s|Intervalle (ms)|CPU (ms)|GPU (ms)|> 25 ms|Appels|Triangles|
+|---|---|---|---|---|---|---|---|---|
+|Piano entier|2.4|60,13|16,60 / 20,40|2,90 / 7,30|5,61 / 8,56|1|389|1 417 071|
+|Piano entier|2.4.1|60,03|16,70 / 18,60|2,80 / 4,00|5,86 / 6,76|0|389|1 417 071|
+|Mécanique|2.4|60,07|16,70 / 18,40|1,00 / 1,20|4,26 / 6,57|0|212|183 927|
+|Mécanique|2.4.1|60,03|16,50 / 18,50|1,10 / 1,60|4,01 / 7,71|0|212|183 927|
+
+### 60 Hz · ports inversés
+
+|Vue|Version|Images/s|Intervalle (ms)|CPU (ms)|GPU (ms)|> 25 ms|Appels|Triangles|
+|---|---|---|---|---|---|---|---|---|
+|Piano entier|2.4|60,00|16,70 / 18,30|3,20 / 3,50|6,40 / 8,43|0|389|1 417 071|
+|Piano entier|2.4.1|60,02|16,70 / 18,60|3,00 / 3,30|8,66 / 10,21|0|389|1 417 071|
+
+### Sans plafond
+
+|Vue|Version|Images/s|Intervalle (ms)|CPU (ms)|GPU (ms)|> 25 ms|Appels|Triangles|
+|---|---|---|---|---|---|---|---|---|
+|Piano entier|2.4|188,32|5,10 / 7,20|4,80 / 7,00|3,57 / 5,38|0|389|1 417 071|
+|Piano entier|2.4.1|192,34|5,00 / 7,10|4,80 / 6,70|3,56 / 4,98|0|389|1 417 071|
+|Mécanique|2.4|453,57|2,40 / 3,70|2,20 / 3,50|2,49 / 3,94|1|212|183 927|
+|Mécanique|2.4.1|505,43|2,00 / 3,60|1,70 / 3,40|2,35 / 3,73|0|212|183 927|
+
+### En contexte · Pédale forte
+
+|Vue|Version|Images/s|Intervalle (ms)|CPU (ms)|GPU (ms)|> 25 ms|Appels|Triangles|
+|---|---|---|---|---|---|---|---|---|
+|Étouffoir|2.4|60,03|16,60 / 18,30|1,10 / 1,60|4,53 / 6,42|0|196|180 543|
+|Étouffoir|2.4.1|60,00|16,70 / 18,20|0,90 / 1,10|3,83 / 8,50|0|196|180 543|
+|Piano entier|2.4|60,00|16,70 / 18,20|2,80 / 3,40|5,56 / 6,51|0|280|960 797|
+|Piano entier|2.4.1|59,98|16,70 / 18,30|3,00 / 3,40|5,94 / 8,77|0|386|1 404 703|
+
+### Recette
+
+171 tests passent, ainsi que TypeScript, la compilation et le lint. Les 19 vues mécaniques sont identiques au témoin octet pour octet. La galerie ajoute 23 paires de navigation, 27 d’Après la frappe et 24 de la pédale. Les 36 transitions ne présentent aucun bord sombre. Les quatre états et les deux ordres de relâchement passent sur cinq formats, avec un seul fichier C4.mp3. Sur les 21 cycles à chaud sur 24, la médiane entre dessin de la frappe et signal numérique est de 8,15 ms. À vérifier sur écran tactile physique et GPU plus modeste.
+
+Une touche tenue en vue entière générait également 89 rendus entre deux captures identiques. La scène s’endort maintenant dès que la pose est stable. Après stabilisation, le test sur PC et mobile constate zéro rendu supplémentaire en 2,5 s. Le retour au gros plan reprend la vibration sans nouvelle attaque. Après perte de focus, la minuterie de la comparaison interrompue ne coupe pas la touche suivante.
 
 ## Archives de la V2.1.1
 

@@ -84,7 +84,7 @@ export class Playback {
   setPedal(down: boolean) {
     if (this.pedal === down) return;
     this.pedal = down;
-    if (this.demo) this.comparison = null;
+    if (this.demo || this.comparison === false) this.comparison = null;
     this.demo = false;
     if (!down && this.p >= phases.damped && this.ringing) {
       this.mark("seated");
@@ -107,12 +107,16 @@ export class Playback {
     if (this.manual) this.release();
     else void this.play(true);
   }
+  // Only the close-up shows the moving strings. A sleeping overview still
+  // needs one wake-up for the automatic pedal release, even in reduced motion.
+  get releaseDelay() {
+    return this.demo && this.p === 1 && this.vibrates
+      ? Math.max(0, this.impactTime + 2800 - this.now())
+      : null;
+  }
   private sustainTail() {
-    if (
-      !this.vibrates &&
-      !(this.comparison === false && this.p === 1 && !this.reduced)
-    )
-      return false;
+    // The comparison cursor runs independently of the 3D clock.
+    if (!this.vibrates) return false;
     const elapsed = (this.now() - this.impactTime) / 1000;
     if (this.demo && elapsed >= 2.8) {
       this.demo = false;
@@ -120,10 +124,7 @@ export class Playback {
       return false;
     }
     if (!this.reduced) this.paint(this.p, elapsed, false);
-    return (
-      this.demo ||
-      (!this.reduced && elapsed < (this.comparison === false ? 2.8 : 4))
-    );
+    return this.demo || (!this.reduced && elapsed < 4);
   }
   private ticket = 0;
   private running = false;

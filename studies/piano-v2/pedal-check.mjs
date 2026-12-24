@@ -39,7 +39,7 @@ try {
       else await el.press("Enter");
     };
     const key = () => click(".do-key"),
-      foot = () => click(".lyre-view");
+      foot = () => click(".do-pedal");
     const waitHeld = () =>
       p.waitForFunction(() => window.pianoVisit.clock.state === "holding");
     const waitUp = () =>

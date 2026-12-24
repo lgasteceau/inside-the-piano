@@ -40,38 +40,34 @@
   min-width: 0;
   padding: 10px 0;
 }
-.foot-row {
+.pedal-controls {
   border-block: 1px solid var(--rule);
-  padding-bottom: 16px;
+  padding-block: 16px;
 }
 .lyre-view {
-  position: relative;
-  width: 100%;
-  height: clamp(120px, 20vh, 216px);
-  padding: 0;
+  display: block;
+  width: 74px;
+  height: 40px;
 }
-.lyre-view canvas,
-.lyre-view svg {
+.lyre-view :is(canvas, svg) {
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.lyre-view span {
-  position: absolute;
-  left: 71%;
-  top: 22%;
-  font: bold 23px var(--sans);
-  color: var(--on);
-  background: var(--accent);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  transform: translate(-50%, -50%);
-  line-height: 30px;
+.decay .cursor {
+  animation: read-level 2.8s linear forwards;
 }
-.lyre-view[aria-pressed="true"] span {
-  transform: translate(-50%, -50%) rotate(180deg);
+@keyframes read-level {
+  to {
+    transform: translateX(598px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .decay .cursor {
+    animation: none;
+    display: none;
+  }
 }
 .pedal-controls,
 .choices-ab > div {
@@ -163,6 +159,10 @@
   display: none;
 }
 @media (max-width: 1180px) {
+  .lyre-view {
+    width: 46px;
+    height: 36px;
+  }
   .pedal-controls kbd,
   .do-key svg {
     display: none;
@@ -202,26 +202,13 @@
       font-size: 13px;
     }
   }
-  .foot-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-block: 6px;
+  .pedal-controls {
+    padding-block: 8px;
+    gap: 6px;
   }
   .lyre-view {
-    width: 47%;
-    height: 99px;
-  }
-  .lyre-view span {
-    width: 24px;
-    height: 24px;
-    line-height: 22px;
-    font-size: 18px;
-  }
-  .pedal-controls {
-    flex: 1;
-    flex-direction: column;
-    gap: 5px;
+    width: 52px;
+    height: 36px;
   }
   .pedal-controls :is(.do-key, .do-pedal) {
     min-height: 44px;
@@ -268,4 +255,15 @@
 }
 .lab .sound-note button.question:hover {
   text-decoration: underline;
+}
+.pedal-controls .do-pedal {
+  flex: 1.55;
+}
+@media (max-width: 380px), (min-width: 881px) and (max-width: 1050px) {
+  .pedal-controls .do-pedal {
+    gap: 3px;
+  }
+  .lyre-view {
+    width: 40px;
+  }
 }
