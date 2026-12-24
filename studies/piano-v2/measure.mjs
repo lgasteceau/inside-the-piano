@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5683)}/`;
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5684)}/`;
 
 import {
   calibrate,
@@ -19,18 +19,21 @@ import {
 
 // Context comparisons keep each version’s intended framing and controls.
 // Only calibrated full-frame runs require cross-version camera equality.
-const route = process.env.PIANO_ROUTE === "1";
-const phase = route ? 0.65 : Number(process.env.PIANO_PHASE || 0);
+const pedal = process.env.PIANO_ROUTE === "pedale";
+const route = pedal || process.env.PIANO_ROUTE === "1";
+const phase = pedal ? 0 : route ? 0.65 : Number(process.env.PIANO_PHASE || 0);
 assert(Number.isFinite(phase) && phase >= 0 && phase <= 1);
 const dir = await destination();
 const layout = process.env.PIANO_LAYOUT || "desktop";
 assert(Object.hasOwn(devices, layout));
 const device = devices[layout];
-const shots = route
-  ? ["cordes", "table"]
-  : (
-      process.env.PIANO_VIEWS || "ensemble,clavier,cordes,action,ghost,escape"
-    ).split(",");
+const shots = pedal
+  ? ["feutre", "piano"]
+  : route
+    ? ["cordes", "table"]
+    : (
+        process.env.PIANO_VIEWS || "ensemble,clavier,cordes,action,ghost,escape"
+      ).split(",");
 // Throughput is a separate stress run. The ordinary pass retains
 // the display clock and reports the visible frame intervals.
 const burst = process.env.PIANO_BURST === "1";
@@ -81,7 +84,14 @@ try {
       if (!route) return calibrate(page, view, phase);
       await navigate(
         page,
-        `mode=comprendre&parcours=apres&etape=${view}&phase=tenue&plan=detail`,
+        pedal
+          ? page === witness
+            ? view === "feutre"
+              ? "mode=comprendre&parcours=apres&etape=etouffoir"
+              : "mode=observer"
+            : "mode=comprendre&parcours=pedale" +
+              (view === "piano" ? "&plan=piano" : "")
+          : `mode=comprendre&parcours=apres&etape=${view}&phase=tenue&plan=detail`,
         false,
         origin,
       );
@@ -106,7 +116,7 @@ try {
         const result = await page.evaluate(
           async ({ frames, warm }) => {
             const a = window.pianoVisit?.api ?? window.keyStudy,
-              gl = document.querySelector("canvas").getContext("webgl2");
+              gl = document.querySelector(".stage canvas").getContext("webgl2");
             const raf = () => new Promise(requestAnimationFrame);
             const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
             const orbit = (i) =>

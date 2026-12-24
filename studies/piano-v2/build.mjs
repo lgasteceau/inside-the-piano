@@ -25,12 +25,22 @@ const thumbnails = {
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const outDir = resolve(
-  process.env.PIANO_DIST || resolve(root, "../../build/piano-v231"),
+  process.env.PIANO_DIST || resolve(root, "../../build/piano-v24"),
 );
 await build({
   resolve: { dedupe: ["react", "three"] },
   configFile: false,
-  plugins: [thumbnails],
+  plugins: [
+    thumbnails,
+    {
+      name: "do4-only",
+      async load(id) {
+        if (!id.endsWith("/public/piano-samples.json")) return null;
+        const { baseUrl, urls } = JSON.parse(await readFile(id, "utf8"));
+        return JSON.stringify({ baseUrl, urls: { C4: urls.C4 } });
+      },
+    },
+  ],
   root,
   publicDir: false,
   build: { outDir, emptyOutDir: false, assetsInlineLimit: 0 },
@@ -40,7 +50,7 @@ const samples = JSON.parse(
 );
 const folder = resolve(outDir, "audio/salamander");
 await mkdir(folder, { recursive: true });
-for (const name of [...Object.values(samples.urls), "credits.txt"])
+for (const name of [samples.urls.C4, "credits.txt"])
   await copyFile(
     resolve(root, "../../public/audio/salamander", name),
     resolve(folder, name),

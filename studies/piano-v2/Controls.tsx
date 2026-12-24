@@ -1,3 +1,4 @@
+import { Compare, PedalPanel, PedalViews, PedalStatus } from "./Sustain";
 import { Courses, SoundNotice, TrailButtons } from "./SoundPath";
 import {
   ArrowLeft,
@@ -168,7 +169,9 @@ export function Title(desk: Desk) {
   return (
     <section className="heading">
       <h1>
-        {desk.n.after ? (
+        {desk.n.sustain ? (
+          "Pourquoi le son persiste-t-il ?"
+        ) : desk.n.after ? (
           <>
             Après la
             <br /> frappe
@@ -191,6 +194,8 @@ export function Notice({ v, n, open }: Desk) {
   const macro = n.isolated || n.macro;
   const drawing = n.fallback || n.reading === "coupe";
   const final = v.clock.p === 1;
+  if (n.mode === "comprendre" && n.sustain)
+    return <PedalPanel v={v} n={n} open={open} />;
   if (n.mode === "comprendre" && n.after)
     return <SoundNotice v={v} stop={n.after} />;
   return (
@@ -374,6 +379,7 @@ export function Notice({ v, n, open }: Desk) {
 const readingKeys = Object.keys(readings) as Reading[];
 export function CameraBar({ v, n, open }: Desk) {
   const observe = n.mode !== "comprendre";
+  if (!observe && n.sustain) return <PedalViews v={v} n={n} open={open} />;
   const plan = n.reading;
   const back = n.macro || n.isolated;
   const no3D = n.fallback || (!observe && plan === "coupe");
@@ -521,6 +527,7 @@ export function CameraBar({ v, n, open }: Desk) {
 export function Guide({ n, v, open }: Desk) {
   useMoment(v);
   const obs = n.mode !== "comprendre";
+  if (!obs && n.sustain) return <PedalStatus v={v} n={n} open={open} />;
   if (v.clock.failed)
     return (
       <button type="button" className="retry" onClick={() => v.play()}>
@@ -642,7 +649,7 @@ export function Player({ n, v, open }: Desk) {
     },
     [c],
   );
-  return (
+  return n.sustain && !obs ? null : (
     <div className="player">
       <button
         type="button"
@@ -837,6 +844,8 @@ function Rates({ v }: { v: Visit }) {
   );
 }
 export function Rail(desk: Desk) {
+  if (desk.n.mode === "comprendre" && desk.n.sustain)
+    return <Compare {...desk} />;
   if (desk.n.mode === "comprendre" && desk.n.after)
     return (
       <details className="phase-drawer">

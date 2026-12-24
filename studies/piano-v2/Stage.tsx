@@ -31,6 +31,7 @@ import { attach, casing, type Layout } from "./layers";
 import { locate } from "./markers";
 import { mechanism } from "./surfaces";
 import { indexStatic } from "./vertices";
+import { footCamera } from "./foot";
 import { vignette } from "./vignette";
 import { frameKey, type Nav, type Visit } from "./visit";
 
@@ -61,12 +62,24 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const deck = useRef<Layout | null>(null);
   const director = useRef<Director | null>(null);
   const gesturesRef = useRef<ReturnType<typeof touch> | null>(null);
+  const foot = useRef<ReturnType<typeof footCamera> | null>(null);
+  const pedal = n.mode === "comprendre" && n.sustain;
+  const whole = pedal && n.panorama;
   const board = boardView(n);
   const started = useRef(0);
   useLayoutEffect(() => {
     started.current = board ? performance.now() : 0;
   }, [board]);
   const layout = useMemo<Nav>(() => {
+    if (whole)
+      return {
+        ...n,
+        mode: "observer",
+        setting: "ouvert",
+        isolated: false,
+        macro: false,
+        masks: n.masks.map(() => 0),
+      };
     if (!board) return n;
     const masks = n.masks.map(() => 0 as 0 | 1 | 2);
     for (const id of ["frame", "pins", "strings"] as const)
@@ -79,7 +92,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       macro: false,
       masks,
     };
-  }, [n, board]);
+  }, [n, board, whole]);
   const { open, exposed } = casing({ ...layout, mode: "observer" });
   const rig = useMemo(mechanism, []);
   const ground = useMemo(() => {
@@ -122,7 +135,11 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const [flying, setFlying] = useState(false);
   const flight = useRef(false);
   const cabinetActive =
-    board || n.mode !== "comprendre" || n.reading === "ghost" || flying;
+    whole ||
+    board ||
+    n.mode !== "comprendre" ||
+    n.reading === "ghost" ||
+    flying;
   const frames = useRef(0);
   const c = v.clock;
   useLayoutEffect(() => {
@@ -131,6 +148,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     const d = attach(body.current, rig),
       directorObj = new Director(v, controls.current, camera, invalidate);
     indexStatic(body.current, rig.root, rig.guides, rig.anchorsOnly);
+
     // The cabinet is locked to the studio in this study. Its far plane
     // has clip z=1. Draw it behind the opaque instrument with a depth test
     // so the floor mirror is evaluated only where it can be seen.
@@ -174,6 +192,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     }
     return () => {
       if (c.wake === invalidate) c.wake = () => {};
+      foot.current?.dispose();
+      foot.current = null;
       interactions.dispose();
       directorObj.dispose();
       d.dispose();
@@ -270,6 +290,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         sound: c.sounding,
         seconds: c.seconds,
         lifter: c.pose.lifter,
+        pedal: c.pedal,
+        ringing: c.ringing,
         clearance: c.pose.clearance,
         moving: director.current?.moving || deck.current?.moving,
         layout: deck.current?.pose,
@@ -357,7 +379,9 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     previous.current.seconds = c.seconds;
     previous.current.phase = c.p;
     previous.current.enclosed = inside;
-    rig.move(c.pose, c.seconds);
+    if (pedal && !foot.current) foot.current = footCamera(body.current);
+    foot.current?.move(pedal && c.pedal);
+    rig.move(c.vibrates ? { ...c.pose, phase: 0.65 } : c.pose, c.seconds);
     const under = inside ? d.level < 0.997 : deck.current.hasUnderlay;
     // Drei rebuilds its contact map once on re-entry. Before the final
     // composite that pass needs to see the case, even at full isolation.
@@ -419,6 +443,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       rig.guides.visible =
       rig.anchorsOnly.visible =
         reveal > 0;
+    if (pedal) foot.current?.render(gl, v.api.foot);
     // During the large cutaway, only the visible inset needs a 3D pass.
     if (n.mode === "comprendre" && n.reading === "coupe") {
       rig.root.updateMatrixWorld(true);

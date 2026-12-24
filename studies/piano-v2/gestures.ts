@@ -26,7 +26,7 @@ export function touch(
   let pointer: number | null = null,
     held = false,
     timer = 0;
-  type Hit = { part?: Part; piece?: Item };
+  type Hit = { pedal?: boolean; part?: Part; piece?: Item };
   function hit(e: PointerEvent): Hit {
     const r = el.getBoundingClientRect();
     ray.setFromCamera(
@@ -47,8 +47,27 @@ export function touch(
           visible.push(obj);
       });
     const first = ray.intersectObjects(visible, false)[0];
+    // A sub-pixel pedal on a phone still needs a stable touch target when
+    // depressed. A direct hit on either neighbouring spoon takes precedence.
+    if (
+      v.nav.mode === "comprendre" &&
+      v.nav.sustain &&
+      v.nav.panorama &&
+      first?.object.name !== "pedal"
+    ) {
+      const marker = v.api.tags?.querySelector<HTMLElement>('[data-id="lyre"]');
+      if (marker && marker.style.visibility === "visible") {
+        const point = marker.getBoundingClientRect();
+        if (
+          Math.hypot(e.clientX - point.left, e.clientY - point.top) <
+          (e.pointerType === "touch" ? 20 : 8)
+        )
+          return { pedal: true };
+      }
+    }
     if (!first) return {};
     return {
+      pedal: first.object.name === "pedal" && first.point.x > 0.03,
       part: first.object.parent?.userData.part as Part | undefined,
       piece: cabinet.part(first.object) ?? undefined,
     };
@@ -81,7 +100,7 @@ export function touch(
     clicked = hit(e);
     if (
       clicked.part === "key" &&
-      !(v.nav.mode === "comprendre" && v.nav.after)
+      !(v.nav.mode === "comprendre" && (v.nav.after || v.nav.sustain))
     ) {
       timer = window.setTimeout(() => {
         if (pointer === e.pointerId) {
@@ -107,7 +126,9 @@ export function touch(
     if (pointer !== e.pointerId) return;
     const p = held ? {} : clicked;
     clear();
-    if (p.part) v.inspectPart(p.part);
+    if (p.pedal && v.nav.mode === "comprendre" && v.nav.sustain)
+      v.clock.setPedal(!v.clock.pedal);
+    else if (p.part) v.inspectPart(p.part);
     else if (p.piece && v.nav.mode !== "comprendre") {
       v.part(p.piece);
       if (p.piece === "keys")

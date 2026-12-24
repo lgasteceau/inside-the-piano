@@ -93,6 +93,22 @@ function markers(n: Nav, spot: Part): Mark[] {
         };
       });
   }
+  if (n.sustain) {
+    if (n.panorama)
+      return [
+        {
+          id: "lyre",
+          left: false,
+          text: "Pédale forte",
+          placement: [0.065, 0.065, 0.531],
+        },
+        { id: "key", left: true, text: "Do4", placement: targets.keys },
+      ];
+    return [
+      { id: "damper", view: "mute", left: true, text: "Étouffoir" },
+      { id: "strings", view: "mute", left: false, text: "Cordes du Do4" },
+    ];
+  }
   if (boardView(n)) {
     const voice = course.voices[1],
       z = voice.pins[0].z;
@@ -208,7 +224,11 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
                       : n.selected === id
                 }
                 onClick={() => {
-                  if (boardView(n))
+                  if (n.sustain && n.mode === "comprendre") {
+                    if (id === "lyre") v.clock.setPedal(!v.clock.pedal);
+                    else if (id === "key") v.clock.toggleKey();
+                    else v.patch({ panorama: true });
+                  } else if (boardView(n))
                     v.follow(id === "strings" ? "chevalet" : "table");
                   else if (n.mode === "comprendre" && n.after)
                     v.inspectPart(id as Part);
@@ -251,6 +271,14 @@ const point = new Vector3();
 const fixed = new WeakMap<HTMLElement, Vector3Tuple>();
 const last = new WeakMap<HTMLElement, string>();
 function anchor(el: HTMLElement, v: Visit) {
+  if (
+    v.nav.mode === "comprendre" &&
+    v.nav.sustain &&
+    el.dataset.id === "lyre"
+  ) {
+    const toe: Vector3Tuple = [0.065, v.clock.pedal ? 0.058 : 0.067, 0.531];
+    return toe;
+  }
   if (!el.dataset.point)
     return pin(el.dataset.view as View, el.dataset.id as Part, v.clock.pose);
   let p = fixed.get(el);

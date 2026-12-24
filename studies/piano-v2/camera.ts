@@ -36,6 +36,15 @@ const detail: Record<Item, Pose> = {
 };
 export function cameraPose(n: Nav): Pose {
   if (n.mode === "comprendre") {
+    if (n.sustain && n.panorama)
+      return {
+        name: "Pédale forte",
+        target: [0, 0.81, 0.24],
+        az: 0.13,
+        el: 0.105,
+        width: 1.86,
+        height: 1.96,
+      };
     if (boardView(n))
       return {
         name: "Table d’harmonie",
@@ -236,7 +245,8 @@ export function blend(a: Framing, b: Framing, p: number): Framing {
   };
 }
 export function surface(n: Nav) {
-  if (n.mode !== "comprendre" || boardView(n)) return 0;
+  if (n.mode !== "comprendre" || boardView(n) || (n.sustain && n.panorama))
+    return 0;
   if (n.reading === "ghost") return 0.69;
   return 1;
 }

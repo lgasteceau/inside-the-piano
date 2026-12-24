@@ -104,21 +104,45 @@ export function Sheet({
             <dt>O · N · C</dt>
             <dd>Observer, Anatomie ou Comprendre</dd>
             <dt>Espace</dt>
-            <dd>Lecture et pause</dd>
+            <dd>
+              {n.sustain && n.mode === "comprendre"
+                ? "Tenir ou relâcher le Do4"
+                : "Lecture et pause"}
+            </dd>
             <dt>K</dt>
             <dd>Maintenir le Do4, puis le relâcher</dd>
-            <dt>Page ↑ ↓</dt>
-            <dd>Phase précédente ou suivante</dd>
-            <dt>1 · 2 · 3</dt>
-            <dd>Angles du piano ou modes du parcours</dd>
+            {n.sustain && n.mode === "comprendre" ? (
+              <>
+                <dt>P</dt>
+                <dd>Enfoncer ou lever la pédale forte</dd>
+                <dt>Échap</dt>
+                <dd>Retour au repos</dd>
+              </>
+            ) : (
+              <>
+                <dt>Page ↑ ↓</dt>
+                <dd>Phase précédente ou suivante</dd>
+                <dt>1 · 2 · 3</dt>
+                <dd>Angles du piano ou modes du parcours</dd>
+              </>
+            )}
             <dt>Flèches</dt>
             <dd>Faire tourner la scène</dd>
             <dt>ZQSD</dt>
             <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
             <dt>+ · − · R</dt>
             <dd>Zoom et retour à la vue initiale</dd>
-            <dt>L · F</dt>
-            <dd>Repères et grande vue</dd>
+            {n.sustain && n.mode === "comprendre" ? (
+              <>
+                <dt>F</dt>
+                <dd>Grande vue</dd>
+              </>
+            ) : (
+              <>
+                <dt>L · F</dt>
+                <dd>Repères et grande vue</dd>
+              </>
+            )}
           </dl>
           <p>
             Un doigt fait tourner le piano. Pincez à deux doigts pour zoomer ou
@@ -142,6 +166,13 @@ export function Sheet({
       {panel === "lecon" && (
         <>
           <Courses v={v} n={n} open={open} />
+          {n.sustain && (
+            <p>
+              Maintenez K ou activez « Tenir Do4 ». P bascule la pédale forte.
+              Relâchez dans les deux ordres. Échap remet les deux commandes au
+              repos.
+            </p>
+          )}
           {n.after && (
             <>
               <p>
@@ -168,7 +199,7 @@ export function Sheet({
           )}
         </>
       )}
-      {panel === "lecon" && !n.after && (
+      {panel === "lecon" && !n.after && !n.sustain && (
         <>
           <p>
             Comment le marteau peut-il quitter les cordes pendant que le doigt
@@ -270,9 +301,9 @@ export function Sheet({
             douce décale la mécanique.
           </p>
           <p>
-            Dans cette étude, seul le Do4 est actif. Les trois pédales restent
-            levées. La vibration des cordes est amplifiée et ralentie pour
-            l’observation.
+            Dans cette étude, seul le Do4 est actif. La pédale forte devient
+            active dans le troisième parcours. La vibration des cordes est
+            amplifiée et ralentie pour l’observation.
           </p>
         </>
       )}
@@ -398,10 +429,36 @@ export function Sheet({
             La géométrie est procédurale. Les vignettes d’anatomie proviennent
             du rendu D.
           </p>
+          <h3>Pédale forte</h3>
+          <p>
+            Deux frappes du même Do4 à la même vélocité. Le doigt remonte après
+            550 ms. Dans « Avec pédale », la pédale se relève environ 2,8 s
+            après la frappe. Les courbes illustrent une tendance et ne mesurent
+            pas le volume. Le fichier sonore est de durée finie.
+          </p>
+          <p>
+            <a
+              href="https://pubmed.ncbi.nlm.nih.gov/17927438/"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Lehtonen et al. · décroissance des partiels
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Yamaha · étouffoirs et pédales
+            </a>
+          </p>
           <h3>Après la frappe</h3>
           <p>
-            La coupe situe les cordes, leur appui et la table. Le dessin ne
-            calcule ni les modes propres de la table ni le champ acoustique.
+            La pédale forte libère les cordes munies d’étouffoirs. Ici, seul le
+            Do4 est représenté en détail, sans demi-pédale. La coupe situe les
+            cordes, leur appui et la table. Le dessin ne calcule ni les modes
+            propres de la table ni le champ acoustique.
           </p>
           <p>
             <a

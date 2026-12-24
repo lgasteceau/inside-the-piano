@@ -1,0 +1,271 @@
+.lab[data-sustain="true"][data-big="false"]:not([data-capture="true"]) main {
+  grid-template-areas: "heading work" "notice work" "comparison comparison";
+  grid-template-columns: 32% minmax(0, 1fr);
+  grid-template-rows: auto minmax(315px, 1fr) auto;
+}
+.lab[data-sustain="true"] {
+  & .heading {
+    margin-top: 16px;
+  }
+  & h1 {
+    font-size: clamp(35px, 3.55vw, 62px);
+    text-wrap: balance;
+    line-height: 1.04;
+  }
+  & .courses {
+    margin-top: 4px;
+  }
+  & .pedal-views {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+  }
+  & :where(.pedal-views) button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  & .pedal-status {
+    display: flex;
+    justify-content: center;
+    font-size: 14px;
+    gap: 7px;
+    align-items: center;
+    color: var(--gold);
+  }
+}
+.pedal-panel {
+  grid-area: notice;
+  align-self: center;
+  min-width: 0;
+  padding: 10px 0;
+}
+.foot-row {
+  border-block: 1px solid var(--rule);
+  padding-bottom: 16px;
+}
+.lyre-view {
+  position: relative;
+  width: 100%;
+  height: clamp(120px, 20vh, 216px);
+  padding: 0;
+}
+.lyre-view canvas,
+.lyre-view svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lyre-view span {
+  position: absolute;
+  left: 71%;
+  top: 22%;
+  font: bold 23px var(--sans);
+  color: var(--on);
+  background: var(--accent);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  line-height: 30px;
+}
+.lyre-view[aria-pressed="true"] span {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+.pedal-controls,
+.choices-ab > div {
+  display: flex;
+  gap: 10px;
+}
+.pedal-controls :is(.do-key, .do-pedal),
+.choices-ab button[type="button"] {
+  flex: 1;
+  min-height: 46px;
+  font-size: 15px;
+  white-space: nowrap;
+  gap: 7px;
+  border: 1px solid #c8b49a;
+  padding-inline: 8px;
+  color: var(--accent);
+}
+.pedal-controls :is(.do-key, .do-pedal)[aria-pressed="true"],
+.choices-ab button[type="button"][aria-pressed="true"] {
+  color: var(--on);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.pedal-controls kbd {
+  font: 500 12px var(--mono);
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 2px 4px;
+  opacity: 0.85;
+}
+.pedal-caption {
+  margin-top: 16px;
+  min-height: 105px;
+}
+.pedal-caption strong {
+  font: 550 26px var(--display);
+}
+.pedal-caption p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.compare-note {
+  grid-area: comparison;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 32% 1fr 22%;
+  gap: 3.4%;
+  padding: 14px 0;
+  align-items: center;
+}
+.choices-ab b {
+  display: block;
+  font: 550 19px var(--display);
+  margin-bottom: 10px;
+}
+.choices-ab button[type="button"]:before {
+  content: "";
+  width: 20px;
+  border-top: 2px dashed currentColor;
+}
+.choices-ab button[type="button"] + button:before {
+  border-top-style: solid;
+}
+.choices-ab button[type="button"]:first-child:not([aria-pressed="true"]) {
+  color: #665241;
+}
+.compare-note p,
+.decay div {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+.decay svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+.decay div {
+  display: flex;
+  gap: 6%;
+}
+.decay div span:last-child {
+  margin-left: auto;
+}
+.lab[data-sustain="true"]:is([data-capture="true"], [data-big="true"])
+  :is(.compare-note, .pedal-panel) {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .pedal-controls kbd,
+  .do-key svg {
+    display: none;
+  }
+  .pedal-controls :is(.do-key, .do-pedal),
+  .choices-ab button[type="button"] {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .pedal-caption p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 880px), (max-height: 599px) {
+  .lab[data-sustain="true"][data-big="false"]:not([data-capture="true"]) main {
+    grid-template-areas: "heading" "work" "notice" "comparison";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    gap: 0;
+  }
+  .lab[data-sustain="true"] {
+    & .heading {
+      margin: 0;
+    }
+    & .workspace {
+      grid-template-rows: clamp(148px, 23svh, 260px) auto auto;
+    }
+    & .pedal-status {
+      font-size: 13px;
+      min-height: 22px;
+    }
+    & .pedal-views {
+      gap: 4px;
+    }
+    & :where(.pedal-views) button {
+      padding-inline: 6px;
+      font-size: 13px;
+    }
+  }
+  .foot-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 6px;
+  }
+  .lyre-view {
+    width: 47%;
+    height: 99px;
+  }
+  .lyre-view span {
+    width: 24px;
+    height: 24px;
+    line-height: 22px;
+    font-size: 18px;
+  }
+  .pedal-controls {
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pedal-controls :is(.do-key, .do-pedal) {
+    min-height: 44px;
+  }
+  .pedal-panel {
+    padding-block: 5px;
+  }
+  .pedal-caption {
+    margin-top: 8px;
+    min-height: 72px;
+  }
+  .pedal-caption strong {
+    font: 650 15px var(--sans);
+    color: var(--accent);
+    margin-right: 6px;
+  }
+  .pedal-caption p {
+    display: inline;
+    font-size: 14px;
+  }
+  .compare-note {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 8px 0;
+  }
+  .choices-ab b {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .decay svg {
+    height: 46px;
+  }
+  .compare-note p,
+  .decay div {
+    font-size: 12px;
+  }
+}
+.lab .sound-note button.question {
+  min-height: 44px;
+  text-align: left;
+  padding: 0;
+  justify-content: start;
+  font: italic 16px / 1.35 var(--display);
+}
+.lab .sound-note button.question:hover {
+  text-decoration: underline;
+}

@@ -34,6 +34,10 @@ Le [cadrage validé](https://github.com/lgasteceau/inside-the-piano/commit/76324
 
 Depuis la [V2.3 validée et sauvegardée](https://github.com/lgasteceau/inside-the-piano/commit/aa14778d030b51314d99f7e64c71772eceeca455), la nouvelle [vue de la table](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=table&phase=tenue) relie le repère A en coupe à l’appui du Do4 dans le modèle complet. Dans [Cordes](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=cordes), comparer la vibration agrandie à la position de repos. Les cinq étapes restent accessibles quand la frise mécanique est repliée. [Revue locale](http://127.0.0.1:5684/review/index.html) · [Protocole et limites](../../studies/piano-v2/README.md)
 
+## V2.4 · Pourquoi le son persiste-t-il ? · validée
+
+Sur la [base V2.3.1 validée](https://github.com/lgasteceau/inside-the-piano/commit/df2557d0e84455a7aeb47d9becf489b4180b118b), le [troisième parcours](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale) permet de tenir le Do4 et d’actionner la pédale forte indépendamment. Relever le doigt puis la pédale, et essayer l’ordre inverse. Les deux démonstrations utilisent le même Do4 échantillonné. Seul son étouffoir est animé. La résonance sympathique reste une piste. [Comparaison](http://127.0.0.1:5685/review/index.html) · [Audit V1, contrôles et pistes V2.5](../../studies/piano-v2/README.md)
+
 ## Feuille de route historique de la V2.1
 
 Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.

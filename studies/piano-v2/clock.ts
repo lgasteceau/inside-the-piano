@@ -19,6 +19,7 @@ import {
 
 export type { Engine };
 
+const raised = sample(phases.held);
 const knots = [...Object.values(phases), departure].sort((a, b) => a - b);
 export const releaseAt = {
   real: timeAt(phases.held, "real"),
@@ -68,7 +69,62 @@ export class Playback {
   get manual() {
     return this.manualHold && this.pressed && this.live;
   }
+  // The key controls the action. The right pedal only overrides the lift.
+  pedal = false;
+  ringing = false;
+  comparison: boolean | null = null;
   private impactTime = 0;
+  private demo = false;
+  get keyDown() {
+    return this.manual || (this.live && this.p <= phases.held);
+  }
+  get vibrates() {
+    return this.ringing && this.p >= phases.damped && this.pedal;
+  }
+  setPedal(down: boolean) {
+    if (this.pedal === down) return;
+    this.pedal = down;
+    if (this.demo) this.comparison = null;
+    this.demo = false;
+    if (!down && this.p >= phases.damped && this.ringing) {
+      this.mark("seated");
+      this.ringing = false;
+      this.silence();
+    }
+    this.paint(this.p, this.seconds);
+  }
+  async compare(down: boolean) {
+    this.reset();
+    this.setRate("real");
+    this.setPedal(down);
+    this.comparison = down;
+    this.demo = down;
+    await this.play();
+  }
+  toggleKey() {
+    this.demo = false;
+    this.comparison = null;
+    if (this.manual) this.release();
+    else void this.play(true);
+  }
+  private sustainTail() {
+    if (
+      !this.vibrates &&
+      !(this.comparison === false && this.p === 1 && !this.reduced)
+    )
+      return false;
+    const elapsed = (this.now() - this.impactTime) / 1000;
+    if (this.demo && elapsed >= 2.8) {
+      this.demo = false;
+      this.setPedal(false);
+      return false;
+    }
+    if (!this.reduced) this.paint(this.p, elapsed, false);
+    return (
+      this.demo ||
+      (!this.reduced && elapsed < (this.comparison === false ? 2.8 : 4))
+    );
+  }
   private ticket = 0;
   private running = false;
   private pending = false;
@@ -101,6 +157,11 @@ export class Playback {
   }
   private paint(p: number, seconds = 0, request = true) {
     this.pose = sample(p);
+    if (this.pedal) {
+      const { under, rod, lifter } = raised;
+      if (lifter > this.pose.lifter)
+        Object.assign(this.pose, { under, rod, lifter });
+    }
     if (p !== phases.held) this.holdRatio = 0;
     this.seconds = seconds;
     this.version++;
@@ -165,6 +226,7 @@ export class Playback {
       from = resume && this.p < 1 ? this.p : 0;
     this.running = false;
     this.silence();
+    this.ringing = false;
     this.manualHold = hold;
     this.pressed = hold;
     this.state = "loading";
@@ -192,6 +254,8 @@ export class Playback {
     else void this.play(false, this.state === "paused");
   }
   pause() {
+    this.ringing = this.pedal = this.demo = false;
+    this.comparison = null;
     this.ticket++;
     this.pressed = false;
     this.running = false;
@@ -252,7 +316,7 @@ export class Playback {
   // Called before mirror and main draws in the same frame. Even if input
   // timing falls between refreshes, the strike gets a real contact frame.
   tick() {
-    if (!this.running) return false;
+    if (!this.running) return this.sustainTail();
     const now = this.now(),
       table = times[this.rate];
     let t = now - this.origin;
@@ -285,16 +349,21 @@ export class Playback {
       this.running = false;
       this.state = "idle";
     }
+    if (hit) this.ringing = true;
+    if (seat && !this.pedal) this.ringing = false;
     this.paint(p, elapsed, false);
     if (hit) {
       this.mark("strike");
       this.attack();
     }
-    if (seat) {
+    if (seat && !this.pedal) {
       this.mark("seated");
       this.silence();
     }
-    if (!this.running) this.mark("end");
+    if (!this.running) {
+      this.mark("end");
+      return this.sustainTail();
+    }
     return (
       this.running &&
       (this.state !== "holding" || (!this.reduced && elapsed < 4))

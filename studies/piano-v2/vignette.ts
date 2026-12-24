@@ -8,10 +8,15 @@ import {
 // The large section owns the main stage. Project a fixed overview into
 // the small return button only while it is actually on screen. One WebGL
 // context and one armature, no texture readback or hidden full-size pass.
-export function vignette() {
+export function vignette(foot = false) {
   const view = new OrthographicCamera(-1, 1, 1, -1, 0.012, 20);
   view.position.set(1.644, 1.08, 0.84);
   view.lookAt(-0.044, 0.792, 0.468);
+  if (foot) {
+
+    view.position.set(0.085, 0.51, 1.38);
+    view.lookAt(0, 0.082, 0.449);
+  }
   const viewport = new Vector4(),
     scissor = new Vector4();
   return (
@@ -37,7 +42,9 @@ export function vignette() {
     if (target.width !== bw) target.width = bw;
     if (target.height !== bh) target.height = bh;
     const ratio = gl.getPixelRatio(),
-      zoom = Math.min(bw / 0.628, bh / 0.302);
+      zoom = foot
+        ? Math.min(bw / 0.31, bh / 0.145)
+        : Math.min(bw / 0.628, bh / 0.302);
     view.top = (bh * 0.5) / zoom;
     view.bottom = -view.top;
     view.left = (-bw * 0.5) / zoom;

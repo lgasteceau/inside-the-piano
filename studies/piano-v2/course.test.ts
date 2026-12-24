@@ -260,7 +260,7 @@ describe("D’Anatomie au Do4", () => {
     expect(v.nav.reading).toBe(
       piece === "board" ? "coupe" : detail ? "detail" : "action",
     );
-    expect(clock.p).toBe(0.34);
+    expect(clock.p).toBe(piece === "lyre" ? 0 : 0.34);
     expect(audio.attackNote).not.toHaveBeenCalled();
     v.toggle("anatomie");
     expect(v.nav.piece).toBe(piece);

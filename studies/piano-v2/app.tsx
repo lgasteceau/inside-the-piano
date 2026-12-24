@@ -32,6 +32,7 @@ import { Stage } from "./Stage";
 import { clearMasks, type Controls, type Nav, Visit } from "./visit";
 import "./style.css";
 import "./trail.css";
+import "./pedal.css";
 
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
   state = { broken: false };
@@ -104,6 +105,34 @@ function useKeys(v: Visit, blocking: boolean) {
         if (e.code === "Space") e.preventDefault();
         return;
       }
+      if (!obs && n.sustain) {
+        if (e.code === "KeyP") {
+          e.preventDefault();
+          c.setPedal(!c.pedal);
+          return;
+        }
+        if (e.code === "Space") {
+          e.preventDefault();
+          c.toggleKey();
+          return;
+        }
+        if (e.code === "Escape" && !n.full) {
+          c.reset();
+          return;
+        }
+        if (
+          [
+            "Digit1",
+            "Digit2",
+            "Digit3",
+            "KeyT",
+            "KeyL",
+            "PageDown",
+            "PageUp",
+          ].includes(e.code)
+        )
+          return;
+      }
       switch (e.code) {
         case "KeyO":
           v.toggle("observer");
@@ -115,6 +144,13 @@ function useKeys(v: Visit, blocking: boolean) {
           v.toggle("comprendre");
           break;
         case "KeyK":
+          if (n.sustain && !obs) {
+            if (!c.manual) {
+              held = true;
+              c.toggleKey();
+            }
+            break;
+          }
           held = true;
           v.play(true);
           break;
@@ -170,19 +206,22 @@ function useKeys(v: Visit, blocking: boolean) {
     };
     const leave = () => {
       held = false;
-      if (v.clock.live || v.clock.sounding) v.clock.pause();
+      if (v.nav.sustain && v.nav.mode === "comprendre") v.clock.reset();
+      else if (v.clock.live || v.clock.sounding) v.clock.pause();
     };
     const hide = () => {
       if (document.hidden) leave();
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("pagehide", leave);
     window.addEventListener("blur", leave);
     document.addEventListener("visibilitychange", hide);
     return () => {
       if (held) v.clock.release();
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("pagehide", leave);
       window.removeEventListener("blur", leave);
       document.removeEventListener("visibilitychange", hide);
     };
@@ -202,7 +241,7 @@ function useVisit(v: Visit, n: Nav) {
   }, [v, n.setup]);
   useEffect(() => {
     if (v.inspect) window.pianoVisit = v;
-    document.title = `${n.mode === "comprendre" ? (n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
+    document.title = `${n.mode === "comprendre" ? (n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     const update = () => {
       if (v.inspect || v.clock.live) return;
       const q = v.query();
@@ -293,7 +332,8 @@ function Study() {
   }, [v]);
   const open = useCallback(
     (k: Panel) => {
-      if (v.clock.live || v.clock.sounding) v.clock.pause();
+      if (v.nav.sustain && v.nav.mode === "comprendre") v.clock.reset();
+      else if (v.clock.live || v.clock.sounding) v.clock.pause();
       setPanel(k);
     },
     [v],
@@ -325,6 +365,7 @@ function Study() {
     <div
       className="lab"
       data-mode={n.mode}
+      data-sustain={!obs && n.sustain}
       data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
@@ -382,7 +423,7 @@ function Study() {
               <div
                 className="large-paper"
                 onPointerDown={(e) => {
-                  if (!e.isPrimary || e.button !== 0) return;
+                  if (n.sustain || !e.isPrimary || e.button !== 0) return;
                   e.currentTarget.setPointerCapture(e.pointerId);
                   drag.current = {
                     pointer: e.pointerId,
@@ -464,7 +505,7 @@ function Study() {
             Parcours
           </button>
         )}
-        <span>Inside the Piano · 2.3.1</span>
+        <span>Inside the Piano · 2.4</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

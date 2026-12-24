@@ -211,7 +211,7 @@ export const atlas = {
     label: "Pédales",
     image: "lyre",
     layer: 5,
-    text: "La pédale forte soulève les étouffoirs. La pédale douce décale la mécanique. Les pédales restent au repos dans ce parcours.",
+    text: "La pédale forte soulève les étouffoirs. La pédale douce décale la mécanique. Explorez la pédale de droite avec le Do4.",
   },
   frame: {
     label: "Cadre en fonte",

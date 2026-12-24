@@ -224,3 +224,107 @@ it.each([false, true])(
     expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
   },
 );
+
+describe("Do4 et pédale forte", () => {
+  it("lève le feutre seul sans mouvement de touche ni attaque", () => {
+    const { c, audio } = harness();
+    c.setPedal(true);
+    expect(c.pose.lifter).toBeGreaterThan(0);
+    expect(c.pose.travel).toBe(0);
+    c.setPedal(false);
+    expect(c.pose.lifter).toBe(0);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+    expect(audio.releaseNote).not.toHaveBeenCalled();
+  });
+  it.each([true, false])(
+    "retombe au dernier relâchement, doigt en premier %s",
+    async (keyFirst) => {
+      const { c, at, audio } = harness();
+      c.setRate("real");
+      await c.play(true);
+      at(86);
+      at(143);
+      const height = c.pose.lifter;
+      c.setPedal(true);
+      expect(c.pose.lifter).toBeCloseTo(height);
+      if (!keyFirst) {
+        c.setPedal(false);
+        expect(c.sounding).toBe(true);
+        expect(c.pose.lifter).toBe(height);
+      }
+      c.release();
+      at(267);
+      at(500);
+      expect(c.pose.travel).toBe(0);
+      expect(c.pose.lifter > 0).toBe(keyFirst);
+      expect(c.sounding).toBe(keyFirst);
+      c.setPedal(false);
+      expect(c.pose.lifter).toBe(0);
+      c.setPedal(true);
+      expect(c.ringing).toBe(false);
+      expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+      expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+    },
+  );
+  it.each([true, false])(
+    "compare la même frappe, avec pédale %s",
+    async (down) => {
+      const { c, at, audio } = harness();
+      await c.compare(down);
+      at(85);
+      expect(audio.attackNote).not.toHaveBeenCalled();
+      at(86);
+      expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+      at(551);
+      at(650);
+      at(705);
+      expect(c.sounding).toBe(down);
+      at(2890);
+      expect(c.pedal || c.sounding || c.live).toBe(false);
+      expect(audio.releaseNote).toHaveBeenCalledTimes(1);
+    },
+  );
+  it("annule une attaque différée en cas de perte de focus", async () => {
+    const { c, audio, at } = harness(),
+      gate = barrier();
+    audio.initializeAudio.mockReturnValueOnce(gate.pending);
+    const request = c.compare(true);
+    c.reset();
+    gate.done();
+    await request;
+    at(3000);
+    expect(c.pedal || c.live || c.ringing).toBe(false);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+  });
+  it("le silence et le mouvement réduit conservent le relâchement", async () => {
+    const { c, at, audio } = harness();
+    c.muted = c.reduced = true;
+    await c.compare(true);
+    at(100);
+    at(650);
+    at(710);
+    expect(c.vibrates).toBe(true);
+    expect(c.seconds).toBe(0);
+    at(3000);
+    expect(c.pose.lifter).toBe(0);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+  });
+  it("revient au parcours précédent à la même phase", () => {
+    const { c } = harness(),
+      v = new Visit(
+        new URLSearchParams(
+          "mode=comprendre&parcours=apres&etape=table&phase=tenue",
+        ),
+        c,
+      );
+    v.choosePedal();
+    c.setPedal(true);
+    v.toggle("observer");
+    expect(c.pedal).toBe(false);
+    v.toggle("comprendre");
+    expect(v.nav.sustain).toBe(true);
+    v.chooseCourse(true);
+    expect(v.nav.after).toBe("table");
+    expect(c.p).toBe(phases.held);
+  });
+});

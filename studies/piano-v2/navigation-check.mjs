@@ -147,14 +147,15 @@ try {
     await button("Translucide");
     const back = await state();
     const link = p.locator(".notice .cta");
-    assert.match(await link.textContent(), /étouffoir du Do4/);
+    assert.match(await link.textContent(), /pédale forte/);
     if (devices[kind].touch) await link.tap();
     else await link.press("Enter");
     await settle(p);
     const lesson = await state();
     assert.equal(lesson.mode, "comprendre");
     assert.equal(lesson.detail, "mute");
-    assert.equal(lesson.phase, back.phase);
+    assert.equal(lesson.phase, 0);
+    assert.equal(await p.locator(".courses select").inputValue(), "pedale");
     await button("Anatomie");
     assert.deepEqual((await state()).masks, back.masks);
     assert.equal((await state()).piece, "lyre");

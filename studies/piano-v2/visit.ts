@@ -37,6 +37,8 @@ export const clearMasks = (): Mask[] => Array(9).fill(0);
 export type Nav = {
   mode: Model;
   after: Stop | null;
+  sustain: boolean;
+  panorama: boolean;
   setting: Setting;
   audition: boolean;
   angle: Angle;
@@ -70,6 +72,7 @@ export type Instrument = {
   rendered?: (time: number) => void;
   tags: HTMLDivElement | null;
   lens: HTMLCanvasElement | null;
+  foot?: HTMLCanvasElement | null;
   preview: HTMLCanvasElement | null;
 };
 function match<T extends object>(
@@ -100,6 +103,8 @@ export function navFrom(q: URLSearchParams): Nav {
         : "observer";
   return {
     mode,
+    sustain: q.get("parcours") === "pedale",
+    panorama: q.get("plan") === "piano",
     after:
       q.get("parcours") === "apres"
         ? match(trail, q.get("etape"), "marteau")
@@ -138,6 +143,8 @@ export function navFrom(q: URLSearchParams): Nav {
   };
 }
 export function frameKey(n: Nav) {
+  if (n.sustain && n.mode === "comprendre")
+    return n.panorama ? "pedal-whole" : "pedal-mute";
   if (boardView(n)) return "soundboard-do4";
   if (n.mode === "comprendre" && n.after === "cordes" && n.reading === "detail")
     return "unison-do4";
@@ -208,6 +215,14 @@ export class Visit {
               : undefined,
         ),
       );
+    if (init.sustain) {
+      init.reading = init.fallback ? "coupe" : "detail";
+      init.detail = "mute";
+      if (init.mode === "comprendre") {
+        clock.reset();
+        clock.setRate("real");
+      }
+    }
     if (this.capture) init.labels = false;
     this.store = createStore<Nav>(() => init);
     const saved = frameFrom(q.get("cadre"));
@@ -315,9 +330,13 @@ export class Visit {
   private anatomyMasks = clearMasks();
   toggle(next: Model) {
     if (this.nav.mode === next) return;
-    if (this.clock.live || this.clock.sounding) this.clock.pause();
-    if (this.nav.mode === "comprendre") this.lessonRate = this.clock.rate;
-    this.clock.setRate(next !== "comprendre" ? "real" : this.lessonRate);
+    if (this.nav.sustain) this.clock.reset();
+    else if (this.clock.live || this.clock.sounding) this.clock.pause();
+    if (this.nav.mode === "comprendre" && !this.nav.sustain)
+      this.lessonRate = this.clock.rate;
+    this.clock.setRate(
+      this.nav.sustain || next !== "comprendre" ? "real" : this.lessonRate,
+    );
     const n = this.nav;
     if (n.mode === "comprendre") this.lessonLabels = n.labels;
     else this.observerLabels = n.labels;
@@ -337,8 +356,40 @@ export class Visit {
     reading: "action",
     detail: null,
   };
+  private prior?: Pick<Nav, "after" | "reading" | "detail"> & { phase: number };
+  choosePedal() {
+    this.toggle("comprendre");
+    if (this.nav.sustain) return;
+    const { after, reading, detail } = this.nav;
+    this.prior = { after, reading, detail, phase: this.clock.p };
+    this.lessonRate = this.clock.rate;
+    this.clock.reset();
+    this.clock.setRate("real");
+    this.patch({
+      sustain: true,
+      after: null,
+      selected: null,
+      reading: this.nav.fallback ? "coupe" : "detail",
+      detail: "mute",
+      loupe: false,
+    });
+  }
+  private exitPedal() {
+    if (!this.nav.sustain) return;
+    const { phase, ...view } = this.prior ?? {
+      phase: 0,
+      after: null,
+      reading: "action" as const,
+      detail: null,
+    };
+    this.clock.reset();
+    this.clock.setRate(this.lessonRate);
+    this.patch({ sustain: false, ...view });
+    if (phase) void this.clock.seek(phase);
+  }
   private lastStop: Stop = "marteau";
   follow(stop: Stop, section?: boolean) {
+    this.exitPedal();
     const { after, reading, detail } = this.nav;
     if (!after) this.gestureView = { reading, detail };
     this.lastStop = stop;
@@ -351,12 +402,20 @@ export class Visit {
   }
   chooseCourse(after: boolean) {
     this.toggle("comprendre");
+    this.exitPedal();
     if (after === !!this.nav.after) return;
     if (after) this.follow(this.lastStop);
     else this.patch({ after: null, ...this.gestureView, selected: null });
   }
   get lessonLink() {
     const piece = this.nav.piece;
+    if (piece === "lyre")
+      return {
+        label: this.nav.fallback
+          ? "Pédale forte · coupe"
+          : "Explorer la pédale forte",
+        view: "mute" as const,
+      };
     if (piece === "strings")
       return {
         label: "Suivre les trois cordes du Do4",
@@ -371,8 +430,7 @@ export class Visit {
       case "pins":
       case "frame":
         return { label: "Voir les cordes du Do4", view: "strike" as const };
-      case "lyre":
-        return { label: "Voir l’étouffoir du Do4", view: "mute" as const };
+
       case "action":
         return { label: "Suivre la mécanique du Do4", view: null };
       default:
@@ -380,6 +438,7 @@ export class Visit {
     }
   }
   openLesson() {
+    if (this.nav.piece === "lyre") return this.choosePedal();
     const link = this.lessonLink;
     this.toggle("comprendre");
     if (link.stop) return this.follow(link.stop);
@@ -416,6 +475,10 @@ export class Visit {
     this.patch({ piece, macro: false, loupe: false });
   }
   inspectPart(part: Part) {
+    if (this.nav.sustain && this.nav.mode === "comprendre") {
+      if (part === "key") this.clock.toggleKey();
+      return;
+    }
     if (this.nav.mode === "comprendre" && this.nav.after) {
       this.follow(
         part === "damper" || part === "lift"
@@ -499,13 +562,15 @@ export class Visit {
       c = this.clock,
       q = new URLSearchParams();
     if (n.mode !== "observer") q.set("mode", n.mode);
+    if (n.sustain) q.set("parcours", "pedale");
     if (n.after) {
       q.set("parcours", "apres");
       q.set("etape", n.after);
     }
     if (n.reading !== "action") q.set("plan", n.reading);
     if (n.detail) q.set("detail", n.detail);
-    if (c.p > 0) q.set("phase", phasesLink(c.p));
+    if (n.sustain && n.panorama) q.set("plan", "piano");
+    if (c.p > 0 && !n.sustain) q.set("phase", phasesLink(c.p));
     if ((n.mode !== "comprendre" ? this.lessonRate : c.rate) === "real")
       q.set("vitesse", "reel");
     if (c.muted) q.set("son", "0");

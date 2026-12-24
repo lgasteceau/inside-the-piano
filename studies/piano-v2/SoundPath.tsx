@@ -11,11 +11,16 @@ export function Courses({ v, n }: Desk) {
       Parcours
       <select
         aria-label="Parcours du Do4"
-        value={n.after ? "apres" : "geste"}
-        onChange={(e) => v.chooseCourse(e.target.value === "apres")}
+        value={n.sustain ? "pedale" : n.after ? "apres" : "geste"}
+        onChange={(e) =>
+          e.target.value === "pedale"
+            ? v.choosePedal()
+            : v.chooseCourse(e.target.value === "apres")
+        }
       >
         <option value="geste">Le geste</option>
         <option value="apres">Après la frappe</option>
+        <option value="pedale">Pédale forte</option>
       </select>
     </label>
   );
@@ -57,9 +62,13 @@ export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
           <h2>{item.title}</h2>
           <p>{item.text}</p>
           {stop === "etouffoir" && (
-            <p className="question">
-              Et si la pédale forte restait enfoncée au relâchement ?
-            </p>
+            <button
+              type="button"
+              className="question"
+              onClick={() => v.choosePedal()}
+            >
+              Et si la pédale forte restait enfoncée au relâchement ? →
+            </button>
           )}
         </div>
       </div>
