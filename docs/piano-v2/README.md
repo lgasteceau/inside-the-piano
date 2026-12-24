@@ -42,6 +42,10 @@ Sur la [base V2.3.1 validée](https://github.com/lgasteceau/inside-the-piano/com
 
 Depuis [V2.4 validée et sauvegardée](https://github.com/lgasteceau/inside-the-piano/commit/f05cf401f422c825640b5693e0f1ebc6c8a9fab5), la [leçon Pédale forte](http://127.0.0.1:5686/?mode=comprendre&parcours=pedale) superpose deux mesures du mixage numérique du Do4. Le [piano entier](http://127.0.0.1:5686/?mode=comprendre&parcours=pedale&plan=piano) passe au trois quarts. La vignette fait partie de la commande de pédale. La scène s’arrête quand seul le curseur avance. [Méthode et limites](../../studies/piano-v2/README.md) · [Comparer les versions](http://127.0.0.1:5686/review/index.html) · [Performances](http://127.0.0.1:5686/review/perf.html).
 
+## V2.5 · Du grave à l’aigu · étude en revue
+
+Depuis [V2.4.1 validée et sauvegardée](https://github.com/lgasteceau/inside-the-piano/commit/2ceb7f1f9330762ec70f77c5f709d26db3641011), le [cadrage scientifique](cadrage-v2-5.md) propose de comparer La0, Do3 et La5 sur le plan publié de l’Estonia-Minion. [Sources et audit audio](sources-v2-5.md) · [Feuille de route](feuille-de-route-v2-5.md) · [Étude privée](http://127.0.0.1:5469/?page=history&id=pianocadre25). Aucune évolution de l’application dans ce jalon.
+
 ## Feuille de route historique de la V2.1
 
 Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.
