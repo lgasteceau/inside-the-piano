@@ -318,3 +318,33 @@ describe("Après la frappe", () => {
     expect(clock.p).toBe(0);
   });
 });
+
+describe("Repères du Do4 dans le piano", () => {
+  it("distingue la table complète du détail du chevalet et préserve les calques", () => {
+    const { v, clock, audio } = session(
+      "mode=comprendre&parcours=apres&etape=table&phase=tenue&calques=120000001",
+    );
+    const masks = [...v.nav.masks];
+    v.follow("table", false);
+    expect(surface(v.nav)).toBe(0);
+    expect(frameKey(v.nav)).toBe("soundboard-do4");
+    expect(cameraPose(v.nav).width).toBeGreaterThan(1.7);
+    const clone = session(v.query().toString());
+    expect(frameKey(clone.v.nav)).toBe(frameKey(v.nav));
+    v.follow("chevalet", false);
+    expect(surface(v.nav)).toBe(1);
+    expect(frameKey(v.nav)).toBe("detail-length");
+    expect(v.nav.masks).toEqual(masks);
+    expect(clock.p).toBe(phases.held);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+  });
+  it("revient au détail initial des cordes après le parcours", () => {
+    const { v } = session("mode=comprendre&plan=detail&detail=vibration");
+    const before = cameraPose(v.nav);
+    v.follow("cordes");
+    expect(cameraPose(v.nav).width).toBeGreaterThan(before.width);
+    expect(frameKey(v.nav)).toBe("unison-do4");
+    v.chooseCourse(false);
+    expect(cameraPose(v.nav)).toEqual(before);
+  });
+});

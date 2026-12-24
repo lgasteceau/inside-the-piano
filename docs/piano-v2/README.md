@@ -30,6 +30,10 @@ La [V2.2.1](http://127.0.0.1:5681/) est validée au [commit 39d97de](https://git
 
 Le [cadrage validé](https://github.com/lgasteceau/inside-the-piano/commit/7632464110b3d27cc3e446265dcd31c5372238d9) retient le Do4 du modèle D. Dans [Comprendre](http://127.0.0.1:5683/?mode=comprendre&parcours=apres&etape=marteau&phase=rebond), suivre le rebond, les trois cordes, leur appui sur le chevalet de table, la table et l’air, puis le retour de l’étouffoir. La coupe schématique et le texte partagent la phase du geste. [Lancement, protocole et limites](../../studies/piano-v2/README.md) · [Revue locale](http://127.0.0.1:5683/review/index.html)
 
+## V2.3.1 · Retrouver la table dans le piano · validée
+
+Depuis la [V2.3 validée et sauvegardée](https://github.com/lgasteceau/inside-the-piano/commit/aa14778d030b51314d99f7e64c71772eceeca455), la nouvelle [vue de la table](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=table&phase=tenue) relie le repère A en coupe à l’appui du Do4 dans le modèle complet. Dans [Cordes](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=cordes), comparer la vibration agrandie à la position de repos. Les cinq étapes restent accessibles quand la frise mécanique est repliée. [Revue locale](http://127.0.0.1:5684/review/index.html) · [Protocole et limites](../../studies/piano-v2/README.md)
+
 ## Feuille de route historique de la V2.1
 
 Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.

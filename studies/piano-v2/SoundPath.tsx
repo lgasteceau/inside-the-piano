@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { Desk } from "./Controls";
 import { eventAt, stops, trail, type Stop } from "./trail";
 import type { Visit } from "./visit";
@@ -7,23 +7,17 @@ import { phases } from "./regulation";
 
 export function Courses({ v, n }: Desk) {
   return (
-    <fieldset className="courses" aria-label="Parcours du Do4">
-      <button
-        type="button"
-        aria-label="Le geste · De la touche au marteau"
-        aria-pressed={!n.after}
-        onClick={() => v.chooseCourse(false)}
+    <label className="courses">
+      Parcours
+      <select
+        aria-label="Parcours du Do4"
+        value={n.after ? "apres" : "geste"}
+        onChange={(e) => v.chooseCourse(e.target.value === "apres")}
       >
-        Le geste
-      </button>
-      <button
-        type="button"
-        aria-pressed={!!n.after}
-        onClick={() => v.chooseCourse(true)}
-      >
-        Après la frappe
-      </button>
-    </fieldset>
+        <option value="geste">Le geste</option>
+        <option value="apres">Après la frappe</option>
+      </select>
+    </label>
   );
 }
 export function TrailButtons({ v, stop }: { v: Visit; stop: Stop }) {
@@ -58,10 +52,15 @@ export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
   return (
     <aside className="notice sound-note" aria-label="Trajet du Do4">
       <div className="chapter">
-        <Locator stop={stop} />
+        {stop === "cordes" ? <Unison v={v} /> : <Locator stop={stop} />}
         <div className="prose" aria-live="polite">
           <h2>{item.title}</h2>
           <p>{item.text}</p>
+          {stop === "etouffoir" && (
+            <p className="question">
+              Et si la pédale forte restait enfoncée au relâchement ?
+            </p>
+          )}
         </div>
       </div>
       <div className="route-state" role="status">
@@ -290,7 +289,7 @@ export function Support({ v, stop }: { v: Visit; stop: Stop }) {
           Do4 · 3 cordes
         </text>
         <text x="339" y="43" textAnchor="middle" fill={red}>
-          Point d’appui
+          A · Point d’appui
         </text>
         <text x="14" y="332" fill={air ? ink : red}>
           Chevalet de table
@@ -305,5 +304,71 @@ export function Support({ v, stop }: { v: Visit; stop: Stop }) {
         )}
       </g>
     </svg>
+  );
+}
+
+// A magnified reading aid. The dashed equilibrium stays fixed when replaying
+// the illustration. Neither the audio clock nor the physical rig is looped.
+function Unison({ v }: { v: Visit }) {
+  const c = v.clock;
+  const free = useSyncExternalStore(
+    c.subscribe,
+    () => c.p > phases.strike && c.p < phases.damped,
+  );
+  const live = useSyncExternalStore(c.subscribe, () => c.live);
+  const [take, replay] = useState(0);
+  return (
+    <div className="unison">
+      <svg
+        viewBox="0 0 310 96"
+        role="img"
+        aria-label={
+          free
+            ? "Trois cordes en vibration, position de repos en pointillés"
+            : "Trois cordes au repos"
+        }
+      >
+        <g fill="none" strokeWidth="2" key={take}>
+          {[16, 48, 80].map((y) => (
+            <g key={y} transform={`translate(0 ${y})`}>
+              <path
+                d="M6 0H304"
+                stroke="#675646"
+                strokeDasharray={free ? "4 4" : undefined}
+              />
+              {free && (
+                <path
+                  className={
+                    c.reduced || v.nav.setup === "still" ? "" : "oscillate"
+                  }
+                  d="M6 0 Q155 -24 304 0"
+                  stroke="#992d22"
+                  strokeWidth="2.8"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+            </g>
+          ))}
+        </g>
+      </svg>
+      <div>
+        <span>{free ? "┄ Repos" : "Au repos"}</span>
+        <button
+          type="button"
+          className="link"
+          disabled={(!free && live) || (free && c.reduced)}
+          onClick={() => {
+            if (!free) void v.go(phases.held);
+            replay((x) => x + 1);
+          }}
+        >
+          {free
+            ? c.reduced
+              ? "Vibration figée"
+              : "Revoir la vibration"
+            : "Voir la vibration"}
+        </button>
+      </div>
+    </div>
   );
 }

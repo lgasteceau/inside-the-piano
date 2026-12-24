@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5681)}/`;
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5683)}/`;
 
 import {
   calibrate,
@@ -17,15 +17,20 @@ import {
   stats,
 } from "./browser.mjs";
 
-const phase = Number(process.env.PIANO_PHASE || 0);
+// Context comparisons keep each version’s intended framing and controls.
+// Only calibrated full-frame runs require cross-version camera equality.
+const route = process.env.PIANO_ROUTE === "1";
+const phase = route ? 0.65 : Number(process.env.PIANO_PHASE || 0);
 assert(Number.isFinite(phase) && phase >= 0 && phase <= 1);
 const dir = await destination();
 const layout = process.env.PIANO_LAYOUT || "desktop";
 assert(Object.hasOwn(devices, layout));
 const device = devices[layout];
-const shots = (
-  process.env.PIANO_VIEWS || "ensemble,clavier,cordes,action,ghost,escape"
-).split(",");
+const shots = route
+  ? ["cordes", "table"]
+  : (
+      process.env.PIANO_VIEWS || "ensemble,clavier,cordes,action,ghost,escape"
+    ).split(",");
 // Throughput is a separate stress run. The ordinary pass retains
 // the display clock and reports the visible frame intervals.
 const burst = process.env.PIANO_BURST === "1";
@@ -72,24 +77,32 @@ try {
   console.log(layout, gpu.renderer);
   for (const view of shots) {
     const series = [];
-    const d = await calibrate(witness, view, phase);
+    const setup = async (page, origin) => {
+      if (!route) return calibrate(page, view, phase);
+      await navigate(
+        page,
+        `mode=comprendre&parcours=apres&etape=${view}&phase=tenue&plan=detail`,
+        false,
+        origin,
+      );
+      return camera(page);
+    };
+    const d = { A: await setup(witness, previous), B: await setup(candidate) };
     const subjects = "AB";
-    identical(
-      d,
-      await calibrate(candidate, view, phase),
-      `Calibration ${view}`,
-    );
+    if (!route) identical(d.A, d.B, `Calibration ${view}`);
     for (const order of orders)
       for (const version of order) {
         if (!subjects.includes(version)) continue;
         const page = version === "B" ? candidate : witness;
         await page.bringToFront();
-        const pose = await calibrate(page, view, phase);
+        const pose = route
+          ? await camera(page)
+          : await calibrate(page, view, phase);
         assert.equal(
           await page.evaluate(() => window.pianoVisit.api.read().phase),
           phase,
         );
-        identical(d, pose, `Camera ${version} ${view}`);
+        identical(d[version], pose, `Camera ${version} ${view}`);
         const result = await page.evaluate(
           async ({ frames, warm }) => {
             const a = window.pianoVisit?.api ?? window.keyStudy,
@@ -163,7 +176,7 @@ try {
         assert.equal(result.invalid, false, "Disjoint timer");
         series.push({ version, order, ...result });
         await settle(page);
-        identical(d, await camera(page), `Orbit return ${version}`);
+        identical(d[version], await camera(page), `Orbit return ${version}`);
       }
     const rows = {};
     for (const version of subjects) {
@@ -197,7 +210,13 @@ try {
         ].map((n) => n?.toFixed(2)),
       );
     }
-    await save(dir, `${view}.json`, { view, phase, burst, pose: d, series });
+    await save(dir, `${view}.json`, {
+      view,
+      phase,
+      burst,
+      pose: route ? d : d.A,
+      series,
+    });
     summary[view] = rows;
   }
   assert.deepEqual(errors, []);

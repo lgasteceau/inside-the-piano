@@ -3,7 +3,8 @@ import type { OrthographicCamera, Vector3Tuple } from "three";
 import { Vector3 } from "three";
 import { aperture, leafCentre, lidPivot } from "../grand-d/cabinet";
 import type { Part } from "../grand-key/assembly";
-import { clamp } from "../grand-key/motion";
+import { boardView } from "./trail";
+import { course, crown, clamp } from "../grand-key/motion";
 import { pin, tags, type View } from "../grand-key/views";
 import { atlas, type Item, items, keyNames, number } from "./course";
 import { casing } from "./layers";
@@ -92,6 +93,47 @@ function markers(n: Nav, spot: Part): Mark[] {
         };
       });
   }
+  if (boardView(n)) {
+    const voice = course.voices[1],
+      z = voice.pins[0].z;
+    return [
+      {
+        id: "strings",
+        text: "A · Point d’appui",
+        placement: [
+          (course.at(z) + voice.dx) / 1000,
+          course.level / 1000,
+          z / 1000,
+        ],
+        left: false,
+      },
+      {
+        id: "board",
+        text: "Table d’harmonie",
+        placement: [-0.39, 0.836, 0.032],
+        left: true,
+      },
+    ];
+  }
+  if (n.after === "cordes")
+    return [
+      {
+        id: "strings",
+        text: "Trois cordes",
+        left: false,
+        placement: [course.at(115) / 1000, course.level / 1000, 0.115],
+      },
+      {
+        id: "hammer",
+        text: "Point de frappe",
+        left: true,
+        placement: [
+          course.at(crown[0]) / 1000,
+          course.level / 1000,
+          crown[0] / 1000,
+        ],
+      },
+    ];
   const view =
     n.reading === "detail"
       ? (n.detail ?? "escape")
@@ -166,7 +208,9 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
                       : n.selected === id
                 }
                 onClick={() => {
-                  if (n.mode === "comprendre" && n.after)
+                  if (boardView(n))
+                    v.follow(id === "strings" ? "chevalet" : "table");
+                  else if (n.mode === "comprendre" && n.after)
                     v.inspectPart(id as Part);
                   else if (view === "clavier") v.play();
                   else if (n.mode !== "comprendre") v.part(id as Item);

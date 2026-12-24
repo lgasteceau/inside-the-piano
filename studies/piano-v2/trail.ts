@@ -11,7 +11,7 @@ export const trail = {
     name: "Cordes",
     title: "Trois cordes, un Do4",
     view: "vibration",
-    text: "Le marteau frappe trois cordes accordées à l’unisson. Suivez-les jusqu’à leur appui. Leur mouvement est ralenti et amplifié.",
+    text: "Le marteau frappe les trois cordes à l’unisson. Le schéma ralentit et amplifie leur mouvement.",
   },
   chevalet: {
     name: "Chevalet",
@@ -29,7 +29,7 @@ export const trail = {
     name: "Étouffoir",
     title: "Le retour du feutre",
     view: "mute",
-    text: "Relâchez le Do4. La touche remonte et l’étouffoir revient sur les trois cordes. Le feutre freine leur vibration et le son s’éteint.",
+    text: "Au relâchement, le feutre revient sur les trois cordes et amortit leur vibration.",
   },
 } as const;
 export type Stop = keyof typeof trail;
@@ -50,4 +50,15 @@ export function eventAt(p: number) {
   if (p === phases.held) return "Touche tenue · cordes libres";
   if (p < phases.damped) return "La touche remonte";
   return "Étouffoir posé · son amorti";
+}
+
+// The bridge detail and the full soundboard keep separate camera memories.
+export function boardView(n: {
+  mode: string;
+  after: Stop | null;
+  reading: string;
+}) {
+  return (
+    n.mode === "comprendre" && n.after === "table" && n.reading === "detail"
+  );
 }

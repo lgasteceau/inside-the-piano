@@ -72,10 +72,11 @@ function useKeys(v: Visit, blocking: boolean) {
       if (blocking || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented)
         return;
       if (
-        e.target instanceof HTMLInputElement &&
-        (e.target.type !== "range" ||
-          ["Home", "End", "PageUp", "PageDown"].includes(e.key) ||
-          e.key.startsWith("Arrow"))
+        e.target instanceof HTMLSelectElement ||
+        (e.target instanceof HTMLInputElement &&
+          (e.target.type !== "range" ||
+            ["Home", "End", "PageUp", "PageDown"].includes(e.key) ||
+            e.key.startsWith("Arrow")))
       )
         return;
       const n = v.nav,
@@ -340,6 +341,8 @@ function Study() {
             ref={stageRef}
             className="stage"
             data-paper={sheet}
+            data-table={!obs && n.after === "table"}
+            data-still={n.setup === "still"}
             data-loupe={n.loupe}
           >
             {!n.fallback && (
@@ -461,7 +464,7 @@ function Study() {
             Parcours
           </button>
         )}
-        <span>Inside the Piano · 2.3</span>
+        <span>Inside the Piano · 2.3.1</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

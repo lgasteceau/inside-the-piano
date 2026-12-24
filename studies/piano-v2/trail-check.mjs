@@ -53,7 +53,7 @@ try {
         if (document.documentElement.scrollWidth > innerWidth)
           fail.push("overflow");
         for (const el of document.querySelectorAll(
-          "button[data-stop], .courses button,.walk button,.path-guide button,.hold",
+          "button[data-stop], .courses select,.walk button,.path-guide button,.hold",
         )) {
           if (!el.offsetWidth) continue;
           const r = el.getBoundingClientRect();
@@ -72,10 +72,15 @@ try {
         layout + " " + label + " " + problems.join(),
       );
       await page.screenshot({
+        animations: "disabled",
         path: join(root, layout + "-" + label + ".png"),
       });
     };
-    await click(".heading .courses button:last-child");
+    await page.locator(".heading select").selectOption("apres");
+    assert.equal(
+      await page.locator(".phase-drawer").getAttribute("open"),
+      null,
+    );
     assert.equal((await state()).reduced, reduced);
     assert.equal((await state()).live, false);
     assert.equal((await state()).p, 0);
@@ -83,12 +88,48 @@ try {
     await click(".walk .cta");
     assert.equal((await state()).p, 0.54);
     await shot("marteau");
+    await click(".phase-drawer summary");
     await click('[data-at="tenue"]');
+    await click(".phase-drawer summary");
     for (const stop of ["cordes", "chevalet", "table", "etouffoir"]) {
       await click('[data-stop="' + stop + '"]');
       assert.equal((await state()).p, 0.65);
       assert.equal((await state()).after, stop);
       await shot(stop);
+      if (stop === "cordes") {
+        assert.equal(await page.locator(".unison svg path").count(), 6);
+        if (!reduced) await click(".unison button");
+        assert.equal((await state()).p, 0.65);
+      }
+      if (stop === "table") {
+        await click(".path-guide .link");
+        await page.waitForFunction(
+          () => window.pianoVisit.api.read().frameOpacity < 0.15,
+        );
+        await shot("piano");
+        assert.equal(
+          await page.locator(".reference button:visible").count(),
+          2,
+        );
+        const info = await page.evaluate(() => {
+          const v = window.pianoVisit,
+            read = v.api.read();
+          const hold = document.querySelector(".hold");
+          return {
+            surface: read.surface,
+            opacity: read.frameOpacity,
+            group: read.groups.some((x) => x.includes("soundboard")),
+            bottom: hold.getBoundingClientRect().bottom,
+            color: getComputedStyle(hold).color,
+          };
+        });
+        console.log(layout, JSON.stringify(info));
+        assert.equal(info.surface, 0);
+        assert.equal(info.group, true);
+        assert.ok(info.bottom <= device.height);
+        assert.equal(info.color, "rgb(255, 251, 243)");
+        await click(".path-guide .link");
+      }
       if (stop === "chevalet") {
         await click(".path-guide .link");
         await shot("longueur");
@@ -102,6 +143,12 @@ try {
     await click(".walk .cta");
     await page.waitForFunction(() => window.pianoVisit.clock.p === 1);
     await shot("repos");
+    await click('[data-stop="cordes"]');
+    await shot("silence");
+    assert.equal(await page.locator(".unison svg path").count(), 3);
+    await click(".unison button");
+    assert.equal((await state()).p, 0.65);
+    await click('[data-stop="etouffoir"]');
     assert.equal(
       (await state()).events.filter((e) => e === "attack").length,
       0,
@@ -121,6 +168,14 @@ try {
     ]) {
       await click('[data-stop="' + stop + '"]');
       assert.equal((await state()).p, 0.65);
+      if (stop === "table") {
+        await click(".path-guide .link");
+        await page.waitForFunction(
+          () => window.pianoVisit.api.read().frameOpacity < 0.15,
+        );
+        assert.equal((await state()).p, 0.65);
+        await click(".path-guide .link");
+      }
       await page.waitForTimeout(100);
     }
     assert.equal(
@@ -139,7 +194,7 @@ try {
     snapshot = await state();
     assert.equal(snapshot.events.filter((e) => e === "attack").length, 2);
     assert.equal(snapshot.events.filter((e) => e === "release").length, 2);
-    await click(".heading .courses button:first-child");
+    await page.locator(".heading select").selectOption("geste");
     assert.equal((await state()).after, null);
     assert.equal((await state()).p, 1);
     await page.keyboard.press("o");

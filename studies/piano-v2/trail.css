@@ -5,20 +5,18 @@
   border: 0;
   min-width: 0;
   display: flex;
-  gap: 16px;
   align-items: center;
-}
-.courses button {
-  min-height: 44px;
-  font-size: 15px;
-  padding: 0;
   color: var(--muted);
-  border-radius: 0;
+  font-size: 14px;
+  gap: 8px;
 }
-.courses button[aria-pressed="true"] {
+.courses select {
+  cursor: pointer;
+  min-height: 44px;
+  background: transparent;
   color: var(--accent);
-  box-shadow: inset 0 -2px currentColor;
-  font-weight: 650;
+  border: 0;
+  font: 600 15px var(--sans);
 }
 .heading .courses {
   margin-top: 10px;
@@ -144,7 +142,7 @@
   .lab .heading .courses {
     gap: 26px;
   }
-  .lab[data-mode="comprendre"] .heading .courses button {
+  .lab[data-mode="comprendre"] .heading .courses select {
     font-size: 14px;
   }
   .lab[data-after="true"] .cam-bar .toggles {
@@ -178,4 +176,225 @@
   .lab[data-after="true"] .walk .cta {
     font-size: 14px;
   }
+}
+.lab[data-after="true"] {
+  & .player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  & .steps {
+    display: none;
+  }
+  & .rates {
+    display: contents;
+  }
+  & .rates button:not(.hold) {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 5px;
+  }
+  & .player .hold {
+    order: -1;
+    background: var(--accent);
+    color: var(--on);
+    min-height: 46px;
+    padding: 0 15px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  & .player .play {
+    background: transparent;
+    color: var(--accent);
+    font-size: 14px;
+    min-width: 0;
+    padding: 0 6px;
+    min-height: 44px;
+  }
+  & .itinerary button[aria-pressed="true"] {
+    color: var(--accent);
+    font-weight: 680;
+    box-shadow: inset 0 -2px currentColor;
+    border-radius: 0;
+  }
+  & .question {
+    margin-top: 12px;
+    color: var(--accent);
+    font-style: italic;
+  }
+}
+.phase-drawer {
+  grid-area: timeline;
+  border-top: 1px solid var(--rule);
+  align-self: center;
+  min-width: 0;
+}
+.phase-drawer summary {
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 14px 0;
+}
+.phase-drawer .line-bar {
+  border: 0;
+  padding-top: 0;
+}
+.phase-drawer .line-bar:before {
+  display: none;
+}
+.lab[data-after="true"]:not([data-big="true"]) main {
+  --rail: 0px;
+  min-height: calc(100svh - var(--mast) - var(--foot));
+}
+.lab:is([data-big="true"], [data-capture="true"]) .phase-drawer {
+  display: none;
+}
+.unison {
+  padding-block: 6px;
+  border-block: 1px solid var(--rule);
+  margin-bottom: 14px;
+}
+.unison svg {
+  display: block;
+  width: 100%;
+  height: clamp(70px, 10vh, 110px);
+}
+.unison div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lab[data-after="true"] .unison .link {
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oscillate {
+    animation: unison 1s ease-in-out 4;
+    transform-origin: 0 0;
+  }
+  @keyframes unison {
+    50% {
+      transform: scaleY(-1);
+    }
+  }
+  .stage[data-table="true"][data-still="false"] .large-paper,
+  .stage[data-table="true"][data-still="false"][data-paper="false"] canvas {
+    animation: find-table 0.42s ease-out;
+  }
+  @keyframes find-table {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (min-width: 881px) and (min-height: 600px) {
+  .lab[data-after="true"][data-big="false"][data-capture="false"]
+    main:not(:has(details[open])) {
+    grid-template-areas: "heading work" "notice work" "player work" "timeline work";
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .lab[data-after="true"] .player {
+    padding: 10px 0;
+  }
+  .lab[data-after="true"] .heading {
+    margin-top: 16px;
+  }
+  .lab[data-after="true"] h1 {
+    font-size: clamp(38px, 3.8vw, 60px);
+  }
+  .lab[data-after="true"] .notice {
+    padding: 6px 0;
+  }
+}
+@media (max-width: 880px), (max-height: 599px) {
+  .lab[data-after="true"][data-big="false"][data-capture="false"] main {
+    grid-template-areas: "heading" "work" "player" "notice" "timeline";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto auto;
+  }
+  .lab[data-after="true"] .player {
+    justify-content: center;
+    padding: 4px 0;
+    gap: 6px;
+  }
+  .lab[data-after="true"] .player .hold {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .lab[data-after="true"] .player .play {
+    font-size: 13px;
+  }
+
+  .lab[data-after="true"] .notice {
+    padding: 5px 0;
+  }
+  .unison {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .unison svg {
+    width: 53%;
+    height: 66px;
+  }
+  .unison div {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 12px;
+  }
+  .lab[data-after="true"] .unison .link {
+    padding: 0;
+    font-size: 12px;
+  }
+  .phase-drawer summary {
+    text-align: center;
+  }
+}
+
+.lab[data-after="true"] .player .rates .hold[aria-pressed] {
+  color: var(--on);
+  background: var(--accent);
+}
+.lab[data-after="true"] .phase-drawer .rates {
+  display: flex;
+  gap: 12px;
+}
+.lab[data-after="true"] .phase-drawer .rates button {
+  min-width: 60px;
+}
+.lab[data-after="true"][data-big="false"][data-capture="false"]
+  main:has(.phase-drawer[open]) {
+  grid-template-rows: auto 1fr auto;
+}
+@media (max-width: 880px), (max-height: 599px) {
+  .lab[data-after="true"][data-big="false"][data-capture="false"]
+    main:has(.phase-drawer[open]) {
+    grid-template-rows: auto auto auto auto auto;
+  }
+}
+@media (min-width: 881px) and (min-height: 600px) {
+  .lab[data-after="true"][data-big="false"][data-capture="false"]
+    main:has(.phase-drawer[open]) {
+    grid-template-areas: "heading work" "notice work" "player work" "timeline timeline";
+    grid-template-rows: auto 1fr auto auto;
+  }
+}
+
+.courses select:focus-visible,
+.phase-drawer summary:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.lab[data-after="true"]:is([data-big="true"], [data-capture="true"]) .player {
+  display: none;
 }

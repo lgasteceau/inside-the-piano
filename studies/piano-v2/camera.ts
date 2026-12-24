@@ -1,3 +1,4 @@
+import { boardView } from "./trail";
 import type { OrbitControls } from "@react-three/drei";
 import type { ComponentRef } from "react";
 import { type OrthographicCamera, Spherical, Vector3 } from "three";
@@ -35,6 +36,24 @@ const detail: Record<Item, Pose> = {
 };
 export function cameraPose(n: Nav): Pose {
   if (n.mode === "comprendre") {
+    if (boardView(n))
+      return {
+        name: "Table d’harmonie",
+        target: [0, 0.67, 0],
+        az: 0.38,
+        el: 1.04,
+        width: 2.06,
+        height: 2.18,
+      };
+    if (n.after === "cordes" && n.reading === "detail")
+      return {
+        ...views.vibration,
+        target: [-0.05, 0.864, 0.208],
+        az: 1.4,
+        el: 0.55,
+        width: 0.415,
+        height: 0.23,
+      };
     if (n.reading === "ghost")
       return {
         ...views.ghost,
@@ -217,7 +236,7 @@ export function blend(a: Framing, b: Framing, p: number): Framing {
   };
 }
 export function surface(n: Nav) {
-  if (n.mode !== "comprendre") return 0;
+  if (n.mode !== "comprendre" || boardView(n)) return 0;
   if (n.reading === "ghost") return 0.69;
   return 1;
 }

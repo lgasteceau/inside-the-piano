@@ -1,4 +1,4 @@
-import { scene, trail, type Stop } from "./trail";
+import { boardView, scene, trail, type Stop } from "./trail";
 import { createStore } from "zustand/vanilla";
 import type { Part } from "../grand-key/assembly";
 import { clamp } from "../grand-key/motion";
@@ -138,6 +138,9 @@ export function navFrom(q: URLSearchParams): Nav {
   };
 }
 export function frameKey(n: Nav) {
+  if (boardView(n)) return "soundboard-do4";
+  if (n.mode === "comprendre" && n.after === "cordes" && n.reading === "detail")
+    return "unison-do4";
   if (n.mode === "comprendre")
     return n.reading === "coupe"
       ? "action"

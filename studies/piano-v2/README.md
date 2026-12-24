@@ -1,12 +1,22 @@
-# Inside the Piano · V2.3 validée
+# Inside the Piano · V2.3.1 validée
 
-[Manipuler le piano](http://127.0.0.1:5683/) · [Voir le rebond](http://127.0.0.1:5683/?mode=comprendre&parcours=apres&etape=marteau&phase=rebond) · [Comparer 63 paires](http://127.0.0.1:5683/review/index.html) · [Mesures](http://127.0.0.1:5683/review/perf.html) · [Témoin V2.2.1](http://127.0.0.1:5681/)
+[Manipuler le piano](http://127.0.0.1:5684/) · [Voir le rebond](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=marteau&phase=rebond) · [Comparer 69 paires](http://127.0.0.1:5684/review/index.html) · [Mesures](http://127.0.0.1:5684/review/perf.html) · [Témoin V2.3](http://127.0.0.1:5683/)
+
+## Retrouvez la table et les cordes
+
+La branche `codex/piano-v2-3-1` part de la [V2.3 validée](https://github.com/lgasteceau/inside-the-piano/commit/aa14778d030b51314d99f7e64c71772eceeca455). Dans Comprendre, le sélecteur natif « Parcours » permet de revenir au geste. Les cinq lieux et la tenue du Do4 sont prioritaires. Déplier « 8 phases du geste » pour régler la vitesse, mesurer ou changer d’instant.
+
+1. Ouvrir [Table et air](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=table&phase=tenue). Choisir « Situer en 3D ». Le repère A désigne l’appui représenté en coupe. Sa projection en 3D suit la première pointe du chevalet sur la corde centrale du Do4. La table reste opaque tandis que le cadre, les chevilles et les cordes deviennent translucides sur une seconde. Le couvercle est retiré. Les calques d’Anatomie et les cadrages des autres étapes sont indépendants.
+2. Sur [Cordes](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=cordes), choisir « Voir la vibration » pour placer silencieusement le geste en tenue. Le point de frappe reste visible près du marteau. Comparer les traits rouges au repos indiqué en pointillés. « Revoir la vibration » rejoue le dessin quatre secondes, sans nouvelle attaque. En mouvement réduit, la comparaison reste fixe.
+3. Tenir Do4, changer de lieu, revenir à l’étouffoir, puis relâcher. La question finale sur la pédale forte reste ouverte. Aucune commande de pédale supplémentaire.
+
+Le schéma accentue le déplacement transversal et ralentit le mouvement. Les trois courbes simplifiées ne prédisent ni la phase relative des cordes, ni leurs modes, ni la décroissance du son. La transparence localise la table. Elle ne représente pas une amplitude mesurée. Voir [Birkett, étude expérimentale du contact sur piano droit](https://pubmed.ncbi.nlm.nih.gov/23556611/), [Yamaha, transfert par le chevalet](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html) et [les limites des sources](../../docs/piano-v2/sources-v2-3.md).
 
 ## Après la frappe
 
 Le [cadrage validé](../../docs/piano-v2/cadrage-v2-3.md) au commit `7632464` prolonge le geste sur le Do4 du modèle D. Dans Comprendre, passer de « Le geste » à « Après la frappe ». La position dans les huit phases reste la même. Au repos, « Voir le rebond » place le geste silencieusement. Pour entendre la note, choisir « Tenir Do4 » ou maintenir K. Explorer dans l’ordre souhaité, même sans son. Relâcher sur l’étouffoir, puis rejouer.
 
-Les cinq points de vue sont des lieux du même geste. Changer de lieu ne déclenche aucune frappe. Pour ouvrir directement la table pendant la tenue, utiliser [ce lien](http://127.0.0.1:5683/?mode=comprendre&parcours=apres&etape=table&phase=tenue). Les valeurs de `etape` sont `marteau`, `cordes`, `chevalet`, `table` et `etouffoir`.
+Les cinq points de vue sont des lieux du même geste. Changer de lieu ne déclenche aucune frappe. Pour ouvrir directement la table pendant la tenue, utiliser [ce lien](http://127.0.0.1:5684/?mode=comprendre&parcours=apres&etape=table&phase=tenue). Les valeurs de `etape` sont `marteau`, `cordes`, `chevalet`, `table` et `etouffoir`.
 
 La coupe légendée rend visible l’appui des trois cordes sur le chevalet de table. « Situer en 3D » retrouve les cordes dans le piano. Le chevalet de mécanique intervient en amont du marteau. La vibration est amplifiée et ralentie. Le dessin hors échelle illustre le transfert à la table et à l’air sans calcul des modes de vibration ni du champ acoustique. Le son reste celui du Do4 échantillonné. Sa durée est finie. Le texte de phase reste lisible en silence et en mouvement réduit.
 
@@ -33,19 +43,19 @@ La V2.2 intègre [V2.1.1](http://127.0.0.1:5670/) (`401b0fb`) et [Navigation II]
 - **Anatomie (N)**. Masquer le clavier, rendre les pédales translucides et isoler la mécanique. Restaurer retrouve les réglages. Observer présente le piano entier. Les masques restent mémorisés dans Anatomie pendant la session. En portrait, la visibilité et l’isolement précèdent la fiche.
 - **Comprendre (C)**. Suivre la mécanique du Do4, sa coupe et les huit phases. Maintenir K pour tenir la note. Les changements d’onglet conservent la phase.
 
-## Lancer et contrôler V2.3
+## Lancer et contrôler V2.3.1
 
-Après installation des dépendances à la racine, lancer `node studies/piano-v2/build.mjs && node studies/piano-v2/serve.mjs`. Le serveur lit `build/piano-v23` sur la boucle locale, port 5683. Les captures et la galerie de revue dépendent de preuves privées locales, exclues de Git. Les commandes suivantes partent de `studies/piano-v2`. Donner à chaque script un dossier de sortie inédit hors du dépôt sauf à `edge-check.mjs`.
+Après installation des dépendances à la racine, lancer `node studies/piano-v2/build.mjs && node studies/piano-v2/serve.mjs`. Le serveur lit `build/piano-v231` sur la boucle locale, port 5684. Les captures et la galerie de revue dépendent de preuves privées locales, exclues de Git. Les commandes suivantes partent de `studies/piano-v2`. Donner à chaque script un dossier de sortie inédit hors du dépôt sauf à `edge-check.mjs`.
 
 | Script | Contrôle |
 | --- | --- |
 | `trail-check.mjs` | Étapes libres, maintien, attaque unique, relâchement, rejeu, mouvement réduit et repli WebGL. |
 | `navigation-check.mjs`, `verify.mjs` | Sélection, masques, gestes, raccourcis, audio, frise et retour caméra. Utiliser `PIANO_LAYOUT=pc,tablet,mobile` pour la recette principale. |
-| `framing.mjs`, `edge-check.mjs` | Comparaison au serveur V2.2.1 sur 5681 et recherche de pixels sombres au bord des transitions. |
+| `framing.mjs`, `edge-check.mjs` | Comparaison au serveur V2.3 sur 5683 et recherche de pixels sombres au bord des transitions. |
 | `chronology-check.mjs` | Cinq instants mesurés, maintien manuel et retour à la coupe. |
 | `transitions.mjs`, `resilience.mjs` | Aller-retour de caméra, repos du rendu, perte WebGL et audio indisponible. |
-| `paired.mjs` | Donner à `V221_REFERENCE` le répertoire privé des captures V2.2.1. Comparaison des empreintes, caméras, phases et écarts de contact. |
-| `measure.mjs`, `sync.mjs` | Mesures GPU appariées avec le port 5681 et détection de la frappe, du signal numérique et de la retombée de l’étouffoir. |
+| `paired.mjs` | Donner à `V23_REFERENCE` le répertoire privé des captures V2.3. Comparaison des empreintes, caméras, phases et écarts de contact. |
+| `measure.mjs`, `sync.mjs` | Mesures GPU appariées avec le port 5683 et détection de la frappe, du signal numérique et de la retombée de l’étouffoir. |
 
 ### Comparaison du rendu sur PC
 
@@ -53,14 +63,15 @@ Utiliser des dossiers distincts pour chaque série, sans autre tâche GPU en par
 
 ```sh
 out=$(mktemp -d)
-export PIANO_PHASE=0.44 PIANO_VIEWS=ensemble,action,escape,strike PIANO_WARM=24 PIANO_FRAMES=72
+export PIANO_PHASE=0.44 PIANO_VIEWS=ensemble,action,vibration,length PIANO_WARM=24 PIANO_FRAMES=72
 PIANO_ORDERS=AB,BA node measure.mjs "$out/aller"
 PIANO_ORDERS=BA,AB node measure.mjs "$out/retour"
+PIANO_ROUTE=1 PIANO_ORDERS=AB,BA,BA,AB node measure.mjs "$out/parcours"
 ```
 
-A désigne V2.2.1 et B désigne V2.3. Les quatre vues communes en plein cadre sur Apple M5, Chrome 154 et Metal restent proches de 60 images/s. La médiane GPU du piano entier passe de 7,20 à 7,37 ms puis de 6,84 à 7,11 ms. La charge géométrique est inchangée. Ces mesures excluent l’interface et la coupe vectorielle.
+A désigne V2.3 et B désigne V2.3.1. Les quatre vues communes en plein cadre sur Apple M5, Chrome 154 et Metal restent proches de 60 images/s. La médiane GPU du piano entier passe de 5,78 à 7,53 ms, puis reste à 7,94 ms dans les deux versions. La charge géométrique est inchangée. Ces mesures excluent l’interface et la coupe vectorielle. La série PIANO_ROUTE mesure séparément les deux cadrages en contexte à la phase de tenue. Le coût inclut le changement de sujet et de dimensions de rendu. En contexte, la médiane GPU passe de 1,79 à 3,07 ms pour les cordes et de 2,49 à 5,49 ms pour la table. Le nouveau cadrage inclut le marteau dans le premier cas et le piano complet dans le second. Sur 288 images par vue et par version, aucun intervalle ne dépasse 25 ms sur cette machine.
 
-Les 19 rendus mécaniques sont identiques octet pour octet au témoin. La galerie ajoute 23 paires d’interface et 21 vues du parcours avec l’angle disponible le plus proche dans le témoin. Sur 24 cycles du geste dont 21 à chaud, la médiane à chaud du dessin de la frappe au signal numérique est de 8,15 ms. Restent à vérifier la latence acoustique, le confort sur appareils tactiles physiques et la compréhension par des novices. Un défilement vertical peut être nécessaire sur les petits écrans.
+Les 19 rendus mécaniques sont identiques octet pour octet au témoin. La galerie ajoute 23 paires d’interface et 27 vues du parcours aux mêmes dimensions et à la même phase. Sur 24 cycles du geste dont 21 à chaud, la médiane à chaud du dessin de la frappe au signal numérique est de 8,15 ms. Restent à vérifier la latence acoustique, le confort sur appareils tactiles physiques et la compréhension par des novices. Un défilement vertical peut être nécessaire sur les petits écrans.
 
 ## Archives de la V2.1.1
 

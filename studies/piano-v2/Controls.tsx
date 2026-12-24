@@ -536,7 +536,9 @@ export function Guide({ n, v, open }: Desk) {
           {diagram
             ? "Coupe schématique · hors échelle"
             : support
-              ? "Do4 · longueur vibrante"
+              ? n.after === "table"
+                ? "Cadre et cordes translucides"
+                : "Do4 · longueur vibrante"
               : "Do4 · mouvement illustré"}
         </span>
         {!n.fallback && (
@@ -733,22 +735,7 @@ export function Player({ n, v, open }: Desk) {
               Tenir Do4
             </button>
           )}
-          <button
-            type="button"
-            title="Vitesse réelle"
-            aria-pressed={c.rate === "real"}
-            onClick={() => c.setRate("real")}
-          >
-            Réel
-          </button>
-          <button
-            type="button"
-            title="Lecture au ralenti"
-            aria-pressed={c.rate === "slow"}
-            onClick={() => c.setRate("slow")}
-          >
-            Ralenti
-          </button>
+          {!after && <Rates v={v} />}
         </fieldset>
       )}
     </div>
@@ -825,7 +812,44 @@ function Scale({ v, n }: { v: Visit; n: Nav }) {
     </div>
   );
 }
-export function Rail({ v, n, open }: Desk) {
+function Rates({ v }: { v: Visit }) {
+  useMoment(v);
+  const c = v.clock;
+  return (
+    <>
+      <button
+        type="button"
+        title="Vitesse réelle"
+        aria-pressed={c.rate === "real"}
+        onClick={() => c.setRate("real")}
+      >
+        Réel
+      </button>
+      <button
+        type="button"
+        title="Lecture au ralenti"
+        aria-pressed={c.rate === "slow"}
+        onClick={() => c.setRate("slow")}
+      >
+        Ralenti
+      </button>
+    </>
+  );
+}
+export function Rail(desk: Desk) {
+  if (desk.n.mode === "comprendre" && desk.n.after)
+    return (
+      <details className="phase-drawer">
+        <summary>8 phases du geste</summary>
+        <fieldset className="rates" aria-label="Vitesse du geste">
+          <Rates v={desk.v} />
+        </fieldset>
+        <Timeline {...desk} />
+      </details>
+    );
+  return <Timeline {...desk} />;
+}
+function Timeline({ v, n, open }: Desk) {
   useMoment(v);
   const course = n.mode === "comprendre";
   if (n.mode === "anatomie" && n.fallback) return null;

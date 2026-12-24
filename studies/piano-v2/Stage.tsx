@@ -25,6 +25,8 @@ import { ease } from "../grand-key/motion";
 import { Director, type Orbit } from "./camera";
 import { antialias } from "./filter";
 import { touch } from "./gestures";
+import { boardView } from "./trail";
+import { atlas } from "./course";
 import { attach, casing, type Layout } from "./layers";
 import { locate } from "./markers";
 import { mechanism } from "./surfaces";
@@ -59,7 +61,26 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const deck = useRef<Layout | null>(null);
   const director = useRef<Director | null>(null);
   const gesturesRef = useRef<ReturnType<typeof touch> | null>(null);
-  const { open, exposed } = casing({ ...n, mode: "observer" });
+  const board = boardView(n);
+  const started = useRef(0);
+  useLayoutEffect(() => {
+    started.current = board ? performance.now() : 0;
+  }, [board]);
+  const layout = useMemo<Nav>(() => {
+    if (!board) return n;
+    const masks = n.masks.map(() => 0 as 0 | 1 | 2);
+    for (const id of ["frame", "pins", "strings"] as const)
+      masks[atlas[id].layer] = 1;
+    return {
+      ...n,
+      mode: "observer",
+      setting: "demonte",
+      isolated: false,
+      macro: false,
+      masks,
+    };
+  }, [n, board]);
+  const { open, exposed } = casing({ ...layout, mode: "observer" });
   const rig = useMemo(mechanism, []);
   const ground = useMemo(() => {
     const plane = footing();
@@ -101,7 +122,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const [flying, setFlying] = useState(false);
   const flight = useRef(false);
   const cabinetActive =
-    n.mode !== "comprendre" || n.reading === "ghost" || flying;
+    board || n.mode !== "comprendre" || n.reading === "ghost" || flying;
   const frames = useRef(0);
   const c = v.clock;
   useLayoutEffect(() => {
@@ -227,13 +248,13 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     flight.current =
       d.moving && (crossing || (d.level < 1 && n.mode === "comprendre"));
     setFlying(flight.current);
-    deck.current?.prepare(n, v.capture || v.clock.reduced);
+    deck.current?.prepare(layout, board || v.capture || v.clock.reduced);
     if (cabinetActive && lamp.current) lamp.current.shadow.needsUpdate = true;
     if (sun.current) sun.current.shadow.needsUpdate = true;
     glaze.invalidate();
     invalidate();
     return () => deck.current?.restore();
-  }, [n, width, height, invalidate, glaze, cabinetActive, v]);
+  }, [n, layout, board, width, height, invalidate, glaze, cabinetActive, v]);
   useLayoutEffect(() => {
     v.api.read = () => {
       const el = gl.domElement;
@@ -254,6 +275,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         layout: deck.current?.pose,
         milliseconds: c.milliseconds,
         surface: director.current?.level,
+        frameOpacity: board ? glaze.overlay.uniforms.opacity.value : null,
         frameData: director.current?.inspect(),
         position: camera.position.toArray(),
         orientation: camera.quaternion.toArray(),
@@ -283,7 +305,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     return () => {
       v.api.read = undefined;
     };
-  }, [v, c, n, rig, gl, camera]);
+  }, [v, c, n, rig, gl, camera, board, glaze]);
   useFrame(() => {
     const d = director.current;
     if (
@@ -366,6 +388,21 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         ? 1 - ease((d.level - 0.087) / 0.585)
         : 0;
       glaze.overlay.uniforms.opacity.value = 1 - ease((d.level - 0.69) / 0.289);
+      // Render the masked frame and wires above the wood while the ink fades.
+      const foreground = board && !inside;
+      overlay.current.renderOrder = foreground ? 99 : -99;
+      glaze.overlay.transparent = foreground;
+      glaze.overlay.premultipliedAlpha = foreground;
+      if (foreground) {
+        const t =
+          c.reduced || v.capture
+            ? 1
+            : (performance.now() - started.current) / 1000;
+        glaze.overlay.uniforms.clarity.value = 1;
+        glaze.overlay.uniforms.opacity.value =
+          1 - 0.86 * ease((t - 0.18) / 0.82);
+        if (t < 1) invalidate();
+      }
       glaze.draw(gl, scene, camera);
     }
     if (under || inside) {
