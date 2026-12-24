@@ -48,11 +48,15 @@ Depuis [V2.4.1 validée et sauvegardée](https://github.com/lgasteceau/inside-th
 
 ## V2.5 · Prototype isolé validé
 
-Depuis le [cadrage sauvegardé](https://github.com/lgasteceau/inside-the-piano/commit/bfeae5f3c4b81fbde090efa9da2666aa46456b54), Loïc a retenu La0, Do3 et La5. [Manipuler les trois registres](http://127.0.0.1:5690/) · [Voir les filages](http://127.0.0.1:5690/?vue=macro) · [Comparer les captures](http://127.0.0.1:5690/review/index.html) · [Méthode et recette](../../studies/registers/README.md). L’étude suit le plan de l’Estonia-Minion et reste séparée de D2.
+Depuis le [cadrage sauvegardé](https://github.com/lgasteceau/inside-the-piano/commit/bfeae5f3c4b81fbde090efa9da2666aa46456b54), Loïc a retenu La0, Do3 et La5. [Manipuler les trois registres](http://127.0.0.1:5690/) · [Voir les filages](http://127.0.0.1:5690/?vue=macro) · [Comparer les captures](http://127.0.0.1:5690/review/index.html) · [Méthode et recette](https://github.com/lgasteceau/inside-the-piano/blob/b483a9c081206b31f4b3357789014f5d7eda43c4/studies/registers/README.md). L’étude suit le plan de l’Estonia-Minion et reste séparée de D2.
+
+## V2.5.1 · Matières et mouvement · validée
+
+Depuis le [prototype V2.5 validé](https://github.com/lgasteceau/inside-the-piano/commit/b483a9c081206b31f4b3357789014f5d7eda43c4), [examiner le cuivre](http://127.0.0.1:5691/?vue=macro), [comparer les cycles](http://127.0.0.1:5691/), [faire varier la masse](http://127.0.0.1:5691/?vue=experience) ou [situer Do3 sur le modèle D](http://127.0.0.1:5691/?vue=piano&note=C3). Le plan chiffré reste celui de l’Estonia-Minion. [Comparaison V2.5 et V2.5.1](http://127.0.0.1:5691/review/index.html) · [Sources, limites et recette](../../studies/registers/README.md). Prototype silencieux indépendant de D2.
 
 ## Feuille de route historique de la V2.1
 
-Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.
+Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’intégration des registres reste à arbitrer.
 
 | Étape                   | Résultat et critère de passage                                                                                                                                                                                                                                                                                                                            |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

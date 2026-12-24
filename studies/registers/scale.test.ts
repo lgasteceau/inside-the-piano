@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { notes, hz, wave, ideal, pair } from "./scale";
+import { notes, hz, wave, ideal, pair, cycles, profile } from "./scale";
 describe("Estonia-Minion · Stulov p. 981", () => {
   it.each([
     [0, 1, 1, 1239.2, 1.5, 3.7, 290.6, 1350],
@@ -60,4 +60,17 @@ describe("Estonia-Minion · Stulov p. 981", () => {
         expect(pair(null, b, false)).toEqual([b]);
       }
   });
+});
+it("compte les cycles sur une horloge unique", () => {
+  expect(notes.map((n) => cycles(hz(n.midi), 8).toFixed(2))).toEqual([
+    "1.00",
+    "4.76",
+    "32.00",
+  ]);
+});
+it("relie le profil au calcul et fixe les deux appuis", () => {
+  const a = profile(ideal(5), 0.05);
+  expect(a).toBe(profile(ideal(20), 0.1));
+  expect(a).not.toBe(profile(ideal(20), 0.05));
+  expect(a).toMatch(/^M10 32.00.*L410 32.00$/);
 });

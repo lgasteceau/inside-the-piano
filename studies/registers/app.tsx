@@ -7,6 +7,7 @@ import {
   Layers,
   MoveHorizontal,
   Pin,
+  Piano,
   PinOff,
   RotateCcw,
   ScanSearch,
@@ -14,12 +15,13 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { type Note, fmt, hz, ideal, notes, pair } from "./scale";
+import { MapView, StringView } from "./panels";
+import { cycles, type Note, fmt, hz, ideal, notes, pair } from "./scale";
 import { studio } from "./scene";
 import "../../docs/piano-v2/base.css";
 import "./style.css";
 
-const modes = ["longueurs", "macro", "experience"];
+const modes = ["longueurs", "macro", "experience", "piano"];
 const params = new URLSearchParams(location.search);
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 function Keyboard({
@@ -70,6 +72,11 @@ function Board({
     [angle, turn] = useState(14),
     [running, run] = useState(false),
     [reduced, reduce] = useState(motion.matches);
+  const [zoom, magnify] = useState(false),
+    redraw = useRef(() => {});
+  const focus = zoom && close && !failed ? notes.indexOf(active) : -1;
+  const slider = useRef<HTMLInputElement>(null),
+    clock = useRef<HTMLSpanElement>(null);
   const seconds = useRef(0);
   useEffect(() => {
     const el = canvas.current;
@@ -108,6 +115,7 @@ function Board({
     };
   }, []);
   useEffect(() => {
+    if (!close) magnify(false);
     if (close) {
       seconds.current = 0;
       freeze(false);
@@ -121,7 +129,25 @@ function Board({
     const start = performance.now() - seconds.current * 1000;
     const draw = () => {
       if (failed) return;
-      const info = context.current?.draw(close, angle, seconds.current);
+      const info = context.current?.draw(close, angle, seconds.current, focus);
+      if (slider.current) {
+        slider.current.value = String(seconds.current);
+        slider.current.style.setProperty(
+          "--value",
+          seconds.current * 12.5 + "%",
+        );
+      }
+      if (clock.current)
+        clock.current.textContent =
+          seconds.current.toFixed(2).replace(".", ",") + " s";
+      if (!close)
+        el.closest(".plate")
+          ?.querySelectorAll(".cycles")
+          .forEach((e, i) => {
+            const t = cycles(hz(notes[i].midi), seconds.current);
+            e.textContent =
+              t.toFixed(2).replace(".", ",") + " cycle" + (t >= 2 ? "s" : "");
+          });
       if (info) {
         if (close)
           el.closest<HTMLElement>(".plate")?.style.setProperty(
@@ -156,6 +182,7 @@ function Board({
       draw();
     });
     resize.observe(el);
+    redraw.current = draw;
     draw();
     if (running && !stopped && !close && !failed && !reduced)
       frame = requestAnimationFrame(tick);
@@ -163,12 +190,13 @@ function Board({
       cancelAnimationFrame(frame);
       resize.disconnect();
     };
-  }, [running, close, angle, failed, reduced, stopped]);
+  }, [running, close, angle, failed, reduced, stopped, focus]);
   function reset() {
     seconds.current = 0;
     freeze(false);
     run(false);
     turn(14);
+    magnify(false);
   }
   return (
     <>
@@ -198,6 +226,13 @@ function Board({
             <button type="button" onClick={() => turn(angle === 90 ? 0 : 90)}>
               {angle === 90 ? "De face" : "En bout"}
             </button>
+            <button
+              type="button"
+              aria-pressed={zoom}
+              onClick={() => magnify(!zoom)}
+            >
+              Loupe
+            </button>
           </>
         ) : (
           <>
@@ -209,6 +244,7 @@ function Board({
                   seconds.current = stopped ? 0 : 0.65;
                   freeze(!stopped);
                 } else {
+                  if (seconds.current >= 8) seconds.current = 0;
                   freeze(running);
                   run(!running);
                 }
@@ -225,6 +261,24 @@ function Board({
                     ? "Reprendre"
                     : "Faire vibrer"}
             </button>
+            <label className="time">
+              <input
+                aria-label="Temps à l’écran en secondes"
+                type="range"
+                min="0"
+                max="8"
+                step=".01"
+                ref={slider}
+                defaultValue="0"
+                onChange={(e) => {
+                  seconds.current = +e.target.value;
+                  run(false);
+                  freeze(seconds.current > 0);
+                  redraw.current();
+                }}
+              />
+              <span ref={clock} />
+            </label>
           </>
         )}
         {!failed && (
@@ -238,7 +292,7 @@ function Board({
           </button>
         )}
       </div>
-      <div className="plate">
+      <div className={focus >= 0 ? "plate zoom" : "plate"}>
         <div className="axis">
           {close ? (
             <>
@@ -256,6 +310,7 @@ function Board({
           <button
             type="button"
             key={n.id}
+            hidden={focus >= 0 && focus !== i}
             className="row"
             aria-pressed={n === active}
             onClick={() => select(n)}
@@ -267,7 +322,11 @@ function Board({
             <span className="value">
               {close ? n.kind : fmt(n.length) + " mm"}
               <small>
-                {n.count} corde{n.count > 1 ? "s" : ""}
+                {!close && (running || stopped) ? (
+                  <span className="cycles" />
+                ) : (
+                  n.count + " corde" + (n.count > 1 ? "s" : "")
+                )}
               </small>
             </span>
             {failed && (
@@ -300,8 +359,10 @@ function Board({
         {failed
           ? "Schéma de longueur · rechargez pour réessayer la 3D."
           : close
-            ? "Même grossissement · extrémités dégagées pour voir l’acier. Couches de La0 et espacements illustratifs."
-            : "Longueurs à la même échelle (mm) · diamètres et écarts élargis. Vibration illustrative, amplifiée et ralentie 220 fois."}
+            ? focus >= 0
+              ? "Loupe · changez de note au clavier. Grossissement adapté, raccords illustratifs."
+              : "Même grossissement · extrémités dégagées pour voir l’acier. Couches de La0 et espacements illustratifs."
+            : "Même échelle en mm · épaisseurs élargies. Points rouges au milieu des groupes. Vibration illustrative amplifiée, ralentie 220 fois pour les trois notes."}
         {reduced && !failed && !close && " Instant figé sur demande."}
       </div>
     </>
@@ -332,6 +393,7 @@ function Ideal() {
           ))}
         </div>
         <output aria-live="polite">{fmt(ideal(mass), 1)} Hz</output>
+        <StringView mass={mass} />{" "}
         <p>Multiplier la masse par quatre divise la fréquence par deux.</p>
       </div>
       <svg
@@ -382,8 +444,8 @@ function Ideal() {
         />
       </svg>
       <p className="caption">
-        Calcul de corde idéale · f = √(T/μ) / (2L), avec μ en kg/m et L en m. Ni
-        mesure sonore ni réglage du piano.
+        Amplitude illustrative · corde idéale · f = √(T/μ) / (2L), avec μ en
+        kg/m et L en m. Ni mesure sonore ni réglage du piano.
       </p>
     </section>
   );
@@ -419,15 +481,19 @@ function App() {
       </header>
       <section className="title">
         <div>
-          <small>Estonia-Minion · Piano à queue</small>
+          <small>
+            {view === 3
+              ? "Modèle D · Repérage"
+              : "Estonia-Minion · Piano à queue"}
+          </small>
           <h1>Du grave à l’aigu</h1>
         </div>
         {view !== 2 && <Keyboard active={active} select={select} />}
       </section>
       <div className="lab">
         <nav aria-label="Vue des cordes">
-          {["Longueurs", "Macro", "Corde idéale"].map((label, i) => {
-            const Icon = [MoveHorizontal, ScanSearch, AudioWaveform][i];
+          {["Longueurs", "Macro", "Corde idéale", "Piano"].map((label, i) => {
+            const Icon = [MoveHorizontal, ScanSearch, AudioWaveform, Piano][i];
             return (
               <button
                 type="button"
@@ -442,13 +508,15 @@ function App() {
             );
           })}
         </nav>
-        {view === 2 ? (
+        {view === 3 ? (
+          <MapView active={active} select={select} compare={() => change(0)} />
+        ) : view === 2 ? (
           <Ideal />
         ) : (
           <Board close={view === 1} active={active} select={select} />
         )}
       </div>
-      {view !== 2 && (
+      {view < 2 && (
         <section className="readout">
           <div className="insight">
             <h2>
@@ -524,6 +592,14 @@ function App() {
           La0 · somme des diamètres des deux fils de cuivre de 3,70 mm,
           répartition illustrative. Do3 · fil de 0,20 mm. La5 · acier nu. Les
           segments de la macro sont raccourcis pour exposer les couches.
+        </p>
+        <p className="source-text">
+          Références visuelles du cuivre et des raccords ·{" "}
+          <a href="https://piano-strings.com/gallery">Piano Strings</a> et{" "}
+          <a href="https://jemapianos.com.au/articles/piano-strings/">
+            Jema Pianos
+          </a>
+          . Détails de surface illustratifs.
         </p>
       </footer>
     </main>

@@ -54,11 +54,24 @@ export function wave(midi: number, x: number, seconds: number) {
   if (x <= 0 || x >= 1 || seconds <= 0 || seconds >= 8) return 0;
   return (
     Math.sin(Math.PI * x) *
-    Math.sin((2 * Math.PI * hz(midi) * seconds) / 220) *
+    Math.sin(2 * Math.PI * cycles(hz(midi), seconds)) *
     Math.min(1, seconds * 6, (8 - seconds) * 4)
   );
 }
 export function pair(pin: Note | null, active: Note, flip: boolean) {
   const both = pin && pin !== active ? [pin, active] : [active];
   return flip ? both.reverse() : both;
+}
+export const cycles = (frequency: number, seconds: number) =>
+  (frequency * seconds) / 220;
+export function profile(frequency: number, seconds: number) {
+  const displacement = 24 * Math.cos(2 * Math.PI * cycles(frequency, seconds));
+  return Array.from(
+    { length: 81 },
+    (_, i) =>
+      (i ? "L" : "M") +
+      (10 + i * 5) +
+      " " +
+      (32 - displacement * Math.sin((Math.PI * i) / 80)).toFixed(2),
+  ).join("");
 }

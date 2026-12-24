@@ -2,6 +2,7 @@ import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { notes, wave } from "./scale";
 
+import { metal } from "./metal";
 class Coil extends T.Curve<T.Vector3> {
   constructor(
     readonly start: number,
@@ -13,7 +14,7 @@ class Coil extends T.Curve<T.Vector3> {
     this.arcLengthDivisions = turns * 24;
   }
   getPoint(t: number, out = new T.Vector3()) {
-    const a = Math.PI * 2 * this.turns * t;
+    const a = Math.PI * 2 * this.turns * t + (this.pitch > 1.8 ? 1.93 : 1.24);
     return out.set(
       this.start + this.turns * this.pitch * t,
       this.radius * Math.cos(a),
@@ -34,27 +35,18 @@ export function studio(canvas: HTMLCanvasElement) {
     room = new RoomEnvironment(),
     env = pm.fromScene(room, 0.03);
   scene.environment = env.texture;
-  scene.environmentIntensity = 1.15;
+  scene.environmentIntensity = 0.9;
   room.dispose();
   pm.dispose();
   const sun = new T.DirectionalLight(0xfff1de, 2.1);
   sun.position.set(1, 3, 2);
   scene.add(sun);
-  const steel = new T.MeshStandardMaterial({
-    color: 0x8393a2,
-    metalness: 0.86,
-    roughness: 0.27,
-  });
-  const copper = new T.MeshStandardMaterial({
-    color: 0xb36438,
-    metalness: 0.86,
-    roughness: 0.29,
-  });
-  const inner = new T.MeshStandardMaterial({
-    color: 0x8c4422,
-    metalness: 0.8,
-    roughness: 0.32,
-  });
+  const steel = metal(0x85909d, true),
+    copper = metal(0xc57144),
+    inner = metal(0xaf5933);
+  const strip = new T.DirectionalLight(0xffe6d3, 1.3);
+  strip.position.set(-1, -0.3, 1.8);
+  scene.add(strip);
   const brass = new T.MeshStandardMaterial({
     color: 0xc1984c,
     metalness: 0.8,
@@ -81,10 +73,20 @@ export function studio(canvas: HTMLCanvasElement) {
     macro = new T.Group();
   scene.add(whole, macro);
   const deformers: ((time: number) => void)[] = [];
+  const guide = new T.MeshBasicMaterial({
+    color: 0x9e7756,
+    transparent: true,
+    opacity: 0.45,
+  });
+  const marker = new T.MeshBasicMaterial({ color: 0x932f26 });
   const rows = notes.map((n) => {
     const g = new T.Group(),
       detail = new T.Group();
     whole.add(g);
+    const baseline = rod(g, n.length / 2, 0.85, n.length, guide);
+    baseline.position.z = -10;
+    const point = new T.Mesh(new T.SphereGeometry(5.5, 16, 12), marker);
+    g.add(point);
     macro.add(detail);
     for (let i = 0; i < n.count; i++) {
       const offset = i - (n.count - 1) / 2;
@@ -124,16 +126,26 @@ export function studio(canvas: HTMLCanvasElement) {
         const turns = n.count === 1 ? (index === 0 ? 13 : 7) : 112;
         const curve = new Coil(-18 + d / 2, turns, d * 1.012, radius + d / 2);
         const coil = new T.Mesh(
-          new T.TubeGeometry(curve, turns * 28, d / 2, 10, false),
+          new T.TubeGeometry(
+            curve,
+            turns * (d > 1 ? 64 : 28),
+            d / 2,
+            d > 1 ? 32 : 12,
+            false,
+          ),
           n.count === 1 && !index ? inner : copper,
         );
         part.add(coil);
         for (const t of [0, 1]) {
           const cap = new T.Mesh(
-            new T.SphereGeometry(d / 2, 16, 10),
+            new T.CircleGeometry(d / 2, 32),
             coil.material,
           );
           cap.position.copy(curve.getPoint(t));
+          cap.quaternion.setFromUnitVectors(
+            new T.Vector3(0, 0, 1),
+            curve.getTangent(t).multiplyScalar(t ? 1 : -1),
+          );
           part.add(cap);
         }
         radius += d;
@@ -152,12 +164,12 @@ export function studio(canvas: HTMLCanvasElement) {
         g.add(stud);
       }
     }
-    return { g, detail };
+    return { g, detail, baseline, point, n };
   });
   let width = 0,
     height = 0,
     frames = 0;
-  function draw(close: boolean, angle: number, time: number) {
+  function draw(close: boolean, angle: number, time: number, focus = -1) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -177,8 +189,11 @@ export function studio(canvas: HTMLCanvasElement) {
     whole.visible = !close;
     macro.visible = close;
     const span = w - 20;
-    const unit = Math.min(span / 40, h / (w <= 560 ? 45 : 36));
-    rows.forEach(({ g, detail }, i) => {
+    const unit =
+      focus >= 0
+        ? Math.min(span / (focus === 0 ? 20 : 14), h / (focus === 1 ? 7 : 11))
+        : Math.min(span / 40, h / (w <= 560 ? 45 : 36));
+    rows.forEach(({ g, detail, baseline, point, n }, i) => {
       const top = ((1 - i) * h) / 3;
       g.position.set(-span / 2, top, 0);
       g.scale.set(
@@ -186,7 +201,11 @@ export function studio(canvas: HTMLCanvasElement) {
         Math.min(Math.max(span / 720, 0.62), h / 345),
         span / 1300,
       );
-      detail.position.y = top;
+      baseline.visible = point.visible = time > 0;
+      point.position.set(n.length / 2, 24 * wave(n.midi, 0.5, time), 9);
+      point.scale.x = g.scale.y / g.scale.x;
+      detail.visible = focus < 0 || focus === i;
+      detail.position.y = focus < 0 ? top : 0;
       detail.scale.setScalar(unit);
       detail.rotation.y = (-angle * Math.PI) / 180;
     });
@@ -206,7 +225,8 @@ export function studio(canvas: HTMLCanvasElement) {
       scene.traverse((m) => {
         if (m instanceof T.Mesh) m.geometry.dispose();
       });
-      for (const m of [steel, copper, inner, brass, dark]) m.dispose();
+      for (const m of [steel, copper, inner, brass, dark, guide, marker])
+        m.dispose();
       env.dispose();
       renderer.dispose();
     },

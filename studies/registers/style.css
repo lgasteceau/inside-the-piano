@@ -585,3 +585,154 @@ footer .source-text {
     font-size: 11px;
   }
 }
+.time span {
+  font:
+    13px Mono,
+    monospace;
+  min-width: 52px;
+}
+.tools button[aria-pressed="true"] {
+  color: white;
+  background: var(--accent);
+}
+.row[hidden] {
+  display: none;
+}
+.zoom .row {
+  height: clamp(306px, 39vh, 495px);
+}
+.zoom .drawing {
+  overflow: hidden;
+}
+.model {
+  margin: 8px 0 16px;
+}
+.model svg {
+  display: block;
+  max-height: 92px;
+  margin-bottom: 12px;
+}
+.model small {
+  color: var(--muted);
+  display: inline-block;
+}
+.map {
+  grid-area: plate;
+  display: grid;
+  grid-template-columns: 52% 1fr;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  gap: 3%;
+  padding: 12px 0;
+}
+.map svg {
+  width: 100%;
+  height: min(56vh, 590px);
+}
+.map > div {
+  max-width: 45ch;
+}
+@media (max-width: 1250px) {
+  nav {
+    gap: 0;
+  }
+  .mode {
+    padding-inline: 8px;
+  }
+  .tools button {
+    padding-inline: 10px;
+  }
+  input[type="range"] {
+    width: 100px;
+  }
+}
+@media (max-width: 980px) {
+  nav svg.lucide {
+    display: none;
+  }
+  .mode {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 860px) {
+  .map {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+  }
+  .map svg {
+    height: auto;
+    max-height: 45vh;
+  }
+  .choices {
+    margin: 10px 0;
+  }
+  .map p,
+  .model small {
+    font-size: 14px;
+  }
+  .ideal output {
+    font-size: 32px;
+  }
+  .model svg {
+    margin: 0;
+  }
+  .ideal > svg {
+    max-height: 300px;
+  }
+}
+@media (max-width: 600px) {
+  .zoom .row {
+    height: 315px;
+  }
+  .zoom .drawing {
+    top: 60px;
+    bottom: 0;
+  }
+  .tools button {
+    padding-inline: 8px;
+  }
+  input[type="range"] {
+    width: clamp(45px, 18vw, 90px);
+  }
+  .tools label {
+    gap: 4px;
+  }
+  .tools button {
+    font-size: 13px;
+  }
+  .model small {
+    font-size: 12px;
+  }
+  .map svg {
+    max-height: 40vh;
+  }
+}
+@media (max-width: 365px) {
+  .mode,
+  .tools button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .tools label {
+    font-size: 12px;
+  }
+  .time span {
+    min-width: 46px;
+    font-size: 12px;
+  }
+  .choices button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .title {
+    padding-top: 10px;
+  }
+  .row:not([hidden]) {
+    height: 99px;
+  }
+  .zoom .row:not([hidden]) {
+    height: 297px;
+  }
+}

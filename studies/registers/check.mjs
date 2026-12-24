@@ -8,7 +8,7 @@ const b = await chromium.launch({
   channel: "chrome",
   args: process.platform === "darwin" ? ["--use-angle=metal"] : [],
 });
-const origin = "http://127.0.0.1:5690/";
+const origin = "http://127.0.0.1:5691/";
 const results = [],
   errors = [];
 try {
@@ -56,8 +56,9 @@ try {
       await p.waitForTimeout(100);
       const sizes = await p.evaluate(() => ({
         w: document.documentElement.scrollWidth,
-        bottom: document.querySelector(".plate,.ideal").getBoundingClientRect()
-          .bottom,
+        bottom: document
+          .querySelector(".plate,.ideal,.map")
+          .getBoundingClientRect().bottom,
         buttons: [...document.querySelectorAll("button")]
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent),
@@ -116,11 +117,24 @@ try {
     await p.waitForTimeout(150);
     assert.deepEqual(blurred, await metrics());
     await click(".tools button", 1);
+    await p.locator(".time input").press("ArrowRight");
+    await p.waitForTimeout(100);
+    assert.equal((await metrics()).time, 0.01);
     await click(".mode", 1);
     await shot("macro");
     const macro = await metrics();
     await p.waitForTimeout(450);
     assert.deepEqual(macro, await metrics());
+    await click(".tools button", 1);
+    await shot("loupe");
+    for (const i of [1, 2, 0]) {
+      await click(".keyboard button", i);
+      assert.match(
+        await p.locator(".row:visible").textContent(),
+        ["La0", "Do3", "La5"].map((s) => new RegExp(s))[i],
+      );
+    }
+    await click(".tools button", 1);
     await p.locator("input").press("ArrowRight");
     assert.equal(await p.locator("input").inputValue(), "15");
     await click(".tools button");
@@ -131,13 +145,44 @@ try {
       assert.ok((await p.locator("output").textContent()).includes(f));
     }
     await shot("experience");
+    const wire = () => p.locator(".model path").last().getAttribute("d");
+    const initial = await wire();
+    await click(".model button");
+    await p.waitForTimeout(90);
+    await click(".model button");
+    assert.notEqual(await wire(), initial);
     await p.emulateMedia({ reducedMotion: "reduce" });
+    await click(".choices button", 0);
+    await p.waitForTimeout(80);
+    await click(".model button");
+    await p.waitForTimeout(80);
+    const step = await wire();
+    assert.notEqual(step, initial);
+    await p.waitForTimeout(100);
+    assert.equal(await wire(), step);
+    await click(".mode", 3);
+    await p.waitForFunction(() =>
+      performance
+        .getEntriesByType("resource")
+        .some((r) => r.name.includes("photod-top")),
+    );
+    await click(".map .choices button", 1);
+    assert.match(await p.locator(".map").textContent(), /acier nu/);
+    await shot("piano");
+    await click(".map .accent");
+    assert.match(await p.locator("h2").textContent(), /Do3/);
+    await click(".keyboard button");
     await click(".mode");
     await p.waitForSelector("canvas[data-metrics]");
     await click(".tools .accent");
     await shot("vibration");
     const frozen = await metrics();
     assert.equal(frozen.time, 0.65);
+    assert.deepEqual(await p.locator(".cycles").allTextContents(), [
+      "0,08 cycle",
+      "0,39 cycle",
+      "2,60 cycles",
+    ]);
     await p.waitForTimeout(300);
     assert.deepEqual(frozen, await metrics());
     await click(".tools .accent");

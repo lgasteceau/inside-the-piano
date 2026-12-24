@@ -14,7 +14,7 @@ try {
       viewport: { width, height },
       hasTouch: width !== 1440,
     });
-    await p.goto("http://127.0.0.1:5690/?inspect");
+    await p.goto("http://127.0.0.1:5691/?inspect");
     await p.waitForSelector("canvas[data-metrics]");
     const data = await p.evaluate(async () => {
       const metrics = () =>
