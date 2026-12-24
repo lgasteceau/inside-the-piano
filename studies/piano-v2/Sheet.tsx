@@ -1,4 +1,4 @@
-import { Courses } from "./SoundPath";
+import { courseQuery } from "./discovery";
 import {
   ArrowDown,
   ArrowLeft,
@@ -32,8 +32,9 @@ export function Sheet({
   n,
   open,
   panel,
+  landing,
   close,
-}: Desk & { panel: Panel | null; close: () => void }) {
+}: Desk & { landing: boolean; panel: Panel | null; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [copy, setCopy] = useState("");
   const [done, setDone] = useState(false);
@@ -50,7 +51,7 @@ export function Sheet({
     }
   }, [panel]);
   const share = async () => {
-    const text = `${location.origin + location.pathname}?${v.query(true)}`;
+    const text = `${location.origin + location.pathname}?${courseQuery(v, landing, true)}`;
     try {
       await navigator.clipboard.writeText(text);
       setDone(true);
@@ -165,7 +166,6 @@ export function Sheet({
       )}
       {panel === "lecon" && (
         <>
-          <Courses v={v} n={n} open={open} />
           {n.sustain && (
             <p>
               Maintenez K ou activez « Tenir Do4 ». P bascule la pédale forte.

@@ -1,0 +1,100 @@
+import { phaseFrom } from "./course";
+import { stops } from "./trail";
+import { focusViews, navFrom, type Visit } from "./visit";
+
+export const courses = [
+  {
+    id: "geste",
+    name: "Le geste",
+    question: "Comment la touche lance-t-elle le marteau ?",
+    active: (v: Visit) => !v.nav.sustain && !v.nav.after,
+    open: (v: Visit) => v.chooseCourse(false),
+  },
+  {
+    id: "apres",
+    name: "Après la frappe",
+    question: "Comment la vibration arrive-t-elle à l’oreille ?",
+    active: (v: Visit) => !!v.nav.after,
+    open: (v: Visit) => v.chooseCourse(true),
+  },
+  {
+    id: "pedale",
+    name: "Pédale forte",
+    question: "Pourquoi le son dure-t-il quand on relève le doigt ?",
+    active: (v: Visit) => v.nav.sustain,
+    open: (v: Visit) => v.choosePedal(),
+  },
+] as const;
+export type Course = (typeof courses)[number];
+export const currentCourse = (v: Visit) =>
+  courses.find((c) => c.active(v)) ?? courses[0];
+const key = "inside-piano.comprendre.v1";
+const fields = ["parcours", "etape", "plan", "detail", "phase", "vitesse"];
+function recall() {
+  try {
+    const q = new URLSearchParams(localStorage.getItem(key) ?? "");
+    if (courses.some((c) => c.id === q.get("parcours"))) return q;
+  } catch {
+    /* Private browsing may disable storage. */
+  }
+  return null;
+}
+export function entry(params: URLSearchParams, saved = recall()) {
+  const q = new URLSearchParams(params);
+  const direct = [...fields, "cadre", "grand", "temoin", "capture"].some((k) =>
+    q.has(k),
+  );
+  const welcome = !direct && (q.get("visite") === "premiere" || !saved);
+  if (!direct && !welcome && saved && q.get("mode") === "comprendre") {
+    for (const name of fields) {
+      const value = saved.get(name);
+      if (value) q.set(name, value);
+    }
+  }
+  return { q, welcome, direct };
+}
+export function courseQuery(v: Visit, landing: boolean, camera = false) {
+  if (landing) return new URLSearchParams("mode=comprendre&visite=premiere");
+  const q = v.query(camera);
+  if (v.nav.mode === "comprendre") q.set("parcours", currentCourse(v).id);
+  return q;
+}
+
+export function remember(q: URLSearchParams) {
+  if (!q.has("parcours") || q.get("mode") !== "comprendre") return;
+  const data = new URLSearchParams();
+  for (const name of fields) {
+    const value = q.get(name);
+    if (value) data.set(name, value);
+  }
+  const text = data.toString();
+  try {
+    if (localStorage.getItem(key) !== text) localStorage.setItem(key, text);
+  } catch {
+    /* Continue without persistence. */
+  }
+}
+export function resume(v: Visit, q = recall()) {
+  const course = courses.find((c) => c.id === q?.get("parcours"));
+  if (!q || !course) {
+    v.toggle("comprendre");
+    return;
+  }
+  course.open(v);
+  if (v.nav.sustain) {
+    v.patch({ panorama: q.get("plan") === "piano" });
+    return;
+  }
+  if (v.nav.after) {
+    const stop = stops.find((k) => k === q.get("etape")) ?? "marteau";
+    v.follow(stop, q.has("plan") ? q.get("plan") === "coupe" : undefined);
+  }
+  v.clock.setRate(q.get("vitesse") === "reel" ? "real" : "slow");
+  void v.clock.seek(phaseFrom(q.get("phase")));
+  if (!v.nav.after) {
+    const detail = Object.keys(focusViews).find(
+      (name): name is keyof typeof focusViews => name === q.get("detail"),
+    );
+    v.read(v.nav.fallback ? "coupe" : navFrom(q).reading, detail ?? null);
+  }
+}

@@ -173,9 +173,14 @@ try {
     await settle(p);
     await p.keyboard.press("c");
     await settle(p);
-    assert.equal(await p.locator(".courses select").inputValue(), "pedale");
-    await p.locator(".courses select").selectOption("apres");
-    await p.locator(".courses select").selectOption("geste");
+    assert.equal(
+      await p.locator(".opener").getAttribute("data-course"),
+      "pedale",
+    );
+    await click(".opener");
+    await click("[data-lesson=apres]");
+    await click(".opener");
+    await click("[data-lesson=geste]");
     assert.equal(await p.locator(".line-bar [data-at]").count(), 8);
     results.push({ layout, cycles });
     await p.close();

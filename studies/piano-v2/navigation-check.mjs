@@ -155,7 +155,10 @@ try {
     assert.equal(lesson.mode, "comprendre");
     assert.equal(lesson.detail, "mute");
     assert.equal(lesson.phase, 0);
-    assert.equal(await p.locator(".courses select").inputValue(), "pedale");
+    assert.equal(
+      await p.locator(".opener").getAttribute("data-course"),
+      "pedale",
+    );
     await button("Anatomie");
     assert.deepEqual((await state()).masks, back.masks);
     assert.equal((await state()).piece, "lyre");

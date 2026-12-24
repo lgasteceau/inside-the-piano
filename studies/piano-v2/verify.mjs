@@ -209,7 +209,8 @@ async function verify(layout) {
     assert.equal((await inspect()).p, 0);
     await mark("framing");
     ok("Orbit, pinch or wheel without an accidental note");
-    await tab("Comprendre");
+    await click(button("Comprendre"), false);
+    await click("[data-lesson=geste]");
     assert.equal((await inspect()).nav.mode, "comprendre");
     assert.equal((await inspect()).rate, "slow");
     assert.deepEqual(

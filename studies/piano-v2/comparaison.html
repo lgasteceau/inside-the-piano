@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="data:," />
+  <title>Inside the Piano · Comparer V2.4.2</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #faf7ef;
+      color: #251f19;
+      font: 16px/1.5 system-ui;
+      width: min(94%, 1366px);
+      margin: 22px auto 50px;
+    }
+    header,
+    section,
+    nav,
+    .ruler,
+    .pickers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .ruler,
+    .pickers {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #bcab8c;
+      padding-bottom: 18px;
+    }
+    h1 {
+      font: normal clamp(30px, 4vw, 48px) / 1.15 Georgia;
+      margin: 5px 0;
+    }
+    small {
+      font: 13px monospace;
+      letter-spacing: 0.08em;
+      color: #795528;
+    }
+    a,
+    button,
+    select {
+      font: inherit;
+      min-height: 44px;
+      background: #fffdf9;
+      border: 1px solid #c5b495;
+      color: #852e28;
+      padding: 8px 12px;
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    a:hover,
+    button:hover {
+      background: #96322e;
+      color: white;
+    }
+    button[aria-pressed="true"] {
+      background: #95332e;
+      color: white;
+      border-color: #95332e;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    section {
+      margin: 18px 0;
+    }
+    .ruler {
+      font-size: 14px;
+      color: #625442;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin: 0;
+      height: 35px;
+      accent-color: #95332e;
+    }
+    figure {
+      margin: auto;
+      position: relative;
+      max-width: 100%;
+      border: 1px solid #c5b495;
+      box-shadow: 0 6px 24px #48361e18;
+    }
+    img {
+      width: 100%;
+      display: block;
+    }
+    #right {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 var(--cut));
+    }
+    i {
+      position: absolute;
+      inset: 0 auto 0 var(--cut);
+      border-left: 2px solid #95332e;
+    }
+    p {
+      max-width: 85ch;
+      color: #554b41;
+    }
+    :focus-visible {
+      outline: 2px solid #95332e;
+      outline-offset: 3px;
+    }
+    @media (max-width: 770px) {
+      label {
+        width: 100%;
+        justify-content: space-between;
+      }
+      select {
+        width: 63%;
+        min-width: 0;
+      }
+      nav {
+        gap: 6px;
+      }
+      .ruler span {
+        display: none;
+      }
+      .ruler button {
+        max-width: 48%;
+      }
+      a,
+      button,
+      select {
+        padding: 7px;
+        font-size: 14px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>INSIDE THE PIANO · V2.4.2</small>
+      <h1>Du geste au son</h1>
+    </div>
+    <nav aria-label="Ouvrir V2.4.2">
+      <a href="/?mode=comprendre&visite=premiere">Première visite ↗</a>
+      <a href="/?mode=comprendre">Reprendre ↗</a>
+      <a href="/?mode=anatomie&piece=strings">Anatomie ↗</a>
+    </nav>
+  </header>
+  <section>
+    <label
+      >Format
+      <select id="device">
+        <option value="pc">PC · 1366 × 768</option>
+        <option value="desktop">PC · 1440 × 900</option>
+        <option value="tablet">Paysage · 1024 × 768</option>
+        <option value="mobile">Mobile · 390 × 844</option>
+        <option value="small">Mobile · 320 × 568</option>
+      </select></label
+    >
+    <label
+      >Comparaison
+      <select id="view">
+        <optgroup label="Depuis D2">
+          <option value="first">Accueil illustré</option>
+          <option value="return">Reprise sur Cordes</option>
+          <option value="menu">Menu compact</option>
+          <option value="all">Tous les parcours</option>
+        </optgroup>
+        <optgroup label="Depuis V2.4.1">
+          <option value="geste">Le geste · Échappement</option>
+          <option value="cordes">Après la frappe · Tenue</option>
+          <option value="pedale">Pédale forte · Repos</option>
+          <option value="piano">Pédale forte · Piano entier</option>
+        </optgroup>
+      </select></label
+    >
+    <a id="before">Ouvrir le témoin ↗</a><a id="after">Essayer V2.4.2 ↗</a>
+  </section>
+  <div class="ruler">
+    <button id="soloA"></button
+    ><span>Déplacez le curseur pour comparer les deux prises</span
+    ><button id="soloB">V2.4.2 seule</button>
+  </div>
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label="Part du témoin à gauche"
+  />
+  <figure><img id="left" alt="" /><img id="right" alt="" /><i></i></figure>
+  <p id="info"></p>
+  <p>
+    Pour vérifier la reprise, choisissez une leçon, changez de repère puis
+    ouvrez « Reprendre » dans ce navigateur. Les liens directs priment sur la
+    mémoire. Les deux témoins disposent chacun de leur propre stockage.
+  </p>
+  <script type="module">
+    const el = (s) => document.querySelector(s),
+      range = el("input"),
+      view = el("#view"),
+      device = el("#device");
+    const views = {
+      first: [
+        "visite=premiere",
+        "Les trois illustrations viennent du modèle V2.4.1. La scène 3D démarre après le choix.",
+      ],
+      return: [
+        "parcours=apres&etape=cordes",
+        "Les captures montrent la reprise mémorisée. Les liens de cette ligne ouvrent le même repère directement.",
+      ],
+      menu: [
+        "parcours=apres&etape=cordes",
+        "Dans la scène interactive, ouvrez le menu sous le titre. Échap le referme.",
+      ],
+      all: [
+        "parcours=apres&etape=cordes",
+        "Dans la scène interactive, ouvrez Parcours en pied de page ou Tous les parcours dans le menu.",
+      ],
+      geste: [
+        "parcours=geste&phase=echappement",
+        "La touche, le bâton d’échappement et le marteau sont au troisième arrêt.",
+      ],
+      cordes: [
+        "parcours=apres&etape=cordes&phase=tenue&vitesse=reel",
+        "La touche est tenue en silence. Les deux vues partagent la même phase.",
+      ],
+      pedale: [
+        "parcours=pedale",
+        "Comparez les deux courbes mesurées et les commandes de touche et de pédale.",
+      ],
+      piano: [
+        "parcours=pedale&plan=piano",
+        "Vérifiez la lyre, les repères et le cadrage du piano entier.",
+      ],
+    };
+    function split(x) {
+      range.value = x;
+      el("figure").style.setProperty("--cut", x + "%");
+    }
+    range.oninput = () => split(range.value);
+    el("#soloA").onclick = () => split(100);
+    el("#soloB").onclick = () => split(0);
+    function refresh() {
+      const k = device.value,
+        st = view.value,
+        [query, note] = views[st],
+        early = view.selectedIndex < 4,
+        source = early ? "d2" : "v241",
+        label = early ? "D2" : "V2.4.1";
+      el("figure").style.width =
+        { pc: 1366, desktop: 1440, tablet: 1024, mobile: 390, small: 320 }[k] +
+        "px";
+      el("#left").src = [k, source, st].join("-") + ".png";
+      el("#right").src = [k, "v242", st].join("-") + ".png";
+      el("#left").alt = label + " · " + view.selectedOptions[0].text;
+      el("#right").alt = "V2.4.2 · " + view.selectedOptions[0].text;
+      el("#soloA").textContent = label + " seul" + (early ? "" : "e");
+      el("#before").href =
+        "http://127.0.0.1:" +
+        (early ? "5688/?selecteur=d2&" : "5686/?") +
+        "mode=comprendre&" +
+        query;
+      el("#after").href = "/?mode=comprendre&" + query;
+      el("#info").textContent = note;
+      history.replaceState(null, "", "?format=" + k + "&vue=" + st);
+    }
+    for (const link of document.querySelectorAll("a")) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+    const q = new URLSearchParams(location.search);
+    for (const [control, key] of [
+      [device, "format"],
+      [view, "vue"],
+    ])
+      if ([...control.options].some((o) => o.value === q.get(key)))
+        control.value = q.get(key);
+    device.onchange = view.onchange = refresh;
+    split(50);
+    refresh();
+  </script>
+</html>

@@ -4,10 +4,10 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const port = Number(process.argv[2] || 5686);
+const port = Number(process.argv[2] || 5689);
 const folder = resolve(
   process.env.PIANO_DIST ||
-    fileURLToPath(new URL("../../build/piano-v241/", import.meta.url)),
+    fileURLToPath(new URL("../../build/piano-v242/", import.meta.url)),
 );
 const review = resolve(process.env.PIANO_REVIEW || resolve(folder, "review"));
 const mime = {

@@ -1,4 +1,8 @@
-# Inside the Piano · V2.4.1 validée
+# Inside the Piano · V2.4.2 validée
+
+[Du geste au son](V242.md) · [Première visite](http://127.0.0.1:5689/?mode=comprendre&visite=premiere) · [Comparateur](http://127.0.0.1:5689/review/index.html)
+
+Les sections suivantes décrivent les versions précédentes avec leurs ports et commandes historiques.
 
 ## Le niveau du Do4 · V2.4.1 validée
 

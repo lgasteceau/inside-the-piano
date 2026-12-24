@@ -26,7 +26,7 @@ try {
   ).split(",")) {
     const device = devices[layout];
     const page = await pageFor(browser, device, errors);
-    await navigate(page);
+    await navigate(page, "parcours=geste");
     const first = await camera(page);
     const result = { device, renderer: await renderer(page), series: [] };
     results[layout] = result;

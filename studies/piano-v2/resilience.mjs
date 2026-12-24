@@ -63,6 +63,7 @@ try {
       });
   });
   await page.keyboard.press("c");
+  await page.locator("[data-lesson=geste]").press("Enter");
   await settle(page);
   await page.locator(".rates button:nth-child(2)").click();
   await page.locator(".play").click();
@@ -179,6 +180,7 @@ try {
   await navigate(mobile, "", true);
   await shot(mobile, "still");
   await mobile.getByRole("button", { name: "Comprendre", exact: true }).tap();
+  await mobile.locator("[data-lesson=geste]").tap();
   await mobile.locator('[data-at="echappement"]').tap();
   await mobile.locator(".cta").tap();
   await mobile.waitForFunction(() => window.pianoVisit.clock.p === 0.44);

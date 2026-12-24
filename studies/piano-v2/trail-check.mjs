@@ -53,7 +53,7 @@ try {
         if (document.documentElement.scrollWidth > innerWidth)
           fail.push("overflow");
         for (const el of document.querySelectorAll(
-          "button[data-stop], .courses select,.walk button,.path-guide button,.hold",
+          "button[data-stop], .opener,.walk button,.path-guide button,.hold",
         )) {
           if (!el.offsetWidth) continue;
           const r = el.getBoundingClientRect();
@@ -76,7 +76,8 @@ try {
         path: join(root, layout + "-" + label + ".png"),
       });
     };
-    await page.locator(".heading select").selectOption("apres");
+    await click(".opener");
+    await click("[data-lesson=apres]");
     assert.equal(
       await page.locator(".phase-drawer").getAttribute("open"),
       null,
@@ -194,7 +195,8 @@ try {
     snapshot = await state();
     assert.equal(snapshot.events.filter((e) => e === "attack").length, 2);
     assert.equal(snapshot.events.filter((e) => e === "release").length, 2);
-    await page.locator(".heading select").selectOption("geste");
+    await click(".opener");
+    await click("[data-lesson=geste]");
     assert.equal((await state()).after, null);
     assert.equal((await state()).p, 1);
     await page.keyboard.press("o");
