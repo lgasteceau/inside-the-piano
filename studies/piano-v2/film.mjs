@@ -214,7 +214,7 @@ try {
   await click(".stops button:nth-child(2)");
   await wait(590);
   await chapter("Du piano à la mécanique");
-  await click(".cta");
+  await click("nav button:last-child");
   await wait(1120);
   await click(".steps button:last-child");
   await chapter("Le geste au ralenti");

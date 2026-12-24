@@ -54,7 +54,7 @@ try {
               }
             };
             const buttons = document.querySelectorAll("nav button");
-            buttons[to === "observer" ? 0 : 1].click();
+            buttons[to === "observer" ? 0 : 2].click();
           }),
         to,
       );

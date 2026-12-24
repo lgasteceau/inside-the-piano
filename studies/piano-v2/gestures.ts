@@ -105,7 +105,7 @@ export function touch(
     const p = held ? {} : clicked;
     clear();
     if (p.part) v.inspectPart(p.part);
-    else if (p.piece && v.nav.mode === "observer") {
+    else if (p.piece && v.nav.mode !== "comprendre") {
       v.part(p.piece);
       if (p.piece === "keys")
         v.onMessage(

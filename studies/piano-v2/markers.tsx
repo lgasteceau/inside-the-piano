@@ -23,6 +23,8 @@ type Mark = {
   view?: View;
 };
 const targets: Record<Item, Vector3Tuple> = {
+  action: [-0.04, 0.8, 0.44],
+  casework: [0.715, 0.82, 0.11],
   keys: [-0.0593, 0.741, 0.686],
   cover: lid.toArray(),
   lyre: [0.062, 0.062, 0.533],
@@ -32,6 +34,8 @@ const targets: Record<Item, Vector3Tuple> = {
   pins: [-0.253, 0.912, 0.388],
 };
 const off: Record<Item, Vector3Tuple> = {
+  action: [0, 0, 0],
+  casework: [0, 0, 0],
   keys: [0.025, 0.016, 0.495],
   board: [-0.193, 0.448, -0.085],
   frame: [-0.025, 0.838, -0.045],
@@ -41,7 +45,7 @@ const off: Record<Item, Vector3Tuple> = {
   pins: [0.145, 1.237, 0.013],
 };
 function markers(n: Nav, spot: Part): Mark[] {
-  if (n.mode === "observer") {
+  if (n.mode !== "comprendre") {
     const { exposed, open, spread } = casing(n);
     if (n.macro || n.isolated)
       return n.piece === "keys" && (n.isolated || n.masks[4] !== 2)
@@ -58,6 +62,13 @@ function markers(n: Nav, spot: Part): Mark[] {
           : open
             ? ["keys", "strings", "cover", "lyre"]
             : ["keys", "cover", "lyre"];
+    if (
+      n.mode === "anatomie" &&
+      !active.includes(n.piece) &&
+      !(exposed && n.piece === "cover") &&
+      !(spread && n.piece === "action")
+    )
+      active.push(n.piece);
     return active
       .filter((k) => n.masks[atlas[k].layer] !== 2)
       .map((id) => {
@@ -120,71 +131,73 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
       className="references"
       data-sheet={n.mode === "comprendre"}
     >
-      {n.labels &&
+      {(n.labels || n.mode === "anatomie") &&
         !n.loupe &&
-        markers(n, spot).map(({ id, view, text, placement, serial, left }) => (
-          <div
-            key={`${id}-${placement?.join(",") ?? view}`}
-            className="reference"
-            data-id={id}
-            data-side={left ? "left" : "right"}
-            data-point={placement?.join(",")}
-            data-view={view}
-          >
-            <svg aria-hidden="true" focusable="false">
-              <path />
-            </svg>
-            <button
-              type="button"
-              className="note-line"
-              title={text}
-              aria-label={
-                view === "clavier"
-                  ? "Jouer le Do4"
-                  : serial
-                    ? text
-                    : `Examiner · ${text}`
-              }
-              aria-pressed={
-                view === "clavier"
-                  ? undefined
-                  : n.mode === "observer"
-                    ? n.piece === id
-                    : n.selected === id
-              }
-              onClick={() => {
-                if (view === "clavier") v.play();
-                else if (n.mode === "observer") v.part(id as Item);
-                else if (id === "key" && view !== "check")
-                  v.read("detail", "balance");
-                else
-                  v.read(
-                    "detail",
-                    view === "check"
-                      ? "check"
-                      : view === "escape" && id === "hammer"
-                        ? "escape"
-                        : (
-                            {
-                              hammer: "strike",
-                              fork: "escape",
-                              lever: "balance",
-                              jack: "escape",
-                              damper: "mute",
-                              strings: "vibration",
-                              lift: "mute",
-                              key: "balance",
-                            } as Record<string, View>
-                          )[id],
-                  );
-              }}
+        markers(n, spot)
+          .filter((m) => n.labels || m.id === n.piece)
+          .map(({ id, view, text, placement, serial, left }) => (
+            <div
+              key={`${id}-${placement?.join(",") ?? view}`}
+              className="reference"
+              data-id={id}
+              data-side={left ? "left" : "right"}
+              data-point={placement?.join(",")}
+              data-view={view}
             >
-              <i />
-              {serial && <b>{serial}</b>}
-              <span>{text}</span>
-            </button>
-          </div>
-        ))}
+              <svg aria-hidden="true" focusable="false">
+                <path />
+              </svg>
+              <button
+                type="button"
+                className="note-line"
+                title={text}
+                aria-label={
+                  view === "clavier"
+                    ? "Jouer le Do4"
+                    : serial
+                      ? text
+                      : `Examiner · ${text}`
+                }
+                aria-pressed={
+                  view === "clavier"
+                    ? undefined
+                    : n.mode !== "comprendre"
+                      ? n.mode === "anatomie" && n.piece === id
+                      : n.selected === id
+                }
+                onClick={() => {
+                  if (view === "clavier") v.play();
+                  else if (n.mode !== "comprendre") v.part(id as Item);
+                  else if (id === "key" && view !== "check")
+                    v.read("detail", "balance");
+                  else
+                    v.read(
+                      "detail",
+                      view === "check"
+                        ? "check"
+                        : view === "escape" && id === "hammer"
+                          ? "escape"
+                          : (
+                              {
+                                hammer: "strike",
+                                fork: "escape",
+                                lever: "balance",
+                                jack: "escape",
+                                damper: "mute",
+                                strings: "vibration",
+                                lift: "mute",
+                                key: "balance",
+                              } as Record<string, View>
+                            )[id],
+                    );
+                }}
+              >
+                <i />
+                {serial && <b>{serial}</b>}
+                <span>{text}</span>
+              </button>
+            </div>
+          ))}
     </div>
   );
 }
@@ -224,7 +237,7 @@ export function locate(
       y = ((1 - point.y) * h) / 2;
     const emphasis = mechanics
       ? (v.nav.selected ?? v.spot.part) === id
-      : v.nav.piece === id || id === "key";
+      : (v.nav.mode === "anatomie" && v.nav.piece === id) || id === "key";
     const screen = w < 620;
     let side = left;
     if (mechanics && !screen && w < 770 && x < w * 0.36) side = true;

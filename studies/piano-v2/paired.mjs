@@ -17,10 +17,10 @@ import {
 } from "./browser.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const ref = process.env.V21_REFERENCE;
+const ref = process.env.V211_REFERENCE;
 assert(
   ref,
-  "V21_REFERENCE must point to the read-only, approved V2.1 capture set",
+  "V211_REFERENCE must point to the read-only, approved V2.1.1 capture set",
 );
 const index = await readFile(join(ref, "captures.json"));
 const archived = JSON.parse(index);
@@ -50,7 +50,7 @@ try {
       phase: p,
       frame,
     } = await page.evaluate(() => window.pianoVisit.api.read());
-    // This pass changes only the finish. Camera and regulation must agree.
+    // This pass integrates navigation. Camera and regulation must agree.
     assert.equal(phase, p);
     assert(Math.abs(seconds - entry.seconds) < 1e-8);
     const diff = {
@@ -86,7 +86,7 @@ try {
       path,
       sha256: digest,
       reference: {
-        version: "2.1",
+        version: "2.1.1",
         path: entry.path,
         sha256: entry.sha256,
         url: entry.url,

@@ -206,7 +206,7 @@ export function movingLid(piano: Group) {
     fix(raisedLid, pivot);
     raisedLid.position.x -= 0.065 * spread + 0.07 * lifted;
     raisedLid.position.z -= 0.107 * spread + 0.196 * lifted;
-    raisedLid.position.y += 1.641 * spread + 0.78 * lifted;
+    raisedLid.position.y += 1.641 * spread + 0.14 * lifted;
     rack.rotation.x = (Math.PI * 0.5 - 0.305) * ease((p - 0.46) / 0.51);
     fix(rack, rackAt);
     const poleRise = ease((p - 0.645) / 0.299);
@@ -220,7 +220,7 @@ export function movingLid(piano: Group) {
     // The prop and rack lift out separately from the six-way exhibition.
     const removal = 1 - (1 - lifted) * (1 - ease(spread * 2.7));
     deskAndProp.position.set(0, 0.13 * removal, 0.22 * removal);
-    const alpha = [1 - ease((lifted - 0.175) / 0.792), 1 - ease(removal)];
+    const alpha = [1 - ease(lifted / 0.62), 1 - ease(removal)];
     for (let i = 0; i < 2; i++)
       for (const material of materials[i]) material.blendAlpha = alpha[i];
     raisedLid.visible = alpha[0] > 0.001;

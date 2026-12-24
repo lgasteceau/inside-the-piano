@@ -178,7 +178,7 @@ try {
   );
   await navigate(mobile, "", true);
   await shot(mobile, "still");
-  await mobile.locator(".cta").tap();
+  await mobile.getByRole("button", { name: "Comprendre", exact: true }).tap();
   await mobile.locator('[data-at="echappement"]').tap();
   await mobile.locator(".cta").tap();
   await mobile.waitForFunction(() => window.pianoVisit.clock.p === 0.44);

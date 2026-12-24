@@ -129,7 +129,7 @@ describe("États et cadrages indépendants", () => {
       setting: "demonte",
       angle: "profil",
       piece: "keys",
-      masks: [0, 0, 0, 0, 0],
+      masks: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     });
     expect(v.frames.size).toBe(0);
   });
@@ -153,9 +153,9 @@ describe("États et cadrages indépendants", () => {
     expect(copy.clock.p).toBeCloseTo(0.581724, 7);
     expect(copy.clock.live).toBe(false);
     expect(copy.clock.sounding).toBe(false);
-    copy.toggle("observer");
+    copy.toggle("anatomie");
     expect(copy.nav.isolated).toBe(true);
-    expect(copy.nav.masks).toEqual([0, 1, 2, 1, 2]);
+    expect(copy.nav.masks).toEqual([0, 1, 2, 1, 2, 2, 2, 0, 2]);
   });
   it("sépare les douze cadres, l’isolation et le gros plan", () => {
     const keys = new Set<string>();
@@ -211,5 +211,29 @@ describe("États et cadrages indépendants", () => {
     review.calibrate("clavier");
     expect(review.nav.mode).toBe("observer");
     expect(review.nav.labels).toBe(false);
+  });
+});
+
+describe("Navigation du prototype", () => {
+  it("sépare les masques, la sélection et la pose de la leçon", async () => {
+    const { v } = session();
+    expect(v.nav.labels).toBe(false);
+    v.part("keys");
+    expect(v.nav.mode).toBe("anatomie");
+    v.layer(4, 2);
+    v.layer(5, 1);
+    v.part("action");
+    const previous = v.nav;
+    v.isolate();
+    v.toggle("comprendre");
+    await v.go(0.34);
+    v.toggle("anatomie");
+    v.isolate();
+    expect(v.nav).toEqual(previous);
+    v.toggle("observer");
+    expect(v.nav.masks.every((x) => x === 0)).toBe(true);
+    v.toggle("anatomie");
+    expect(v.nav.masks.slice(4, 7)).toEqual([2, 1, 0]);
+    expect(v.clock.p).toBeCloseTo(0.34);
   });
 });

@@ -209,7 +209,7 @@ async function verify(layout) {
     assert.equal((await inspect()).p, 0);
     await mark("framing");
     ok("Orbit, pinch or wheel without an accidental note");
-    await click(".cta");
+    await tab("Comprendre");
     assert.equal((await inspect()).nav.mode, "comprendre");
     assert.equal((await inspect()).rate, "slow");
     assert.deepEqual(
@@ -419,6 +419,9 @@ async function verify(layout) {
     await click(".choices button:first-child");
     compareFrame(initial, await camera(page), "reset");
     ok("4 cabinet settings, return, 3 direct viewpoints and reset");
+    await tab("Anatomie");
+    await click(button("Repères"));
+    const anatomyFrame = await camera(page);
     await click(".twins button:first-child");
     const target = await locate('.reference[data-id="key"]').boundingBox();
     assert(
@@ -441,21 +444,19 @@ async function verify(layout) {
     await click(".twins button:last-child");
     assert.equal((await inspect()).nav.isolated, true);
     await click(".twins button:last-child");
-    compareFrame(initial, await camera(page), "isolated");
+    compareFrame(anatomyFrame, await camera(page), "isolated");
     ok("3D key picked at the physical location and anatomy isolation");
     await click(button("Loupe"));
     const lens = await locate(".lens").boundingBox();
     assert(lens.width > 80);
     await mark("glass");
     await click(button("Repères"));
-    await click(".atlas", false);
-    await click("dialog fieldset:first-of-type button:nth-of-type(2)", false);
-    await click("dialog header button");
-    assert.deepEqual((await inspect()).nav.masks, [1, 0, 0, 0, 0]);
+    await click(".catalog button:last-child");
+    await click(".states button:nth-child(2)");
+    assert.deepEqual((await inspect()).nav.masks, [1, 0, 0, 0, 0, 0, 0, 0, 0]);
     await mark("layers");
-    await click(".atlas", false);
-    await click(button("Réafficher tous les calques"), false);
-    await click("dialog header button");
+    await click(".inventory-title button");
+    await tab("Observer");
     await click(".mast .tools button:first-child");
     assert.equal(
       await page.evaluate(() => window.pianoVisit.clock.muted),

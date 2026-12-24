@@ -28,7 +28,7 @@ import { Flags } from "./markers";
 import { Paper } from "./Paper";
 import { Sheet } from "./Sheet";
 import { Stage } from "./Stage";
-import { type Controls, type Nav, Visit } from "./visit";
+import { clearMasks, type Controls, type Nav, Visit } from "./visit";
 import "./style.css";
 
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
@@ -78,7 +78,7 @@ function useKeys(v: Visit, blocking: boolean) {
         return;
       const n = v.nav,
         c = v.clock;
-      const obs = n.mode === "observer";
+      const obs = n.mode !== "comprendre";
       const cmd =
         e.key === "+" ? "in" : e.key === "-" ? "out" : commands[e.code];
       if (cmd) {
@@ -104,6 +104,9 @@ function useKeys(v: Visit, blocking: boolean) {
       switch (e.code) {
         case "KeyO":
           v.toggle("observer");
+          break;
+        case "KeyN":
+          v.toggle("anatomie");
           break;
         case "KeyC":
           v.toggle("comprendre");
@@ -142,8 +145,8 @@ function useKeys(v: Visit, blocking: boolean) {
         case "Escape":
           if (n.loupe) v.patch({ loupe: false });
           else if (n.full) v.patch({ full: false });
-          else if (obs && (n.isolated || n.macro))
-            v.patch({ isolated: false, macro: false });
+          else if (obs && n.isolated) v.isolate();
+          else if (obs && n.macro) v.patch({ isolated: false, macro: false });
           else if (c.live || c.sounding) c.pause();
           else if (!obs && n.reading !== "action") v.read("action");
           else v.reset();
@@ -230,7 +233,7 @@ function QuickPlay({ v }: { v: Visit }) {
     <button
       type="button"
       onClick={() =>
-        v.nav.mode === "observer" && !c.live ? v.play() : v.run()
+        v.nav.mode !== "comprendre" && !c.live ? v.play() : v.run()
       }
     >
       {c.live ? "Pause" : "Jouer Do4"}
@@ -306,7 +309,7 @@ function Study() {
       v.clock.stop();
     };
   }, [v]);
-  const obs = n.mode === "observer";
+  const obs = n.mode !== "comprendre";
   const sheet = n.fallback || (!obs && n.reading === "coupe");
   const drag = useRef<{ pointer: number; start: number; step: number } | null>(
     null,
@@ -316,7 +319,7 @@ function Study() {
     <div
       className="lab"
       data-mode={n.mode}
-      data-case={n.mode === "observer" && !n.isolated && !n.macro}
+      data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
       data-big={n.full}
       data-capture={v.capture}
@@ -325,7 +328,7 @@ function Study() {
     >
       <Header {...desk} />
       <main>
-        <Title {...desk} />
+        {!obs && <Title {...desk} />}
         <section aria-label="Scène" className="workspace">
           <div
             ref={stageRef}
@@ -421,9 +424,9 @@ function Study() {
                   <button
                     type="button"
                     className="empty"
-                    onClick={() => v.patch({ masks: [0, 0, 0, 0, 0] })}
+                    onClick={() => v.patch({ masks: clearMasks() })}
                   >
-                    Réafficher tous les calques
+                    Réafficher toutes les pièces
                   </button>
                 )}
               </>
@@ -432,7 +435,7 @@ function Study() {
           <CameraBar {...desk} />
           <Guide {...desk} />
         </section>
-        <Notice {...desk} />
+        {n.mode !== "observer" && <Notice {...desk} />}
         <Player {...desk} />
         <Rail {...desk} />
       </main>
@@ -448,7 +451,7 @@ function Study() {
             Parcours
           </button>
         )}
-        <span>Inside the Piano · 2.1</span>
+        <span>Inside the Piano · 2.2</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

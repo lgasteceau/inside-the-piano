@@ -1,11 +1,11 @@
 import { type Group, type Mesh, type Object3D, Vector3 } from "three";
 import type { Rig } from "../grand-key/assembly";
 import { CasingMotion, movingLid } from "./casing";
-import type { Item } from "./course";
+import { atlas, type Item } from "./course";
 import type { Mask, Nav } from "./visit";
 
 export function casing(n: Nav) {
-  const obs = n.mode === "observer";
+  const obs = n.mode !== "comprendre";
   const focus = n.macro || n.isolated;
   const internal =
     focus && ["frame", "strings", "board", "pins"].includes(n.piece);
@@ -29,14 +29,7 @@ const separation: Record<string, [number, number, number]> = {
   lyre: [-0.2, 0.006, 0.252],
   prop: [-0.065, 1.641, -0.107],
 };
-const family: Record<string, number> = {
-  plate: 1,
-  courses: 2,
-  soundboard: 3,
-  keyboard: 4,
-  lyre: 4,
-};
-function pieceOf(name: string, finish: string): Item | null {
+function pieceOf(name: string, finish: string): Item {
   switch (name) {
     case "keyboard":
     case "fallboard":
@@ -57,7 +50,7 @@ function pieceOf(name: string, finish: string): Item | null {
         ? "pins"
         : "strings";
     default:
-      return null;
+      return "casework";
   }
 }
 type Node = {
@@ -107,9 +100,8 @@ export function attach(body: Group, rig: Rig) {
     housing = true,
     isolate = false,
     explode = false,
-    visible = true;
+    masks: Mask[] = [];
   let dim = false,
-    nakedStrings = false,
     asCase = false;
   function restore() {
     lid.joint.visible = false;
@@ -136,7 +128,7 @@ export function attach(body: Group, rig: Rig) {
     for (const o of Object.values(rig.parts)) o.visible = true;
   }
   function prepare(n: Nav, snap = false) {
-    const show = n.mode === "observer",
+    const show = n.mode !== "comprendre",
       { spread } = casing(n);
     const movingToStudy = wasObserver && !show;
     const arriving = show && !wasObserver;
@@ -155,38 +147,40 @@ export function attach(body: Group, rig: Rig) {
       arriving && spread ? 575 : 0,
     );
     active = !spread;
-    nakedStrings = n.piece === "strings";
+
     housing = show;
     isolate = n.isolated && show;
     explode = spread;
-    visible = !show || (isolate ? n.piece === "keys" : n.masks[4] === 0);
+    masks = n.masks.map((mask, i) =>
+      !show
+        ? 0
+        : !isolate
+          ? mask
+          : i === atlas[n.piece].layer
+            ? 0
+            : i === 0 && n.piece !== "action"
+              ? 1
+              : 2,
+    );
+
     asCase = show && !isolate;
     binding.switchModel(spread, asCase);
-    lidMask = n.masks[0];
-    background = !!(show && (isolate || n.masks.some((s) => s === 1)));
+    if (show && n.macro && n.piece === "action") {
+      masks = masks.map((mask, i) =>
+        i === atlas.action.layer || mask !== 0 ? mask : 1,
+      );
+    }
+    lidMask = masks[atlas.cover.layer];
+    background = !!(show && (isolate || masks.some((s) => s === 1)));
     for (const row of stages) {
       const { obj, role } = row;
       row.initial = row.on = obj.visible;
-      row.mask = show ? n.masks[family[role] ?? 0] : 0;
-      if (isolate) {
-        const isPart =
-          (role === "keyboard" && n.piece === "keys") ||
-          (role === "lyre" && n.piece === "lyre") ||
-          (role === "cover" && n.piece === "cover") ||
-          (role === "courses" &&
-            (n.piece === "strings" || n.piece === "pins")) ||
-          (role === "soundboard" && n.piece === "board") ||
-          (role === "plate" && n.piece === "frame");
-        row.mask = isPart ? 0 : role === "cabinet" || role === "legs" ? 1 : 2;
-        if (isPart && role === "courses") {
-          for (const child of obj.children)
-            child.visible = member.get(child) === n.piece;
-        }
-      }
+      const id = pieceOf(role, "");
+      row.mask = masks[atlas[id].layer];
       if (spread && role === "prop") row.on = false;
       if (role === "desk" && spread) row.on = false;
     }
-    dim = !!(show && (isolate || n.masks[0] !== 0));
+    dim = !!(show && (isolate || masks[0] !== 0));
     locate();
     present(false, false);
   }
@@ -229,6 +223,16 @@ export function attach(body: Group, rig: Rig) {
       const lifted =
         moving &&
         (row.role === "cover" || row.role === "desk" || row.role === "prop");
+      if (row.role === "courses") {
+        // The wire and tuning pin batches share a transform, not a mask.
+        row.obj.visible = row.on && (section ? behind : true);
+        for (const child of row.obj.children) {
+          const id = member.get(child) ?? "strings";
+          child.visible =
+            section || masks[atlas[id].layer] === (behind ? 1 : 0);
+        }
+        continue;
+      }
       row.obj.visible =
         !lifted && row.on && (section ? behind : row.mask === (behind ? 1 : 0));
     }
@@ -238,15 +242,17 @@ export function attach(body: Group, rig: Rig) {
     if (floor)
       floor.visible =
         !dim && motion.pose.spread < 0.012 && (section ? behind : !behind);
-    rig.root.visible = !behind && (section || active);
+    rig.root.visible = section ? !behind : active;
     for (const [name, obj] of Object.entries(rig.parts)) {
-      obj.visible = section
-        ? name !== "stand"
-        : name !== "stand" &&
-          (name === "strings" || name === "damper"
-            ? (!isolate || nakedStrings) &&
-              stages.some((r) => r.role === "courses" && r.on && r.mask === 0)
-            : visible && (!isolate || name === "key"));
+      const id =
+        name === "key"
+          ? "keys"
+          : name === "strings" || name === "damper"
+            ? "strings"
+            : "action";
+      obj.visible =
+        name !== "stand" &&
+        (section || masks[atlas[id].layer] === (behind ? 1 : 0));
     }
   }
   return {

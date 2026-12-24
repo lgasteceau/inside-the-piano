@@ -1,4 +1,29 @@
-# Inside the Piano · V2.1.1
+# Inside the Piano · V2.2 validée
+
+[Manipuler le piano](http://127.0.0.1:5680/) · [Anatomie](http://127.0.0.1:5680/?mode=anatomie&piece=lyre) · [Do4 à l’échappement](http://127.0.0.1:5680/?mode=comprendre&phase=echappement&plan=detail&detail=escape) · [Revue locale](http://127.0.0.1:5680/review/index.html) · [Timeline privée](http://127.0.0.1:5469/?page=history&id=pianov22)
+
+La V2.2 intègre [V2.1.1](http://127.0.0.1:5670/) (`401b0fb`) et [Navigation II](http://127.0.0.1:5675/) (`d6a7762`). La première fournit le modèle D, les matières, les optimisations de rendu et les contrôles de la mécanique. La seconde fournit les trois onglets, les neuf pièces et le cadrage à 39°. Les commandes latérales ont un repère vertical discret. Écouter Do4 garde son libellé et sa surface tactile, avec un fond clair au repos.
+
+- **Observer (O)**. Changer de configuration avec la frise. Activer les repères avec L. Choisir une pièce sur le piano pour l’ouvrir dans Anatomie en conservant la cible, les angles et le zoom relatif.
+- **Anatomie (N)**. Masquer le clavier, rendre les pédales translucides et isoler la mécanique. Restaurer retrouve les réglages. Observer présente le piano entier. Les masques restent mémorisés dans Anatomie pendant la session. En portrait, la visibilité et l’isolement précèdent la fiche.
+- **Comprendre (C)**. Suivre la mécanique du Do4, sa coupe et les huit phases. Maintenir K pour tenir la note. Les changements d’onglet conservent la phase.
+
+## Lancer et contrôler V2.2
+
+Après installation des dépendances à la racine, lancer `node studies/piano-v2/build.mjs && node studies/piano-v2/serve.mjs`. Le serveur lit `build/piano-v22` sur la boucle locale, port 5680. Les captures et la galerie de revue dépendent de preuves privées locales, exclues de Git. Les commandes suivantes partent de `studies/piano-v2`. Donner à chaque script un dossier de sortie inédit hors du dépôt sauf à `edge-check.mjs`.
+
+| Script | Contrôle |
+| --- | --- |
+| `navigation-check.mjs`, `verify.mjs` | Sélection, masques, gestes, raccourcis, audio, frise et retour caméra. Utiliser `PIANO_LAYOUT=pc,tablet,mobile` pour la recette principale. |
+| `framing.mjs`, `edge-check.mjs` | Comparaison au serveur Navigation II sur 5675 et recherche de pixels sombres au bord des transitions. |
+| `transitions.mjs`, `resilience.mjs` | Aller-retour de caméra, repos du rendu, perte WebGL et audio indisponible. |
+| `paired.mjs` | Donner à `V211_REFERENCE` le répertoire privé des captures V2.1.1. Comparaison des empreintes, caméras, phases et écarts de contact. |
+| `measure.mjs`, `sync.mjs` | Mesures GPU appariées avec le port 5670 et détection de la frappe, du signal numérique et de la retombée de l’étouffoir. |
+
+## Archives de la V2.1.1
+
+Les liens, commandes de production des planches et résultats historiques qui suivent se rapportent aux sources de la branche témoin `codex/piano-v2-1-1`.
+
 
 Dernière passe de finition du Do4, validée par Loïc le 24 décembre 2026 sur `codex/piano-v2-1-1`. La [V2.1 validée par Loïc](http://127.0.0.1:5660/) reste disponible au [commit b9ccdc8](https://github.com/lgasteceau/inside-the-piano/commit/b9ccdc88fafd055887bff2b59e0f33495316ea86). La [variante D](../grand-d/README.md), la [mécanique validée](../grand-key/README.md), la [maquette Ivoire & Papier](../../docs/piano-v2/README.md), les leçons et la V1 gardent leurs propres points d’entrée. L’étude reste limitée au Do4 du piano à queue.
 

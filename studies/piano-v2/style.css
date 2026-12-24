@@ -2144,3 +2144,451 @@
     }
   }
 }
+
+/* Prototype de navigation */
+.mast :where(nav) button {
+  min-width: 0;
+  padding-inline: clamp(7px, 1.8vw, 32px);
+}
+.lab:is(
+    [data-mode="observer"],
+    [data-mode="anatomie"]
+  )[data-big="false"][data-capture="false"]
+  main {
+  min-height: calc(100svh - var(--mast) - var(--foot));
+  grid-template-areas: "work work" "player timeline";
+  grid-template-columns: minmax(290px, 26%) 1fr;
+  grid-template-rows: minmax(445px, 1fr) 116px;
+}
+.lab[data-mode="anatomie"][data-big="false"][data-capture="false"] main {
+  grid-template-areas: "notice work" "player timeline";
+  grid-template-columns: clamp(306px, 27vw, 400px) minmax(0, 1fr);
+  column-gap: 2%;
+}
+[data-mode="anatomie"] .notice {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 0;
+  align-self: center;
+}
+.inventory-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.inventory-title h1 {
+  font-size: clamp(24px, 2.1vw, 32px);
+}
+.inventory-title button {
+  font-size: 13px;
+  padding: 0;
+}
+.catalog {
+  border-block: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 4px;
+  padding-block: 6px;
+}
+.catalog button {
+  justify-content: start;
+  padding: 0 6px;
+  gap: 6px;
+  font-size: clamp(12px, 1vw, 15px);
+  height: clamp(34px, 4.7vh, 46px);
+  min-height: 34px;
+  text-align: left;
+  position: relative;
+}
+.catalog b {
+  font: 11px var(--mono);
+  color: var(--gold);
+}
+.catalog small {
+  font-size: 10px;
+  position: absolute;
+  bottom: 0;
+  left: 25px;
+}
+.catalog button:where(:has(small)) {
+  padding-bottom: 10px;
+}
+.catalog [aria-pressed="true"],
+.states [aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 620;
+}
+[data-mode="anatomie"] .chapter {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 12px;
+  min-height: 126px;
+  margin: 6px 0;
+}
+[data-mode="anatomie"] .photo {
+  height: 88px;
+  margin: 0;
+}
+[data-mode="anatomie"] .prose {
+  grid-column: 2;
+  padding: 0;
+}
+[data-mode="anatomie"] .prose h2 {
+  font-size: 24px;
+  margin: 0 0 5px;
+}
+[data-mode="anatomie"] .prose p {
+  font: 14px / 1.38 var(--sans);
+  margin: 0;
+}
+.states {
+  display: flex;
+  margin: 0;
+  gap: 0;
+  min-width: 0;
+  border-block: 1px solid var(--rule);
+}
+.states button {
+  flex: 1;
+  font-size: 14px;
+  padding-inline: 4px;
+}
+[data-mode="anatomie"] :is(.twins, .cta) {
+  margin: 0;
+}
+[data-mode="anatomie"] .twins button {
+  font-size: 14px;
+}
+[data-mode="anatomie"] .cta {
+  font-size: 17px;
+}
+@media (max-width: 1100px) {
+  .mast nav {
+    gap: 0;
+  }
+  .mast nav button {
+    padding-inline: 12px;
+  }
+  [data-mode="anatomie"] .toggles span {
+    display: none;
+  }
+  [data-mode="anatomie"] .cam-bar button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 880px) {
+  .lab:is(
+      [data-mode="anatomie"],
+      [data-mode="observer"]
+    )[data-big="false"][data-capture="false"]
+    main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "work" "notice" "timeline" "player";
+    grid-template-rows: auto auto auto auto;
+    align-content: start;
+  }
+  .lab[data-mode="observer"][data-big="false"][data-capture="false"] main {
+    grid-template-rows: 1fr auto auto auto;
+  }
+  [data-mode="observer"] .workspace {
+    grid-template-rows: minmax(250px, 1fr) auto auto;
+  }
+  [data-mode="anatomie"] .workspace {
+    grid-template-rows: clamp(225px, 34svh, 410px) auto auto;
+  }
+  [data-mode="anatomie"] .notice {
+    max-width: none;
+    width: 100%;
+    padding: 0 0 10px;
+  }
+  [data-mode="anatomie"] .chapter {
+    min-height: 95px;
+    margin: 0;
+  }
+  .catalog button {
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .mast nav button {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 685px) {
+  [data-mode="anatomie"] .notice {
+    gap: 5px;
+  }
+  [data-mode="anatomie"] .cta {
+    display: flex;
+  }
+  [data-mode="anatomie"] .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .catalog button {
+    font-size: 12px;
+    line-height: 1.13;
+    padding: 0 3px;
+    gap: 4px;
+  }
+  .catalog b {
+    font-size: 10px;
+  }
+  .catalog small {
+    left: 16px;
+  }
+  [data-mode="anatomie"] .prose p {
+    font-size: 13px;
+  }
+  [data-mode="anatomie"] .prose h2 {
+    font-size: 21px;
+  }
+  [data-mode="anatomie"] .photo {
+    height: 80px;
+  }
+  [data-mode="anatomie"] .cam-bar button {
+    padding-inline: 3px;
+  }
+}
+@media (min-width: 881px) {
+  .lab:not([data-mode="comprendre"]) .line-bar {
+    padding: 0;
+  }
+  .lab:not([data-mode="comprendre"]) .scale {
+    height: 32px;
+  }
+  [data-mode="anatomie"] .notice {
+    padding: 4px 0;
+    gap: 6px;
+  }
+  [data-mode="anatomie"] .chapter {
+    min-height: 112px;
+  }
+}
+[data-mode="anatomie"] .photo {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+[data-mode="anatomie"] .notice {
+  align-items: stretch;
+}
+[data-mode="anatomie"] .prose {
+  grid-row: 1;
+}
+[data-mode="anatomie"] .twins {
+  justify-content: space-evenly;
+}
+@media (max-width: 685px) {
+  [data-mode="anatomie"] .prose :is(h2, p) {
+    display: block;
+  }
+  [data-mode="anatomie"] .states button {
+    min-width: 0;
+  }
+  [data-mode="anatomie"] .catalog button:where(:has(small)) {
+    padding-bottom: 11px;
+  }
+}
+/* Keep the camera viewport stable when the paused phase becomes a link. */
+@media (max-width: 880px) {
+  [data-mode="observer"] .guide:has(.link),
+  [data-mode="observer"] .guide .link {
+    min-height: 29px;
+    padding-block: 0;
+  }
+}
+@media (max-width: 685px) {
+  [data-mode="observer"] .guide:has(.link),
+  [data-mode="observer"] .guide .link {
+    min-height: 27px;
+  }
+}
+
+/* Navigation II. Reserve both sides for tools outside the canvas. */
+@media (min-width: 881px) and (min-height: 600px) {
+  .lab[data-mode="observer"][data-big="false"][data-capture="false"] {
+    --mast: clamp(58px, 7vh, 70px);
+    & main {
+      grid-template-rows: minmax(392px, 1fr) 84px;
+    }
+    & .workspace:has(.cam-bar[data-fallback="false"]) {
+      grid-template-columns: 108px minmax(0, 1fr) 108px;
+      grid-template-rows: 1fr auto 1fr 32px;
+      grid-template-areas: "left scene zoom" "left scene gap" "left scene labels" "hint hint hint";
+    }
+    & .stage[data-paper="false"] {
+      grid-area: scene;
+    }
+    & .cam-bar[data-fallback="false"] {
+      display: contents;
+    }
+    & .cam-bar > div {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    & .cam-bar > div + div:before {
+      display: none;
+    }
+    & .choices {
+      grid-area: left;
+      align-self: center;
+    }
+    & .camera {
+      grid-area: zoom;
+      align-self: end;
+      justify-self: center;
+      padding-bottom: 12px;
+    }
+    & .toggles {
+      grid-area: labels;
+      align-self: start;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+    }
+    & .toggles span {
+      display: inline;
+    }
+    & .cam-bar button {
+      padding-inline: 4px;
+    }
+    & .guide,
+    & .retry {
+      min-height: 32px;
+      padding: 0;
+      font-size: 13px;
+    }
+    & .guide .link {
+      min-height: 32px;
+    }
+    & .workspace:has(.cam-bar[data-fallback="false"]) :is(.guide, .retry) {
+      grid-area: hint;
+    }
+    & .line-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@media (max-width: 685px) {
+  [data-mode="anatomie"][data-big="false"] {
+    & .workspace {
+      grid-template-rows: clamp(170px, 29svh, 260px) auto auto;
+    }
+    & .guide:not(:has(.link)) {
+      display: none;
+    }
+    & .notice {
+      gap: 4px;
+    }
+    & .inventory-title h1 {
+      font-size: 21px;
+    }
+    & .catalog {
+      padding-block: 3px;
+    }
+    & .catalog button {
+      height: 40px;
+    }
+    & .states {
+      border-top: none;
+    }
+    & .states,
+    & .twins {
+      order: 1;
+    }
+    & .chapter {
+      order: 2;
+      min-height: 0;
+      margin: 4px 0;
+    }
+    & .cta {
+      order: 3;
+    }
+    & .photo {
+      height: 70px;
+    }
+    & .prose h2 {
+      font-size: 18px;
+    }
+    & .prose p {
+      font-size: 13px;
+      line-height: 1.32;
+    }
+  }
+}
+@media (max-width: 880px) {
+  [data-mode="observer"] .line-title {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+}
+@media (max-width: 569px) and (max-height: 600px) {
+  [data-mode="anatomie"][data-big="false"] .workspace {
+    grid-template-rows: 154px auto auto;
+  }
+}
+
+/* V2.2 · Keep the red fill for the active note and the lesson player. */
+.lab:not([data-mode="comprendre"]) .play {
+  min-width: 0;
+  padding-inline: 13px;
+  color: var(--accent);
+  border: 1px solid #aa6459;
+  background: #fffaf3;
+  font-size: 15px;
+  font-weight: 590;
+}
+.lab:not([data-mode="comprendre"])
+  .play:is(:hover, :active, :has(.lucide-pause)) {
+  color: var(--on);
+  background: var(--accent);
+}
+@media (min-width: 881px) and (min-height: 600px) {
+  .lab[data-mode="observer"][data-big="false"] .cam-bar {
+    & button {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    & button:hover {
+      color: var(--ink);
+      background: #eee1cc73;
+    }
+    & .choices button,
+    & .toggles button {
+      justify-content: flex-start;
+      padding-inline: 10px 0;
+    }
+    & .choices button {
+      padding-inline-start: 16px;
+    }
+    & .choices button[aria-pressed="true"],
+    & .toggles button[aria-pressed="true"] {
+      background: transparent;
+      color: var(--accent);
+      font-weight: 660;
+      box-shadow: inset 2px 0 var(--accent);
+      border-radius: 0;
+    }
+    & .camera {
+      justify-self: stretch;
+    }
+    & .camera button {
+      justify-content: flex-start;
+      padding-left: 10px;
+    }
+    & .toggles {
+      border-color: #c5b49599;
+    }
+  }
+}
