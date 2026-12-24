@@ -387,3 +387,22 @@
 .notice .register-link:hover {
   text-decoration: underline;
 }
+/* Give the illustrations more space without narrowing short mobile rows. */
+@media (min-width: 1000px) {
+  .catalogue:is(.discovery, .album) .lesson-list[data-count="4"] button {
+    grid-template-columns: 40% auto 1fr auto;
+  }
+}
+@media (min-width: 1200px) {
+  .catalogue.discovery .lesson-list[data-count="4"] button {
+    grid-template-columns: 41.6% auto 1fr auto;
+  }
+}
+.notice .register-link.return-registers {
+  order: -1;
+  color: var(--accent);
+  background: var(--wash);
+  padding-inline: 12px;
+  border-left: 3px solid var(--accent);
+  justify-content: start;
+}

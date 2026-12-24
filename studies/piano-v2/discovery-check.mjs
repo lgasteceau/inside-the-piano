@@ -18,7 +18,7 @@ try {
   ).split(",")) {
     const device = { ...devices[k], dpr: 1 },
       reduced = k === "small";
-    for (const release of ["v252"]) {
+    for (const release of ["v253"]) {
       console.log(k, release);
       const origin = home;
       const p = await pageFor(

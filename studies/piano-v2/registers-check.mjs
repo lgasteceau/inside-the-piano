@@ -8,7 +8,7 @@ const b = await chromium.launch({
   channel: "chrome",
   args: process.platform === "darwin" ? ["--use-angle=metal"] : [],
 });
-const origin = "http://127.0.0.1:5692/";
+const origin = "http://127.0.0.1:5693/";
 const results = [],
   errors = [];
 try {
@@ -63,6 +63,16 @@ try {
           .filter((e) => e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent),
       }));
+      if (!["experience", "piano"].includes(label))
+        assert.ok(
+          sizes.bottom <= height,
+          name + " " + label + " " + sizes.bottom,
+        );
+      if (label === "vibration") {
+        const ratio = await p.locator(".ratio").boundingBox();
+        assert.ok(ratio.y + ratio.height <= height);
+        console.log(name, "ratio", ratio.y + ratio.height);
+      }
       assert.equal(sizes.w, width, label + " " + name);
       assert.deepEqual(sizes.buttons, [], label + " " + name);
       await p.screenshot({ path: resolve(out, name + "-" + label + ".png") });

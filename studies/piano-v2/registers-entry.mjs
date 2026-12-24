@@ -64,6 +64,16 @@ try {
       await p.evaluate(() => window.pianoVisit.nav.piece),
       "strings",
     );
+    assert.equal(await p.evaluate(() => window.pianoVisit.nav.isolated), true);
+    assert.ok(
+      await p
+        .locator(".return-registers")
+        .evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight),
+    );
+    if (process.env.SHOTS)
+      await p.screenshot({
+        path: process.env.SHOTS + "/" + k + "-anatomie.png",
+      });
     await click(".register-link");
     await registers();
     assert.match(await p.locator(".map").textContent(), /acier nu/);
@@ -84,6 +94,13 @@ try {
     await registers();
     assert.match(await p.locator(".row:visible").textContent(), /Do3/);
     assert.equal(await p.locator(".bench-tools input").inputValue(), "51");
+    await click(".anatomyLink");
+    await p.waitForSelector("[data-ready=true] .stage canvas");
+    await p.waitForURL(/piece=strings/);
+    await click(".return-registers");
+    await registers();
+    assert.equal(await p.locator(".bench-tools input").inputValue(), "51");
+    assert.equal(await p.locator(".zoom").count(), 1);
     await p.keyboard.press("o");
     await p.waitForSelector(".stage canvas");
     await p.keyboard.press("c");

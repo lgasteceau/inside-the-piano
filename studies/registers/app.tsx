@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Desk } from "../piano-v2/Controls";
 import {
   ArrowLeftRight,
+  ArrowUpRight,
   AudioWaveform,
   MoveHorizontal,
   Pin,
@@ -212,7 +213,7 @@ function Board({
         ) : close ? (
           <>
             <label>
-              Angle{" "}
+              <span className="angle-label">Angle</span>
               <input
                 style={{
                   background:
@@ -364,19 +365,24 @@ function Board({
         </div>
       </div>
       <div className="caption">
+        {!close && !failed && (complete || stopped || reduced) && (
+          <div className="ratio" role="status">
+            <i>En 8 s à l’écran</i>
+            <span>
+              La0 <b>1 cycle</b>
+            </span>
+            <span>
+              La5 <b>32 cycles</b>
+            </span>
+          </div>
+        )}
         {failed
           ? "Schéma de longueur · rechargez pour réessayer la 3D."
           : close
             ? focus >= 0
               ? "Loupe · changez de note au clavier. Grossissement adapté, raccords illustratifs."
               : "Même grossissement · extrémités dégagées pour voir l’acier. Couches de La0 et espacements illustratifs."
-            : "Même échelle en mm · épaisseurs élargies. Points rouges au milieu des groupes. Vibration illustrative amplifiée, ralentie 220 fois pour les trois notes."}
-        {!close && !failed && (complete || stopped || reduced) && (
-          <strong className="ratio">
-            {" "}
-            En 8 s à l’écran, La5 fait 32 cycles pendant que La0 en fait un.
-          </strong>
-        )}
+            : "Longueurs en mm · épaisseurs élargies. Les points suivent le milieu des groupes. Vibration amplifiée et ralentie 220 fois à l’écran."}
         {reduced && !failed && !close && " Instant figé sur demande."}
       </div>
     </>
@@ -481,7 +487,26 @@ export default function Registers({
     <div className="registers">
       <section className="title">
         <div className="heading">
-          {picker}
+          <div className="register-actions">
+            {picker}
+            <button
+              type="button"
+              className="anatomyLink"
+              aria-label="Anatomie · Cordes du D"
+              title="Voir les cordes du modèle D dans Anatomie"
+              onClick={() => {
+                v.showStrings();
+                window.scrollTo(0, 0);
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector<HTMLButtonElement>(".return-registers")
+                    ?.focus({ preventScroll: true }),
+                );
+              }}
+            >
+              <span>Anatomie · </span>Cordes du D<ArrowUpRight />
+            </button>
+          </div>
           <h1>
             {view === 3
               ? "Où passent les cordes ?"
@@ -583,19 +608,6 @@ export default function Registers({
             </tbody>
           </table>
         </section>
-      )}
-      {view === 3 && (
-        <button
-          type="button"
-          className="anatomyLink"
-          onClick={() => {
-            v.toggle("anatomie");
-            v.part("strings");
-            window.scrollTo(0, 0);
-          }}
-        >
-          Voir les cordes dans Anatomie
-        </button>
       )}
     </div>
   );

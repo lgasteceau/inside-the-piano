@@ -338,6 +338,18 @@ export class Visit {
   private lessonLabels = true;
   private observerLabels = false;
   private anatomyMasks = clearMasks();
+  private beforeStrings?: Pick<Nav, "piece" | "macro" | "isolated" | "masks">;
+  showStrings() {
+    const { piece, macro, isolated, masks, fallback } = this.nav;
+    this.toggle("anatomie");
+    this.beforeStrings = { piece, macro, isolated, masks };
+    this.patch({
+      piece: "strings",
+      macro: false,
+      isolated: !fallback,
+      loupe: false,
+    });
+  }
   toggle(next: Model) {
     if (this.nav.mode === next) return;
     if (this.nav.sustain) this.clock.reset();
@@ -350,9 +362,13 @@ export class Visit {
     const n = this.nav;
     if (n.mode === "comprendre") this.lessonLabels = n.labels;
     else this.observerLabels = n.labels;
-    if (n.mode === "anatomie") this.anatomyMasks = n.masks;
+    const previous =
+      next === "comprendre" && n.registers ? this.beforeStrings : undefined;
+    this.beforeStrings = undefined;
+    if (n.mode === "anatomie") this.anatomyMasks = previous?.masks ?? n.masks;
     this.patch({
       mode: next,
+      ...previous,
       ...(next === "comprendre" && n.registers ? { full: false } : {}),
       loupe: false,
       labels: next === "comprendre" ? this.lessonLabels : this.observerLabels,
@@ -369,7 +385,8 @@ export class Visit {
   };
   private prior?: Pick<Nav, "after" | "reading" | "detail"> & { phase: number };
   chooseRegisters() {
-    this.chooseCourse(false);
+    if (this.nav.registers) this.toggle("comprendre");
+    else this.chooseCourse(false);
     this.clock.stop();
     this.patch({ registers: true, full: false, loupe: false, selected: null });
   }

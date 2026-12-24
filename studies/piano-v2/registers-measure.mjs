@@ -15,7 +15,7 @@ try {
       hasTouch: width !== 1440,
     });
     await p.goto(
-      "http://127.0.0.1:5692/?inspect&mode=comprendre&parcours=registres",
+      "http://127.0.0.1:5693/?inspect&mode=comprendre&parcours=registres",
     );
     await p.waitForSelector("canvas[data-metrics]");
     const data = await p.evaluate(async () => {

@@ -216,6 +216,34 @@ export function Notice({ v, n, open }: Desk) {
     >
       {n.mode !== "comprendre" ? (
         <>
+          {(n.registers || n.piece === "strings") && (
+            <button
+              type="button"
+              className={
+                n.registers ? "register-link return-registers" : "register-link"
+              }
+              onClick={() => {
+                v.chooseRegisters();
+                window.scrollTo(0, 0);
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector<HTMLButtonElement>(".heading .opener")
+                    ?.focus({ preventScroll: true }),
+                );
+              }}
+            >
+              {n.registers ? (
+                <>
+                  <ArrowLeft /> Retour · Du grave à l’aigu
+                </>
+              ) : (
+                <>
+                  Explorer Du grave à l’aigu
+                  <ArrowRight />
+                </>
+              )}
+            </button>
+          )}
           <div className="inventory">
             <div className="inventory-title">
               <h1>Pièces du piano</h1>
@@ -280,7 +308,11 @@ export function Notice({ v, n, open }: Desk) {
                 </span>
                 {piece.label}
               </h2>
-              <p>{piece.text}</p>
+              <p>
+                {n.registers && n.piece === "strings"
+                  ? "Modèle D · Ces cordes montrent la répartition des registres. Les dimensions du parcours viennent de l’Estonia-Minion."
+                  : piece.text}
+              </p>
             </div>
           </div>
           {n.piece === "action" && n.setting === "eclate" && !macro && (
@@ -338,24 +370,6 @@ export function Notice({ v, n, open }: Desk) {
             {v.lessonLink.label}
             <ArrowRight />
           </button>
-          {n.piece === "strings" && (
-            <button
-              type="button"
-              className="register-link"
-              onClick={() => {
-                v.chooseRegisters();
-                window.scrollTo(0, 0);
-                requestAnimationFrame(() =>
-                  document
-                    .querySelector<HTMLButtonElement>(".heading .opener")
-                    ?.focus({ preventScroll: true }),
-                );
-              }}
-            >
-              {n.registers ? "Reprendre" : "Explorer"} Du grave à l’aigu
-              <ArrowRight />
-            </button>
-          )}
         </>
       ) : (
         <>
@@ -424,7 +438,7 @@ export function CameraBar({ v, n, open }: Desk) {
               }
             >
               <ArrowLeft />
-              Retour
+              {n.registers ? "Piano entier" : "Retour"}
             </button>
           ) : (
             <>

@@ -1,4 +1,10 @@
-# Inside the Piano · V2.5.2 validée
+# Inside the Piano
+
+## V2.5.3 · Finitions validées
+
+[Galerie](http://127.0.0.1:5693/?mode=comprendre&visite=premiere) · [Registres et cordes du D](http://127.0.0.1:5693/?mode=comprendre&parcours=registres) · [Comparer avec V2.5.2](http://127.0.0.1:5693/review/index.html) · [Mesures et arbitrages](V253.md)
+
+## V2.5.2 validée
 
 [Quatre parcours](http://127.0.0.1:5692/?mode=comprendre&visite=premiere) · [Du grave à l’aigu](http://127.0.0.1:5692/?mode=comprendre&parcours=registres) · [Décisions, mesures et reproduction](V252.md) · [Comparer](http://127.0.0.1:5692/review/index.html)
 

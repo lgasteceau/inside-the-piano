@@ -1,5 +1,9 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.5.3 · Finitions validées
+
+[Galerie](http://127.0.0.1:5693/?mode=comprendre&visite=premiere) · [Registres et cordes du D](http://127.0.0.1:5693/?mode=comprendre&parcours=registres) · [Comparer avec V2.5.2](http://127.0.0.1:5693/review/index.html) · [Mesures et arbitrages](../../studies/piano-v2/V253.md)
+
 Loïc a validé la deuxième itération de la direction artistique. Le fond ivoire, le bordeaux, le laiton et les caractères de la piste A accompagnent les annotations et la coupe technique de la piste C. Les vues du piano proviennent des rendus de la variante D. Les liens privés de revue ont été remplacés par des liens vers ce document.
 
 ## V2.5.2 · Quatrième parcours validé

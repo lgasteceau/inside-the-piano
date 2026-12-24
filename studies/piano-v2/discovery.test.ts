@@ -106,3 +106,38 @@ it("borne les réglages partagés", () => {
   });
   expect(v.nav.full).toBe(false);
 });
+it("restaure la sélection, la loupe et les calques après le détour par le modèle D", () => {
+  const v = new Visit(
+    params(
+      "mode=comprendre&parcours=registres&registre=macro&note=C3&inclinaison=42&loupe=1&epingle=A5&masse=20",
+    ),
+  );
+  v.patch({ piece: "board", masks: [0, 2, 0, 1, 0, 0, 0, 0, 0], macro: true });
+  const previous = v.nav;
+  v.showStrings();
+  expect(v.nav).toMatchObject({
+    mode: "anatomie",
+    isolated: true,
+    piece: "strings",
+    macro: false,
+  });
+  v.part("frame");
+  v.layer(3, 2);
+  v.chooseRegisters();
+  expect(v.nav).toMatchObject({
+    mode: "comprendre",
+    registers: true,
+    strings: previous.strings,
+    isolated: false,
+    macro: true,
+    piece: "board",
+    masks: previous.masks,
+  });
+});
+it("ne force pas une scène isolée en mode de secours", () => {
+  const v = new Visit(params("mode=comprendre&parcours=registres&diagramme=1"));
+  v.showStrings();
+  expect(v.nav.isolated).toBe(false);
+  v.toggle("comprendre");
+  expect(v.nav.registers).toBe(true);
+});
