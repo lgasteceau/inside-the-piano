@@ -2,7 +2,7 @@ import { launch, devices, pageFor } from "./browser.mjs";
 import assert from "node:assert/strict";
 const b = await launch(),
   errors = [],
-  home = "http://127.0.0.1:5689/?son=1";
+  home = "http://127.0.0.1:5692/?son=1";
 try {
   for (const k of ["pc", "small"]) {
     const p = await pageFor(
@@ -10,7 +10,7 @@ try {
       { ...devices[k], dpr: 1 },
       errors,
       {},
-      "http://127.0.0.1:5689/",
+      "http://127.0.0.1:5692/",
     );
     const ready = async () => p.waitForSelector("[data-ready=true]");
     await p.goto(home);

@@ -1,3 +1,4 @@
+import { registerFields, registersFrom } from "../registers/state";
 import { phaseFrom } from "./course";
 import { stops } from "./trail";
 import { focusViews, navFrom, type Visit } from "./visit";
@@ -7,7 +8,7 @@ export const courses = [
     id: "geste",
     name: "Le geste",
     question: "Comment la touche lance-t-elle le marteau ?",
-    active: (v: Visit) => !v.nav.sustain && !v.nav.after,
+    active: (v: Visit) => !v.nav.registers && !v.nav.sustain && !v.nav.after,
     open: (v: Visit) => v.chooseCourse(false),
   },
   {
@@ -24,12 +25,28 @@ export const courses = [
     active: (v: Visit) => v.nav.sustain,
     open: (v: Visit) => v.choosePedal(),
   },
+  {
+    id: "registres",
+    name: "Du grave à l’aigu",
+    question:
+      "Pourquoi les cordes graves sont-elles plus longues et plus lourdes ?",
+    active: (v: Visit) => v.nav.registers,
+    open: (v: Visit) => v.chooseRegisters(),
+  },
 ] as const;
 export type Course = (typeof courses)[number];
 export const currentCourse = (v: Visit) =>
   courses.find((c) => c.active(v)) ?? courses[0];
 const key = "inside-piano.comprendre.v1";
-const fields = ["parcours", "etape", "plan", "detail", "phase", "vitesse"];
+const fields = [
+  "parcours",
+  "etape",
+  "plan",
+  "detail",
+  "phase",
+  "vitesse",
+  ...registerFields,
+];
 function recall() {
   try {
     const q = new URLSearchParams(localStorage.getItem(key) ?? "");
@@ -81,6 +98,10 @@ export function resume(v: Visit, q = recall()) {
     return;
   }
   course.open(v);
+  if (v.nav.registers) {
+    v.editStrings(registersFrom(q));
+    return;
+  }
   if (v.nav.sustain) {
     v.patch({ panorama: q.get("plan") === "piano" });
     return;

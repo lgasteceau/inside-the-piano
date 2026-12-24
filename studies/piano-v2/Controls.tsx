@@ -136,24 +136,34 @@ export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
         </button>
       </nav>
       <div className="tools">
-        <button
-          type="button"
-          aria-label={v.clock.muted ? "Activer le son" : "Couper le son"}
-          title={v.clock.muted ? "Activer le son" : "Couper le son"}
-          onClick={() => v.clock.toggleSound()}
-        >
-          {v.clock.muted ? <VolumeX /> : <Volume2 />}
-        </button>
-        <button
-          type="button"
-          className="fullscreen"
-          aria-pressed={n.full}
-          aria-label={n.full ? "Quitter la grande vue" : "Agrandir la scène"}
-          title="Grande vue · F"
-          onClick={() => v.patch({ full: !n.full })}
-        >
-          {n.full ? <Minimize /> : <Maximize />}
-        </button>
+        {n.registers && n.mode === "comprendre" ? (
+          <span className="silent" title="Parcours silencieux">
+            <VolumeX /> <span>Sans son</span>
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-label={v.clock.muted ? "Activer le son" : "Couper le son"}
+              title={v.clock.muted ? "Activer le son" : "Couper le son"}
+              onClick={() => v.clock.toggleSound()}
+            >
+              {v.clock.muted ? <VolumeX /> : <Volume2 />}
+            </button>
+            <button
+              type="button"
+              className="fullscreen"
+              aria-pressed={n.full}
+              aria-label={
+                n.full ? "Quitter la grande vue" : "Agrandir la scène"
+              }
+              title="Grande vue · F"
+              onClick={() => v.patch({ full: !n.full })}
+            >
+              {n.full ? <Minimize /> : <Maximize />}
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={() => open("aide")}
@@ -328,6 +338,24 @@ export function Notice({ v, n, open }: Desk) {
             {v.lessonLink.label}
             <ArrowRight />
           </button>
+          {n.piece === "strings" && (
+            <button
+              type="button"
+              className="register-link"
+              onClick={() => {
+                v.chooseRegisters();
+                window.scrollTo(0, 0);
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector<HTMLButtonElement>(".heading .opener")
+                    ?.focus({ preventScroll: true }),
+                );
+              }}
+            >
+              {n.registers ? "Reprendre" : "Explorer"} Du grave à l’aigu
+              <ArrowRight />
+            </button>
+          )}
         </>
       ) : (
         <>

@@ -1,3 +1,8 @@
+import {
+  registersFrom,
+  writeRegisters,
+  type Registers,
+} from "../registers/state";
 import { boardView, scene, trail, type Stop } from "./trail";
 import { createStore } from "zustand/vanilla";
 import type { Part } from "../grand-key/assembly";
@@ -36,6 +41,8 @@ export type Mask = 0 | 1 | 2;
 export const clearMasks = (): Mask[] => Array(9).fill(0);
 export type Nav = {
   mode: Model;
+  registers: boolean;
+  strings: Registers;
   after: Stop | null;
   sustain: boolean;
   panorama: boolean;
@@ -103,6 +110,8 @@ export function navFrom(q: URLSearchParams): Nav {
         : "observer";
   return {
     mode,
+    registers: q.get("parcours") === "registres",
+    strings: registersFrom(q),
     sustain: q.get("parcours") === "pedale",
     panorama: q.get("plan") === "piano",
     after:
@@ -189,6 +198,7 @@ export class Visit {
   constructor(q: URLSearchParams, clock = new Playback()) {
     const init = navFrom(q);
     this.clock = clock;
+    if (init.registers && init.mode === "comprendre") init.full = false;
     const theta = Number(q.get("tour"));
     this.openingRotation = Number.isFinite(theta)
       ? clamp(theta, -Math.PI, Math.PI)
@@ -343,6 +353,7 @@ export class Visit {
     if (n.mode === "anatomie") this.anatomyMasks = n.masks;
     this.patch({
       mode: next,
+      ...(next === "comprendre" && n.registers ? { full: false } : {}),
       loupe: false,
       labels: next === "comprendre" ? this.lessonLabels : this.observerLabels,
       ...(next === "observer"
@@ -357,7 +368,16 @@ export class Visit {
     detail: null,
   };
   private prior?: Pick<Nav, "after" | "reading" | "detail"> & { phase: number };
+  chooseRegisters() {
+    this.chooseCourse(false);
+    this.clock.stop();
+    this.patch({ registers: true, full: false, loupe: false, selected: null });
+  }
+  editStrings(update: Partial<Registers>) {
+    this.patch({ strings: { ...this.nav.strings, ...update } });
+  }
   choosePedal() {
+    if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
     if (this.nav.sustain) return;
     const { after, reading, detail } = this.nav;
@@ -389,6 +409,7 @@ export class Visit {
   }
   private lastStop: Stop = "marteau";
   follow(stop: Stop, section?: boolean) {
+    if (this.nav.registers) this.patch({ registers: false });
     this.exitPedal();
     const { after, reading, detail } = this.nav;
     if (!after) this.gestureView = { reading, detail };
@@ -401,6 +422,7 @@ export class Visit {
     });
   }
   chooseCourse(after: boolean) {
+    if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
     this.exitPedal();
     if (after === !!this.nav.after) return;
@@ -562,6 +584,13 @@ export class Visit {
       c = this.clock,
       q = new URLSearchParams();
     if (n.mode !== "observer") q.set("mode", n.mode);
+    if (n.registers) {
+      writeRegisters(q, n.strings);
+      if (n.mode === "comprendre") {
+        if (c.muted) q.set("son", "0");
+        return q;
+      }
+    }
     if (n.sustain) q.set("parcours", "pedale");
     if (n.after) {
       q.set("parcours", "apres");

@@ -61,3 +61,48 @@ describe("Reprise des parcours", () => {
     }
   });
 });
+it("reprend les registres sans état sonore ou phase du Do4", () => {
+  const q = params(
+    "mode=comprendre&parcours=registres&registre=macro&note=C3&inclinaison=55&loupe=1&masse=10&epingle=A5",
+  );
+  const v = new Visit(q);
+  expect(v.nav.strings).toMatchObject({
+    view: 1,
+    active: { id: "C3" },
+    angle: 55,
+    zoom: true,
+    mass: 10,
+    pin: { id: "A5" },
+  });
+  const copy = new Visit(params(""));
+  resume(copy, courseQuery(v, false));
+  expect(copy.nav.strings).toEqual(v.nav.strings);
+  copy.toggle("anatomie");
+  copy.part("strings");
+  copy.toggle("comprendre");
+  expect(currentCourse(copy).id).toBe("registres");
+  copy.openLesson();
+  expect(currentCourse(copy).id).toBe("apres");
+  copy.choosePedal();
+  copy.clock.setPedal(true);
+  copy.chooseRegisters();
+  expect(copy.clock.pedal || copy.clock.sounding || copy.clock.live).toBe(
+    false,
+  );
+  expect(courseQuery(copy, false).has("phase")).toBe(false);
+});
+it("borne les réglages partagés", () => {
+  const v = new Visit(
+    params(
+      "mode=comprendre&parcours=registres&registre=x&note=X&inclinaison=125&loupe=1&masse=-1&grand=1",
+    ),
+  );
+  expect(v.nav.strings).toMatchObject({
+    view: 0,
+    active: { id: "A0" },
+    angle: 14,
+    zoom: false,
+    mass: 5,
+  });
+  expect(v.nav.full).toBe(false);
+});

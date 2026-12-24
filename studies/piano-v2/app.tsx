@@ -5,6 +5,8 @@ import { Canvas } from "@react-three/fiber";
 import { ArrowLeft, Info } from "lucide-react";
 import {
   Component,
+  lazy,
+  Suspense,
   type ReactNode,
   useCallback,
   useEffect,
@@ -36,6 +38,7 @@ import "./style.css";
 import "./trail.css";
 import "./pedal.css";
 
+const Registers = lazy(() => import("../registers/app"));
 const {
   q: initial,
   welcome,
@@ -90,6 +93,8 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
       const n = v.nav,
         c = v.clock;
       const obs = n.mode !== "comprendre";
+      if (!obs && n.registers && !["KeyO", "KeyN", "KeyC"].includes(e.code))
+        return;
       const cmd =
         e.key === "+" ? "in" : e.key === "-" ? "out" : commands[e.code];
       if (cmd) {
@@ -250,7 +255,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     if (v.inspect) window.pianoVisit = v;
     document.title = landing
       ? "Du geste au son · Inside the Piano"
-      : `${n.mode === "comprendre" ? (n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
+      : `${n.mode === "comprendre" ? (n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     const update = () => {
       if (v.clock.live) return;
       const q = courseQuery(v, landing);
@@ -345,6 +350,7 @@ function Study() {
     (k: Panel) => {
       if (v.nav.sustain && v.nav.mode === "comprendre") v.clock.reset();
       else if (v.clock.live || v.clock.sounding) v.clock.pause();
+      if (v.nav.registers) window.dispatchEvent(new Event("piano:quiet"));
       setPanel(k);
     },
     [v],
@@ -352,13 +358,14 @@ function Study() {
   const desk = { v, n, open };
   const stageRef = useStageVisibility(n);
   const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
+  const strings = n.registers && n.mode === "comprendre";
   const landing = intro && n.mode === "comprendre";
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
-    if (landing) setLoaded(false);
+    if (landing || strings) setLoaded(false);
     if (n.mode !== "comprendre") setIntro(false);
     else if (!landing) first.current = false;
-  }, [landing, n.mode]);
+  }, [landing, n.mode, strings]);
   const enter = useCallback(() => {
     if (v.nav.mode === "observer" && first.current && !direct) {
       if (welcome) setIntro(true);
@@ -393,6 +400,7 @@ function Study() {
   return (
     <div
       className="lab"
+      data-registers={strings}
       data-welcome={landing}
       data-motion={n.setup !== "still" && !v.capture}
       data-mode={n.mode}
@@ -403,7 +411,7 @@ function Study() {
       data-big={n.full}
       data-capture={v.capture}
       data-calibrated={!!v.path}
-      data-ready={!landing && (loaded || n.fallback)}
+      data-ready={!landing && (strings || loaded || n.fallback)}
     >
       <Header {...desk} enter={enter} />
       {landing ? (
@@ -419,6 +427,12 @@ function Study() {
             });
           }}
         />
+      ) : strings ? (
+        <main className="register-page">
+          <Suspense fallback={<p role="status">Préparation des cordes…</p>}>
+            <Registers {...desk} picker={<Picker {...desk} />} />
+          </Suspense>
+        </main>
       ) : (
         <main>
           {!obs && <Title {...desk} />}
@@ -547,7 +561,7 @@ function Study() {
       )}
       <footer>
         {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span>Inside the Piano · 2.4.2</span>
+        <span>Inside the Piano · 2.5.2</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

@@ -1,0 +1,770 @@
+.lab[data-registers="true"] main.register-page {
+  display: block;
+  min-height: calc(100svh - var(--mast) - var(--foot));
+  width: 100%;
+  margin: auto;
+  max-width: 1350px;
+}
+.silent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.registers {
+  --line: var(--rule);
+  --track: var(--rule);
+  .title,
+  .bench-tools,
+  .keyboard,
+  nav,
+  .choices,
+  label {
+    display: flex;
+    align-items: center;
+  }
+  svg.lucide {
+    width: 18px;
+    height: 18px;
+  }
+  .title {
+    padding: clamp(18px, 3vh, 44px) 0;
+    justify-content: space-between;
+  }
+  .title small {
+    font:
+      500 12px Mono,
+      monospace;
+    color: var(--gold);
+  }
+
+  h1,
+  h2,
+  .label strong {
+    font:
+      500 clamp(43px, 4.6vw, 72px) / 1.08 Source,
+      serif;
+    letter-spacing: -0.043em;
+  }
+  h1 {
+    margin-top: 5px;
+  }
+  .keyboard {
+    min-width: 0;
+    padding: 0;
+    width: 42%;
+    height: 44px;
+    margin: 26px 26px 0 0;
+    position: relative;
+    border: 1px solid #796550;
+    border-radius: 4px;
+    background: #fffcf5;
+    box-shadow: 0 3px 0 #cbbba3;
+  }
+  .keyboard span {
+    flex: 1;
+    height: 100%;
+    border-right: 1px solid #bba994;
+    position: relative;
+  }
+  .keyboard :where(span:last-of-type) {
+    border: none;
+  }
+  .black:after {
+    content: "";
+    position: absolute;
+    right: -34%;
+    width: 68%;
+    height: 64%;
+    background: #362d25;
+    border-radius: 0 0 2px 2px;
+  }
+  .keyboard button {
+    position: absolute;
+    padding: 0;
+    min-width: 44px;
+    transform: translateX(-50%);
+    bottom: 38px;
+    color: var(--muted);
+    font:
+      500 14px Mono,
+      monospace;
+  }
+  .keyboard button:after {
+    content: "";
+    position: absolute;
+    top: 44px;
+    width: 7px;
+    height: 42px;
+    background: #bf9161;
+    z-index: 2;
+  }
+  .keyboard button[aria-pressed="true"] {
+    color: var(--accent);
+    font-weight: bold;
+    text-decoration: underline;
+  }
+  .keyboard button[aria-pressed="true"]:after {
+    background: var(--accent);
+  }
+  .bench {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "views tools" "plate plate" "caption caption";
+    --side: 154px;
+    --end: 174px;
+  }
+  nav {
+    grid-area: views;
+    gap: 14px;
+  }
+  .mode {
+    min-height: 50px;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    font-size: 16px;
+  }
+  .mode[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .bench-tools {
+    grid-area: tools;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .bench-tools button,
+  .choices button {
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+  button.accent,
+  .choices button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on);
+    border-color: var(--accent);
+    padding-inline: 19px;
+  }
+  label {
+    gap: 12px;
+    font-size: 14px;
+  }
+  input[type="range"] {
+    width: 135px;
+  }
+  label output {
+    min-width: 32px;
+  }
+  .plate {
+    grid-area: plate;
+    position: relative;
+    border-block: 1px solid #b69e7b;
+    padding-top: 38px;
+    background: #fffcf666;
+  }
+  .axis,
+  .drawing {
+    position: absolute;
+    left: var(--side);
+    right: var(--end);
+    pointer-events: none;
+  }
+  .axis {
+    height: 38px;
+    top: 0;
+    display: flex;
+    align-items: center;
+    font:
+      12px Mono,
+      monospace;
+    color: var(--muted);
+    gap: 6px;
+  }
+  .axis span {
+    position: absolute;
+    transform: translateX(-50%);
+    top: 9px;
+  }
+  .axis :where(span):after {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 7px;
+    background: #bdab90;
+    position: absolute;
+    top: 18px;
+    left: 50%;
+  }
+  .axis i {
+    width: var(--mm);
+    height: 8px;
+    border: 1px solid;
+    border-top: none;
+  }
+  .drawing {
+    top: 38px;
+    bottom: 0;
+    left: calc(var(--side) - 10px);
+    right: calc(var(--end) - 10px);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 5px 3px #55320e32);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: var(--side) 1fr var(--end);
+    width: 100%;
+    height: clamp(102px, 13vh, 165px);
+    gap: 0;
+    position: relative;
+    border-top: 1px solid #e6ddcc;
+    border-radius: 0;
+    padding: 0;
+  }
+  .row[aria-pressed="true"] {
+    background: #e8d8bc42;
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .row:where([aria-pressed="true"]) strong {
+    color: var(--accent);
+  }
+  .label,
+  .value {
+    display: grid;
+    text-align: left;
+    padding-left: 20px;
+    gap: 4px;
+  }
+  .label strong {
+    font-size: 34px;
+  }
+  .row small {
+    font:
+      400 13px Mono,
+      monospace;
+    color: var(--muted);
+  }
+  .value {
+    grid-column: 3;
+    text-align: right;
+    font-size: 17px;
+    padding-right: 20px;
+  }
+  .flat {
+    position: absolute;
+    left: var(--side);
+    right: var(--end);
+    top: 60%;
+  }
+  .flat > .bars {
+    display: grid;
+    gap: 5px;
+  }
+  .flat i {
+    background: #a75934;
+    height: 4px;
+  }
+  .flat .plain {
+    background: #536477;
+  }
+  .caption {
+    grid-area: caption;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 10px 0 20px;
+  }
+  .readout,
+  .ideal {
+    display: grid;
+    grid-template-columns: 1fr 40%;
+    gap: 8%;
+    align-items: start;
+    border-top: 1px solid var(--line);
+    padding: 18px 0;
+  }
+  h2 {
+    font-size: 30px;
+    margin-bottom: 9px;
+  }
+  .insight p,
+  .ideal :where(p) {
+    max-width: 62ch;
+  }
+  .insight button {
+    color: var(--accent);
+    padding-left: 0;
+    margin-right: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  th,
+  td {
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+    padding: 5px 0 5px 8px;
+    white-space: nowrap;
+  }
+  th:where(:first-child),
+  td:first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+  th {
+    color: var(--accent);
+  }
+  td:not(:first-child) {
+    font:
+      14px Mono,
+      monospace;
+  }
+  .ideal {
+    grid-area: plate;
+    grid-template-columns: 1fr 48%;
+    gap: 16px 5%;
+    padding-top: 48px;
+  }
+  .ideal svg {
+    width: 100%;
+    font:
+      13px Mono,
+      monospace;
+    fill: var(--ink);
+  }
+  .ideal output {
+    font:
+      500 44px Source,
+      serif;
+    color: var(--accent);
+  }
+  .ideal .caption {
+    grid-area: auto;
+    grid-column: 1 / -1;
+  }
+  .choices {
+    gap: 6px;
+    margin: 24px 0 12px;
+  }
+
+  @media (max-width: 1100px) {
+    .bench {
+      --side: 113px;
+      --end: 143px;
+    }
+    nav {
+      gap: 0;
+    }
+    .mode {
+      font-size: 14px;
+      padding: 0 9px;
+    }
+    .label,
+    .value {
+      padding: 0 10px;
+    }
+    .value {
+      font-size: 15px;
+    }
+    .readout {
+      gap: 4%;
+      grid-template-columns: 1fr 45%;
+    }
+    .title {
+      padding: 20px 0;
+    }
+  }
+  @media (max-width: 860px) {
+    .bench {
+      grid-template-columns: 1fr;
+      grid-template-areas: "views" "tools" "plate" "caption";
+    }
+    .bench-tools {
+      justify-content: center;
+      padding: 6px 0;
+    }
+    nav {
+      justify-content: space-around;
+      border-bottom: 1px solid var(--line);
+    }
+    .readout,
+    .ideal {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 17px 0;
+    }
+    .title {
+      display: block;
+      padding: 18px 0 8px;
+    }
+    .keyboard {
+      margin: 38px 0 7px 15px;
+      width: calc(100% - 30px);
+      height: 30px;
+    }
+    .keyboard button {
+      bottom: 22px;
+      font-size: 12px;
+    }
+    .keyboard button:after {
+      height: 28px;
+      top: 38px;
+      width: 4px;
+    }
+  }
+  @media (max-width: 600px) {
+    h1 {
+      font-size: clamp(34px, 10vw, 44px);
+    }
+    .title small {
+      font:
+        500 12px Mono,
+        monospace;
+      color: var(--gold);
+    }
+
+    .bench {
+      --side: 10px;
+      --end: 10px;
+    }
+    .mode {
+      font-size: 14px;
+      padding: 0 5px;
+      min-height: 44px;
+    }
+    nav svg.lucide {
+      display: none;
+    }
+    .bench-tools {
+      gap: 5px;
+    }
+    .bench-tools button {
+      padding-inline: 10px;
+    }
+    label {
+      gap: 6px;
+      font-size: 13px;
+    }
+    input[type="range"] {
+      width: clamp(55px, 21vw, 100px);
+    }
+    .plate {
+      padding-top: 30px;
+    }
+    .axis span {
+      top: 4px;
+    }
+    .axis :where(span):after {
+      top: 16px;
+    }
+    .axis {
+      font-size: 10px;
+      height: 28px;
+    }
+    .row {
+      height: 105px;
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      padding: 6px 0 0;
+    }
+    .label,
+    .value {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      height: 22px;
+    }
+    .label strong {
+      font-size: 21px;
+    }
+    .row small {
+      font-size: 11px;
+    }
+    .drawing {
+      top: 44px;
+      bottom: -14px;
+      clip-path: inset(0 0 14px);
+    }
+    .caption {
+      font-size: 12px;
+      margin: 8px 0 12px;
+    }
+    h2 {
+      font-size: 25px;
+    }
+    table,
+    td:not(:first-child) {
+      font-size: 12px;
+    }
+    .insight p,
+    .ideal :where(p) {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 365px) {
+    .row small {
+      font-size: 10px;
+    }
+    .label,
+    .value {
+      gap: 4px;
+      padding: 0 5px 0 8px;
+    }
+    .value {
+      font-size: 12px;
+    }
+    .mode {
+      font-size: 13px;
+    }
+    td:not(:first-child) {
+      font-size: 11px;
+    }
+  }
+  .time span {
+    font:
+      13px Mono,
+      monospace;
+    min-width: 52px;
+  }
+  .bench-tools button[aria-pressed="true"] {
+    color: white;
+    background: var(--accent);
+  }
+  .row[hidden] {
+    display: none;
+  }
+  .zoom .row {
+    height: clamp(306px, 39vh, 495px);
+  }
+  .zoom .drawing {
+    overflow: hidden;
+  }
+  .model {
+    margin: 8px 0 16px;
+  }
+  .model svg {
+    display: block;
+    max-height: 92px;
+    margin-bottom: 12px;
+  }
+  .model small {
+    color: var(--muted);
+    display: inline-block;
+  }
+  .map {
+    grid-area: plate;
+    display: grid;
+    grid-template-columns: 52% 1fr;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    gap: 3%;
+    padding: 12px 0;
+  }
+  .map svg {
+    width: 100%;
+    height: min(56vh, 590px);
+  }
+  .map > div {
+    max-width: 45ch;
+  }
+  @media (max-width: 1250px) {
+    nav {
+      gap: 0;
+    }
+    .mode {
+      padding-inline: 8px;
+    }
+    .bench-tools button {
+      padding-inline: 10px;
+    }
+    input[type="range"] {
+      width: 100px;
+    }
+  }
+  @media (max-width: 980px) {
+    nav svg.lucide {
+      display: none;
+    }
+    .mode {
+      padding-inline: 5px;
+    }
+  }
+  @media (max-width: 860px) {
+    .map {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 8px;
+    }
+    .map svg {
+      height: auto;
+      max-height: 45vh;
+    }
+    .choices {
+      margin: 10px 0;
+    }
+    .map p,
+    .model small {
+      font-size: 14px;
+    }
+    .ideal output {
+      font-size: 32px;
+    }
+    .model svg {
+      margin: 0;
+    }
+    .ideal > svg {
+      max-height: 300px;
+    }
+  }
+  @media (max-width: 600px) {
+    .zoom .row {
+      height: 315px;
+    }
+    .zoom .drawing {
+      top: 60px;
+      bottom: 0;
+    }
+    .bench-tools button {
+      padding-inline: 8px;
+    }
+    input[type="range"] {
+      width: clamp(45px, 18vw, 90px);
+    }
+    .bench-tools label {
+      gap: 4px;
+    }
+    .bench-tools button {
+      font-size: 13px;
+    }
+    .model small {
+      font-size: 12px;
+    }
+    .map svg {
+      max-height: 40vh;
+    }
+  }
+  @media (max-width: 365px) {
+    .mode,
+    .bench-tools button {
+      font-size: 12px;
+      padding-inline: 4px;
+    }
+    .bench-tools label {
+      font-size: 12px;
+    }
+    .time span {
+      min-width: 46px;
+      font-size: 12px;
+    }
+    .choices button {
+      padding-inline: 10px;
+    }
+  }
+  @media (max-width: 365px) {
+    .title {
+      padding-top: 10px;
+    }
+    .row:not([hidden]) {
+      height: 99px;
+    }
+    .zoom .row:not([hidden]) {
+      height: 297px;
+    }
+  }
+
+  .heading {
+    margin: 0;
+    display: block;
+  }
+  .heading h1 {
+    font: 500 clamp(31px, 3.8vw, 56px) / 1.08 var(--display);
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+  .title {
+    padding: 10px 0 16px;
+  }
+  .heading .courses {
+    margin: 0;
+    display: flex;
+  }
+  input[type="range"] {
+    appearance: none;
+    display: block;
+    margin: 0;
+    height: 32px;
+    background:
+      linear-gradient(
+        to right,
+        var(--accent) var(--value),
+        var(--track) var(--value)
+      )
+      no-repeat center / 100% 3px;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 17px;
+    height: 17px;
+    background: var(--accent);
+    border: 3px solid var(--base);
+    outline: 1.5px solid var(--accent);
+    border-radius: 50%;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    background: var(--accent);
+    border: 3px solid var(--base);
+    outline: 1.5px solid var(--accent);
+    border-radius: 50%;
+  }
+  .ratio,
+  .anatomyLink {
+    color: var(--accent);
+  }
+  .anatomyLink {
+    padding-left: 0;
+  }
+  @media (max-width: 860px) {
+    .title {
+      padding: 4px 0;
+    }
+    .heading h1 {
+      font-size: 26px;
+    }
+    .heading small {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 600px) {
+    .heading h1 {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .heading .courses {
+      margin: 0;
+    }
+    .heading small {
+      display: block;
+    }
+    .keyboard {
+      margin-top: 32px;
+    }
+  }
+}
+@media (max-width: 740px) {
+  .silent span {
+    display: none;
+  }
+}

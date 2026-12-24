@@ -18,14 +18,9 @@ try {
   ).split(",")) {
     const device = { ...devices[k], dpr: 1 },
       reduced = k === "small";
-    for (const release of ["v242", "d2", "v241"]) {
+    for (const release of ["v252"]) {
       console.log(k, release);
-      const origin =
-        release === "v242"
-          ? home
-          : release === "d2"
-            ? "http://127.0.0.1:5688/"
-            : "http://127.0.0.1:5686/";
+      const origin = home;
       const p = await pageFor(
         browser,
         device,
@@ -33,7 +28,7 @@ try {
         { reducedMotion: reduced ? "reduce" : "no-preference" },
         origin,
       );
-      const url = `${origin}?inspect&mode=comprendre${release === "d2" ? "&selecteur=d2" : ""}`;
+      const url = `${origin}?inspect&mode=comprendre`;
       const tap = async (s) =>
         device.touch ? p.locator(s).tap() : p.locator(s).click();
       const ready = async () => {
@@ -71,7 +66,7 @@ try {
               .reduce((n, e) => n + e.encodedBodySize, 0),
             images: performance
               .getEntriesByType("resource")
-              .filter((e) => /\/(geste|apres|pedale)-/.test(e.name))
+              .filter((e) => /\/(geste|apres|pedale|registres)-/.test(e.name))
               .reduce((n, e) => n + e.encodedBodySize, 0),
           };
         });
@@ -96,16 +91,20 @@ try {
         await choice(name);
         await ready();
       };
-      if (release !== "v241") {
+      {
         await p.goto(url);
         await p.waitForSelector(".discovery");
         assert.equal(await p.locator("canvas,select").count(), 0);
-        assert.equal(await p.locator("[data-lesson]").count(), 3);
+        assert.equal(await p.locator("[data-lesson]").count(), 4);
         await shot("first");
+        const boxes = await p
+          .locator("[data-lesson]")
+          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+        assert.equal(new Set(boxes).size, device.width > 740 ? 2 : 4);
         await p.locator("[data-lesson=geste]").press("End");
         assert.equal(
           await p.evaluate(() => document.activeElement.dataset.lesson),
-          "pedale",
+          "registres",
         );
         await choice("apres");
         await ready();
@@ -189,7 +188,7 @@ try {
           );
         }
       }
-      if (release !== "d2") {
+      {
         for (const [label, q] of [
           ["geste", "parcours=geste&phase=echappement"],
           ["cordes", "parcours=apres&etape=cordes&phase=tenue&vitesse=reel"],
@@ -198,15 +197,9 @@ try {
         ]) {
           await p.goto(`${url}&${q}`);
           await ready();
-          if (release === "v242")
-            assert.equal(await p.locator("select,.discovery").count(), 0);
+
+          assert.equal(await p.locator("select,.discovery").count(), 0);
           await shot(label);
-          if (release === "v241")
-            assert.deepEqual(
-              row.shots[label].scene,
-              report.find((r) => r.k === k && r.release === "v242").shots[label]
-                .scene,
-            );
         }
       }
       console.log(JSON.stringify(row));

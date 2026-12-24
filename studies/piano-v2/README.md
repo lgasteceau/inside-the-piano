@@ -1,4 +1,8 @@
-# Inside the Piano · V2.4.2 validée
+# Inside the Piano · V2.5.2 validée
+
+[Quatre parcours](http://127.0.0.1:5692/?mode=comprendre&visite=premiere) · [Du grave à l’aigu](http://127.0.0.1:5692/?mode=comprendre&parcours=registres) · [Décisions, mesures et reproduction](V252.md) · [Comparer](http://127.0.0.1:5692/review/index.html)
+
+## V2.4.2 validée
 
 [Du geste au son](V242.md) · [Première visite](http://127.0.0.1:5689/?mode=comprendre&visite=premiere) · [Comparateur](http://127.0.0.1:5689/review/index.html)
 

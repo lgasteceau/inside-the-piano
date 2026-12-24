@@ -2,6 +2,10 @@
 
 Loïc a validé la deuxième itération de la direction artistique. Le fond ivoire, le bordeaux, le laiton et les caractères de la piste A accompagnent les annotations et la coupe technique de la piste C. Les vues du piano proviennent des rendus de la variante D. Les liens privés de revue ont été remplacés par des liens vers ce document.
 
+## V2.5.2 · Quatrième parcours validé
+
+[Galerie D2](http://127.0.0.1:5692/?mode=comprendre&visite=premiere) · [Du grave à l’aigu](http://127.0.0.1:5692/?mode=comprendre&parcours=registres) · [Documentation et essais](../../studies/piano-v2/V252.md). Le parcours silencieux compare La0, Do3 et La5 sur le plan de l’Estonia-Minion. Le modèle D situe les familles de cordes. [Cadrage](cadrage-v2-5.md) · [Sources](sources-v2-5.md).
+
 ## Essayer la maquette
 
 Depuis la racine du dépôt, exécuter `python3 -m http.server 5645 --bind 127.0.0.1 --directory docs/piano-v2`. Ouvrir [Observer](http://127.0.0.1:5645/) ou [Comprendre](http://127.0.0.1:5645/?mode=comprendre&phase=37&plan=detail).

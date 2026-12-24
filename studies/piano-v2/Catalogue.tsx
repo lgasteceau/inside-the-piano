@@ -19,9 +19,15 @@ import { currentCourse, courses, type Course } from "./discovery";
 import geste from "./geste.webp";
 import apres from "./apres.webp";
 import pedale from "./pedale.webp";
+import registres from "./registres.webp";
 import "./catalogue.css";
 
-const images: Record<Course["id"], string> = { geste, apres, pedale };
+const images: Record<Course["id"], string> = {
+  geste,
+  apres,
+  pedale,
+  registres,
+};
 const folio = (i: number) => String(i + 1).padStart(2, "0");
 
 function move(e: KeyboardEvent<HTMLElement>) {
@@ -83,6 +89,7 @@ function List({ active, choose, pictures }: ListProps) {
   );
 }
 function quiet(v: Desk["v"]) {
+  if (v.nav.registers) window.dispatchEvent(new Event("piano:quiet"));
   if (v.nav.sustain) v.clock.reset();
   else if (v.clock.live || v.clock.sounding) v.clock.stop();
 }
@@ -98,7 +105,7 @@ export function Welcome({ v, start }: { v: Desk["v"]; start: () => void }) {
   return (
     <main className="discovery catalogue">
       <div className="intro">
-        <span>Comprendre · Do4</span>
+        <span>Comprendre · 4 parcours</span>
         <h1 ref={title} tabIndex={-1}>
           Du geste au son
         </h1>
@@ -139,7 +146,7 @@ export function Picker({ v, n, footer = false }: Desk & { footer?: boolean }) {
   function choose(target: Course) {
     close();
     select(v, target);
-    if (footer)
+    if (footer || id === "registres" || target.id === "registres")
       requestAnimationFrame(() =>
         document.querySelector<HTMLButtonElement>(".heading .opener")?.focus(),
       );
@@ -294,7 +301,7 @@ export function Picker({ v, n, footer = false }: Desk & { footer?: boolean }) {
             }}
           >
             <div className="album-title">
-              <h2>Parcours du Do4</h2>
+              <h2>Tous les parcours</h2>
               <button type="button" aria-label="Fermer" onClick={close}>
                 <X />
               </button>

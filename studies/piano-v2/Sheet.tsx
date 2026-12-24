@@ -60,14 +60,10 @@ export function Sheet({
     }
   };
   const obs = n.mode !== "comprendre";
-  const list: Panel[] = [
-    "lecon",
-    "notes",
-    "cadrages",
-    "mesures",
-    "reglages",
-    "sources",
-  ];
+  const strings = n.registers && !obs;
+  const list: Panel[] = strings
+    ? ["sources"]
+    : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
   const modes = {
     auto: "Selon l’appareil",
     still: "Réduit",
@@ -101,54 +97,64 @@ export function Sheet({
               ))}
           </div>
           <h3>Raccourcis</h3>
-          <dl className="bindings">
-            <dt>O · N · C</dt>
-            <dd>Observer, Anatomie ou Comprendre</dd>
-            <dt>Espace</dt>
-            <dd>
-              {n.sustain && n.mode === "comprendre"
-                ? "Tenir ou relâcher le Do4"
-                : "Lecture et pause"}
-            </dd>
-            <dt>K</dt>
-            <dd>Maintenir le Do4, puis le relâcher</dd>
-            {n.sustain && n.mode === "comprendre" ? (
-              <>
-                <dt>P</dt>
-                <dd>Enfoncer ou lever la pédale forte</dd>
-                <dt>Échap</dt>
-                <dd>Retour au repos</dd>
-              </>
-            ) : (
-              <>
-                <dt>Page ↑ ↓</dt>
-                <dd>Phase précédente ou suivante</dd>
-                <dt>1 · 2 · 3</dt>
-                <dd>Angles du piano ou modes du parcours</dd>
-              </>
-            )}
-            <dt>Flèches</dt>
-            <dd>Faire tourner la scène</dd>
-            <dt>ZQSD</dt>
-            <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
-            <dt>+ · − · R</dt>
-            <dd>Zoom et retour à la vue initiale</dd>
-            {n.sustain && n.mode === "comprendre" ? (
-              <>
-                <dt>F</dt>
-                <dd>Grande vue</dd>
-              </>
-            ) : (
-              <>
-                <dt>L · F</dt>
-                <dd>Repères et grande vue</dd>
-              </>
-            )}
-          </dl>
-          <p>
-            Un doigt fait tourner le piano. Pincez à deux doigts pour zoomer ou
-            glissez avec les deux doigts pour déplacer la scène.
-          </p>
+          {strings ? (
+            <p>
+              O, N et C changent de mode. Tab parcourt les commandes. Les
+              flèches règlent le temps ou l’angle. Ce parcours est silencieux.
+              Le réglage de mouvement réduit du système active les pas manuels.
+            </p>
+          ) : (
+            <>
+              <dl className="bindings">
+                <dt>O · N · C</dt>
+                <dd>Observer, Anatomie ou Comprendre</dd>
+                <dt>Espace</dt>
+                <dd>
+                  {n.sustain && n.mode === "comprendre"
+                    ? "Tenir ou relâcher le Do4"
+                    : "Lecture et pause"}
+                </dd>
+                <dt>K</dt>
+                <dd>Maintenir le Do4, puis le relâcher</dd>
+                {n.sustain && n.mode === "comprendre" ? (
+                  <>
+                    <dt>P</dt>
+                    <dd>Enfoncer ou lever la pédale forte</dd>
+                    <dt>Échap</dt>
+                    <dd>Retour au repos</dd>
+                  </>
+                ) : (
+                  <>
+                    <dt>Page ↑ ↓</dt>
+                    <dd>Phase précédente ou suivante</dd>
+                    <dt>1 · 2 · 3</dt>
+                    <dd>Angles du piano ou modes du parcours</dd>
+                  </>
+                )}
+                <dt>Flèches</dt>
+                <dd>Faire tourner la scène</dd>
+                <dt>ZQSD</dt>
+                <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
+                <dt>+ · − · R</dt>
+                <dd>Zoom et retour à la vue initiale</dd>
+                {n.sustain && n.mode === "comprendre" ? (
+                  <>
+                    <dt>F</dt>
+                    <dd>Grande vue</dd>
+                  </>
+                ) : (
+                  <>
+                    <dt>L · F</dt>
+                    <dd>Repères et grande vue</dd>
+                  </>
+                )}
+              </dl>
+              <p>
+                Un doigt fait tourner le piano. Pincez à deux doigts pour zoomer
+                ou glissez avec les deux doigts pour déplacer la scène.
+              </p>
+            </>
+          )}
           <button type="button" className="link" onClick={share}>
             {done ? <Check /> : <Copy />}
             {done ? "Lien copié" : "Copier le lien de cette vue"}
@@ -422,7 +428,36 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "sources" && (
+      {panel === "sources" && strings && (
+        <>
+          <h3>Du grave à l’aigu</h3>
+          <p>
+            Les dimensions par corde proviennent du plan proposé pour
+            l’Estonia-Minion par{" "}
+            <a href="https://homes.ioc.ee/stulov/appl08.pdf#page=5">
+              Stulov, 2008, tableau 1, p. 981
+            </a>
+            . La0 a deux fils de cuivre dont les diamètres totalisent 3,70 mm.
+            Leur répartition reste illustrative. Do3 a un fil de 0,20 mm et La5
+            est en acier nu.
+          </p>
+          <p>
+            Les trajets sur le modèle D sont schématiques. Les fréquences
+            théoriques suivent le tempérament égal, La4 à 440 Hz. Seul le mode
+            fondamental est illustré. Les amplitudes et les raccords sont
+            simplifiés.
+          </p>
+          <p>
+            Références visuelles ·{" "}
+            <a href="https://piano-strings.com/gallery">Piano Strings</a> et{" "}
+            <a href="https://jemapianos.com.au/articles/piano-strings/">
+              Jema Pianos
+            </a>
+            .
+          </p>
+        </>
+      )}
+      {panel === "sources" && !strings && (
         <>
           <p>
             Le premier parcours suit le Do4 d’un piano à queue de petit format.
