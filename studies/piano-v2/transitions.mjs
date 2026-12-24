@@ -47,14 +47,14 @@ try {
               const { moving, surface, mode } = v.api.read();
               if (mode !== to) return;
               frames.push({ dt: now - start, surface });
-              if (!moving && surface === (to === "observer" ? 0 : 1)) {
+              if (!moving && surface === (to === "observer" ? 0 : 2)) {
                 clearTimeout(timeout);
                 v.api.rendered = undefined;
                 resolve(frames);
               }
             };
             const buttons = document.querySelectorAll("nav button");
-            buttons[to === "observer" ? 0 : 1].click();
+            buttons[to === "observer" ? 0 : 2].click();
           }),
         to,
       );

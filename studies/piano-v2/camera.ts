@@ -17,6 +17,8 @@ import {
 export type Orbit = ComponentRef<typeof OrbitControls>;
 const half = Math.PI / 2;
 const detail: Record<Item, Pose> = {
+  action: views.action,
+  casework: preset("ensemble", true),
   keys: {
     ...preset("clavier", true),
     target: [-0.056, 0.78, 0.641],
@@ -111,6 +113,7 @@ export function cameraPose(n: Nav): Pose {
       el: 0.476,
     };
   if (n.macro || n.isolated) {
+    if (n.piece === "action" || n.piece === "casework") return detail[n.piece];
     if (n.isolated) {
       if (n.piece === "keys")
         return {
@@ -157,11 +160,11 @@ export function cameraPose(n: Nav): Pose {
         ? [-0.061, 1.57, 0.182]
         : above
           ? [-0.044, 1.46, 0.182]
-          : [-0.253, 1.485, 0.294],
-      az: side ? half : above ? 0 : 0.873,
+          : [-0.212, 1.543, 0.29],
+      az: side ? half : above ? 0 : 0.68,
       el: side ? 0.145 : above ? half - 0.002 : 0.34,
-      width: side ? 2.35 : above ? 1.89 : 2.094,
-      height: above ? 2.378 : 3.735,
+      width: side ? 2.35 : above ? 1.89 : 1.9,
+      height: above ? 2.378 : side ? 3.735 : 3.61,
     };
   if (above)
     return {
@@ -185,13 +188,15 @@ export function cameraPose(n: Nav): Pose {
     };
   return {
     ...preset("ensemble", full),
+    // Centre the projected outline, including the lid and the front casters.
+    az: 0.68,
     target: full
-      ? [-0.078, 0.701, 0.228]
+      ? [-0.156, 0.722, 0.21]
       : removed
-        ? [-0.116, 0.514, 0.201]
-        : [-0.118, 0.51, 0.194],
-    width: 1.818,
-    height: full ? 1.964 : removed ? 1.865 : 1.61,
+        ? [-0.156, 0.547, 0.21]
+        : [-0.15, 0.53, 0.21],
+    width: 1.67,
+    height: full ? 1.89 : removed ? 1.75 : 1.5,
     el: removed ? 0.494 : 0.272,
   };
 }
@@ -212,7 +217,7 @@ export function blend(a: Framing, b: Framing, p: number): Framing {
   };
 }
 export function surface(n: Nav) {
-  if (n.mode === "observer") return 0;
+  if (n.mode !== "comprendre") return 0;
   if (n.reading === "ghost") return 0.69;
   return 1;
 }
@@ -223,6 +228,7 @@ type Travel = {
   duration: number;
   fromLevel: number;
   gather: number;
+  clearance: number;
   toLevel: number;
 };
 export class Director {
@@ -337,7 +343,7 @@ export class Director {
     const previousFit = this.fitted;
     this.width = width;
     this.height = height;
-    const room = n.mode === "observer" && !n.isolated && !n.macro;
+    const room = n.mode !== "comprendre" && !n.isolated && !n.macro;
     const action =
       n.mode === "comprendre" &&
       (n.reading === "action" || n.reading === "coupe");
@@ -351,7 +357,7 @@ export class Director {
     };
     c.minZoom = Math.min(this.fitted * 0.65, Math.min(width, height) / 4.3);
     c.maxZoom = Math.min(width, height) / 0.032;
-    c.maxPolarAngle = n.mode === "observer" && room ? half - 0.01 : 2.66;
+    c.maxPolarAngle = n.mode !== "comprendre" && room ? half - 0.01 : 2.66;
     c.minPolarAngle = 0.001;
     this.base = dest;
     const saved = this.visit.frames.get(key);
@@ -384,7 +390,25 @@ export class Director {
       this.level = toLevel;
       this.put(target);
     } else {
+      const changingCase =
+        last.mode === n.mode &&
+        room &&
+        !last.isolated &&
+        !last.macro &&
+        last.setting !== n.setting;
+      const pair = [last.setting, n.setting];
       this.travel = {
+        // Leave room for the folding flap and the rising lid between stops.
+        // Apply only to the transfer, keeping both saved views untouched.
+        clearance: !changingCase
+          ? 0
+          : pair.includes("ferme") && pair.includes("eclate")
+            ? 0.27
+            : pair.includes("demonte")
+              ? 0.23
+              : pair.includes("ferme")
+                ? 0.16
+                : 0,
         start: performance.now(),
         from,
         to: target,
@@ -395,7 +419,7 @@ export class Director {
           last.setting === "eclate" &&
           !last.isolated &&
           !last.macro
-            ? n.mode === "observer"
+            ? n.mode !== "comprendre"
               ? -1
               : 1
             : 0,
@@ -404,7 +428,7 @@ export class Director {
             ? last.setting === "eclate" && !last.isolated && !last.macro
               ? 1290
               : 930
-            : n.mode === "observer" && last.setting !== n.setting
+            : n.mode !== "comprendre" && last.setting !== n.setting
               ? last.setting === "ferme" || n.setting === "ferme"
                 ? 970
                 : last.setting === "eclate" || n.setting === "eclate"
@@ -422,7 +446,9 @@ export class Director {
     const q =
       tr.gather > 0 ? (p - 0.428) / 0.572 : tr.gather < 0 ? p / 0.572 : p;
     this.level = tr.fromLevel + (tr.toLevel - tr.fromLevel) * ease(q);
-    this.put(blend(tr.from, tr.to, p));
+    const frame = blend(tr.from, tr.to, p);
+    frame.zoom *= 1 - tr.clearance * Math.sin(Math.PI * p) ** 2;
+    this.put(frame);
     if (p === 1) this.travel = null;
     return this.moving;
   }

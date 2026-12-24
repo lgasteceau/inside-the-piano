@@ -18,7 +18,7 @@ import {
   settings,
   stepIndex,
 } from "./course";
-export type Model = "observer" | "comprendre";
+export type Model = "anatomie" | "observer" | "comprendre";
 export type Controls =
   | "in"
   | "out"
@@ -32,6 +32,7 @@ export type Controls =
   | "pan-down"
   | "reset";
 export type Mask = 0 | 1 | 2;
+export const clearMasks = (): Mask[] => Array(9).fill(0);
 export type Nav = {
   mode: Model;
   setting: Setting;
@@ -82,9 +83,21 @@ export function navFrom(q: URLSearchParams): Nav {
   const a = q.get("vue");
   const config = q.get("configuration");
   const plan = q.get("plan");
-  const masks = q.get("calques") ?? "";
+  const legacy = q.get("calques") ?? "";
+  const masks = /^[012]{5}$/.test(legacy)
+    ? legacy + legacy[4] + legacy[4] + legacy[0] + legacy[2]
+    : legacy;
+  const mode =
+    q.get("mode") === "comprendre"
+      ? "comprendre"
+      : q.get("mode") === "anatomie" ||
+          q.has("isoler") ||
+          q.has("macro") ||
+          q.has("calques")
+        ? "anatomie"
+        : "observer";
   return {
-    mode: q.get("mode") === "comprendre" ? "comprendre" : "observer",
+    mode,
     audition: false,
     setting: match(
       settings,
@@ -105,10 +118,10 @@ export function navFrom(q: URLSearchParams): Nav {
     piece: match(atlas, q.get("piece"), "keys"),
     isolated: q.get("isoler") === "1",
     macro: q.get("macro") === "1",
-    labels: q.get("reperes") !== "0",
+    labels: q.has("reperes") ? q.get("reperes") === "1" : mode === "comprendre",
     loupe: false,
     full: q.get("grand") === "1",
-    masks: [...(/^[012]{5}$/.test(masks) ? masks : "00000")].map(
+    masks: [...(/^[012]{9}$/.test(masks) ? masks : "000000000")].map(
       Number,
     ) as Mask[],
     reading: match(readings, plan, "action"),
@@ -167,7 +180,7 @@ export class Visit {
     this.capture = q.has("capture");
     this.inspect = q.has("inspect") || this.capture;
     this.lessonRate = q.get("vitesse") === "reel" ? "real" : "slow";
-    clock.rate = init.mode === "observer" ? "real" : this.lessonRate;
+    clock.rate = init.mode !== "comprendre" ? "real" : this.lessonRate;
     if (q.get("son") === "0") clock.muted = true;
     const p = phaseFrom(q.get("phase"));
     if (p > 0) void clock.seek(p);
@@ -239,7 +252,7 @@ export class Visit {
       labels: false,
       loupe: false,
       angle: "ensemble",
-      masks: [0, 0, 0, 0, 0],
+      masks: clearMasks(),
       isolated: false,
       macro: false,
     });
@@ -266,12 +279,37 @@ export class Visit {
   get spot() {
     return momentAt(this.clock.p);
   }
+  private restoreMacro = false;
+  isolate() {
+    if (!this.nav.isolated) this.restoreMacro = this.nav.macro;
+    this.patch({
+      isolated: !this.nav.isolated,
+      macro: this.nav.isolated && this.restoreMacro,
+      loupe: false,
+    });
+  }
+  private lessonLabels = true;
+  private observerLabels = false;
+  private anatomyMasks = clearMasks();
   toggle(next: Model) {
     if (this.nav.mode === next) return;
     if (this.clock.live || this.clock.sounding) this.clock.pause();
     if (this.nav.mode === "comprendre") this.lessonRate = this.clock.rate;
-    this.clock.setRate(next === "observer" ? "real" : this.lessonRate);
-    this.patch({ mode: next, loupe: false });
+    this.clock.setRate(next !== "comprendre" ? "real" : this.lessonRate);
+    const n = this.nav;
+    if (n.mode === "comprendre") this.lessonLabels = n.labels;
+    else this.observerLabels = n.labels;
+    if (n.mode === "anatomie") this.anatomyMasks = n.masks;
+    this.patch({
+      mode: next,
+      loupe: false,
+      labels: next === "comprendre" ? this.lessonLabels : this.observerLabels,
+      ...(next === "observer"
+        ? { isolated: false, macro: false, masks: clearMasks() }
+        : next === "anatomie" && n.mode === "observer"
+          ? { masks: this.anatomyMasks }
+          : {}),
+    });
   }
   configure(setting: Setting) {
     if (
@@ -295,6 +333,10 @@ export class Visit {
     this.patch(next);
   }
   part(piece: Item) {
+    if (this.nav.mode === "observer") {
+      this.toggle("anatomie");
+      this.layer(atlas[piece].layer, 0);
+    }
     this.patch({ piece, macro: false, loupe: false });
   }
   inspectPart(part: Part) {
@@ -302,8 +344,8 @@ export class Visit {
       this.play();
       return;
     }
-    if (this.nav.mode === "observer") {
-      this.part(part === "strings" || part === "damper" ? "strings" : "keys");
+    if (this.nav.mode !== "comprendre") {
+      this.part(part === "strings" || part === "damper" ? "strings" : "action");
       return;
     }
     this.patch({ selected: part, reading: "detail", detail: focus[part] });
@@ -330,7 +372,11 @@ export class Visit {
   play(hold = false, resume = false) {
     const n = this.nav;
     const exploded = n.setting === "eclate" && !n.macro && !n.isolated;
-    if (n.mode === "observer" && !n.fallback && (exploded || this.beforePlay)) {
+    if (
+      n.mode !== "comprendre" &&
+      !n.fallback &&
+      (exploded || this.beforePlay)
+    ) {
       this.beforePlay ??= n;
       this.readyToPlay?.();
       const mounted = new Promise<void>((ready) => {
@@ -339,7 +385,7 @@ export class Visit {
       this.store.setState({
         audition: true,
         setting: "demonte",
-        masks: [0, 0, 0, 0, 0],
+        masks: clearMasks(),
         selected: null,
         labels: false,
         loupe: false,
@@ -359,11 +405,11 @@ export class Visit {
     const n = this.nav,
       c = this.clock,
       q = new URLSearchParams();
-    if (n.mode === "comprendre") q.set("mode", n.mode);
+    if (n.mode !== "observer") q.set("mode", n.mode);
     if (n.reading !== "action") q.set("plan", n.reading);
     if (n.detail) q.set("detail", n.detail);
     if (c.p > 0) q.set("phase", phasesLink(c.p));
-    if ((n.mode === "observer" ? this.lessonRate : c.rate) === "real")
+    if ((n.mode !== "comprendre" ? this.lessonRate : c.rate) === "real")
       q.set("vitesse", "reel");
     if (c.muted) q.set("son", "0");
     if (n.angle !== "ensemble") q.set("vue", n.angle);
@@ -372,7 +418,8 @@ export class Visit {
     if (n.macro) q.set("macro", "1");
     if (n.isolated) q.set("isoler", "1");
     if (n.masks.some(Boolean)) q.set("calques", n.masks.join(""));
-    if (!n.labels) q.set("reperes", "0");
+    if (n.labels !== (n.mode === "comprendre"))
+      q.set("reperes", n.labels ? "1" : "0");
     if (n.full) q.set("grand", "1");
     const frame = this.frames.get(frameKey(n));
     if (frame && withCamera)

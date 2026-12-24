@@ -10,22 +10,13 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { type Desk, type Panel, picture } from "./Controls";
-import {
-  angles,
-  atlas,
-  items,
-  layerState,
-  layers,
-  lesson,
-  number,
-} from "./course";
+import type { Desk, Panel } from "./Controls";
+import { angles, lesson, number } from "./course";
 import { Chronology } from "./Timing";
-import { focusViews, type Mask } from "./visit";
+import { focusViews } from "./visit";
 
 const labels: Record<Panel, string> = {
   aide: "Inside the Piano",
-  anatomie: "Anatomie et calques",
   sources: "Sources et crédits",
   cadrages: "Orienter la caméra",
   plan: "Détails du mécanisme",
@@ -66,10 +57,9 @@ export function Sheet({
       setCopy(text);
     }
   };
-  const obs = n.mode === "observer";
+  const obs = n.mode !== "comprendre";
   const list: Panel[] = [
     "lecon",
-    "anatomie",
     "notes",
     "cadrages",
     "mesures",
@@ -110,8 +100,8 @@ export function Sheet({
           </div>
           <h3>Raccourcis</h3>
           <dl className="bindings">
-            <dt>O · C</dt>
-            <dd>Observer ou Comprendre</dd>
+            <dt>O · N · C</dt>
+            <dd>Observer, Anatomie ou Comprendre</dd>
             <dt>Espace</dt>
             <dd>Lecture et pause</dd>
             <dt>K</dt>
@@ -221,66 +211,6 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "anatomie" && (
-        <>
-          <div className="parts">
-            {items.map((id, i) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={id === n.piece}
-                onClick={() => {
-                  v.toggle("observer");
-                  v.part(id);
-                  close();
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  className="thumb"
-                  style={picture(atlas[id].image)}
-                />
-                <b>{number(i)}</b>
-                {atlas[id].label}
-                <ChevronRight />
-              </button>
-            ))}
-          </div>
-          {!n.fallback && (
-            <>
-              <h3>Calques</h3>
-              <p>
-                Le mode Fantôme laisse voir les parties situées derrière le
-                calque. Isoler une pièce conserve ces réglages.
-              </p>
-              {layers.map((l, i) => (
-                <fieldset key={l}>
-                  <legend>{l}</legend>
-                  {layerState.map((value, j) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={n.masks[i] === j}
-                      onClick={() => v.layer(i, j as Mask)}
-                    >
-                      {value}
-                    </button>
-                  ))}
-                </fieldset>
-              ))}
-              <button
-                type="button"
-                className="link"
-                onClick={() =>
-                  v.patch({ isolated: false, masks: [0, 0, 0, 0, 0] })
-                }
-              >
-                Réafficher tous les calques
-              </button>
-            </>
-          )}
-        </>
-      )}
       {panel === "notes" && (
         <>
           <p>
@@ -292,7 +222,7 @@ export function Sheet({
             <button
               type="button"
               onClick={() => {
-                v.toggle("observer");
+                v.toggle("anatomie");
                 v.layer(4, 0);
                 v.patch({ piece: "keys", macro: true, isolated: false });
                 close();

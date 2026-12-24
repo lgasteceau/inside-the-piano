@@ -140,7 +140,7 @@ try {
       await save(dir, `${layout}-play-${test}.json`, { events, frames });
       const nav = await p.evaluate(() => window.pianoVisit.nav);
       assert.equal(nav.setting, "eclate");
-      assert.deepEqual(nav.masks, [0, 1, 0, 0, 0]);
+      assert.deepEqual(nav.masks, [0, 1, 0, 0, 0, 0, 0, 0, 0]);
       identical(
         before,
         await camera(p),

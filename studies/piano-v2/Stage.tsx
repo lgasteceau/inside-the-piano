@@ -96,7 +96,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const [flying, setFlying] = useState(false);
   const flight = useRef(false);
   const cabinetActive =
-    n.mode === "observer" || n.reading === "ghost" || flying;
+    n.mode !== "comprendre" || n.reading === "ghost" || flying;
   const frames = useRef(0);
   const c = v.clock;
   useLayoutEffect(() => {
@@ -246,6 +246,9 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
             obj.matrixWorld.toArray(),
           ]),
         ),
+        visibleParts: Object.entries(rig.parts)
+          .filter(([, obj]) => obj.visible && rig.root.visible)
+          .map(([id]) => id),
         groups: body.current
           ?.getObjectByName("keyboard")
           ?.parent?.children.filter((g) => g.visible)
@@ -299,7 +302,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     const under = inside ? d.level < 0.997 : deck.current.hasUnderlay;
     // Drei rebuilds its contact map once on re-entry. Before the final
     // composite that pass needs to see the case, even at full isolation.
-    const returning = inside && moving && n.mode === "observer";
+    const returning = inside && moving && n.mode !== "comprendre";
     body.current.visible = !inside || under || returning;
     detail.current.visible = inside && !under && !returning;
     overlay.current.visible = false;
@@ -368,7 +371,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       !d.moving && !deck.current.moving && deck.current.pose.spread === 0,
     );
     v.api.after?.(gl.info.render.calls, gl.info.render.triangles);
-    if (n.labels && !n.loupe)
+    if ((n.labels || n.mode === "anatomie") && !n.loupe)
       locate(v, camera, width, height, d.moving || deck.current.moving);
     if (n.loupe) gesturesRef.current?.magnify(width, height);
     v.api.rendered?.(performance.now());

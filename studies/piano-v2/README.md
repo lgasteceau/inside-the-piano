@@ -1,4 +1,28 @@
-# Inside the Piano · V2.1
+# Inside the Piano · Navigation II
+
+[Essayer II](http://127.0.0.1:5675/) · [Anatomie](http://127.0.0.1:5675/?mode=anatomie&piece=lyre) · [Comprendre](http://127.0.0.1:5675/?mode=comprendre&phase=echappement) · [Témoin I](http://127.0.0.1:5674/) · [Comparer I et II](http://127.0.0.1:5469/?a=pianonav&b=pianonav2&vue=v20observer&part=50)
+
+Ce prototype en revue part de la V2.1 au commit `b9ccdc8`. Depuis la racine du dépôt, après installation des dépendances, lancer `node studies/piano-v2/build.mjs && node studies/piano-v2/serve.mjs`. Le serveur local utilise le dossier `build/piano-nav2` et le port 5675. Pour relancer le témoin I si nécessaire, conserver son build et lancer `PIANO_DIST="$PWD/build/piano-v2" node studies/piano-v2/serve.mjs 5674`.
+
+Le trois-quarts à 39° met le clavier en avant. Sur grand écran les contrôles occupent les côtés. Les vues Profil et Dessus restent disponibles. La caméra prend temporairement du recul pour le passage des pièces mobiles. En portrait, les commandes de visibilité et d’isolation précèdent la fiche.
+
+## Reproduire les contrôles
+
+Depuis `studies/piano-v2`, utiliser Chrome et des dossiers de sortie inédits hors du dépôt.
+
+- `node framing.mjs /chemin/prive/cadrages` compare les deux serveurs aux mêmes dimensions. La silhouette est mesurée par son contour sombre. Pour le clavier, le test cherche le premier et le dernier point clair sur le bord frontal projeté des touches blanches. Le résultat varie de quelques pixels selon le lissage.
+- `node edge-check.mjs` examine les deux pixels de bord des images rendues sur les douze transitions entre configurations. La lecture des pixels ralentit le rendu et ne convient pas à une mesure de fluidité.
+- `node navigation-check.mjs /chemin/prive/navigation` vérifie les onglets, les masques, la restauration et le Do4. `PIANO_LAYOUT=pc,tablet,mobile node verify.mjs /chemin/prive/parcours` couvre les gestes et le clavier.
+
+## Utilisation
+
+- **Observer (O)** présente le modèle D. Activer les repères avec L puis choisir une pièce. La cible, l’orientation et le zoom relatif restent identiques quand la scène change de taille.
+- **Anatomie (N)** relie neuf entrées à la scène. Essayer de masquer le clavier, passer les pédales en translucide, isoler la mécanique puis restaurer. Le retour à Observer montre toutes les pièces. Les masques restent mémorisés dans Anatomie pendant la session. En portrait, faire défiler la page depuis la fiche pour atteindre la frise.
+- **Comprendre (C)** reprend le Do4 à la phase courante. L’éclaté utilise les groupes statiques du D. Isoler la mécanique montre le mécanisme articulé du Do4 en position assemblée. Sans WebGL, les fiches et la coupe restent consultables.
+
+## Référence V2.1
+
+Les liens et résultats ci-dessous concernent la version de référence sur le port 5660.
 
 Étude du 24 décembre 2026 validée par Loïc sur `codex/piano-v2-1`. La [V2.0 validée](http://127.0.0.1:5650/) reste disponible au [commit a62df3b](https://github.com/lgasteceau/inside-the-piano/commit/a62df3b9437676ebcf2f728e9581ce5d90dbabd1). La [variante D](../grand-d/README.md), la [mécanique validée](../grand-key/README.md), la [maquette Ivoire & Papier](../../docs/piano-v2/README.md), les leçons et la V1 gardent leurs propres points d’entrée. L’étude reste limitée au Do4 du piano à queue.
 

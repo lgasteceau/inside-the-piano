@@ -188,13 +188,6 @@ export const phasesLink = (p: number) =>
     : p === departure
       ? "levee"
       : `p${p.toFixed(7)}`);
-export const layers = [
-  "Meuble et couvercle",
-  "Cadre en fonte",
-  "Cordes et chevilles",
-  "Table d’harmonie",
-  "Clavier, mécanique et pédales",
-] as const;
 export const atlas = {
   keys: {
     label: "Clavier",
@@ -211,13 +204,13 @@ export const atlas = {
   cover: {
     label: "Couvercle",
     image: "hinge",
-    layer: 0,
+    layer: 7,
     text: "Le couvercle pivote autour de ses charnières. La béquille le maintient ouvert au-dessus du plan des cordes.",
   },
   lyre: {
     label: "Pédales",
     image: "lyre",
-    layer: 4,
+    layer: 5,
     text: "La pédale forte soulève les étouffoirs. La pédale douce décale la mécanique. Les pédales restent au repos dans ce parcours.",
   },
   frame: {
@@ -229,7 +222,7 @@ export const atlas = {
   pins: {
     label: "Chevilles",
     image: "pins",
-    layer: 2,
+    layer: 8,
     text: "Les cordes s’enroulent autour des chevilles d’accord. L’accordeur les tourne pour ajuster la tension.",
   },
   board: {
@@ -237,6 +230,18 @@ export const atlas = {
     image: "table",
     layer: 3,
     text: "Les chevalets communiquent la vibration des cordes à cette grande surface de bois. Elle met l’air en mouvement.",
+  },
+  action: {
+    label: "Mécanique",
+    image: "touches",
+    layer: 6,
+    text: "Sous les cordes, le chevalet et le bâton lancent le marteau. Isolez la mécanique du Do4 pour suivre son mouvement.",
+  },
+  casework: {
+    label: "Meuble",
+    image: "open",
+    layer: 0,
+    text: "La ceinture épouse la forme de la table d’harmonie. Les trois pieds portent l’ensemble du piano.",
   },
 } as const;
 export type Item = keyof typeof atlas;
@@ -262,7 +267,7 @@ export const readings = {
   ghost: "En place",
 };
 export type Reading = keyof typeof readings;
-export const layerState = ["Visible", "Fantôme", "Masqué"];
+export const layerState = ["Visible", "Translucide", "Masquée"];
 export const keyNames: Partial<Record<Part, string>> = {
   key: "Touche",
   lever: "Chevalet de mécanique",

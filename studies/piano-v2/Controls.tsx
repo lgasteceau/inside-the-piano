@@ -40,6 +40,7 @@ import {
   angles,
   atlas,
   configurations,
+  layerState,
   fromPosition,
   items,
   lesson,
@@ -51,11 +52,16 @@ import {
 } from "./course";
 import { Paper } from "./Paper";
 import { TimeReadout } from "./Timing";
-import { focusViews, type Nav, type Visit } from "./visit";
+import {
+  clearMasks,
+  type Mask,
+  focusViews,
+  type Nav,
+  type Visit,
+} from "./visit";
 
 export type Panel =
   | "aide"
-  | "anatomie"
   | "sources"
   | "cadrages"
   | "plan"
@@ -115,6 +121,13 @@ export function Header({ v, n, open }: Desk) {
         </button>
         <button
           type="button"
+          onClick={() => v.toggle("anatomie")}
+          aria-pressed={n.mode === "anatomie"}
+        >
+          Anatomie
+        </button>
+        <button
+          type="button"
           onClick={() => v.toggle("comprendre")}
           aria-pressed={n.mode === "comprendre"}
         >
@@ -152,29 +165,17 @@ export function Header({ v, n, open }: Desk) {
     </header>
   );
 }
-export function Title({ n, open }: Desk) {
+export function Title({ open }: Desk) {
   return (
     <section className="heading">
-      {n.mode === "observer" ? (
-        <>
-          <h1>Piano à queue</h1>
-          <button type="button" className="sub" onClick={() => open("notes")}>
-            <Piano />
-            Do4 · note médium
-          </button>
-        </>
-      ) : (
-        <>
-          <h1>
-            De la touche
-            <br /> au marteau
-          </h1>
-          <button type="button" className="sub" onClick={() => open("lecon")}>
-            <BookOpen />
-            Parcours 1 · Le geste
-          </button>
-        </>
-      )}
+      <h1>
+        De la touche
+        <br /> au marteau
+      </h1>
+      <button type="button" className="sub" onClick={() => open("lecon")}>
+        <BookOpen />
+        Parcours 1 · Le geste
+      </button>
     </section>
   );
 }
@@ -188,24 +189,48 @@ export function Notice({ v, n, open }: Desk) {
   return (
     <aside
       className="notice"
-      aria-label={n.mode === "observer" ? "Anatomie" : "Étape du parcours"}
+      aria-label={n.mode !== "comprendre" ? "Anatomie" : "Étape du parcours"}
     >
-      {n.mode === "observer" ? (
+      {n.mode !== "comprendre" ? (
         <>
-          <button
-            type="button"
-            className="atlas"
-            onClick={() => open("anatomie")}
-            aria-haspopup="dialog"
-          >
-            <Layers />
-            Anatomie
-            <ChevronRight />
-          </button>
+          <div className="inventory">
+            <div className="inventory-title">
+              <h1>Pièces du piano</h1>
+              {!n.fallback && (
+                <button
+                  className="link"
+                  type="button"
+                  disabled={!n.isolated && !n.masks.some(Boolean)}
+                  onClick={() =>
+                    v.patch({ isolated: false, masks: clearMasks() })
+                  }
+                >
+                  Tout afficher
+                </button>
+              )}
+            </div>
+            <div className="catalog">
+              {items.map((id, i) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={id === n.piece}
+                  onClick={() => v.part(id)}
+                >
+                  <b>{number(i)}</b>
+                  {atlas[id].label}
+                  {n.masks[atlas[id].layer] !== 0 && (
+                    <small>{layerState[n.masks[atlas[id].layer]]}</small>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="chapter">
             <button
               type="button"
               className="photo"
+              disabled={n.fallback || hidden}
               aria-label={
                 n.fallback
                   ? "Anatomie"
@@ -215,7 +240,7 @@ export function Notice({ v, n, open }: Desk) {
               }
               onClick={() =>
                 n.fallback
-                  ? open("anatomie")
+                  ? undefined
                   : v.patch({ isolated: false, macro: !macro, loupe: false })
               }
             >
@@ -235,36 +260,56 @@ export function Notice({ v, n, open }: Desk) {
               <p>{piece.text}</p>
             </div>
           </div>
+          {n.piece === "action" && n.setting === "eclate" && !macro && (
+            <small>La mécanique du Do4 est remontée à l’isolation.</small>
+          )}
           {!n.fallback && (
-            <div className="twins">
-              {hidden ? (
-                <button type="button" onClick={() => v.layer(piece.layer, 0)}>
-                  <Layers />
-                  Afficher
-                </button>
-              ) : (
+            <>
+              <fieldset className="states" aria-label="Visibilité de la pièce">
+                {layerState.map((state, i) => (
+                  <button
+                    type="button"
+                    key={state}
+                    disabled={n.isolated}
+                    aria-pressed={(n.isolated ? 0 : n.masks[piece.layer]) === i}
+                    onClick={() => v.layer(piece.layer, i as Mask)}
+                  >
+                    {state}
+                  </button>
+                ))}
+              </fieldset>
+              <div className="twins">
+                {hidden ? (
+                  <button type="button" onClick={() => v.layer(piece.layer, 0)}>
+                    <Layers />
+                    Afficher
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      v.patch({
+                        macro: !n.macro,
+                        isolated: false,
+                        loupe: false,
+                      })
+                    }
+                    aria-pressed={n.macro}
+                  >
+                    {n.macro ? <ArrowLeft /> : <Target />}
+                    {n.macro ? "Vue entière" : "Centrer"}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() =>
-                    v.patch({ macro: !n.macro, isolated: false, loupe: false })
-                  }
-                  aria-pressed={n.macro}
+                  onClick={() => v.isolate()}
+                  aria-pressed={n.isolated}
                 >
-                  {n.macro ? <ArrowLeft /> : <Target />}
-                  {n.macro ? "Vue entière" : "Centrer"}
+                  <Scan />
+                  {n.isolated ? "Restaurer" : "Isoler"}
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() =>
-                  v.patch({ isolated: !n.isolated, macro: false, loupe: false })
-                }
-                aria-pressed={n.isolated}
-              >
-                <Scan />
-                {n.isolated ? "Tout voir" : "Isoler"}
-              </button>
-            </div>
+              </div>
+            </>
           )}
           <button
             type="button"
@@ -328,7 +373,7 @@ export function Notice({ v, n, open }: Desk) {
 }
 const readingKeys = Object.keys(readings) as Reading[];
 export function CameraBar({ v, n, open }: Desk) {
-  const observe = n.mode === "observer";
+  const observe = n.mode !== "comprendre";
   const plan = n.reading;
   const back = n.macro || n.isolated;
   const no3D = n.fallback || (!observe && plan === "coupe");
@@ -474,7 +519,7 @@ export function CameraBar({ v, n, open }: Desk) {
 }
 export function Guide({ n, v, open }: Desk) {
   useMoment(v);
-  const obs = n.mode === "observer";
+  const obs = n.mode !== "comprendre";
   if (v.clock.failed)
     return (
       <button type="button" className="retry" onClick={() => v.play()}>
@@ -501,7 +546,7 @@ export function Guide({ n, v, open }: Desk) {
         ) : n.piece === "keys" && (n.macro || n.isolated) ? (
           "Touchez le Do4 ou maintenez la touche K."
         ) : n.isolated ? (
-          "Pièce isolée · Tout voir pour retrouver le piano."
+          "Pièce isolée · Restaurer pour retrouver le piano."
         ) : n.macro ? (
           "Glissez pour tourner autour de la pièce."
         ) : n.setting === "eclate" ? (
@@ -515,7 +560,7 @@ export function Guide({ n, v, open }: Desk) {
             Do4 · {v.spot.title} <ArrowRight />
           </button>
         ) : (
-          "Glissez pour tourner le piano ou choisissez un repère."
+          "Glissez pour tourner le piano."
         )
       ) : n.reading === "coupe" ? (
         "Do4 · glissez sur la coupe pour suivre le geste."
@@ -539,7 +584,7 @@ export function Guide({ n, v, open }: Desk) {
 export function Player({ n, v, open }: Desk) {
   useMoment(v);
   const c = v.clock,
-    obs = n.mode === "observer";
+    obs = n.mode !== "comprendre";
   const hold = useRef(false);
   const label =
     c.state === "loading"
@@ -738,10 +783,15 @@ function Scale({ v, n }: { v: Visit; n: Nav }) {
 export function Rail({ v, n, open }: Desk) {
   useMoment(v);
   const course = n.mode === "comprendre";
+  if (n.mode === "anatomie" && n.fallback) return null;
   if (!course && n.fallback)
     return (
       <section className="line-bar">
-        <button type="button" className="link" onClick={() => open("anatomie")}>
+        <button
+          type="button"
+          className="link"
+          onClick={() => v.toggle("anatomie")}
+        >
           Parcourir les pièces du piano <ChevronRight />
         </button>
       </section>
@@ -775,16 +825,7 @@ export function Rail({ v, n, open }: Desk) {
             <Ruler />
             <TimeReadout clock={v.clock} />
           </button>
-        ) : (
-          <button
-            type="button"
-            className="link"
-            onClick={() => open("anatomie")}
-          >
-            <Layers />
-            Calques{n.masks.some(Boolean) ? " · actifs" : ""}
-          </button>
-        )}
+        ) : null}
       </div>
       {course && (
         <span className="sr-timing" id="lesson-axis">
