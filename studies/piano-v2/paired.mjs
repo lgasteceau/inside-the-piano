@@ -17,8 +17,11 @@ import {
 } from "./browser.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const ref = process.env.KEY_REFERENCE;
-assert(ref, "KEY_REFERENCE must point to a read-only Do4 capture set");
+const ref = process.env.V20_REFERENCE;
+assert(
+  ref,
+  "V20_REFERENCE must point to the read-only, approved V2.0 capture set",
+);
 const index = await readFile(join(ref, "captures.json"));
 const archived = JSON.parse(index);
 const dir = await destination();
@@ -33,18 +36,12 @@ try {
   assert.deepEqual(gpu.canvas, archived.gpu.canvas);
   assert.equal(gpu.samples, archived.gpu.samples);
   for (const entry of archived.series) {
-    const { id, label, view, orbit, images, after } = entry;
-    const [stamp, old] = images;
+    const { id, label, view, orbit, phase, after } = entry;
     assert.match(id, /^[a-z0-9]+$/);
-    assert.equal(old.version, "K");
-    for (const image of images) {
-      assert.match(image.path, /^[a-z0-9-]+\.png$/);
-      assert.equal(hash(await readFile(join(ref, image.path))), image.sha256);
-    }
-    const { phase } = old;
+    assert.match(entry.path, /^[a-z0-9-]+\.png$/);
+    assert.equal(hash(await readFile(join(ref, entry.path))), entry.sha256);
     const pose = await calibrate(page, view, phase, orbit);
-    for (const frame of [stamp, old])
-      identical(frame.pose, pose, `Camera mismatch ${id}`);
+    identical(entry.pose, pose, `Camera mismatch ${id}`);
     const {
       gap,
       lifter,
@@ -53,12 +50,23 @@ try {
       phase: p,
       frame,
     } = await page.evaluate(() => window.pianoVisit.api.read());
-    for (const key of ["gap", "lifter", "travel", "seconds", "phase"])
-      assert(
-        Math.abs(old[key] - { gap, lifter, travel, seconds, phase: p }[key]) <
-          1e-8,
-        `Pose mismatch ${key}`,
-      );
+    // Equal camera, phase and vibration time. The hammer setting at
+    // escapement and the damper travel are deliberately different.
+    assert.equal(phase, p);
+    assert(Math.abs(seconds - entry.seconds) < 1e-8);
+    const diff = {
+      gap: gap - entry.gap,
+      travel: travel - entry.travel,
+      lifter: lifter - entry.lifter,
+    };
+    if (phase === 0.34) {
+      assert(Math.abs(gap - 1.5) < 1e-8);
+      assert(Math.abs(diff.gap - 0.15) < 1e-8);
+    } else {
+      assert(Math.abs(diff.gap) < 1e-8);
+      assert(Math.abs(diff.travel) < 1e-8);
+    }
+    assert(lifter >= 0 && lifter <= entry.lifter + 1e-8);
     const path = `${id}.png`;
     const bytes = await page.screenshot({
       path: join(dir, path),
@@ -83,20 +91,24 @@ try {
       seconds,
       path,
       sha256: digest,
-      reference: images.map(({ sha256, version, phase, path }) => ({
-        sha256,
-        version,
-        phase,
-        path,
-      })),
+      reference: {
+        version: "2.0",
+        path: entry.path,
+        sha256: entry.sha256,
+        url: entry.url,
+        gap: entry.gap,
+        travel: entry.travel,
+        lifter: entry.lifter,
+      },
+      diff,
       url: home + query,
-      identicalPixels: digest === old.sha256,
+      identicalPixels: digest === entry.sha256,
     });
     console.log(
       id,
       view,
       phase,
-      digest === old.sha256 ? "identical" : "changed",
+      digest === entry.sha256 ? "identical" : "changed",
     );
   }
   await save(dir, "captures.json", {

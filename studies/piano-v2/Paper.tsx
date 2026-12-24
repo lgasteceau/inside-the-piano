@@ -1,7 +1,6 @@
 import { useId, useSyncExternalStore } from "react";
 import {
   balance,
-  button,
   capstan,
   centre,
   checkPoint,
@@ -13,8 +12,8 @@ import {
   wippen,
   type ZY,
 } from "../grand-key/motion";
-import { oscillation } from "../grand-key/unison";
 import { lesson, stepIndex } from "./course";
+import { button, damperStop, oscillation } from "./regulation";
 import type { Visit } from "./visit";
 
 const ox = 788,
@@ -75,7 +74,8 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
   useSyncExternalStore(clock.subscribe, clock.snapshot);
   const p = clock.pose,
     i = stepIndex(p.phase),
-    active = lesson[i].part;
+    active = v.spot.part,
+    lifting = i === 1 && active === "damper";
   const stroke = (id: string) => (active === id ? accent : dark);
   const hatch = useId(),
     grain = useId();
@@ -106,6 +106,8 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
     p.repetition,
     p.forkAngle,
   );
+  const tail = turn(keyTail, balance, p.key);
+  const low = turn(tail, underlever, -p.under);
   const hit = turn([312, 870], centre, p.hammer);
   const ring: ZY[] = [
     turn([672, 742], balance, p.key),
@@ -117,7 +119,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
     fork,
     [281, 888],
   ];
-  const [z, y] = ring[i];
+  const [z, y] = ring[lifting ? 5 : i];
   const point = { x: ox - z, y: oy - y };
   const note = small
     ? "Coupe synchronisée du Do4"
@@ -130,6 +132,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
       data-gap={p.gap}
       data-roller={p.clearance}
       data-lift={p.lifter}
+      data-seat={Math.max(0, damperStop - low[1])}
       data-mini={small}
       viewBox={small ? "28 24 592 260" : "0 0 640 332"}
       role="img"
@@ -241,17 +244,17 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
         </g>
         <path d={`M${p.roller} l.8 11`} stroke="#95653f" strokeWidth="5.6" />
         {fixed(p.roller, 5.6)}
-        <path
-          d={`M205 742L${p.rod}L${turn([303, 745], underlever, p.under)}`}
-          stroke="#957147"
-          strokeWidth="6.8"
-          fill="none"
-        />
-        <path
-          d={`M${turn(keyTail, balance, p.key)} l0 4`}
-          stroke={accent}
-          strokeWidth="3.7"
-        />
+        <g transform={rotate(underlever, p.under)} stroke={stroke("damper")}>
+          <path
+            d="M203 736L215 735.6L267 742.28L306 742.55V749H267L219 745.25L203 747Z"
+            fill={wood}
+          />
+          <path
+            d={`M293.5 742.6V${damperStop}h13v${742.6 - damperStop}Z`}
+            strokeWidth=".38"
+            fill="#ad8860"
+          />
+        </g>
         {fixed(underlever)}
         <g transform={`translate(0 ${p.lifter})`} stroke={stroke("damper")}>
           <path
@@ -259,7 +262,10 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
             fill="none"
             strokeWidth="1.55"
           />
-          <path d="M264 901H298L294 888.5H268Z" fill={accent} />
+          <path
+            d={`M264 901H298L294 ${course.level + course.r}H268Z`}
+            fill={accent}
+          />
           <rect
             x="260"
             y="900"
@@ -277,7 +283,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
         />
         <path d="M346 888L350 895L354 888Z" fill={brass} />
       </g>
-      {i > 0 && i !== 7 && (
+      {i > 0 && (i !== 7 || clock.p < 1) && (
         <circle
           cx={point.x}
           cy={point.y}
@@ -303,7 +309,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
             x={399}
             yy={306}
             name="Chevalet de mécanique"
-            on={i === 1}
+            on={i === 1 && !lifting}
           />
           <Face
             to={[224, cord(224)]}
@@ -340,7 +346,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
             x={540}
             yy={121}
             name="Étouffoir"
-            on={i >= 5}
+            on={i >= 5 || lifting}
           />
           {i === 6 && (
             <g fill={accent} className="engraved">

@@ -17,15 +17,16 @@ import {
   TOUCH,
   WebGLRenderTarget,
 } from "three";
-import { antialias } from "../grand-d/filter";
 import { Studio } from "../grand-d/Studio";
 import { footing, silhouette } from "../grand-key/light";
 import { ease } from "../grand-key/motion";
 import { Director, type Orbit } from "./camera";
+import { antialias } from "./filter";
 import { touch } from "./gestures";
 import { attach, casing, type Layout } from "./layers";
 import { locate } from "./markers";
 import { mechanism } from "./surfaces";
+import { vignette } from "./vignette";
 import { frameKey, type Nav, type Visit } from "./visit";
 
 const Cabinet = memo(Studio);
@@ -60,11 +61,25 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const ground = useMemo(() => {
     const plane = footing();
     plane.uniforms.reveal = { value: 1 };
-    plane.fragmentShader = `uniform float reveal;\n${plane.fragmentShader.replace("min(.71,shade)", "reveal*min(.71,shade)")}`;
+    // A continuous base replaces the six separate V2.0 footprints.
+    // The soft lobe follows the key light from (431,1670,126) mm to
+    // (-40,792,432). Higher tiers give progressively wider penumbrae.
+    const shade = `
+       float shade=.86*boxShadow(vec2(-48.,468.),vec2(26.65,276.));
+       vec2 beam=vec2(-.5364,.3485);
+       vec2 q=max(abs(p-vec2(-48.,468.)-13.*beam)-vec2(25.1,274.4),0.);
+       shade+=.193*exp(-.0171*dot(q,q));
+       q=max(abs(p-vec2(-56.,487.)-48.*beam)-vec2(8.7,210.),0.);
+       shade+=.071*exp(-.0014*dot(q,q));
+       q=max(abs(p-vec2(-45.,370.)-92.*beam)-vec2(5.,125.),0.);
+       shade+=.043*exp(-.000488*dot(q,q));
+       gl_FragColor=`;
+    plane.fragmentShader = `uniform float reveal;\n${plane.fragmentShader.replace(/float shade=[\s\S]*?gl_FragColor=/, shade).replace("min(.71,shade)", "reveal*min(.74,shade)")}`;
     return plane;
   }, []);
   const glaze = useMemo(underlay, []);
   const filter = useMemo(antialias, []);
+  const preview = useMemo(vignette, []);
   const center = useMemo(() => {
     const o = new Object3D();
     o.position.set(-0.04, 0.792, 0.432);
@@ -129,8 +144,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     },
     [filter, glaze, ground, rig],
   );
-  // Precompile just the detachable supports and their shadow when the piano
-  // is idle. Match the final render target's colour space and light set.
+  // The cutaway uses its own light set. Warm every material variant while
+  // idle, including the moving action and the instrument underneath it.
   useEffect(() => {
     if (v.capture || !window.requestIdleCallback) return;
     const id = window.requestIdleCallback(() => {
@@ -142,6 +157,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         !housing ||
         !lighting ||
         !base.current ||
+        !overlay.current ||
         d.moving ||
         d.level !== 0 ||
         v.clock.live ||
@@ -156,8 +172,11 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         housing.visible = false;
         lighting.visible = true;
         gl.setRenderTarget(target);
+        deck.current?.warmSection(() => {
+          void gl.compileAsync(rig.root, camera, scene);
+        });
         for (const group of [
-          rig.parts.stand,
+          overlay.current,
           rig.guides,
           rig.anchorsOnly,
           base.current,
@@ -183,13 +202,13 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     flight.current =
       d.moving && (crossing || (d.level < 1 && n.mode === "comprendre"));
     setFlying(flight.current);
-    deck.current?.prepare(n);
+    deck.current?.prepare(n, v.capture || v.clock.reduced);
     if (cabinetActive && lamp.current) lamp.current.shadow.needsUpdate = true;
     if (sun.current) sun.current.shadow.needsUpdate = true;
     glaze.invalidate();
     invalidate();
     return () => deck.current?.restore();
-  }, [n, width, height, invalidate, glaze, cabinetActive]);
+  }, [n, width, height, invalidate, glaze, cabinetActive, v]);
   useLayoutEffect(() => {
     v.api.read = () => {
       const el = gl.domElement;
@@ -206,7 +225,9 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         seconds: c.seconds,
         lifter: c.pose.lifter,
         clearance: c.pose.clearance,
-        moving: director.current?.moving,
+        moving: director.current?.moving || deck.current?.moving,
+        layout: deck.current?.pose,
+        milliseconds: c.milliseconds,
         surface: director.current?.level,
         frameData: director.current?.inspect(),
         position: camera.position.toArray(),
@@ -247,7 +268,13 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       return;
     gl.info.reset();
     v.api.before?.();
-    const moving = d.tick(performance.now());
+    const now = performance.now();
+    const moving = d.tick(now);
+    if (deck.current.moving) {
+      if (lamp.current) lamp.current.shadow.needsUpdate = true;
+      if (deck.current.tick(now, v.clock.reduced)) invalidate();
+      glaze.invalidate();
+    }
     if (moving) invalidate();
     else if (flight.current) {
       flight.current = false;
@@ -315,19 +342,34 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       rig.guides.visible =
       rig.anchorsOnly.visible =
         reveal > 0;
-    // In the full-sized cutaway the SVG is the visible output. The same
-    // clock advances and the armature stays posed, with no hidden GPU pass.
+    // During the large cutaway, only the visible inset needs a 3D pass.
     if (n.mode === "comprendre" && n.reading === "coupe") {
       rig.root.updateMatrixWorld(true);
+      rig.fibres(0);
+      rig.ao.sky.nearPass.value = false;
+      base.current.visible = reveal > 0;
+      preview(gl, scene, v.api.preview);
     } else {
+      rig.fibres(0);
       rig.ao.draw(gl, scene, camera, width, height, inside);
+      if (inside) rig.fibres(camera.zoom * gl.getPixelRatio() * 0.001);
       base.current.visible = reveal > 0;
       overlay.current.visible = under;
-      filter.draw(gl, scene, camera);
+      filter.draw(
+        gl,
+        scene,
+        camera,
+        inside && !under && n.mode === "comprendre" && n.reading === "detail",
+      );
     }
     frames.current++;
+    v.submitted(
+      n,
+      !d.moving && !deck.current.moving && deck.current.pose.spread === 0,
+    );
     v.api.after?.(gl.info.render.calls, gl.info.render.triangles);
-    if (n.labels && !n.loupe) locate(v, camera, width, height, d.moving);
+    if (n.labels && !n.loupe)
+      locate(v, camera, width, height, d.moving || deck.current.moving);
     if (n.loupe) gesturesRef.current?.magnify(width, height);
     v.api.rendered?.(performance.now());
     if (frames.current === 1) ready();
@@ -371,11 +413,11 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         <directionalLight
           ref={sun}
           target={center}
-          position={[0.257, 1.73, 0.715]}
-          color="#fff5e4"
-          intensity={2.52}
+          position={[0.431, 1.67, 0.126]}
+          color="#fff4e9"
+          intensity={2.34}
           castShadow
-          shadow-mapSize={[1536, 1536]}
+          shadow-mapSize={[1792, 1792]}
           shadow-camera-near={0.23}
           shadow-camera-far={2.2}
           shadow-camera-left={-0.349}
@@ -383,20 +425,20 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
           shadow-camera-top={0.348}
           shadow-camera-bottom={-0.348}
           shadow-bias={-0.000033}
-          shadow-normalBias={0.00014}
-          shadow-radius={2.9}
+          shadow-normalBias={0.000072}
+          shadow-radius={2.45}
         />
         <directionalLight
-          intensity={0.61}
+          intensity={0.51}
           color="#e2efff"
           target={center}
-          position={[-0.64, 1.1, 0.07]}
+          position={[-0.51, 1.32, 0.72]}
         />
-        <hemisphereLight args={["#fffef3", "#ad7857", 0.382]} />
+        <hemisphereLight args={["#fffef3", "#774f3b", 0.279]} />
         <group ref={base}>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
-            position={[-0.051, 0.6749, 0.46]}
+            position={[-0.051, 0.66195, 0.46]}
             material={ground}
           >
             <planeGeometry args={[0.45, 0.95]} />

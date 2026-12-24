@@ -1,6 +1,6 @@
 import type { Part } from "../grand-key/assembly";
-import { clamp, phases } from "../grand-key/motion";
 import type { View } from "../grand-key/views";
+import { clamp, departure, phases } from "./regulation";
 
 // Eight reading stops. The physical damper event still fires on the way home.
 export const lesson = [
@@ -21,7 +21,7 @@ export const lesson = [
     title: "Transmission",
     part: "lever",
     view: "balance",
-    text: "La touche bascule. À l’arrière, le pilote soulève le chevalet de mécanique. Le bâton pousse le rouleau et le marteau monte.",
+    text: "Le pilote soulève le chevalet de mécanique. Le bâton pousse le rouleau. À mi-course du marteau, l’étouffoir commence à se lever.",
     next: "Suivre le bâton",
   },
   {
@@ -77,7 +77,7 @@ export const lesson = [
   {
     id: "relachement",
     at: phases.released,
-    name: "Repos final",
+    name: "Relâchement",
     title: "Relâchement complet",
     part: "damper",
     view: "mute",
@@ -96,13 +96,58 @@ export const lesson = [
 }[];
 export type Moment = (typeof lesson)[number];
 export const number = (n: number) => String(n + 1).padStart(2, "0");
-export const stepIndex = (p: number) =>
-  p >= phases.damped
-    ? 7
-    : Math.max(
-        0,
-        lesson.findLastIndex((s) => p >= s.at - 1e-8),
-      );
+export function stepIndex(p: number) {
+  if (p >= phases.damped) return 7;
+  if (p > phases.held) return 6;
+  if (p > phases.strike && p < phases.rebound) return 4;
+  if (p > 0 && p < phases.transmission) return 1;
+  return Math.max(
+    0,
+    lesson.findLastIndex((s) => p >= s.at - 1e-8),
+  );
+}
+// Between the eight lesson stops the contact labels must remain true even
+// when a learner pauses or jumps to a setting from the clock.
+const pushing = {
+  ...lesson[1],
+  title: "Début de la transmission",
+  text: "La touche pivote. Le pilote soulève le chevalet de mécanique et le marteau monte. L’étouffoir repose encore sur les cordes.",
+  next: "Voir la transmission",
+};
+const lifting = {
+  ...lesson[1],
+  part: "damper",
+  view: "mute",
+  title: "Levée de l’étouffoir",
+  text: "À mi-course du marteau, l’arrière de la touche atteint le levier d’étouffoir. Le feutre commence à quitter les cordes.",
+  next: "Voir la transmission",
+} as const;
+const falling = {
+  ...lesson[4],
+  title: "Rebond du marteau",
+  text: "Le marteau s’éloigne déjà des cordes. La touche reste enfoncée. La queue du marteau s’approche de l’attrape.",
+  next: "Voir l’attrape",
+};
+const returning = {
+  ...lesson[6],
+  title: "Début du relâchement",
+  text: "Le doigt remonte. Le levier de répétition soutient le rouleau pendant que le bâton revient sous lui. L’étouffoir reste levé.",
+  next: "Voir le retour partiel",
+};
+const seated = {
+  ...lesson[7],
+  title: "Retour de l’étouffoir",
+  text: "Le feutre rejoint les cordes et freine leur vibration. La touche et le marteau poursuivent leur retour au repos.",
+  next: "Finir le geste",
+};
+export function momentAt(p: number) {
+  if (p > 0 && p < phases.transmission - 1e-8)
+    return p < departure ? pushing : lifting;
+  if (p > phases.strike && p < phases.rebound - 1e-8) return falling;
+  if (p > phases.held && p < phases.partialRelease - 1e-8) return returning;
+  if (p >= phases.damped && p < 1) return seated;
+  return lesson[stepIndex(p)];
+}
 export function advance(p: number, delta: number) {
   const next =
     delta > 0
@@ -127,6 +172,7 @@ export function phaseFrom(text: string | null) {
   const named = lesson.find((s) => s.id === text);
   if (named) return named.at;
   if (text === "etouffement") return phases.damped;
+  if (text === "levee") return departure;
   if (text?.startsWith("p") && /^p0\.\d+$/.test(text))
     return clamp(Number(text.slice(1)));
   if (!text || !/^\d{1,3}(?:\.\d+)?$/.test(text)) return 0;
@@ -137,7 +183,11 @@ export function phaseFrom(text: string | null) {
 }
 export const phasesLink = (p: number) =>
   lesson.find((s) => Math.abs(p - s.at) < 1e-8)?.id ??
-  (p === phases.damped ? "etouffement" : `p${p.toFixed(7)}`);
+  (p === phases.damped
+    ? "etouffement"
+    : p === departure
+      ? "levee"
+      : `p${p.toFixed(7)}`);
 export const layers = [
   "Meuble et couvercle",
   "Cadre en fonte",

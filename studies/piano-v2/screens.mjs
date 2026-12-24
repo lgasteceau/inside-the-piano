@@ -133,6 +133,7 @@ try {
           seconds,
         } = v.api.read();
         const svg = document.querySelector(".engraving");
+        const inset = document.querySelector(".return-view");
         return {
           mode: v.nav.mode,
           reading: v.nav.reading,
@@ -151,6 +152,7 @@ try {
           buffer,
           camera: { position, orientation, zoom, target, projection },
           sheet: svg && { ...svg.dataset },
+          preview: inset?.clientWidth ? inset.width * inset.height : 0,
           active: v.spot.id,
           selected: document.querySelector(".stops [aria-pressed=true]")
             ?.dataset.at,
@@ -174,7 +176,10 @@ try {
         assert.equal(Number(result.sheet.lift), result.lifter);
         assert.equal(result.phase, phases[result.step][2]);
         if (result.reading === "coupe") {
-          assert.equal(result.draws, 0);
+          // Only the visible 3D return button can render over the section.
+          assert.equal(result.preview > 0, layout !== "mobile");
+          assert.equal(result.draws > 0, result.preview > 0);
+          assert(result.preview <= result.buffer[0] * result.buffer[1] * 0.24);
           assert.deepEqual(
             result.partWorld,
             report[`m${result.step + 1}`].partWorld,

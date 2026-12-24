@@ -33,8 +33,55 @@ const detail: Record<Item, Pose> = {
 };
 export function cameraPose(n: Nav): Pose {
   if (n.mode === "comprendre") {
-    if (n.reading === "ghost") return views.ghost;
+    if (n.reading === "ghost")
+      return {
+        ...views.ghost,
+        target: [-0.043, 0.8, 0.462],
+        az: 1.101,
+        el: 0.328,
+        width: 0.733,
+        height: 0.422,
+      };
     if (n.reading === "detail") {
+      // Preserve the approved escape field for external reference frames.
+      // Let the working cameras include the lower mount, top of the hammer
+      // and guide rail during their full travel, leaving room for callouts.
+      if (n.detail === "balance")
+        return {
+          ...views.balance,
+          target: [-0.048, 0.737, 0.48],
+          az: 1.261,
+          el: 0.213,
+          width: 0.296,
+          height: 0.168,
+        };
+      if (n.detail === "check")
+        return {
+          ...views.check,
+          target: [-0.039, 0.82, 0.313],
+          az: -1.291,
+          el: 0.14,
+          width: 0.157,
+          height: 0.155,
+        };
+      if (n.detail === "strike")
+        return {
+          ...views.strike,
+          target: [-0.038, 0.852, 0.33],
+          az: 1.187,
+          el: 0.168,
+          width: 0.225,
+          height: 0.169,
+        };
+      if (n.detail === "mute")
+        return {
+          ...views.mute,
+          target: [-0.049, 0.831, 0.292],
+          az: -1.392,
+          el: 0.119,
+          width: 0.27,
+          height: 0.234,
+        };
       if (n.detail === "top")
         return {
           ...views.top,
@@ -47,12 +94,22 @@ export function cameraPose(n: Nav): Pose {
     }
     return {
       ...views.action,
-      width: 0.603,
-      height: 0.327,
-      el: 0.145,
-      az: 1.276,
+      target: [-0.04, 0.79, 0.466],
+      width: 0.619,
+      height: 0.341,
+      el: 0.148,
+      az: 1.335,
     };
   }
+  if (n.audition)
+    return {
+      name: "Clavier remonté",
+      target: [-0.04, 0.771, 0.572],
+      height: 0.437,
+      width: 0.752,
+      az: 0.36,
+      el: 0.476,
+    };
   if (n.macro || n.isolated) {
     if (n.isolated) {
       if (n.piece === "keys")
@@ -165,6 +222,7 @@ type Travel = {
   start: number;
   duration: number;
   fromLevel: number;
+  gather: number;
   toLevel: number;
 };
 export class Director {
@@ -332,7 +390,27 @@ export class Director {
         to: target,
         fromLevel: this.level,
         toLevel,
-        duration: last.mode !== n.mode ? 930 : 490,
+        gather:
+          last.mode !== n.mode &&
+          last.setting === "eclate" &&
+          !last.isolated &&
+          !last.macro
+            ? n.mode === "observer"
+              ? -1
+              : 1
+            : 0,
+        duration:
+          last.mode !== n.mode
+            ? last.setting === "eclate" && !last.isolated && !last.macro
+              ? 1290
+              : 930
+            : n.mode === "observer" && last.setting !== n.setting
+              ? last.setting === "ferme" || n.setting === "ferme"
+                ? 970
+                : last.setting === "eclate" || n.setting === "eclate"
+                  ? 670
+                  : 540
+              : 490,
       };
     }
     this.wake();
@@ -341,7 +419,9 @@ export class Director {
     const tr = this.travel;
     if (!tr) return false;
     const p = clamp((now - tr.start) / tr.duration);
-    this.level = tr.fromLevel + (tr.toLevel - tr.fromLevel) * ease(p);
+    const q =
+      tr.gather > 0 ? (p - 0.428) / 0.572 : tr.gather < 0 ? p / 0.572 : p;
+    this.level = tr.fromLevel + (tr.toLevel - tr.fromLevel) * ease(q);
     this.put(blend(tr.from, tr.to, p));
     if (p === 1) this.travel = null;
     return this.moving;

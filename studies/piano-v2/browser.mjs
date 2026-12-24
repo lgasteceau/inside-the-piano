@@ -9,8 +9,14 @@ export {
   save,
   stats,
 } from "../grand-key/browser.mjs";
-export const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || 5650)}/`;
-export async function pageFor(browser, device, errors, extra = {}) {
+export const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || 5660)}/`;
+export async function pageFor(
+  browser,
+  device,
+  errors,
+  extra = {},
+  origin = home,
+) {
   const { width, height, dpr = 1, touch = false } = device;
   const page = await browser.newPage({
     viewport: { width, height },
@@ -30,7 +36,9 @@ export async function pageFor(browser, device, errors, extra = {}) {
       errors.push(m.text().slice(0, 600));
   });
   page.on("request", (r) => {
-    if (![home, "data:", "blob:"].some((prefix) => r.url().startsWith(prefix)))
+    if (
+      ![origin, "data:", "blob:"].some((prefix) => r.url().startsWith(prefix))
+    )
       errors.push(`External request ${r.url()}`);
   });
   page.on("response", (r) => {
@@ -61,8 +69,13 @@ export async function settle(page) {
     throw Error("No stable 3D frame");
   });
 }
-export async function navigate(page, url = "", fallback = false) {
-  await page.goto(`${home}?inspect&${url}`);
+export async function navigate(
+  page,
+  url = "",
+  fallback = false,
+  origin = home,
+) {
+  await page.goto(`${origin}?inspect&${url}`);
   await page.waitForFunction(() => document.querySelector("[data-ready=true]"));
   const actual = await page.evaluate(() => window.pianoVisit.nav.fallback);
   assert.equal(actual, fallback, "WebGL fallback");

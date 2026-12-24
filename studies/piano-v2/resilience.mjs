@@ -54,7 +54,13 @@ try {
     const v = window.pianoVisit;
     window.sequence = [];
     v.api.rendered = () =>
-      window.sequence.push({ p: v.clock.p, moving: v.api.read().moving });
+      window.sequence.push({
+        p: v.clock.p,
+        gap: v.clock.pose.gap,
+        lift: v.clock.pose.lifter,
+        ms: v.clock.milliseconds,
+        moving: v.api.read().moving,
+      });
   });
   await page.keyboard.press("c");
   await settle(page);
@@ -63,23 +69,62 @@ try {
   await end(page);
   const seq = await page.evaluate(() => window.sequence);
   assert(seq.every((i) => !i.moving));
+  const seated = seq.find((i) => i.p > 0.79 && i.p < 1);
+  assert(seated && seated.lift === 0 && Math.round(seated.ms) === 634);
   assert(
-    seq.every((i) =>
-      [0, 0.21, 0.34, 0.44, 0.54, 0.65, 0.79, 0.93, 1].includes(i.p),
+    seq.every(
+      (i) =>
+        [0, 0.21, 0.34, 0.44, 0.54, 0.65, 0.79, seated.p, 1].includes(i.p) ||
+        (Math.abs(i.gap - 23) < 1e-6 &&
+          i.lift === 0 &&
+          Math.round(i.ms) === 42),
     ),
   );
-  assert(seq.some((i) => i.p === 0.44) && seq.some((i) => i.p === 0.93));
+  assert(seq.some((i) => i.p === 0.44));
   report.reducedFrames = seq;
   ok("Reduced motion and contact frames");
   await page.getByRole("button", { name: "Coupe", exact: true }).click();
   await settle(page);
   await page.locator('[data-at="rebond"]').click();
   await settle(page);
+  const miniature = (await inspect(page)).frame;
+  assert(miniature.draws > 0);
+  const measureInset = () =>
+    page.locator(".return-view").evaluate((canvas) => {
+      const { width: w, height: h } = canvas;
+      const rgba = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+      let opaque = 0,
+        ink = 0;
+      for (let i = 3; i < rgba.length; i += 4) {
+        if (rgba[i]) opaque++;
+        ink += rgba[i - 1];
+      }
+      return { opaque, ink, w, h };
+    });
+  const rebond = await measureInset();
+  assert(
+    rebond.opaque > 1600 &&
+      rebond.w * rebond.h < miniature.buffer[0] * miniature.buffer[1] * 0.25,
+  );
+  await page.locator('[data-at="repos"]').click();
+  await settle(page);
+  assert.notDeepEqual(rebond, await measureInset());
+  await page.locator(".inset").evaluate((el) => {
+    el.hidden = true;
+    el.style.display = "none";
+  });
+  await page.locator('[data-at="rebond"]').click();
+  await settle(page);
   assert.equal((await inspect(page)).frame.draws, 0);
+  await page.locator(".inset").evaluate((el) => {
+    el.hidden = false;
+    el.style.display = "";
+  });
+  report.preview = { ...rebond, draws: miniature.draws };
   await page.getByRole("button", { name: "Mécanique", exact: true }).click();
   await settle(page);
   assert((await inspect(page)).frame.draws > 0);
-  ok("Full cutaway suspends 3D rendering");
+  ok("Cutaway updates a small preview and suspends the GPU when hidden");
   await page.evaluate(() =>
     document
       .querySelector("canvas")

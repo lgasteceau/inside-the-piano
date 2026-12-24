@@ -50,6 +50,7 @@ import {
   settings,
 } from "./course";
 import { Paper } from "./Paper";
+import { TimeReadout } from "./Timing";
 import { focusViews, type Nav, type Visit } from "./visit";
 
 export type Panel =
@@ -74,7 +75,7 @@ export const picture = (key: string) => ({
 function useMoment(v: Visit) {
   const c = v.clock;
   useSyncExternalStore(c.subscribe, () =>
-    [v.index, c.state, c.muted, c.rate, c.failed].join(","),
+    [v.spot.title, c.state, c.muted, c.rate, c.failed].join(","),
   );
   return v.spot;
 }
@@ -183,7 +184,7 @@ export function Notice({ v, n, open }: Desk) {
   const hidden = !n.isolated && n.masks[piece.layer] === 2;
   const macro = n.isolated || n.macro;
   const drawing = n.fallback || n.reading === "coupe";
-  const final = v.index === 7;
+  const final = v.clock.p === 1;
   return (
     <aside
       className="notice"
@@ -291,10 +292,11 @@ export function Notice({ v, n, open }: Desk) {
                 }
               >
                 {drawing ? (
-                  <span
-                    aria-hidden="true"
-                    className="thumb"
-                    style={picture("touches")}
+                  <canvas
+                    className="return-view"
+                    ref={(node) => {
+                      v.api.preview = node;
+                    }}
                   />
                 ) : (
                   <Paper v={v} small />
@@ -488,7 +490,13 @@ export function Guide({ n, v, open }: Desk) {
           "Schéma de profil · Do4"
         )
       ) : obs ? (
-        n.loupe ? (
+        n.audition ? (
+          v.clock.state === "loading" ? (
+            "Remontage du clavier avant la frappe…"
+          ) : (
+            "Do4 · retour à l’éclaté après le relâchement."
+          )
+        ) : n.loupe ? (
           "Déplacez la loupe au doigt ou avec les flèches."
         ) : n.piece === "keys" && (n.macro || n.isolated) ? (
           "Touchez le Do4 ou maintenez la touche K."
@@ -497,7 +505,7 @@ export function Guide({ n, v, open }: Desk) {
         ) : n.macro ? (
           "Glissez pour tourner autour de la pièce."
         ) : n.setting === "eclate" ? (
-          "Ensembles dissociés · le Do4 se joue sur le piano remonté."
+          "Écouter réunit les pièces, puis restitue votre vue éclatée."
         ) : v.clock.p > 0 && v.clock.p < 1 ? (
           <button
             type="button"
@@ -535,7 +543,9 @@ export function Player({ n, v, open }: Desk) {
   const hold = useRef(false);
   const label =
     c.state === "loading"
-      ? "Chargement"
+      ? n.audition
+        ? "Remontage"
+        : "Chargement"
       : c.live
         ? "Pause"
         : c.p === 1
@@ -714,6 +724,7 @@ function Scale({ v, n }: { v: Visit; n: Nav }) {
         ref={input}
         id="rail"
         aria-valuetext={value}
+        aria-describedby={course ? "lesson-axis" : undefined}
         title={value}
         value={current}
         onKeyDown={keyboard}
@@ -742,18 +753,27 @@ export function Rail({ v, n, open }: Desk) {
     >
       <div className="line-title">
         <label htmlFor="rail">
-          {course ? "Phases du geste" : "Configuration du piano"}
+          {course ? (
+            <>
+              <b>
+                Phases<span className="extent"> du geste</span>
+              </b>
+              <small> {number(v.index)} / 08</small>
+            </>
+          ) : (
+            "Configuration du piano"
+          )}
         </label>
         {course ? (
           <button
             type="button"
             className="link"
             aria-label={`Mesurer · ${v.spot.title}`}
-            title="Mesures du geste"
+            title="Mesures et chronologie du geste"
             onClick={() => open("mesures")}
           >
             <Ruler />
-            <span>{v.spot.name}</span>
+            <TimeReadout clock={v.clock} />
           </button>
         ) : (
           <button
@@ -766,6 +786,12 @@ export function Rail({ v, n, open }: Desk) {
           </button>
         )}
       </div>
+      {course && (
+        <span className="sr-timing" id="lesson-axis">
+          Les huit phases occupent le même espace. Le bouton de mesure indique
+          séparément la durée du geste simulé en millisecondes.
+        </span>
+      )}
       <Scale v={v} n={n} />
       <div className="stops">
         {course

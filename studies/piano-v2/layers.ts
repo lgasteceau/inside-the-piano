@@ -1,5 +1,6 @@
 import { type Group, type Mesh, type Object3D, Vector3 } from "three";
 import type { Rig } from "../grand-key/assembly";
+import { CasingMotion, movingLid } from "./casing";
 import type { Item } from "./course";
 import type { Mask, Nav } from "./visit";
 
@@ -79,6 +80,15 @@ export function attach(body: Group, rig: Rig) {
     initial: obj.visible,
     mask: 0,
   }));
+  const motion = new CasingMotion();
+  const lid = movingLid(piano as Group);
+  let lidMask: Mask = 0,
+    wasObserver = true;
+  const swapped = new Map<Object3D, boolean>();
+  for (const { original, context } of binding.swaps) {
+    swapped.set(original, true);
+    swapped.set(context, false);
+  }
   // Individual pin finishes share a batched group with the courses.
   const member = new Map<Object3D, Item | null>();
   const extras = body.children.filter(
@@ -102,6 +112,7 @@ export function attach(body: Group, rig: Rig) {
     nakedStrings = false,
     asCase = false;
   function restore() {
+    lid.joint.visible = false;
     binding.switchModel(true);
     for (const node of stages) {
       if (
@@ -124,9 +135,25 @@ export function attach(body: Group, rig: Rig) {
     for (const obj of extras) obj.visible = true;
     for (const o of Object.values(rig.parts)) o.visible = true;
   }
-  function prepare(n: Nav) {
+  function prepare(n: Nav, snap = false) {
     const show = n.mode === "observer",
       { spread } = casing(n);
+    const movingToStudy = wasObserver && !show;
+    const arriving = show && !wasObserver;
+    wasObserver = show;
+    const plan = casing({ ...n, mode: "observer" });
+    // Bring an exploded piano back together before crossing into the
+    // isolated action. On the way back let the ghost clear first.
+    if (!show) {
+      plan.spread = false;
+      if (n.reading === "ghost") plan.exposed = true;
+    }
+    motion.set(
+      plan,
+      performance.now(),
+      snap || (!show && !movingToStudy) || n.isolated,
+      arriving && spread ? 575 : 0,
+    );
     active = !spread;
     nakedStrings = n.piece === "strings";
     housing = show;
@@ -135,6 +162,7 @@ export function attach(body: Group, rig: Rig) {
     visible = !show || (isolate ? n.piece === "keys" : n.masks[4] === 0);
     asCase = show && !isolate;
     binding.switchModel(spread, asCase);
+    lidMask = n.masks[0];
     background = !!(show && (isolate || n.masks.some((s) => s === 1)));
     for (const row of stages) {
       const { obj, role } = row;
@@ -157,26 +185,59 @@ export function attach(body: Group, rig: Rig) {
       }
       if (spread && role === "prop") row.on = false;
       if (role === "desk" && spread) row.on = false;
-      if (spread && separation[role])
-        obj.position.copy(row.home).add(new Vector3(...separation[role]));
     }
     dim = !!(show && (isolate || n.masks[0] !== 0));
+    locate();
     present(false, false);
+  }
+  const away = new Vector3();
+  function locate() {
+    const f = motion.pose.spread;
+    const split = explode || f > 0;
+    if (active === split) {
+      active = !split;
+      binding.switchModel(split, asCase);
+    }
+    for (const row of stages) {
+      const vector = separation[row.role];
+      if (vector)
+        row.obj.position
+          .copy(row.home)
+          .addScaledVector(away.fromArray(vector), f);
+      const original = swapped.get(row.obj);
+      if (original !== undefined) row.on = original === split;
+    }
+    if (motion.moving) lid.apply(motion.pose);
+  }
+  function tick(now: number, snap = false) {
+    if (!motion.moving) return false;
+    if (snap) motion.finish();
+    else motion.tick(now);
+    locate();
+    return motion.moving;
   }
   // In a separate depth pass, masked parts never intercept inspection rays.
   function present(behind: boolean, section: boolean) {
     if (asCase !== (!section && !isolate)) {
       asCase = !section && !isolate;
-      binding.switchModel(explode, asCase);
+      binding.switchModel(!active, asCase);
     }
+    const moving = motion.moving;
+    lid.joint.visible =
+      moving && (section ? behind : lidMask === (behind ? 1 : 0));
     for (const row of stages) {
+      const lifted =
+        moving &&
+        (row.role === "cover" || row.role === "desk" || row.role === "prop");
       row.obj.visible =
-        row.on && (section ? behind : row.mask === (behind ? 1 : 0));
+        !lifted && row.on && (section ? behind : row.mask === (behind ? 1 : 0));
     }
     for (const obj of extras)
       obj.visible = !dim && (section ? behind : !behind);
     const floor = ground();
-    if (floor) floor.visible = !dim && !explode && (section ? behind : !behind);
+    if (floor)
+      floor.visible =
+        !dim && motion.pose.spread < 0.012 && (section ? behind : !behind);
     rig.root.visible = !behind && (section || active);
     for (const [name, obj] of Object.entries(rig.parts)) {
       obj.visible = section
@@ -190,6 +251,31 @@ export function attach(body: Group, rig: Rig) {
   }
   return {
     prepare,
+    // Compilation traverses the materials bound right now. Use the actual
+    // cutaway finishes for the key, strings and damper, then put back both
+    // the housing finish and the current layer masks before yielding.
+    warmSection(compile: () => void) {
+      const shown = binding.swaps.map(({ original, context }) => [
+        original.visible,
+        context.visible,
+      ]);
+      try {
+        binding.switchModel(!active, false);
+        compile();
+      } finally {
+        binding.switchModel(!active, asCase);
+        binding.swaps.forEach(({ original, context }, i) => {
+          [original.visible, context.visible] = shown[i];
+        });
+      }
+    },
+    tick,
+    get pose() {
+      return motion.pose;
+    },
+    get moving() {
+      return motion.moving;
+    },
     present,
     restore,
     get hasUnderlay() {
@@ -198,6 +284,7 @@ export function attach(body: Group, rig: Rig) {
     part: (obj: Object3D) => member.get(obj),
     dispose() {
       restore();
+      lid.dispose();
       binding.detach();
     },
   };

@@ -53,7 +53,7 @@ const names = [
   "Rebond",
   "Tenue",
   "Retour partiel",
-  "Repos final",
+  "Relâchement",
 ];
 const stops = [0, 0.21, 0.34, 0.44, 0.54, 0.65, 0.79, 1];
 async function verify(layout) {
@@ -223,8 +223,36 @@ async function verify(layout) {
     await click('[data-at="echappement"]');
     const escaped = await inspect();
     assert.equal(escaped.p, 0.34);
-    assert(Math.abs(escaped.pose.gap - 1.35) < 0.001);
+    assert(Math.abs(escaped.pose.gap - 1.5) < 0.001);
     await mark("lesson");
+    if (layout === "mobile" || layout === "small") {
+      if (await locate(".fullscreen").isVisible()) {
+        await click(".fullscreen");
+      } else {
+        await click(button("Menu et aide"), false);
+        await click(button("Affichage"), false);
+        await click(button("Agrandir la scène"));
+      }
+      assert.equal((await inspect()).nav.full, true);
+      assert(
+        (await getStage()).height >= device.height * 0.72,
+        "Expanded mobile stage",
+      );
+      const controls = await locate(".shrink").boundingBox();
+      const escapeLabel = await locate('.reference[data-active="true"] button')
+        .first()
+        .boundingBox();
+      assert(
+        escapeLabel &&
+          controls &&
+          escapeLabel.y >= controls.y + controls.height,
+        "Expanded controls overlap the active part",
+      );
+      await mark("large");
+      await click(".shrink button:first-child");
+      compareFrame(action, await camera(page), "mobile fullscreen return");
+      assert.equal((await inspect()).p, 0.34);
+    }
     const inset = await locate(".inset").isVisible();
     await click(inset ? ".inset" : ".choices button:nth-child(2)");
     assert.equal((await inspect()).nav.reading, "coupe");
@@ -298,7 +326,7 @@ async function verify(layout) {
     await click("dialog .link");
     assert.equal((await inspect()).p, 0.34);
     await click(".line-title button", false);
-    assert.match(await locate("dialog .metrics").textContent(), /1,35 mm/);
+    assert.match(await locate("dialog .metrics").textContent(), /1,50 mm/);
     await mark("metrics");
     await click("dialog header button");
     await click(".choices button:nth-child(2)");

@@ -8,41 +8,93 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="review.css">
-  <title>Le geste du Do4 · Revue de la V2.0</title>
+  <title>Le geste du Do4 · Revue de la V2.1</title>
   <script defer src="data.js"></script>
   <script defer src="review.js"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="/">Inside the Piano</a>
-    <span>V2.0 · Étude privée</span>
+    <span>V2.1 · Étude privée</span>
     <a class="primary" href="/">Manipuler le piano <span aria-hidden="true">↗</span></a>
   </header>
   <nav aria-label="Revue">
+    <a href="#photos">Photos et 3D</a>
+    <a href="#temoins">V2.0 / V2.1</a>
+    <a href="#reglage">Réglages</a>
     <a href="#phases">Le geste</a>
-    <a href="#temoins">Témoins 3D</a>
     <a href="#maquette">Ivoire &amp; Papier</a>
     <a href="#mesures">Mesures</a>
     <a href="#sources">Sources et limites</a>
   </nav>
   <main>
     <noscript>Activez JavaScript pour comparer les rendus.</noscript>
+    <section id="photos" hidden>
+      <div class="topline">
+        <div><p class="kicker">01 · Six photographies · Dix-huit vues</p><h1>La mécanique à la loupe</h1></div>
+        <a id="sheet" href="planche-levers.png">Planche des trois cadrages ↗</a>
+      </div>
+      <div class="ribbon">
+        <label><span>Pièce</span> <select id="theme"></select></label>
+        <fieldset id="levels" class="seg" aria-label="Cadrage"></fieldset>
+        <label class="magnify"><span>Loupe</span>
+          <input type="range" min="100" max="300" step="5" value="100" id="glass" aria-label="Grossissement commun aux trois images">
+          <output for="glass" id="multiple">×1,00</output>
+        </label>
+        <button id="pins" type="button" aria-pressed="false">Repères</button>
+        <button id="restore" type="button" disabled>Recentrer</button>
+      </div>
+      <fieldset id="mobile-compare" class="seg" aria-label="Colonne à examiner">
+        <button type="button" aria-pressed="true" data-panel="R">Photo</button>
+        <button type="button" aria-pressed="false" data-panel="A">V2.0</button>
+        <button type="button" aria-pressed="false" data-panel="B">V2.1</button>
+        <button type="button" aria-pressed="false" data-panel="all">Toutes</button>
+      </fieldset>
+      <div class="triptych" id="strips" data-panel="R"></div>
+      <div id="legend" hidden></div>
+      <div class="reading">
+        <div><p class="kicker" id="source-name"></p><p id="provenance"></p></div>
+        <div><p class="kicker">À regarder</p><p id="look"></p></div>
+        <div><p class="kicker">Écarts à la photo</p><p id="limits"></p></div>
+      </div>
+      <p class="caption" id="setup" aria-live="polite"></p>
+      <details class="instructions">
+        <summary>Comment lire les trois colonnes</summary>
+        <p>Les deux rendus utilisent la même caméra orthographique au repos, sur une surface de 1 600 × 1 200 pixels. L’azimut est compté depuis la face clavier et l’élévation depuis l’horizontale. Les indications en millimètres concernent la largeur du champ 3D.</p>
+        <p>Sur la photo, les repères sont placés à la main. En 3D, ils proviennent des pivots ou des points caractéristiques du modèle projetés sur l’image. Leur distance en projection est exprimée en part de largeur du cadre. Un seul point vérifie un centrage, sans valider l’angle ni l’échelle.</p>
+        <p>La perspective, le réglage de chaque instrument et l’éclairage diffèrent. On conserve les proportions de la photo en changeant le cadrage et la taille d’affichage. Les facteurs de grossissement de chaque colonne se lisent par rapport au premier cadrage du même sujet.</p>
+        <p>Augmentez la loupe, puis faites glisser une image ou utilisez les flèches du clavier sur celle-ci. Les trois images restent solidaires. Le bouton Recentrer rétablit le cadrage initial.</p>
+        <a href="#sources">Voir les crédits, les licences et les réglages</a>
+      </details>
+      <h2>Les six planches</h2>
+      <div id="all-sheets" class="row"></div>
+    </section>
+    <section id="reglage" hidden>
+      <p class="kicker">03 · Une caméra et cinq instants</p>
+      <h1>Quand l’étouffoir se lève-t-il ?</h1>
+      <p>Suivez le feutre au-dessus des cordes. Les deux versions sont arrêtées à la même phase. Les distances et le temps sont ceux de la simulation du Do4.</p>
+      <fieldset id="times" aria-label="Instants du geste simulé"></fieldset>
+      <div id="instant" aria-live="polite"></div>
+      <div id="regulation" class="duo"></div>
+      <div class="row"><a class="primary" id="reg-live" href="/">Explorer le Do4 ↗</a><a href="reglages.png">Planche des réglages</a><a href="#sources">Sources et limites</a></div>
+      <p class="caption">Au repos, le marteau est à 46 mm des cordes. Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">manuel Kawai, p. 24</a> situe le départ de levée à 23 mm. La V2.0 commençait vers 34 mm. Les hypothèses de vitesse et les 550 ms avant relâchement dépendent du scénario.</p>
+    </section>
     <section id="phases" hidden>
-      <p class="kicker">01 · Parcours complet</p>
+      <p class="kicker">04 · Parcours complet</p>
       <h1>De la touche au marteau</h1>
       <p>Choisissez une phase pour examiner la mécanique et sa coupe au même instant. Ouvrez la scène pour jouer le Do4 ou changer de point de vue.</p>
       <fieldset id="stops" aria-label="Huit phases du geste"></fieldset>
       <div id="current" aria-live="polite"></div>
       <div class="duo" id="lesson"></div>
       <div class="row"><a id="lesson-live" class="primary" href="/">Jouer ce passage ↗</a><a href="huit-phases.png">Planche des huit phases</a><a href="parcours.png">Planche du parcours</a><a href="details.png">Points de contact</a><a href="geste.webm" id="movie" hidden>Film du parcours</a></div>
+      <p class="caption" id="movie-note"></p>
     </section>
     <section id="temoins" hidden>
       <p class="kicker">02 · 19 cadrages vérifiés</p>
-      <h1>Du piano D à la V2.0</h1>
-      <p>Déplacez le trait pour comparer les deux rendus. La projection, la position, la cible, la rotation et le zoom sont identiques. La vue côte à côte réunit les trois rendus lorsqu’un témoin D existe à cet angle.</p>
+      <h1>V2.0 et V2.1 à caméra identique</h1>
+      <p>Déplacez le trait pour comparer les rendus. La projection, la position, la cible, la rotation, le zoom et la phase sont identiques. Les réglages du marteau et de l’étouffoir ont changé.</p>
       <div class="row">
         <label>Vue <select id="pair"></select></label>
-        <fieldset class="seg" aria-label="Témoin de gauche"><button type="button" id="D">Piano D</button><button type="button" id="K">Do4 validé</button></fieldset>
         <button type="button" id="grid" aria-pressed="false">Côte à côte</button>
       </div>
       <div class="comparison">
@@ -50,7 +102,7 @@
           <img alt="" id="right" width="1440" height="900">
           <div class="left"><img alt="" id="left" width="1440" height="900"></div>
           <div class="rule" aria-hidden="true"></div>
-          <span id="badge"></span><span class="right-badge">V2.0</span>
+          <span id="badge"></span><span class="right-badge">V2.1</span>
           <input type="range" min="0" max="1000" value="500" id="slider" aria-label="Largeur du rendu témoin">
         </div>
         <div class="duo" id="lineup" hidden></div>
@@ -58,40 +110,47 @@
           <p class="kicker" id="ordinal"></p><h2 id="subject">Piano ouvert</h2>
           <p id="scope"></p><dl id="dimensions"></dl>
           <a id="live" class="primary" href="/">Explorer en 3D ↗</a>
-          <a id="calibrated" href="/">Ouvrir au cadrage témoin</a>
+          <a id="original" href="/">V2.0 · Cadrage témoin ↗</a>
+          <a id="calibrated" href="/">V2.1 · Cadrage témoin ↗</a>
           <a id="timeline" href="/">Comparer dans Timeline</a>
-          <a href="comparaison.png">Planche D · Do4 · V2.0</a>
+          <a href="comparaison.png">Planche V2.0 et V2.1</a>
         </aside>
       </div>
     </section>
     <section id="maquette" hidden>
-      <p class="kicker">03 · 16 écrans appariés</p>
+      <p class="kicker">05 · 45 écrans appariés</p>
       <h1>Ivoire &amp; Papier</h1>
-      <p>Le même écran et la même étape sur la maquette validée et sur l’étude manipulable. Ces vues comparent la mise en page. Les projections de la maquette et du modèle 3D sont différentes.</p>
+      <p>Les deux versions à la même étape sur PC, tablette et mobile. Le cadre est celui de la fenêtre complète. Les vues de détail évoluent avec l’interface.</p>
       <div class="row">
         <label>Écran <select id="interface"></select></label>
         <a id="da-live" class="primary" href="/">Ouvrir cette vue ↗</a>
-        <a href="interface.png">Planche maquette et V2.0</a>
+        <a href="interface.png">Planche des interfaces</a>
       </div>
       <div class="duo" id="layouts"></div>
       <p id="da-caption"></p>
     </section>
     <section id="mesures" hidden>
-      <p class="kicker">04 · Contrôles sur machine locale</p>
+      <p class="kicker">06 · Contrôles sur machine locale</p>
       <h1>Fluidité et synchronisation</h1>
       <p id="test-env"></p>
       <h2>Rotation à caméra identique</h2>
-      <p>Coût GPU médian par image en millisecondes. Les fréquences correspondent à la rotation mesurée, hors préparation. D n’a pas de mécanique isolée.</p>
+      <p>Coût GPU médian par image en millisecondes. Les fréquences correspondent à la rotation mesurée, hors préparation. Les deux versions alternent en première position. La colonne « &gt; 25 ms » compte les intervalles longs en V2.0 puis en V2.1.</p>
       <div id="bench"></div>
+      <h2>Reflets et scintillement</h2>
+      <p>Chaque rotation sur PC est comparée à sa propre référence calculée à deux fois la largeur et la hauteur. On suit la variation de l’écart de luminance entre deux images. La moyenne quadratique (RMS), les pixels à variation forte (au moins 12 niveaux sur 255) et le 99ᵉ percentile décrivent cet écart. Ces indicateurs dépendent des matières et du contraste.</p>
+      <div id="sampling"></div>
       <h2>Passage du piano à la mécanique</h2>
-      <p>Trajet depuis Observer vers Comprendre et retour dans l’interface. Les mesures vont du clic à la dernière image du déplacement. Le premier trajet inclut les éventuels à-coups de préparation.</p>
+      <p>Chaque durée est la médiane des trajets entre Observer et Comprendre, du clic à la dernière image. Le pic initial est le plus grand intervalle entre images du premier trajet. Les deux dernières colonnes comparent la V2.0 et la V2.1, dans cet ordre. Après le dernier retour, le compteur mesure les images produites en une seconde sans sollicitation.</p>
       <div id="trips"></div>
+      <h2>Du piano éclaté au jeu</h2>
+      <p>Le châssis et les cordes reprennent leur place avant la frappe, puis le cadrage et la séparation reviennent. Le tableau regroupe les trois mouvements de couvercle et les trois changements de séparation par format. Il indique le plus grand p95 parmi ces trois mouvements.</p>
+      <div id="config"></div>
       <h2>De la frappe au son</h2>
-      <p>Le décalage compare la fin de soumission de l’image de frappe au premier signal détecté dans le graphe audio. Une valeur positive indique que le signal arrive après cette image. La latence de l’écran, des enceintes et d’un casque reste à mesurer.</p>
+      <p>Les deux colonnes donnent les médianes après le premier cycle. Le décalage compare la fin de soumission de l’image de frappe au premier signal détecté dans le graphe audio. Une valeur positive indique que le signal arrive après cette image. La latence de l’écran, des enceintes et d’un casque reste à mesurer.</p>
       <div id="audio"></div>
     </section>
     <section id="sources" hidden>
-      <p class="kicker">05 · Provenance</p>
+      <p class="kicker">07 · Provenance</p>
       <h1>Ce que montre le modèle</h1>
       <div class="copy">
         <section>
@@ -99,21 +158,29 @@
           <p>La touche actionne le pilote, le chevalet de mécanique, le bâton d’échappement et le marteau. Après l’impact, l’attrape reçoit le marteau. Le levier de répétition soutient le rouleau au retour partiel. L’étouffoir arrête la vibration au relâchement.</p>
           <p><a href="https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html">Yamaha · fonctionnement de la mécanique</a> · <a href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/">Étouffoirs et pédales</a></p>
           <p>La coupe projette les axes et contacts de la scène. Les feutres et les traits sont simplifiés. Le mouvement des cordes est amplifié et ralenti. Il s’agit d’une cinématique à une vélocité, sans calcul des forces, sans jeu des pédales et sans polyphonie.</p>
-          <p>Le modèle conserve le calage pédagogique de la V1. La levée initiale de l’étouffoir intervient lorsque le marteau est encore à environ 34 mm des cordes. Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">manuel Kawai, page 24</a> indique 23 mm pour son propre réglage. Le prototype ne constitue pas un relevé de fabrication du Yamaha GB1K.</p>
+          <h2>Réglages et simulation</h2>
+          <p>Les cibles proviennent du manuel de réglage Kawai. Le calcul du Do4 adopte une <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=13">course de touche de 10,1 mm</a>, un <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=15">échappement à 1,5 mm</a>, une <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=17">distance initiale de 46 mm</a> et une <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=20">prise par l’attrape à 15 mm</a>.</p>
+          <p>Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">départ de levée</a> correspond à un écart de 23 mm entre marteau et cordes. La V2.0 commençait vers 34 mm. Le calcul donne 4,02 mm à l’avant de la touche à cet instant. La vitesse, la durée de tenue et le retour à 634 ms appartiennent à notre scénario. Il reste à vérifier la chute statique du marteau et les tolérances sur un instrument.</p>
+          <p><a href="/?mode=comprendre&amp;plan=detail&amp;detail=mute&amp;phase=levee">Examiner le départ</a> · <a href="/?mode=comprendre&amp;plan=detail&amp;detail=mute&amp;phase=etouffement">Examiner le retour</a> · <a href="https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=12">Renner · ressort de répétition</a></p>
+          <p>En vue isolée, un socle et deux montants soutiennent les sections de sommier et de guide de l’étouffoir. Ce dispositif de présentation s’inspire du principe de la <a href="https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=26">maquette Renner, p. 26</a>. Il disparaît dans la caisse.</p>
           <h2>Son et licences</h2>
           <p><a href="/audio/salamander/credits.txt">Salamander Grand Piano d’Alexander Holm</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Lecture locale avec le moteur de la V1. <a href="/credits/Geist-OFL.txt">Geist</a>, <a href="/credits/sourceserif4-OFL.txt">Source Serif 4</a> et <a href="/credits/lucide.txt">Lucide</a>.</p>
         </section>
         <section>
           <h2>Revoir les témoins</h2>
           <p><a href="http://127.0.0.1:5612/?v=D&amp;vue=ensemble">Variante D</a> · <a href="http://127.0.0.1:5624/">Mécanique validée</a> · <a href="http://127.0.0.1:5640/visite.html">Maquette hybride</a></p>
-          <p>La 3D est générée par le code. Les vignettes d’anatomie utilisent les rendus D. Les témoins de comparaison sont des captures privées. Aucune photo de fabricant n’est copiée.</p>
-          <p>Base mécanique <a href="https://github.com/lgasteceau/inside-the-piano/commit/dbbe5a26ed6c860837f300b0966bfbc9e684ff9a">dbbe5a2</a>. Direction graphique <a href="https://github.com/lgasteceau/inside-the-piano/commit/4080d825eab26dcb8e2ca93c28656d38a87c0d67">4080d82</a>. V2.0 locale en revue sur <code>codex/piano-v2-0</code>.</p>
+          <p>La 3D est générée par le code. Les vignettes d’anatomie reprennent les rendus D. Les dimensions extérieures sont proches de celles du <a href="https://europe.yamaha.com/en/musical-instruments/pianos/products/grand-pianos/gb1k/specs.html">Yamaha GB1K</a>. La mécanique est une reconstitution pédagogique. Les photographies montrent plusieurs instruments. Aucune ne sert de texture.</p>
+          <p>Le socle clair sert à présenter l’action hors du piano. Les pièces voisines et une partie des barres communes sont omises pour dégager la lecture.</p>
+          <p><a href="http://127.0.0.1:5650/">V2.0 validée</a> · <a href="http://127.0.0.1:5650/review/index.html">Dossier V2.0</a> · <a href="https://github.com/lgasteceau/inside-the-piano/commit/a62df3b9437676ebcf2f728e9581ce5d90dbabd1">a62df3b</a>. V2.1 locale en revue sur <code>codex/piano-v2-1</code>.</p>
           <h2>Timeline privée</h2>
-          <p><a href="http://127.0.0.1:5469/?page=history&amp;id=grandkey">Validation du Do4</a> · <a href="http://127.0.0.1:5469/?page=history&amp;id=pianov20">Jalon V2.0</a> · <a href="http://127.0.0.1:5651/?page=history&amp;id=pianov20">Catalogue autonome</a></p>
+          <p><a href="http://127.0.0.1:5469/?page=history&amp;id=pianov20">Validation V2.0</a> · <a href="http://127.0.0.1:5469/?page=history&amp;id=pianov21">Jalon V2.1</a> · <a href="http://127.0.0.1:5661/?page=history&amp;id=pianov21">Catalogue autonome</a></p>
+          <h2>Crédits photographiques</h2>
+          <p>Les originaux sont conservés dans le dossier privé. Les extraits sont recadrés et agrandis. Chaque extrait photographique conserve la licence indiquée. Les auteurs ne cautionnent pas cette étude.</p>
+          <div id="credits"></div>
         </section>
       </div>
     </section>
   </main>
-  <footer>Inside the Piano · V2.0 · En revue <a href="/">Retour au piano</a></footer>
+  <footer>Inside the Piano · V2.1 · En revue <a href="/">Retour au piano</a></footer>
 </body>
 </html>

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import * as key from "../grand-key/browser.mjs";
+
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5650)}/`;
+
 import {
   calibrate,
   camera,
@@ -27,11 +29,11 @@ const errors = [],
   summary = {};
 const frames = Number(process.env.PIANO_FRAMES || 120),
   warm = Number(process.env.PIANO_WARM || 32);
-const orders = (process.env.PIANO_ORDERS || "DKV,VKD,VKD,DKV").split(",");
+const orders = (process.env.PIANO_ORDERS || "AB,BA,BA,AB").split(",");
 try {
   const candidate = await pageFor(browser, device, errors);
-  const witness = await key.pageFor(browser, device, errors);
-  await key.navigate(witness, "capture&vue=ensemble&v=K");
+  const witness = await pageFor(browser, device, errors, {}, previous);
+  await navigate(witness, "capture&temoin=ensemble", false, previous);
   await navigate(candidate, "capture&temoin=ensemble");
   const page = candidate;
   const gpu = await renderer(page);
@@ -48,24 +50,20 @@ try {
     frames,
     warm,
     orders,
+    versions: { A: witness.url(), B: candidate.url() },
   });
   console.log(layout, gpu.renderer);
   for (const view of shots) {
     const series = [];
-    const d = await key.switchTo(witness, view, "K");
-    const subjects = ["ensemble", "clavier", "cordes"].includes(view)
-      ? "DKV"
-      : "KV";
+    const d = await calibrate(witness, view, 0);
+    const subjects = "AB";
     identical(d, await calibrate(candidate, view, 0), `Calibration ${view}`);
     for (const order of orders)
       for (const version of order) {
         if (!subjects.includes(version)) continue;
-        const isV = version === "V";
-        const page = isV ? candidate : witness;
+        const page = version === "B" ? candidate : witness;
         await page.bringToFront();
-        const pose = isV
-          ? await calibrate(page, view, 0)
-          : await key.switchTo(page, view, version);
+        const pose = await calibrate(page, view, 0);
         identical(d, pose, `Camera ${version} ${view}`);
         const result = await page.evaluate(
           async ({ frames, warm }) => {
@@ -139,9 +137,8 @@ try {
         );
         assert.equal(result.invalid, false, "Disjoint timer");
         series.push({ version, order, ...result });
-        const current = isV ? { settle, camera } : key;
-        await current.settle(page);
-        identical(d, await current.camera(page), `Orbit return ${version}`);
+        await settle(page);
+        identical(d, await camera(page), `Orbit return ${version}`);
       }
     const rows = {};
     for (const version of subjects) {

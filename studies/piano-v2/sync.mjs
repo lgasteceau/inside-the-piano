@@ -3,6 +3,7 @@ import { meters } from "../grand-key/sound-probe.mjs";
 import {
   destination,
   devices,
+  home,
   launch,
   navigate,
   pageFor,
@@ -31,6 +32,7 @@ const fields = [
   "strikeToBuffer",
   "bufferToOnset",
   "drawToPcm",
+  "seatDelay",
   "seatToRelease",
   "releaseToStop",
   "cycle",
@@ -188,7 +190,7 @@ try {
         (o) => o.p === 0.44 && o.phase === "frappe",
       );
       const seated = result.plots.find(
-        (o) => o.p === 0.93 && o.phase === "relachement",
+        (o) => Math.abs(o.p - seat.p) < 1e-8 && o.phase === "relachement",
       );
       if (!["ensemble", "clavier"].includes(view)) {
         assert(
@@ -222,6 +224,8 @@ try {
         strikeToBuffer: source.at - hit.at,
         bufferToOnset: (audio.onset - source.when) * 1e3,
         drawToPcm: (audio.onset - draw.time) * 1e3,
+        seatPhase: seat.p,
+        seatDelay: seat.at - begin,
         seatToRelease: event("release").at - seat.at,
         releaseToStop: stop.at - event("release").at,
         cycle: event("end").at - begin,
@@ -276,6 +280,7 @@ try {
       );
   }
   meta = {
+    home,
     layout,
     device,
     gpu,

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { course, note, phases, sample } from "../grand-key/motion";
-import { type Engine, Playback } from "../grand-key/playback";
 import { blend, cameraPose, surface } from "./camera";
+import { type Engine, Playback } from "./clock";
 import {
   advance,
   configurations,
@@ -13,6 +12,7 @@ import {
   stepIndex,
 } from "./course";
 import { casing } from "./layers";
+import { course, note, phases, sample } from "./regulation";
 import { frameKey, navFrom, Visit } from "./visit";
 
 function session(input = "") {
@@ -37,7 +37,7 @@ describe("Le geste du Do4", () => {
     expect(stepIndex(phases.damped - 0.001)).toBe(6);
     expect(stepIndex(phases.damped)).toBe(7);
     expect(sample(phases.damped).lifter).toBe(0);
-    expect(sample(phases.escapement).gap).toBeCloseTo(1.35, 5);
+    expect(sample(phases.escapement).gap).toBeCloseTo(1.5, 5);
     expect(sample(0.41).clearance).toBeGreaterThan(0);
     expect(sample(phases.strike).gap).toBeCloseTo(0, 6);
     expect(sample(phases.held).gap).toBeCloseTo(15, 5);
@@ -118,7 +118,7 @@ describe("États et cadrages indépendants", () => {
   it("récupère les anciens liens et tolère les entrées mal formées", () => {
     expect(phaseFrom("37")).toBe(0.37);
     expect(phaseFrom("p0.385736")).toBe(0.385736);
-    expect(phaseFrom("etouffement")).toBe(0.93);
+    expect(phaseFrom("etouffement")).toBe(phases.damped);
     expect(phaseFrom("frappe")).toBe(0.44);
     for (const id of ["NaN", "-2", "Infinity", "", null, "__proto__"])
       expect(phaseFrom(id)).toBe(0);

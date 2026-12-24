@@ -313,8 +313,11 @@
     color: var(--accent);
     font-size: 12px;
   }
-  .inset:has(.thumb) .zoom-label {
-    background: var(--base);
+  .return-view {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
   .inset .lucide {
     width: 12px;
@@ -1817,6 +1820,10 @@
   .lab[data-capture="true"] .workspace {
     grid-template-rows: 100dvh;
   }
+  /* Keep the two persistent controls clear of the projected labels. */
+  .lab[data-big="true"][data-capture="false"] .workspace {
+    padding-top: calc(46px + max(env(safe-area-inset-top), 8px));
+  }
 }
 
 @layer diagram {
@@ -1941,5 +1948,199 @@
   .rates .hold[aria-pressed="true"] {
     color: var(--on);
     background: var(--accent);
+  }
+}
+@layer timing {
+  .sr-timing {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .line-title .extent {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  .line-title small {
+    padding-left: 12px;
+    color: var(--gold);
+    font: 500 13px var(--mono);
+  }
+  .line-title .sim-time {
+    font: 500 14px var(--sans);
+    color: var(--gold);
+    letter-spacing: -0.01em;
+  }
+  .line-title .ms {
+    font: 550 14px var(--mono);
+    letter-spacing: -0.03em;
+  }
+  .line-title .ms i {
+    font-style: normal;
+    color: var(--muted);
+    font-weight: 425;
+  }
+  .line-title .link:has(.sim-time) {
+    gap: 7px;
+    min-height: 38px;
+  }
+  .chronology {
+    border-block: 1px solid var(--rule);
+    padding-block: 14px;
+    margin: 16px 0;
+  }
+  .chronology h3 {
+    margin: 0 0 8px;
+  }
+  .chronology .menu b {
+    min-width: 55px;
+    white-space: nowrap;
+  }
+  .time-numbers {
+    font: 500 13px var(--mono);
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+  .time-numbers strong {
+    color: var(--accent);
+  }
+  .time-axis {
+    position: relative;
+    background: var(--wash);
+    height: 6px;
+    margin: 8px 6px 17px;
+  }
+  .chronology .time-axis i {
+    position: absolute;
+    background: var(--gold);
+    inset-block: 0;
+  }
+  .chronology .time-axis b {
+    display: block;
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    background: var(--accent);
+    transform: translate(-50%, -50%) rotate(45deg);
+    border: 1.5px solid var(--on);
+  }
+  @media (max-width: 685px) {
+    .line-title .link:has(.sim-time) {
+      min-height: 41px;
+      gap: 6px;
+    }
+    .line-title small {
+      font-size: 12px;
+      padding-left: 6px;
+    }
+    .line-title .sim-time {
+      font-size: 13px;
+    }
+    .line-title .ms {
+      font-size: 13px;
+    }
+    .line-title .extent,
+    .line-title .ms i {
+      display: none;
+    }
+    .lab[data-mode="comprendre"] .stops button {
+      min-height: 44px;
+    }
+    .lab .line-bar {
+      padding-top: 0;
+    }
+    .lab .scale {
+      height: 34px;
+    }
+  }
+  @media (max-width: 370px) {
+    .line-title .ms,
+    .line-title small {
+      font-size: 12px;
+    }
+    .line-title .link:has(.sim-time) {
+      gap: 4px;
+      padding-inline: 0;
+    }
+    .line-title .sim-time {
+      font-size: 12px;
+    }
+    .line-title small {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 569px) {
+    :root {
+      --mast: 88px;
+      --foot: 42px;
+    }
+    .mast {
+      grid-template-rows: 44px 44px;
+    }
+    .heading {
+      margin-block: 8px 2px;
+    }
+    .lab h1 {
+      font-size: clamp(22px, 6.6vw, 27px);
+    }
+    .lab[data-mode="comprendre"] .notice {
+      grid-template-columns: 1fr;
+      grid-template-areas: "chapter" "cta";
+      gap: 6px;
+      padding-block: 9px;
+    }
+    .lab[data-mode="comprendre"] .cta {
+      justify-self: stretch;
+    }
+    .lab[data-mode="comprendre"] .inset {
+      display: none;
+    }
+    .lab .guide:empty,
+    .lab[data-mode="comprendre"] .guide:not(:has(.link)) {
+      display: none;
+    }
+    .lab[data-mode="comprendre"][data-big="false"][data-capture="false"]
+      .workspace {
+      grid-template-rows: clamp(194px, 26svh, 273px) auto auto;
+    }
+    .lab[data-mode="comprendre"] .player {
+      padding-block: 7px 10px;
+    }
+    .rates button {
+      min-height: 43px;
+    }
+    .lab .prose {
+      min-height: 0;
+    }
+    .lab[data-mode="comprendre"] .prose {
+      min-height: 4.29em;
+    }
+    .lab .prose p,
+    .lab .prose h2 {
+      font-size: 14px;
+      line-height: 1.38;
+    }
+    .lab[data-mode="comprendre"] .guide .link {
+      min-height: 37px;
+    }
+  }
+  @media (max-width: 370px) {
+    .lab[data-mode="comprendre"] .prose {
+      min-height: 5.72em;
+    }
+  }
+  @media (max-width: 569px) and (max-height: 700px) {
+    .lab[data-mode="comprendre"][data-big="false"][data-capture="false"]
+      .workspace {
+      grid-template-rows: clamp(174px, 31svh, 202px) auto auto;
+    }
+    .lab[data-mode="comprendre"] .player {
+      padding-block: 4px;
+    }
   }
 }

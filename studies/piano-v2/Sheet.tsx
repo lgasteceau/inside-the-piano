@@ -20,6 +20,7 @@ import {
   lesson,
   number,
 } from "./course";
+import { Chronology } from "./Timing";
 import { focusViews, type Mask } from "./visit";
 
 const labels: Record<Panel, string> = {
@@ -177,9 +178,10 @@ export function Sheet({
             <ArrowRight />
           </button>
           <p>
-            Le curseur décompose le geste en silence. Avancer vers la frappe
-            joue la note. Les pas de la frise indiquent les phases et ne donnent
-            aucune durée.
+            Faites glisser le curseur pour examiner le geste en silence. Passez
+            à la phase Frappe pour jouer la note. La frise sépare les huit
+            phases à intervalles égaux. Ouvrez Temps simulé pour comparer leurs
+            durées.
           </p>
         </>
       )}
@@ -204,15 +206,11 @@ export function Sheet({
             ))}
           </dl>
           <p>
-            Les distances viennent de la géométrie du modèle. La course se
-            mesure à l’avant de la touche. Le feutre du marteau touche les
-            cordes quand l’écart est nul.
+            Distances calculées sur la mécanique du Do4. La course se lit à
+            l’avant de la touche. L’étouffoir commence à se lever quand le
+            marteau est encore à 23 mm des cordes.
           </p>
-          <p>
-            Glissez entre Échappement et Frappe puis rouvrez cette fiche.
-            Observez le jeu qui apparaît sous le rouleau pendant le vol du
-            marteau.
-          </p>
+          <Chronology v={v} close={close} />
           <button
             type="button"
             className="link"
@@ -468,9 +466,48 @@ export function Sheet({
             >
               manuel Kawai
             </a>{" "}
-            sont indicatifs. Le départ de l’étouffoir intervient ici à 34 mm des
-            cordes pour le marteau, contre 23 mm dans l’exemple du manuel. La
-            géométrie intérieure du GB1K reste à mesurer.
+            guident le réglage de la simulation. Les pages 13, 15, 17, 20 et 24
+            donnent la course des touches blanches, l’échappement, la distance
+            de frappe, l’attrape et le départ de l’étouffoir.
+          </p>
+          <p>
+            La touche parcourt 10,1 mm. Le marteau part à 46 mm des cordes,
+            l’étouffoir se soulève à 23 mm et l’échappement intervient à 1,5 mm.
+            Après le rebond, l’attrape retient le marteau à 15 mm. Le seuil de
+            4,02 mm à l’avant de la touche résulte du calcul des leviers.
+          </p>
+          <p>
+            La caisse reprend les proportions du{" "}
+            <a
+              href="https://europe.yamaha.com/en/musical-instruments/pianos/products/grand-pianos/gb1k/specs.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Yamaha GB1K
+            </a>
+            . La géométrie intérieure et le réglage de ce modèle restent à
+            mesurer. Le ressort et les axes s’inspirent du{" "}
+            <a
+              href="https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=12"
+              target="_blank"
+              rel="noreferrer"
+            >
+              catalogue Renner, p. 12
+            </a>
+            .
+          </p>
+          <p>
+            Comme sur une{" "}
+            <a
+              href="https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=26"
+              target="_blank"
+              rel="noreferrer"
+            >
+              maquette de démonstration
+            </a>
+            , le sommier et le guide de l’étouffoir prennent appui sur des
+            montants de présentation. Ces deux supports ne sont visibles qu’en
+            vue isolée.
           </p>
           <p>
             Une seule vélocité. Le mouvement des cordes est ralenti et amplifié.

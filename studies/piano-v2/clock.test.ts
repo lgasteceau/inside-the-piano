@@ -1,0 +1,190 @@
+import { describe, expect, it, vi } from "vitest";
+import { type EventRecord, timeAt, times } from "../grand-key/playback";
+import { type Engine, Playback, releaseAt } from "./clock";
+import { departure, phases } from "./regulation";
+
+function harness() {
+  const audio = {
+    initializeAudio: vi.fn<Engine["initializeAudio"]>(async () => {}),
+    attackNote: vi.fn<Engine["attackNote"]>(async () => {}),
+    releaseNote: vi.fn<Engine["releaseNote"]>(() => {}),
+    stopAllNotes: vi.fn<Engine["stopAllNotes"]>(() => {}),
+    setAudioPreferences: vi.fn<Engine["setAudioPreferences"]>(() => {}),
+  };
+  let t = 0;
+  const c = new Playback(audio, () => t);
+  const at = (n: number) => {
+    t = n;
+    return c.tick();
+  };
+  const events: EventRecord[] = [];
+  c.trace = (e) => events.push(e);
+  return { c, audio, at, events };
+}
+function barrier() {
+  let done = () => {};
+  const pending = new Promise<void>((resolve) => {
+    done = resolve;
+  });
+  return { pending, done };
+}
+describe("Le temps du geste et la lecture", () => {
+  for (const rate of ["real", "slow"] as const) {
+    it(`rend la frappe puis le contact du feutre même après une image sautée · ${rate}`, async () => {
+      const { c, at, audio, events } = harness();
+      c.setRate(rate);
+      await c.play();
+      const p = times[rate],
+        seat = timeAt(phases.damped, rate);
+      at(p[3] - 1);
+      expect(c.sounding).toBe(false);
+      at(p[3] + 6);
+      expect(c.pose.gap).toBeCloseTo(0, 8);
+      expect(c.milliseconds).toBe(86);
+      expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+      at(seat - 1);
+      expect(c.pose.lifter).toBeGreaterThan(0);
+      expect(c.sounding).toBe(true);
+      at(p[8] + 90);
+      expect(c.p).toBe(phases.damped);
+      expect(c.milliseconds).toBeCloseTo(634.307, 3);
+      expect(c.pose.lifter).toBe(0);
+      expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+      at(p[8] + 99);
+      expect(c.live).toBe(false);
+      expect(c.milliseconds).toBe(690);
+      expect(events.map((e) => e.type)).toEqual([
+        "start",
+        "strike",
+        "attack",
+        "seated",
+        "release",
+        "end",
+      ]);
+    });
+    it(`la durée est continue pendant le plateau et une pause · ${rate}`, async () => {
+      const { c, at, audio } = harness();
+      c.setRate(rate);
+      await c.play();
+      at(times[rate][3]);
+      const start = times[rate][5],
+        end = releaseAt[rate],
+        t = (start + end) / 2;
+      at(start);
+      expect(c.milliseconds).toBe(135);
+      at(t);
+      expect(c.p).toBe(phases.held);
+      expect(c.milliseconds).toBeCloseTo(342.5, 7);
+      c.pause();
+      at(t + 650);
+      await c.play(false, true);
+      at(t + 650);
+      expect(c.milliseconds).toBeCloseTo(342.5, 7);
+      at(end + 650);
+      expect(c.milliseconds).toBeCloseTo(550, 6);
+      expect(audio.attackNote).toHaveBeenCalledOnce();
+    });
+  }
+  it("attend le remontage visible et l’échantillon, même si les deux arrivent dans un ordre différent", async () => {
+    for (const first of [true, false]) {
+      const { c, audio, at, events } = harness(),
+        a = barrier(),
+        b = barrier();
+      c.setRate("real");
+      audio.initializeAudio.mockReturnValueOnce(a.pending);
+      const play = c.play(true, false, b.pending);
+      expect(audio.initializeAudio).toHaveBeenCalledOnce();
+      (first ? a : b).done();
+      await Promise.resolve();
+      expect(c.state).toBe("loading");
+      at(4100);
+      expect(c.p).toBe(0);
+      expect(events).toHaveLength(0);
+      (first ? b : a).done();
+      await play;
+      at(4185);
+      expect(c.sounding).toBe(false);
+      at(4186);
+      expect(events.find((e) => e.type === "attack")?.at).toBe(4186);
+    }
+  });
+  it("ne joue aucune note tardive après annulation, changement de vue ou nouveau geste", async () => {
+    for (const action of [
+      "reset",
+      "pause",
+      "stop",
+      "seek",
+      "replay",
+    ] as const) {
+      const { c, audio, at } = harness(),
+        a = barrier();
+      const pending = c.play(false, false, a.pending);
+      if (action === "seek") await c.seek(0.34);
+      else if (action === "replay") await c.play(true);
+      else c[action]();
+      a.done();
+      await pending;
+      at(2300);
+      expect(audio.attackNote).toHaveBeenCalledTimes(
+        action === "replay" ? 1 : 0,
+      );
+      expect(c.p).toBe(
+        action === "seek" ? 0.34 : action === "replay" ? 0.44 : 0,
+      );
+    }
+  });
+  it("maintient la touche au changement de vitesse et ne libère qu’au contact de l’étouffoir", async () => {
+    const { c, at, audio } = harness();
+    c.setRate("real");
+    await c.play(true);
+    at(86);
+    at(140);
+    expect(c.manual).toBe(true);
+    at(6400);
+    c.setRate("slow");
+    at(6500);
+    expect(c.state).toBe("holding");
+    expect(c.p).toBe(phases.held);
+    expect(c.sounding).toBe(true);
+    c.release();
+    const end = 6500 + timeAt(phases.damped, "slow") - releaseAt.slow;
+    at(end - 0.1);
+    expect(audio.releaseNote).not.toHaveBeenCalled();
+    at(end + 0.1);
+    expect(audio.releaseNote).toHaveBeenCalledOnce();
+    expect(c.manual).toBe(false);
+  });
+  it("garde les repères chronologiques en mouvement réduit et libère le son en marche arrière", async () => {
+    const { c, audio, at } = harness();
+    c.reduced = true;
+    c.setRate("real");
+    await c.play();
+    at(42);
+    expect(c.p).toBe(departure);
+    at(87);
+    expect(c.p).toBe(phases.strike);
+    expect(c.seconds).toBe(0);
+    await c.seek(0.54, true);
+    await c.seek(0.44, true);
+    expect(audio.attackNote).toHaveBeenCalledOnce();
+    expect(audio.releaseNote).toHaveBeenCalledOnce();
+    expect(c.sounding).toBe(false);
+  });
+  it("le silence et un échec du chargement ne bloquent pas le marteau", async () => {
+    const { c, audio, at } = harness();
+    c.setRate("real");
+    audio.initializeAudio.mockRejectedValueOnce(Error("offline"));
+    await c.play();
+    at(90);
+    expect(c.failed).toBe(true);
+    expect(c.p).toBe(phases.strike);
+    c.toggleSound();
+    await c.play();
+    at(180);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+    c.toggleSound();
+    await c.play();
+    at(270);
+    expect(audio.attackNote).toHaveBeenCalledOnce();
+  });
+});

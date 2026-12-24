@@ -16,7 +16,7 @@ import {
 
 // Only this temporary Playwright target and its own Web Audio mix.
 // No microphone, application windows, desktop capture or personal profile.
-function tap() {
+function tap(delayMs) {
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (destination, ...args) {
     const value = connect.call(this, destination, ...args);
@@ -25,7 +25,13 @@ function tap() {
       destination === this.context.destination
     ) {
       window.tap ??= this.context.createMediaStreamDestination();
-      connect.call(this, window.tap);
+      // Optional, recording-only lip sync. The original destination,
+      // instrument and instrumentation graph are unchanged. The capture
+      // branch waits for Chrome's screen transfer and WebM audio lead.
+      const offset = this.context.createDelay(0.24);
+      offset.delayTime.value = delayMs / 1000;
+      connect.call(this, offset);
+      connect.call(offset, window.tap);
     }
     return value;
   };
@@ -37,7 +43,9 @@ const browser = await launch(),
   chapters = [];
 try {
   const page = await pageFor(browser, devices.desktop, errors);
-  await page.addInitScript(tap);
+  const delayMs = Number(process.env.PIANO_MOVIE_OFFSET || 0);
+  assert(delayMs >= 0 && delayMs <= 180);
+  await page.addInitScript(tap, delayMs);
   await navigate(page);
   const gpu = await renderer(page);
   await page.keyboard.down("k");
@@ -77,7 +85,7 @@ try {
     const stamp = () => performance.now() - origin;
     window.recording = {
       stamp,
-      async show({ data, id }) {
+      async show({ data, id, captured }) {
         const img = new Image();
         img.src = `data:image/jpeg;base64,${data}`;
         await img.decode();
@@ -86,7 +94,12 @@ try {
           throw Error("Screencast resolution");
         ctx.drawImage(img, 0, 0);
         last = id;
-        if (origin) frames.push([stamp(), id]);
+        if (origin)
+          frames.push([
+            stamp(),
+            id,
+            captured * 1000 - performance.timeOrigin - origin,
+          ]);
       },
       ready: () => last >= 0,
       start() {
@@ -126,11 +139,15 @@ try {
   let index = 0,
     active = true;
   const pending = new Set();
-  session.on("Page.screencastFrame", ({ sessionId, data }) => {
+  session.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
     void session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
     if (!active || pending.size >= 2) return;
     const item = page
-      .evaluate((frame) => window.recording.show(frame), { id: index++, data })
+      .evaluate((frame) => window.recording.show(frame), {
+        id: index++,
+        data,
+        captured: metadata.timestamp,
+      })
       .catch((err) => errors.push(String(err)))
       .finally(() => pending.delete(item));
     pending.add(item);
@@ -178,9 +195,28 @@ try {
   await settle(page);
   const before = await camera(page);
   await wait(650);
+  await chapter("Le couvercle et son appui");
+  await click(".stops button:first-child");
+  await wait(480);
+  await click(".stops button:nth-child(2)");
+  await wait(580);
+  await chapter("Éclaté et retour au clavier");
+  await click(".stops button:nth-child(4)");
+  await wait(860);
+  const expanded = await camera(page);
+  await play();
+  identical(
+    expanded,
+    await camera(page),
+    "Reassemble to play, restore the exploded layout",
+  );
+  await wait(620);
+  await click(".stops button:nth-child(2)");
+  await wait(590);
   await chapter("Du piano à la mécanique");
   await click(".cta");
   await wait(1120);
+  await click(".steps button:last-child");
   await chapter("Le geste au ralenti");
   await play();
   await wait(650);
@@ -189,27 +225,71 @@ try {
   await wait(710);
   await click(".choices button:nth-child(3)");
   await wait(1020);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 43; i++) {
+    const t = (1 - Math.cos((i * Math.PI) / 43)) / 2;
+    await page.mouse.move(x - 59 * t, y + 19 * t);
+    await wait(22);
+  }
+  await page.mouse.up();
+  await page.mouse.move(1, 1);
+  await settle(page);
+  await wait(500);
   await click(".cta");
-  await wait(640);
+  await wait(1110);
   await click(".choices button:nth-child(4)");
-  await wait(940);
-  await chapter("Le relâchement en coupe");
+  await wait(1150);
+  await chapter("Le départ de l’étouffoir à 23 mm");
+  const ruler = 'button[aria-label^="Mesurer"]';
+  await click(ruler);
+  await page
+    .locator(".chronology .menu button:last-child")
+    .scrollIntoViewIfNeeded();
+  await wait(1960);
+  await click(".chronology .menu button:first-child");
+  await wait(1310);
+  await click(ruler);
+  await wait(2050);
+  await click("dialog header button");
+  await chapter("Le geste et sa coupe");
   await click(".choices button:nth-child(2)");
-  await wait(720);
+  await click(".steps button:last-child");
+  await wait(710);
   await play();
-  await wait(640);
-  await chapter("En temps réel");
-  await click(".choices button:first-child");
+  await wait(850);
+  await chapter("Retour du feutre à 634 ms");
+  await click(ruler);
+  await page
+    .locator(".chronology .menu button:last-child")
+    .scrollIntoViewIfNeeded();
+  await wait(870);
+  await click(".chronology .menu button:last-child");
+  await wait(1350);
+  await chapter("Tenue et relâchement en temps réel");
   await click(".rates button:nth-child(2)");
-  await wait(440);
-  await play();
-  await wait(970);
+  await wait(420);
+  await page.keyboard.down("k");
+  await page.waitForFunction(() => window.pianoVisit.clock.state === "holding");
+  await wait(1370);
+  await page.keyboard.up("k");
+  await page.waitForFunction(() => window.pianoVisit.clock.p === 1);
+  await settle(page);
+  await wait(740);
   await chapter("Le cadrage retrouvé");
   await click("nav button:first-child");
   const after = await camera(page);
   for (const k of ["position", "orientation", "target", "zoom", "projection"])
     identical(before[k], after[k], `Return to frame ${k}`);
-  await wait(1400);
+  await wait(1470);
+  await chapter("Sources et crédits");
+  await click("footer button:last-child");
+  await page
+    .locator('dialog a[href="/audio/salamander/credits.txt"]')
+    .scrollIntoViewIfNeeded();
+  await wait(3100);
+  await click("dialog header button");
+  await wait(850);
   active = false;
   await session.send("Page.stopScreencast");
   await Promise.all([...pending]);
@@ -223,12 +303,13 @@ try {
   const report = {
     ...result,
     chapters,
+    delayMs,
     gpu,
     browser: browser.version(),
     errors,
   };
   await save(root, "report.json", report);
-  assert.equal(result.events.filter((e) => e.type === "attack").length, 3);
+  assert.equal(result.events.filter((e) => e.type === "attack").length, 5);
   assert(result.frames.length > 120);
   assert.deepEqual(errors, []);
   console.log(result.duration, result.frames.length, result.size);

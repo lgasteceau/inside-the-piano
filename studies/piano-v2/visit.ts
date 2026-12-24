@@ -1,15 +1,15 @@
 import { createStore } from "zustand/vanilla";
 import type { Part } from "../grand-key/assembly";
 import { clamp } from "../grand-key/motion";
-import { Playback } from "../grand-key/playback";
 import { focus, full, type View, views } from "../grand-key/views";
+import { Playback } from "./clock";
 import {
   type Angle,
   advance,
   angles,
   atlas,
   type Item,
-  lesson,
+  momentAt,
   phaseFrom,
   phasesLink,
   type Reading,
@@ -35,6 +35,7 @@ export type Mask = 0 | 1 | 2;
 export type Nav = {
   mode: Model;
   setting: Setting;
+  audition: boolean;
   angle: Angle;
   piece: Item;
   isolated: boolean;
@@ -66,6 +67,7 @@ export type Instrument = {
   rendered?: (time: number) => void;
   tags: HTMLDivElement | null;
   lens: HTMLCanvasElement | null;
+  preview: HTMLCanvasElement | null;
 };
 function match<T extends object>(
   dictionary: T,
@@ -83,6 +85,7 @@ export function navFrom(q: URLSearchParams): Nav {
   const masks = q.get("calques") ?? "";
   return {
     mode: q.get("mode") === "comprendre" ? "comprendre" : "observer",
+    audition: false,
     setting: match(
       settings,
       config,
@@ -122,6 +125,7 @@ export function frameKey(n: Nav) {
       : n.reading === "detail"
         ? `detail-${n.detail ?? "escape"}`
         : n.reading;
+  if (n.audition) return "do4-monte";
   return n.isolated
     ? `isolated-${n.piece}`
     : n.macro
@@ -146,7 +150,7 @@ function frameFrom(s: string | null): Framing | null {
 export class Visit {
   readonly store: ReturnType<typeof createStore<Nav, []>>;
   readonly clock: Playback;
-  readonly api: Instrument = { tags: null, lens: null };
+  readonly api: Instrument = { tags: null, lens: null, preview: null };
   readonly frames = new Map<string, Framing>();
   readonly inspect: boolean;
   readonly capture: boolean;
@@ -168,11 +172,7 @@ export class Visit {
     const p = phaseFrom(q.get("phase"));
     if (p > 0) void clock.seek(p);
     if (init.reading === "detail")
-      init.detail = match(
-        focusViews,
-        q.get("detail"),
-        lesson[stepIndex(p)].view,
-      );
+      init.detail = match(focusViews, q.get("detail"), momentAt(p).view);
     if (this.capture) init.labels = false;
     this.store = createStore<Nav>(() => init);
     const saved = frameFrom(q.get("cadre"));
@@ -181,6 +181,7 @@ export class Visit {
     if (this.capture && view && Object.hasOwn(views, view))
       this.calibrate(view as View);
     this.clock.subscribe(() => {
+      if (!this.clock.live) this.backToLayout();
       if (
         this.clock.failed &&
         this.clock.state !== "loading" &&
@@ -194,6 +195,30 @@ export class Visit {
   }
   private lessonRate: Playback["rate"] = "slow";
   private lastError = false;
+  private beforePlay: Nav | null = null;
+  private readyToPlay: (() => void) | null = null;
+  // A single pending playback may acquire audio synchronously on the
+  // initiating gesture. Its clock only starts after a joined frame.
+  private backToLayout() {
+    const prev = this.beforePlay;
+    if (!prev) return;
+    this.beforePlay = null;
+    this.readyToPlay?.();
+    this.readyToPlay = null;
+    this.frames.delete("do4-monte");
+    this.store.setState({
+      ...prev,
+      full: this.nav.full,
+      setup: this.nav.setup,
+    });
+  }
+  submitted(n: Nav, joined: boolean) {
+    if (!joined || !this.readyToPlay || n !== this.nav || !n.audition) return;
+    const start = this.readyToPlay;
+    this.readyToPlay = null;
+    start();
+  }
+
   get nav() {
     return this.store.getState();
   }
@@ -220,13 +245,26 @@ export class Visit {
     });
   }
   patch(p: Partial<Nav>) {
+    if (
+      this.beforePlay &&
+      ("mode" in p ||
+        "setting" in p ||
+        "angle" in p ||
+        "masks" in p ||
+        "isolated" in p ||
+        "piece" in p ||
+        "macro" in p ||
+        "fallback" in p)
+    ) {
+      this.clock.pause();
+    }
     this.store.setState(p);
   }
   get index() {
     return stepIndex(this.clock.p);
   }
   get spot() {
-    return lesson[this.index];
+    return momentAt(this.clock.p);
   }
   toggle(next: Model) {
     if (this.nav.mode === next) return;
@@ -290,9 +328,25 @@ export class Visit {
     if (this.nav.selected) this.patch({ selected: null });
   }
   play(hold = false, resume = false) {
-    if (this.nav.mode === "observer" && this.nav.setting === "eclate") {
-      this.configure("demonte");
-      this.onMessage("Les ensembles sont réunis pour jouer le Do4.");
+    const n = this.nav;
+    const exploded = n.setting === "eclate" && !n.macro && !n.isolated;
+    if (n.mode === "observer" && !n.fallback && (exploded || this.beforePlay)) {
+      this.beforePlay ??= n;
+      this.readyToPlay?.();
+      const mounted = new Promise<void>((ready) => {
+        this.readyToPlay = ready;
+      });
+      this.store.setState({
+        audition: true,
+        setting: "demonte",
+        masks: [0, 0, 0, 0, 0],
+        selected: null,
+        labels: false,
+        loupe: false,
+        piece: "keys",
+      });
+      void this.clock.play(hold, resume, mounted);
+      return;
     }
     if (this.nav.selected) this.patch({ selected: null });
     void this.clock.play(hold, resume);

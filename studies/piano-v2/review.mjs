@@ -1,24 +1,38 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { destination, stats } from "./browser.mjs";
+import { destination, identical, stats } from "./browser.mjs";
+import { licences, points, subjects } from "./documents.mjs";
+import { compositions } from "./landmarks.mjs";
 
 const {
   PIANO_RUNS_DIR: runs,
-  KEY_REFERENCE: key,
-  ART_REFERENCE: art,
+  V20_RUNS: witness,
+  PIANO_PHOTOS: references,
   PIANO_DIST: demo,
   PIANO_MOVIE: movie,
+  PIANO_PREFIX: prefix = "final",
+  PIANO_DRAFT: draft,
 } = process.env;
-assert(runs && key && art && demo, "Four private input directories required");
+assert(
+  runs && witness && references && demo,
+  "Missing a private input directory",
+);
+const root = fileURLToPath(new URL("review/", import.meta.url));
+const study = resolve(root, "../../..");
 const dir = await destination();
+for (const path of [dir, runs, witness, references]) {
+  assert(
+    resolve(path) !== study && !resolve(path).startsWith(study + sep),
+    "Store photographic material and proofs outside git",
+  );
+}
 const read = async (...path) =>
   JSON.parse(await readFile(join(...path), "utf8"));
 const put = (name, data) =>
   writeFile(join(dir, name), data, { flag: "wx", mode: 0o600 });
-const root = fileURLToPath(new URL("review/", import.meta.url));
 const labels = { desktop: "PC", tablet: "Tablette", mobile: "Mobile" };
 const views = {
   ensemble: "Ensemble",
@@ -27,22 +41,19 @@ const views = {
   action: "Mécanique",
   ghost: "En place",
   escape: "Échappement",
+  strike: "Marteau",
+  mute: "Étouffoir",
   coupe: "Coupe",
 };
 const format = (v, n = 1) =>
   Number.isFinite(v) ? v.toFixed(n).replace(".", ",") : "—";
 const time = (v) => `${format(v, 1)} ms`;
-const tl = "http://127.0.0.1:5469/";
 const web = (url) => `/${new URL(url).search}`;
-const href = (a, b, id) => `${tl}?a=${a}&b=${b}&vue=${id}&part=50`;
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 async function copy(name, from, sha256, size) {
+  assert.match(name, /^[a-zA-Z0-9._-]+$/);
   const bytes = await readFile(from);
-  if (sha256)
-    assert.equal(
-      createHash("sha256").update(bytes).digest("hex"),
-      sha256,
-      name,
-    );
+  if (sha256) assert.equal(hash(bytes), sha256, name);
   if (size)
     assert.deepEqual(
       [bytes.readUInt32BE(16), bytes.readUInt32BE(20)],
@@ -52,44 +63,143 @@ async function copy(name, from, sha256, size) {
   await put(name, bytes);
   return name;
 }
-const proofs = await read(runs, "final-pairs", "captures.json");
-const ui = await read(runs, "final-screens", "report.json");
-const reference = await read(art, "catalog.json");
-const hybrid = reference.versions.find((v) => v.id === "hybride");
-assert.deepEqual([...ui.errors, ...proofs.errors], []);
+const current = (id) => join(runs, `${prefix}-${id}`);
+const proofs = await read(current("pairs"), "captures.json");
+const saved = await read(witness, "final-pairs", "captures.json");
+const ui = await read(current("screens"), "report.json");
+const prior = await read(witness, "final-screens", "report.json");
+const frames = await read(current("angles"), "angles.json");
+const original = await read(runs, "witness-angles", "angles.json");
+for (const r of [proofs, saved, ui, prior, frames, original])
+  assert.deepEqual(r.errors, []);
 assert.equal(proofs.series.length, 19);
 assert.equal(Object.keys(ui.report).length, 45);
-const pairs = [];
-for (const item of proofs.series) {
-  const {
+assert.deepEqual(prior.phases, ui.phases);
+assert.equal(frames.data.length, compositions.length);
+assert.equal(original.data.length, frames.data.length);
+assert.deepEqual(original.gpu, frames.gpu);
+const sets = [];
+for (const [id, subject] of Object.entries(subjects)) {
+  const meta = await read(references, `${id}.json`);
+  assert.equal(meta.name, id);
+  assert.equal(
+    meta.source,
+    `https://commons.wikimedia.org/wiki/File:${meta.title}`,
+  );
+  const [licence, terms] = licences[meta.licence];
+  const credit =
+    id === "berlin"
+      ? "© Jorge Royan / http://www.royan.com.ar / CC BY-SA 3.0"
+      : terms
+        ? `© ${meta.author} · ${licence}`
+        : `${meta.author} · ${licence}`;
+  const title = decodeURIComponent(meta.title).replaceAll("_", " ");
+  const photo = await copy(
+    `ref-${id}.jpg`,
+    join(references, `${id}.jpg`),
+    meta.sha256,
+  );
+  const levels = [];
+  for (const n of compositions.filter((n) => n.photo === id)) {
+    const a = original.data.find((s) => s.id === n.id),
+      b = frames.data.find((s) => s.id === n.id);
+    identical(a.pose, b.pose, n.id);
+    for (const entry of [a, b]) {
+      assert.equal(entry.query, n.query);
+      assert.deepEqual(entry.deltas, n.deltas);
+      assert.deepEqual(entry.crop, n.crop);
+      assert.equal(entry.w, n.w);
+      assert.equal(entry.pose.buffer[0], 1600);
+    }
+    const image = async (code, folder, proof) =>
+      copy(
+        `${code}-${n.id}.png`,
+        join(folder, `${n.id}.png`),
+        proof.sha256,
+        [1600, 1200],
+      );
+    const A = await image("A", join(runs, "witness-angles"), a);
+    const B = await image("B", current("angles"), b);
+    assert(n.deltas.length);
+    levels.push({
+      ...n,
+      A,
+      B,
+      linkA: a.url,
+      linkB: web(b.url),
+      label: subject.labels[levels.length],
+    });
+  }
+  assert.equal(levels.length, 3);
+  sets.push({
     id,
-    view,
-    label,
-    reference: [a, b],
-    after: stop,
-    travel,
-    gap,
-    lifter,
-    pose,
-    phase,
-  } = item;
-  const whole = id.startsWith("photo");
-  const png = (type, location, shot) =>
-    copy(
-      `${type}-${id}.png`,
-      join(location, shot.path),
-      shot.sha256,
+    ...subject,
+    credit,
+    title,
+    photo,
+    licence,
+    terms,
+    source: meta.source,
+    levels,
+  });
+}
+const contactProof = await read(current("contacts"), "report.json");
+assert.deepEqual(contactProof.errors, []);
+assert.equal(contactProof.pairs.length, 5);
+const instants = [];
+for (const { id, title, ms, elapsed, pose, A, B } of contactProof.pairs) {
+  identical(contactProof.pairs[0].pose, pose, "instant");
+  assert.equal(A.phase, B.phase);
+  assert.equal(A.seconds, B.seconds);
+  assert.equal(Math.round(elapsed), ms);
+  for (const image of [A, B])
+    await copy(
+      image.path,
+      join(current("contacts"), image.path),
+      image.sha256,
       [1440, 900],
     );
-  assert.equal(phase, b.phase);
-  const D = a.version === "D" ? await png("D", key, a) : null;
-  const K = await png("K", key, b),
-    V = await png("V", join(runs, "final-pairs"), item);
-  const shot = whole ? id : `${id}b`;
-  const timelineD = whole
-    ? href("photod", "pianov20", id)
-    : href("grandkey", "pianov20", shot);
-  const timelineK = href("grandkey", "pianov20", shot);
+  instants.push({ id, title, ms, A, B: { ...B, url: web(B.url) } });
+}
+// The approved captures were recorded on a temporary test server. Keep
+// their original query and serve it on the current witness origin.
+const witnessOrigin = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5650)}/`;
+const pairs = [];
+for (const {
+  id,
+  view,
+  label,
+  reference,
+  after: stop,
+  travel,
+  gap,
+  lifter,
+  pose,
+  phase,
+  path,
+  sha256,
+  url,
+  identicalPixels,
+} of proofs.series) {
+  const entry = saved.series.find((s) => s.id === id);
+  identical(entry.pose, pose, id);
+  assert.equal(entry.phase, phase);
+  assert.equal(entry.sha256, reference.sha256);
+  assert.equal(new URL(entry.url).search, new URL(url).search);
+  const A = await copy(
+    `A-${id}.png`,
+    join(witness, "final-pairs", entry.path),
+    entry.sha256,
+    [1440, 900],
+  );
+  const B = await copy(
+    `B-${id}.png`,
+    join(current("pairs"), path),
+    sha256,
+    [1440, 900],
+  );
+  const shot = id.startsWith("photo") ? id : `${id}b`;
+  const timeline = `http://127.0.0.1:5469/?a=pianov20&b=pianov21&vue=${shot}&part=50`;
   const focus =
     view === "action"
       ? ""
@@ -106,9 +216,7 @@ for (const item of proofs.series) {
           : view === "lane"
             ? "&piece=pins&macro=1"
             : `&mode=comprendre${focus}`;
-  const phaseName =
-    ui.phases.find((row) => row[2] === phase)?.[0] ?? "etouffement";
-  const link = `/?phase=${phaseName}${plan}`;
+  const at = ui.phases.find((row) => row[2] === phase)?.[0] ?? String(phase);
   pairs.push({
     id,
     label,
@@ -116,15 +224,17 @@ for (const item of proofs.series) {
     travel,
     gap,
     lifter,
+    reference: {
+      ...reference,
+      url: witnessOrigin + new URL(entry.url).search,
+    },
     zoom: pose.zoom,
-    fragment: !whole,
-    K,
-    D,
-    V,
-    link,
-    timelineK,
-    timelineD,
-    calibrated: web(item.url),
+    A,
+    B,
+    link: `/?phase=${at}${plan}`,
+    timeline,
+    calibrated: web(url),
+    identicalPixels,
   });
 }
 const screens = {};
@@ -133,7 +243,6 @@ for (const [id, item] of Object.entries(ui.report)) {
     title,
     layout,
     device: { width, height },
-    da,
     sha256,
     url,
     path,
@@ -141,7 +250,7 @@ for (const [id, item] of Object.entries(ui.report)) {
   const resolution = `${width} × ${height}`;
   const target = await copy(
     `screen-${id}.png`,
-    join(runs, "final-screens", path),
+    join(current("screens"), path),
     sha256,
     [width, height],
   );
@@ -154,75 +263,134 @@ for (const [id, item] of Object.entries(ui.report)) {
     gap: item.gap,
     link: web(url),
   };
-  const phase = /^m[1-8]$/.test(id);
-  if (phase) {
+  if (/^m[1-8]$/.test(id)) {
     assert(item.copy.includes(title));
     screen.text = item.copy.slice(item.copy.indexOf(title) + title.length);
   }
-  if (da) {
-    const shot = hybrid.captures.find((c) => c.view === da);
-    assert.equal(shot.path, `vues/hybride/${da}.png`);
-    assert(shot.framing.includes(resolution));
-    const src = reference.sources.find((s) => s.id === shot.source);
-    screen.da = await copy(`art-${id}.png`, join(art, shot.path), src.sha256, [
-      width,
-      height,
-    ]);
-  }
+  const past = prior.report[id];
+  assert.deepEqual(item.device, past.device);
+  assert.equal(item.phase, past.phase);
+  screen.before = await copy(
+    `before-${id}.png`,
+    join(witness, "final-screens", past.path),
+    past.sha256,
+    [width, height],
+  );
   screens[id] = screen;
 }
-assert.equal(Object.values(screens).filter((s) => s.da).length, 16);
-assert.equal(pairs.filter((p) => p.D).length, 6);
 
 const bench = [],
   travel = [],
-  audio = [];
-const routes = await read(runs, "final-transitions", "report.json");
-assert.deepEqual(routes.errors, []);
-for (const [layout, platform] of Object.entries(labels)) {
-  const trial = await read(runs, `bench-${layout}`, "summary.json");
-  const sound = await read(runs, `sync-${layout}`, "summary.json");
-  assert.deepEqual([...trial.errors, ...sound.errors], []);
-  const device = routes.results[layout];
-  assert.equal(device.idle, 0);
-  const rows = device.series;
-  travel.push([
-    platform,
-    rows.length,
-    time(stats(rows.map((s) => s.duration)).median),
-    time(rows[0].gaps.max),
-    time(
-      Math.max(
-        ...rows.filter((r) => r.to === "observer").map((r) => r.gaps.p95),
-      ),
-    ),
-    device.idle,
-  ]);
-  for (const [view, { D, K, V }] of Object.entries(trial.summary)) {
-    assert.equal(K.interval.n, V.interval.n);
-    bench.push([
-      `${platform} · ${views[view]}`,
-      ...[D, K, V].map((t) => format(t?.gpu?.median, 2)),
-      time(V.gpu?.p95),
-      format(V.fps),
-      V.interval.n,
+  audio = [],
+  sampling = [],
+  config = [];
+if (!draft) {
+  const routes = await read(current("transitions"), "report.json");
+  const previous = await read(runs, "witness-transitions", "report.json");
+  assert.deepEqual(previous.errors, []);
+  assert.equal(previous.browser, routes.browser);
+  const moves = await read(current("config"), "report.json");
+  const shimmer = await read(current("shimmer"), "summary.json");
+  assert.deepEqual([...routes.errors, ...moves.errors, ...shimmer.errors], []);
+  for (const { name, v, metrics: A } of shimmer.series) {
+    if (v !== "A") continue;
+    const B = shimmer.series.find(
+      (row) => row.v === "B" && row.name === name,
+    ).metrics;
+    sampling.push([
+      views[name],
+      format(A.rms, 3),
+      format(B.rms, 3),
+      ...[A, B].map((m) => `${format(m.pct12, 3)} %`),
+      A.p99,
+      B.p99,
     ]);
   }
-  for (const [id, group] of Object.entries(sound.groups)) {
-    const [view, rate] = id.split("-");
-    const laps = sound.series.filter(
-      (s) => !s.cold && s.view === view && s.rate === rate,
+  for (const [layout, platform] of Object.entries(labels)) {
+    const trial = await read(runs, `bench-${layout}`, "summary.json");
+    const sound = await read(runs, `sync-${layout}`, "summary.json");
+    const reference = await read(
+      runs,
+      `witness-sync-${layout}`,
+      "summary.json",
     );
-    const d = group.drawToPcm;
-    assert.equal(laps.length, d.n);
-    audio.push([
-      `${platform} · ${views[view]} · ${rate === "real" ? "Réel" : "Ralenti"}`,
-      d.n,
-      time(d.median),
-      time(d.p95),
-      time(Math.max(...laps.map((s) => Math.abs(s.drawToPcm)))),
-      `${format(group.fps.median)} i/s`,
+    assert.deepEqual(reference.errors, []);
+    assert.deepEqual(reference.meta.device, sound.meta.device);
+    assert.deepEqual(reference.meta.config, sound.meta.config);
+    assert.equal(reference.meta.browser, sound.meta.browser);
+    assert.equal(reference.meta.gpu.renderer, sound.meta.gpu.renderer);
+    assert(reference.series.every((s) => s.seatPhase === 0.93));
+    assert(sound.series.every((s) => Math.round(s.seatPhase * 1e5) === 86077));
+    assert.deepEqual([...trial.errors, ...sound.errors], []);
+    const device = routes.results[layout];
+    assert.equal(device.idle, 0);
+    const rows = device.series;
+    const past = previous.results[layout];
+    assert.deepEqual(past.device, device.device);
+    assert.equal(past.renderer.renderer, device.renderer.renderer);
+    assert.deepEqual(
+      past.series.map((s) => s.to),
+      rows.map((s) => s.to),
+    );
+    assert.equal(past.idle, 0);
+    const duration = (r) => time(stats(r.map((s) => s.duration)).median);
+    const late = (r) => r.reduce((n, s) => n + s.late, 0);
+    travel.push([
+      platform,
+      rows.length,
+      duration(past.series),
+      duration(rows),
+      time(past.series[0].gaps.max),
+      time(rows[0].gaps.max),
+      `${late(past.series)} / ${late(rows)}`,
+      `${past.idle} / ${device.idle}`,
     ]);
+    const { paths, notes } = moves.results[layout];
+    assert.equal(paths.length, 6);
+    assert.equal(notes.length, 6);
+    for (const axis of ["opening", "spread"]) {
+      const lines = paths.filter((s) => s.axis === axis);
+      config.push([
+        `${platform} · ${axis === "opening" ? "Couvercle" : "Éclaté"}`,
+        lines.length,
+        time(Math.max(...lines.map((r) => r.dt.p95))),
+        time(Math.max(...lines.map((r) => r.dt.max))),
+        lines.reduce((n, r) => n + r.late, 0),
+        lines.reduce((n, r) => n + r.dt.n, 0),
+      ]);
+    }
+    for (const [view, { A, B }] of Object.entries(trial.summary)) {
+      assert.equal(A.interval.n, B.interval.n);
+      bench.push([
+        `${platform} · ${views[view]}`,
+        format(A.gpu?.median, 2),
+        format(B.gpu?.median, 2),
+        time(B.gpu?.p95),
+        format(A.fps),
+        format(B.fps),
+        `${A.over25} / ${B.over25}`,
+        B.interval.n,
+      ]);
+    }
+    for (const [id, group] of Object.entries(sound.groups)) {
+      const [view, rate] = id.split("-");
+      const laps = sound.series.filter(
+        (s) => !s.cold && s.view === view && s.rate === rate,
+      );
+      const baseline = reference.groups[id],
+        d = group.drawToPcm;
+      assert.equal(d.n, baseline.drawToPcm.n);
+      assert.equal(laps.length, d.n);
+      audio.push([
+        `${platform} · ${views[view]} · ${rate === "real" ? "Réel" : "Ralenti"}`,
+        d.n,
+        time(baseline.drawToPcm.median),
+        time(d.median),
+        time(d.p95),
+        time(Math.max(...laps.map((s) => Math.abs(s.drawToPcm)))),
+        `${format(baseline.fps.median)} / ${format(group.fps.median)}`,
+      ]);
+    }
   }
 }
 const environment = `Chrome ${proofs.browser} · ${proofs.gpu.renderer}. Profils isolés. PC 1 440 × 900. Tablette 1 024 × 768 et mobile 390 × 844 simulés sur le même GPU, densité du rendu limitée à 1,5. Le 95ᵉ percentile, noté p95, indique le délai respecté par 95 % des observations.`;
@@ -241,12 +409,18 @@ const css = ["sans", "source-serif-4", "mono"]
   .join("\n");
 if (movie) await copy("geste.webm", movie);
 const data = {
+  sets,
+  instants,
+  points,
   pairs,
   screens,
   phases: ui.phases,
-  runs: { bench, travel, audio },
+  runs: { bench, travel, audio, sampling, config },
   environment,
   movie: Boolean(movie),
+  movieDelay: movie
+    ? (await read(dirname(movie), "report.json")).delayMs || 0
+    : 0,
 };
 await put("fonts.css", css);
 await put("data.js", `window.pianoReport=${JSON.stringify(data)};\n`);
@@ -254,10 +428,12 @@ for (const name of ["review.css", "review.js", "index.html"])
   await copy(name, join(root, name));
 console.log(
   "Gallery",
+  sets.length,
+  "trios × 3",
   pairs.length,
   "pairs",
   Object.keys(screens).length,
-  "views",
+  "screens",
   bench.length,
   "benchmarks",
   audio.length,

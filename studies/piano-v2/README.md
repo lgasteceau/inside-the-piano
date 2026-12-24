@@ -1,95 +1,143 @@
-# Inside the Piano · V2.0
+# Inside the Piano · V2.1
 
-Étude fonctionnelle du 23 décembre 2026, validée par Loïc. [Observer](http://127.0.0.1:5650/) · [Comprendre](http://127.0.0.1:5650/?mode=comprendre) · [Comparer](http://127.0.0.1:5650/review/index.html?paire=dkescape#temoins) · [Film avec son](http://127.0.0.1:5650/review/geste.webm) · [Feuille de route](../../docs/piano-v2/README.md)
+Étude du 24 décembre 2026 validée par Loïc sur `codex/piano-v2-1`. La [V2.0 validée](http://127.0.0.1:5650/) reste disponible au [commit a62df3b](https://github.com/lgasteceau/inside-the-piano/commit/a62df3b9437676ebcf2f728e9581ce5d90dbabd1). La [variante D](../grand-d/README.md), la [mécanique validée](../grand-key/README.md), la [maquette Ivoire & Papier](../../docs/piano-v2/README.md), les leçons et la V1 gardent leurs propres points d’entrée. L’étude reste limitée au Do4 du piano à queue.
 
-La branche locale `codex/piano-v2-0` part du [Do4 validé, dbbe5a2](https://github.com/lgasteceau/inside-the-piano/commit/dbbe5a26ed6c860837f300b0966bfbc9e684ff9a). Elle reprend la [variante D](../grand-d/README.md) et la [direction Ivoire & Papier, 4080d82](https://github.com/lgasteceau/inside-the-piano/commit/4080d825eab26dcb8e2ca93c28656d38a87c0d67). Le point d’entrée est autonome. La V1, son contenu pédagogique et les témoins gardent leur fonctionnement et leurs liens. L’interface de cette étude est en français.
+[Manipuler le piano](http://127.0.0.1:5660/) · [Voir la mécanique](http://127.0.0.1:5660/?mode=comprendre&phase=echappement&plan=detail&detail=escape) · [Comparer aux photos](http://127.0.0.1:5660/review/index.html?photo=levers-rouleau#photos) · [Suivre l’étouffoir](http://127.0.0.1:5660/review/index.html?instant=levee#reglage) · [Voir le film](http://127.0.0.1:5660/review/geste.webm) · [Historique privé](http://127.0.0.1:5469/?page=history&id=pianov21)
 
 ## Essayer le geste
 
-1. Dans **Observer**, tourner le piano, zoomer et choisir un repère. Les boutons Vue 3/4, Profil et Dessus restent directement accessibles. Essayer les quatre configurations, puis revenir à Ouvert. L’éclaté sépare les ensembles pour les identifier. Jouer dans cet état les rassemble.
-2. Choisir Clavier, puis **Centrer**. Cliquer sur le [Do4](http://127.0.0.1:5650/?piece=keys&macro=1) ou le maintenir enfoncé. Le glissement fait tourner la vue. La molette ou le pincement change le zoom.
-3. Choisir **De la touche au marteau**. La caisse devient transparente, la mécanique occupe la scène. Lancer le ralenti, ou passer d’un arrêt au suivant. Les huit arrêts sont équidistants pour la lecture. Le temps écoulé varie d’une phase à l’autre.
-4. À [Échappement](http://127.0.0.1:5650/?mode=comprendre&phase=echappement), ouvrir **Détail** pour voir le bâton. Avancer vers **Frappe** pour écouter. Le cadrage de détail reste fixe pendant le déplacement. Le sélecteur de détail propose dix vues. **En place** restitue le contexte du Do4.
-5. Ouvrir la [coupe](http://127.0.0.1:5650/?mode=comprendre&plan=coupe&phase=retour). Glisser sur le schéma ou la frise pour décomposer le retour en silence. Consulter les mesures à droite du titre de la frise. Revenir au repos et répondre à la question finale.
-6. Repasser dans **Observer**. L’arrêt, la pièce sélectionnée et le cadrage personnel sont conservés. Une lecture en cours se met en pause au changement de mode. Revenir dans Comprendre pour la reprendre.
+1. Dans **Observer**, tourner l’instrument, zoomer et choisir une pièce. Passer de Fermé à Ouvert, Démonté puis [Éclaté](http://127.0.0.1:5660/?configuration=eclate). Jouer. Les ensembles se rapprochent. Le geste démarre après soumission de la vue assemblée. Au retour, vérifier la même orientation, les calques et les repères.
+2. Choisir Clavier puis **Centrer**. Cliquer sur le [Do4](http://127.0.0.1:5660/?piece=keys&macro=1) ou le maintenir enfoncé. Le glissement fait tourner la vue. La molette ou le pincement change le zoom.
+3. Choisir **De la touche au marteau**. La caisse devient transparente, la mécanique occupe la scène. Suivre la course du bâton sous le rouleau au ralenti, ou passer d’un arrêt au suivant. Essayer **Détail** puis **En place**.
+4. Appuyer sur **Temps simulé**. La frise principale accorde une place égale aux huit phases. Le panneau situe les événements dans le temps et propose cinq arrêts silencieux, dont le [départ de levée](http://127.0.0.1:5660/?mode=comprendre&plan=detail&detail=mute&phase=levee) et le [retour du feutre](http://127.0.0.1:5660/?mode=comprendre&plan=detail&detail=mute&phase=etouffement). Les temps décrivent le geste automatique. Une tenue libre dépend du doigt.
+5. Ouvrir la [coupe](http://127.0.0.1:5660/?mode=comprendre&plan=coupe&phase=retour). Glisser sur le schéma ou la frise. Sur ordinateur et tablette, la petite vue 3D suit le geste. Passer en mode Observer puis revenir. L’arrêt, la pièce sélectionnée et le cadrage personnel restent en mémoire. Une lecture en cours se met en pause au changement de mode.
 
 **Clavier.** O et C changent de mode. Espace lance ou suspend la lecture. K maintient le Do4. Page précédente et Page suivante changent de phase. Les flèches servent à la rotation ou, lorsque la frise a le focus, au déplacement d’une phase. Les touches +, − et R contrôlent le zoom et le retour au cadre initial. Le menu détaille les raccourcis et permet de copier le lien vers la vue active.
 
-**Tactile.** Utiliser un doigt pour tourner, deux pour déplacer ou pincer. En petit format, faire défiler depuis le texte ou l’en-tête. Les descriptions scientifiques et les huit noms d’étape restent les mêmes sur les six formats contrôlés. Les repères secondaires s’effacent s’ils se chevauchent. Les pédales sont décrites et restent levées. Une seule note est jouable.
+**Tactile.** Utiliser un doigt pour tourner, deux pour déplacer ou pincer. En petit format, faire défiler depuis le texte ou l’en-tête. Les descriptions scientifiques et les huit noms d’étape restent les mêmes. Les repères secondaires s’effacent s’ils se chevauchent. Les pédales sont décrites et restent levées.
 
-## Architecture et limites physiques
+## Réglage et temps du geste
 
-- [Stage.tsx](Stage.tsx) rend la scène Three.js à la demande. [camera.ts](camera.ts) conserve les cadres par vue, interpole l’angle par le chemin court et le zoom sur une échelle logarithmique. Le trajet dure environ 0,93 s, y compris si la hauteur change avec les outils. Les mouvements réduits remplacent le trajet par un changement immédiat.
-- [layers.ts](layers.ts) partitionne les ensembles de D. [surfaces.ts](surfaces.ts) ajoute le relief des fibres, la diffusion des feutres et le brossage du métal dans le repère des pièces mobiles. Les reflets de la laque dépendent de la caméra. Les vignettes d’anatomie et la vue fixe de secours viennent des rendus D. Aucune photographie de fabricant n’est utilisée.
-- [visit.ts](visit.ts) et [course.ts](course.ts) pilotent le changement de mode et la progression. [Paper.tsx](Paper.tsx) utilise les poses de [la mécanique validée](../grand-key/README.md) et ses contacts. En grande coupe, l’horloge et la pose avancent sans redessiner la 3D cachée. Le schéma reste utilisable après une perte de WebGL.
-- [Cinématique V1](../../src/lib/mechanics/kinematics.ts) et [lecture du Do4](../grand-key/playback.ts) restent les références. La touche parcourt 10,10 mm. Le marteau est à 46 mm au repos, 1,35 mm à l’échappement, 0 mm à la frappe et 15 mm après le rebond. Le contact de l’étouffoir intervient pendant la huitième phase. Une lecture réelle vise 86 ms à la frappe et 690 ms pour ce geste. Le ralenti vise 1 940 et 4 510 ms. Les transitions sonores suivent le contact et le retour du feutre, y compris lors du jeu tenu.
-- [Moteur audio V1](../../src/lib/audio/audioEngine.ts), échantillon C4, vélocité 0,72. Le premier geste initialise neuf échantillons locaux. Le pas vers Frappe déclenche l’attaque. Un déplacement continu de la frise, une marche arrière et un lien de consultation restent silencieux. Le début du signal mesuré dans le graphe audio précède l’écoute sur un dispositif physique.
-- La coupe simplifie les épaisseurs. Les vibrations sont ralenties et amplifiées. Les forces, les nuances, la polyphonie, le jeu des pédales et les autres notes ne sont pas simulés. Le modèle garde le calage de la V1. La levée initiale de l’étouffoir intervient lorsque le marteau est à environ 34 mm des cordes. Le [manuel Kawai, page 24](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24) donne 23 mm pour son propre réglage. Il reste à examiner cet écart avec un technicien. Le modèle n’est pas coté d’après un relevé du Yamaha GB1K.
+[regulation.ts](regulation.ts) réutilise les pivots de la [mécanique Do4](../grand-key/motion.ts). Les réglages de référence viennent du _Grand Piano Regulation Manual_ de Kawai. L’enveloppe du piano D est proche des dimensions d’un [Yamaha GB1K](https://europe.yamaha.com/en/musical-instruments/pianos/products/grand-pianos/gb1k/specs.html). Les réglages ci-dessous sont une transposition pédagogique. Aucun de ces chiffres ne vient d’un relevé sur un GB1K.
+
+| Repère du manuel                                                                                                                     |     V2.0 |     V2.1 | Interprétation                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------: | -------: | ------------------------------------------------------------------ |
+| [Enfoncement de touche blanche, p. 13](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=13) | 10,10 mm | 10,10 mm | Bas de la plage de 10,1 à 10,3 mm                                  |
+| [Distance au repos, p. 17](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=17)             |    46 mm |    46 mm | Sommet du marteau aux cordes                                       |
+| [Départ de la levée, p. 24](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24)            |  ≈ 34 mm |    23 mm | Écart entre marteau et cordes au début de la montée de l’étouffoir |
+| [Échappement, p. 15](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=15)                   |  1,35 mm |  1,50 mm | Choix du médium dans la figure                                     |
+| [Attrape, p. 20](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=20)                       |    15 mm |    15 mm | Distance aux cordes après le rebond                                |
+
+La recherche par dichotomie du point à 23 mm donne une touche enfoncée de 4,02 mm dans cette géométrie. Le retour du feutre sur les cordes intervient au même enfoncement. Le marteau soutenu par le levier de répétition est alors à 21,23 mm. Le calcul du pilote, des butées et des contacts impose les poses. La chute statique sous pression très lente, la souplesse des matériaux, le frottement et les forces restent à examiner avec un technicien. Les vibrations sont ralenties et amplifiées. La coupe simplifie les épaisseurs.
+
+[clock.ts](clock.ts) reprend les durées de [lecture du Do4](../grand-key/playback.ts). Le geste automatique prévoit le départ de levée vers 42 ms, l’échappement à 84 ms, la frappe à 86 ms, le début du relâchement à 550 ms, le contact du feutre vers 634 ms et le repos à 690 ms. À 60 images par seconde, les 2 ms de vol libre exigent le ralenti ou le pas à pas pour distinguer l’échappement de la frappe. Le ralenti vise 1 940 ms à la frappe et 4 510 ms au repos. Les temps affichés gardent la référence du geste réel simulé.
+
+Le [moteur audio V1](../../src/lib/audio/audioEngine.ts) initialise neuf échantillons locaux et joue le C4 à vélocité 0,72. Le pas vers Frappe déclenche l’attaque. La consultation, le défilement continu et la marche arrière restent silencieux. Le retour du feutre commande le relâchement musical. L’enveloppe et la réverbération peuvent rester audibles ensuite. La sonde AudioWorklet observe le graphe numérique avant la sortie physique.
+
+## Construction et lecture des images
+
+- [rig.ts](rig.ts), [linkage.ts](linkage.ts), [hardware.ts](hardware.ts), [pilot.ts](pilot.ts) et [repetition.ts](repetition.ts) construisent les leviers, rouleau, fourche, bagues et axes, vis, pilote percé, supports et ressort du Do4. Le bâti de démonstration facilite la lecture de la note isolée. Les modèles du [catalogue Renner, p. 12](https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=12) et [p. 26](https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=26) servent de références pour le ressort et la présentation.
+- [stock.ts](stock.ts), [nap.ts](nap.ts) et [surfaces.ts](surfaces.ts) placent les veines, le bois de bout, le relief des feutres, le cuir et le brossage du métal dans le repère des pièces. Les ombres de proximité complètent l’éclairage. La laque et les alliages reflètent le studio selon le regard. Les photographies restent dans la galerie privée. La scène est procédurale.
+- [Stage.tsx](Stage.tsx) rend à la demande. [filter.ts](filter.ts) double la définition des détails sur une cible compatible, sous deux millions de pixels et à densité modérée. La [vignette](vignette.ts) de la grande coupe utilise au maximum 24 % des pixels du tampon principal. Elle disparaît sur téléphone. [Paper.tsx](Paper.tsx) reste disponible en cas de perte de WebGL.
+- [camera.ts](camera.ts), [layers.ts](layers.ts) et [casing.ts](casing.ts) séparent l’interpolation du regard de la rotation autour des charnières, du déplacement de la béquille et de l’éclaté. La présentation éclatée est une convention de lecture. [visit.ts](visit.ts) gère les interruptions, la mémoire des cadrages et le retour après audition.
+- [regulation.test.ts](regulation.test.ts) parcourt 10 001 poses analytiques. [interference.test.ts](interference.test.ts) interroge les triangles des pièces et des voisins de D aux positions échantillonnées. Les contacts voulus, les garnitures compressibles et les assemblages fixes ont des règles dédiées. Ce contrôle discret laisse ouverts les phénomènes entre poses et les déformations.
+
+## Trois colonnes, droits et précision
+
+Les trois champs rapprochent une photographie, le témoin V2.0 et le candidat V2.1 au repos. Chaque sujet comporte trois cadrages. [landmarks.mjs](landmarks.mjs) consigne les repères choisis et les cadres. [angles.mjs](angles.mjs) vérifie que la projection, l’orientation, le zoom et la position des deux rendus sont les mêmes. Les prises de vue de référence sont en perspective inconnue. Le rapprochement emploie une caméra orthographique, un recadrage proportionnel et les marges nécessaires. Aucun étirement local. L’erreur affichée est la distance entre deux repères rapportée à la largeur du cadre. Un point unique ne suffit pas à vérifier l’angle.
+
+| Planche                                                                  | Photographie d’origine                                                                                                                                | Auteur et statut                                                                                          | Limite principale                                                               |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [Bâton et rouleau](http://127.0.0.1:5660/review/planche-levers.png)      | [Calgary · mécanismes](https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_lots_of_levers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg)     | Rhona-Mae Arca · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)                                | Plusieurs mécaniques en enfilade, modèle inconnu                                |
+| [Chevalet de mécanique](http://127.0.0.1:5660/review/planche-berlin.png) | [Berlin · action d’un piano à queue](https://commons.wikimedia.org/wiki/File:Berlin-_Musical_instruments-_Action_of_the_Grand_Piano_-_4050.jpg)       | © Jorge Royan / http://www.royan.com.ar / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Support commun à plusieurs notes                                                |
+| [Échappement](http://127.0.0.1:5660/review/planche-reglage.png)          | [Double échappement](https://commons.wikimedia.org/wiki/File:Double_escapement1.jpg)                                                                  | Gérard Delafond · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)                         | Numéros présents sur le cliché, modèle inconnu                                  |
+| [Marteau](http://127.0.0.1:5660/review/planche-head.png)                 | [Marteaux Boston à Calgary](https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_Piano_Hammers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg) | Rhona-Mae Arca · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)                                | Série et registre non précisés                                                  |
+| [Étouffoir](http://127.0.0.1:5660/review/planche-etouffoir.png)          | [Piano hammers](https://commons.wikimedia.org/wiki/File:Piano_hammers.jpg)                                                                            | Jean-Etienne Poirrier · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)                   | Matières seulement. Deux cordes filées du grave contre trois cordes nues du Do4 |
+| [Ensemble](http://127.0.0.1:5660/review/planche-mim.png)                 | [Flügelmechanik MIM](https://commons.wikimedia.org/wiki/File:Fl%C3%BCgelmechanik_MIM.jpg)                                                             | Museumsinsulaner · domaine public                                                                         | Mécanique de musée, modèle inconnu                                              |
+
+Les fichiers originaux restent intacts et privés hors Git. Les recadrages sont placés sous les licences d’origine, avec attribution et renvoi aux fiches. Le code de la galerie n’accorde aucun droit supplémentaire sur ces photographies.
 
 ## Construire en local
 
-Depuis la racine du worktree, après installation des dépendances du verrou et de Chrome. Le dossier de sortie et les preuves restent hors du dépôt. Utiliser un port libre. Le serveur refuse les autres hôtes et ne sert que les ressources de la démo et de la galerie.
+Après installation des dépendances du verrou et de Chrome, depuis le worktree isolé. Choisir un port libre. Les dossiers de preuves doivent être neufs et privés, hors du dépôt.
 
 ```sh
 umask 077
 export Z=studies/piano-v2
-export PIANO_PORT=5653
-export PIANO_DIST="$(mktemp -d "$HOME/.local/piano-v20.XXXXXX")"
+export PIANO_PORT=5663
+export PIANO_DIST="$(mktemp -d "$HOME/.local/piano-v21.XXXXXX")"
 node "$Z/build.mjs"
 node "$Z/serve.mjs" "$PIANO_PORT"
 ```
 
-Le build autonome permet l’usage sans galerie. Dans le build de revue, `VITE_REVIEW=1` ajoute le lien Comparer et `PIANO_REVIEW` désigne le répertoire privé servi sous `/review/index.html`. La galerie n’est chargée qu’à l’ouverture du lien. L’enveloppe `?capture&temoin=…` est réservée au contrôle des images. `?inspect` expose les instruments de mesure dans un profil de test. L’adresse normale n’expose pas cette interface.
+Ce build fonctionne seul. Pour préparer la revue, construire avec `VITE_REVIEW=1` et indiquer à `serve.mjs` le futur dossier `PIANO_REVIEW`. Seuls les fichiers autorisés de la démo et de la galerie répondent sur `127.0.0.1`. Les vues `?capture&temoin=…` servent à la comparaison, le paramètre `?inspect` aux sondes.
 
-## Vérifier
+## Reproduire les contrôles
+
+Dans un second terminal avec les mêmes variables et un dossier neuf. Les tests Playwright sont sans fenêtre et utilisent des profils temporaires. Le port 3100 doit être libre pour la V1.
 
 ```sh
-export Z=studies/piano-v2
-export PIANO_PORT=5653
-export PIANO_RUNS_DIR="$(mktemp -d "$HOME/.local/piano-v20-check.XXXXXX")"
+umask 077
+export PIANO_RUNS_DIR="$(mktemp -d "$HOME/.local/piano-v21-tests.XXXXXX")"
+R="$PIANO_RUNS_DIR"
 node_modules/.bin/tsc --noEmit -p "$Z/tsconfig.json"
 node_modules/.bin/biome check "$Z"
-npm test
+PIANO_N=200 PIANO_CONTACTS="$R/contact.txt" npm test
 npm run typecheck
 npm run lint
 npm run build
-npm run test:e2e
-node "$Z/verify.mjs" "$PIANO_RUNS_DIR/final-ui"
-node "$Z/resilience.mjs" "$PIANO_RUNS_DIR/final-resilience"
-node "$Z/screens.mjs" "$PIANO_RUNS_DIR/final-screens"
-node "$Z/transitions.mjs" "$PIANO_RUNS_DIR/final-transitions"
+npm run test:e2e -- --output "$R/v1"
+node "$Z/verify.mjs" "$R/final-ui"
+node "$Z/chronology-check.mjs" "$R/final-chronology"
+node "$Z/resilience.mjs" "$R/final-resilience"
+node "$Z/screens.mjs" "$R/final-screens"
+node "$Z/transitions.mjs" "$R/final-transitions"
+node "$Z/configurations.mjs" "$R/final-config"
 ```
 
-Les scripts Playwright ouvrent des profils temporaires. Chaque destination doit être nouvelle. [paired.mjs](paired.mjs) attend `KEY_REFERENCE`, le dossier privé contenant les 38 témoins originaux et leurs empreintes. [measure.mjs](measure.mjs) exige aussi le comparateur D et Do4 du commit de base, indiqué par `KEY_PORT`, 5624 par défaut. Exécuter les mesures séquentiellement, sans autre charge graphique.
+Les contrôles suivants nécessitent le serveur V2.0 sur 5650 et `V20_RUNS`, racine privée de ses captures approuvées. Chaque série inspecte les poses et les empreintes des fichiers. Les mesures de rendu et de son s’exécutent successivement, en limitant les autres charges graphiques.
 
 ```sh
-node "$Z/paired.mjs" "$PIANO_RUNS_DIR/final-pairs"
-node "$Z/measure.mjs" "$PIANO_RUNS_DIR/bench-desktop"
-node "$Z/sync.mjs" "$PIANO_RUNS_DIR/sync-desktop"
+export WITNESS_PORT=5650
+PIANO_PORT="$WITNESS_PORT" node "$Z/transitions.mjs" "$R/witness-transitions"
+PIANO_PORT="$WITNESS_PORT" node "$Z/angles.mjs" "$R/witness-angles"
+V20_ANGLES="$R/witness-angles" node "$Z/angles.mjs" "$R/final-angles"
+V20_REFERENCE="$V20_RUNS/final-pairs" node "$Z/paired.mjs" "$R/final-pairs"
+node "$Z/landings.mjs" "$R/final-contacts"
+PIANO_FRAMES=32 node "$Z/shimmer.mjs" "$R/final-shimmer"
+PIANO_VIEWS=ensemble,clavier,cordes,action,ghost,escape,strike,mute node "$Z/measure.mjs" "$R/bench-desktop"
 for layout in tablet mobile; do
-  PIANO_LAYOUT="$layout" PIANO_VIEWS=ensemble,action,escape PIANO_ORDERS=DKV,VKD PIANO_FRAMES=90 PIANO_WARM=24 node "$Z/measure.mjs" "$PIANO_RUNS_DIR/bench-$layout"
-  PIANO_LAYOUT="$layout" PIANO_RUNS=ensemble:real:3,action:real:4,action:slow:2,coupe:real:3,coupe:slow:2 node "$Z/sync.mjs" "$PIANO_RUNS_DIR/sync-$layout"
+  PIANO_LAYOUT="$layout" PIANO_VIEWS=ensemble,action,escape PIANO_ORDERS=AB,BA PIANO_FRAMES=90 PIANO_WARM=24 node "$Z/measure.mjs" "$R/bench-$layout"
 done
-node "$Z/film.mjs" "$PIANO_RUNS_DIR/film"
-PIANO_FILM_DIR="$PIANO_RUNS_DIR/film" node "$Z/film-check.mjs" "$PIANO_RUNS_DIR/decoded"
+for edition in witness-sync sync; do
+  port="$PIANO_PORT"
+  if [ "$edition" = witness-sync ]; then port="$WITNESS_PORT"; fi
+  PIANO_PORT="$port" node "$Z/sync.mjs" "$R/$edition-desktop"
+  for layout in tablet mobile; do
+    PIANO_PORT="$port" PIANO_LAYOUT="$layout" PIANO_RUNS=ensemble:real:3,action:real:4,action:slow:2,coupe:real:3,coupe:slow:2 node "$Z/sync.mjs" "$R/$edition-$layout"
+  done
+done
+node "$Z/film.mjs" "$R/film"
+PIANO_FILM_DIR="$R/film" node "$Z/film-check.mjs" "$R/decoded"
 ```
 
-Le film enregistre uniquement la page Playwright de cette étude et son mixage numérique. Sa compression et ses horodatages vidéo le destinent à la revue visuelle. Les mesures de synchronisation proviennent de la sonde AudioWorklet exécutée séparément.
+Le film enregistre uniquement la page Playwright de cette étude et son mixage numérique. La compensation facultative `PIANO_MOVIE_OFFSET` en millisecondes s’applique à cette seule piste d’enregistrement après essai du délai de capture. Le lecteur de contrôle du WebM de Chrome replace les attaques sur les horodatages des blocs Opus et repère la première image encodée après le transfert du geste. Ce rapprochement reste approximatif à la cadence de capture. Employer [sync.mjs](sync.mjs) pour les mesures de synchronisation. [shimmer.mjs](shimmer.mjs) compare les résidus de luminance de deux rotations avec et sans suréchantillonnage. Sa lecture de pixels est séparée des mesures de cadence de [measure.mjs](measure.mjs). Les résultats mobiles sur ordinateur correspondent à la taille, à la densité et au tactile simulés.
 
-Pour la galerie, fournir `ART_REFERENCE`, répertoire privé `data-piano-da-v2` du comparateur de la maquette, et `KEY_REFERENCE`. La galerie est facultative. Les témoins, le film, les mesures et les planches restent hors Git.
+Pour fabriquer les planches, `PIANO_PHOTOS` doit contenir les six originaux autorisés et un fichier de provenance JSON par sujet de [documents.mjs](documents.mjs). Chaque paire de fichiers porte le nom de la clé, suivi de `.jpg` et `.json`. Le JSON fournit `name`, `title`, `source`, `licence`, `author` et `sha256`. Vérifier les droits et la correspondance aux originaux avant toute substitution. La galerie est facultative.
 
 ```sh
-export PIANO_MOVIE="$PIANO_RUNS_DIR/film/geste.webm"
-export PIANO_REVIEW="$PIANO_RUNS_DIR/review"
+export PIANO_MOVIE="$R/film/geste.webm"
+export PIANO_REVIEW="$R/review"
 node "$Z/review.mjs" "$PIANO_REVIEW"
-node "$Z/plates.mjs" "$PIANO_RUNS_DIR/plates"
-cp "$PIANO_RUNS_DIR/plates/"*.png "$PIANO_REVIEW/"
-node "$Z/review-check.mjs" "$PIANO_RUNS_DIR/layouts"
-node "$Z/links.mjs" "$PIANO_RUNS_DIR/links"
+node "$Z/plates.mjs" "$R/plates"
+cp "$R/plates/"*.png "$PIANO_REVIEW/"
+node "$Z/review-check.mjs" "$R/layouts"
+node "$Z/links.mjs" "$R/links"
+env -u PIANO_REVIEW node "$Z/review-check.mjs" "$R/live"
 ```
 
-Avant le contrôle des liens locaux, lancer le serveur de la version de revue avec le même `PIANO_REVIEW`. Le contrôle final passe par le vrai serveur sans substitution des fichiers de galerie. Utiliser `env -u PIANO_REVIEW node "$Z/review-check.mjs" "$PIANO_RUNS_DIR/live"`.
+Le dernier passage interroge vraiment le serveur de revue sans substitution. Il faut l’avoir lancé avec le même chemin `PIANO_REVIEW`.
 
-## Crédits
+## Crédits complémentaires
 
 [Yamaha, mécanisme du piano à queue](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html) · [Yamaha, rôle des étouffoirs](https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/) · [Dossier mécanique et sources](../grand-key/README.md) · [Salamander Grand Piano d’Alexander Holm](../../public/audio/salamander/credits.txt), CC BY 3.0 · [Licences graphiques](../../docs/piano-v2/README.md#crédits).
