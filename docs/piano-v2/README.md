@@ -18,7 +18,17 @@ L’[étude de la mécanique](../../studies/piano-v2/README.md) part de ce témo
 
 Le [manuel Kawai, page 24](https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24) donne un repère de 23 mm entre marteau et cordes au départ de la levée de l’étouffoir. L’étude le transpose au modèle du Do4. La caisse reprend le format d’un petit Yamaha. Les cotes intérieures, le jeu et les forces restent à relever sur un instrument identifié. La tablette et le téléphone sont simulés dans Chrome, avec les limites d’un essai sur ordinateur.
 
-## Feuille de route
+## V2.2.1 validée et cadrage V2.3
+
+La [V2.2.1](http://127.0.0.1:5681/) est validée au [commit 39d97de](https://github.com/lgasteceau/inside-the-piano/commit/39d97de12fa6b0ffb6123058e69a1b3aa9c5661f). Observer, Anatomie et Comprendre donnent accès à neuf familles et au geste du Do4 sur le piano à queue. Le piano droit et les quatre chapitres comparatifs restent accessibles dans la V1.
+
+- [Note de cadrage et inventaire vérifié V1/V2.2.1](cadrage-v2-3.md)
+- [Feuille de route pédagogique proposée et critères de revue](feuille-de-route-v2-3.md)
+- [Sources scientifiques, documents de facture et limites](sources-v2-3.md)
+
+## Feuille de route historique de la V2.1
+
+Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.
 
 | Étape                   | Résultat et critère de passage                                                                                                                                                                                                                                                                                                                            |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
