@@ -1,6 +1,15 @@
+import { Picker, Welcome } from "./Catalogue";
+import {
+  initial,
+  welcome,
+  remember,
+  studyQuery,
+  variant,
+  resume,
+} from "./discovery";
 import { Support } from "./SoundPath";
 import { Canvas } from "@react-three/fiber";
-import { ArrowLeft, Grid2x2, Info } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import {
   Component,
   type ReactNode,
@@ -66,7 +75,7 @@ const commands: Record<string, Controls> = {
   Minus: "out",
   NumpadSubtract: "out",
 };
-function useKeys(v: Visit, blocking: boolean) {
+function useKeys(v: Visit, blocking: boolean, enter: () => void) {
   useEffect(() => {
     let held = false;
     const down = (e: KeyboardEvent) => {
@@ -141,7 +150,7 @@ function useKeys(v: Visit, blocking: boolean) {
           v.toggle("anatomie");
           break;
         case "KeyC":
-          v.toggle("comprendre");
+          enter();
           break;
         case "KeyK":
           if (n.sustain && !obs) {
@@ -225,9 +234,9 @@ function useKeys(v: Visit, blocking: boolean) {
       window.removeEventListener("blur", leave);
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [v, blocking]);
+  }, [v, blocking, enter]);
 }
-function useVisit(v: Visit, n: Nav) {
+function useVisit(v: Visit, n: Nav, landing: boolean) {
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
@@ -241,10 +250,13 @@ function useVisit(v: Visit, n: Nav) {
   }, [v, n.setup]);
   useEffect(() => {
     if (v.inspect) window.pianoVisit = v;
-    document.title = `${n.mode === "comprendre" ? (n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
+    document.title = landing
+      ? "Du geste au son · Inside the Piano"
+      : `${n.mode === "comprendre" ? (n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     const update = () => {
+      if (!landing) remember(v);
       if (v.inspect || v.clock.live) return;
-      const q = v.query();
+      const q = studyQuery(v, landing);
       if (n.fallback) q.set("diagramme", "1");
       const url = location.pathname + (q.size ? `?${q}` : "");
       if (location.pathname + location.search !== url)
@@ -252,7 +264,7 @@ function useVisit(v: Visit, n: Nav) {
     };
     update();
     return v.clock.subscribe(update);
-  }, [v, n]);
+  }, [v, n, landing]);
   useEffect(() => {
     if (!n.fallback) return;
     let f = 0;
@@ -315,7 +327,7 @@ function useStageVisibility(n: Nav) {
 }
 function Study() {
   const [v] = useState(() => {
-    const s = new Visit(new URLSearchParams(location.search));
+    const s = new Visit(initial);
     if (typeof WebGL2RenderingContext === "undefined")
       s.patch({ fallback: true });
     s.clock.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -340,8 +352,26 @@ function Study() {
   );
   const desk = { v, n, open };
   const stageRef = useStageVisibility(n);
-  useVisit(v, n);
-  useKeys(v, panel !== null);
+  const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
+  const landing = intro && n.mode === "comprendre";
+  const first = useRef(n.mode !== "comprendre");
+  useEffect(() => {
+    if (landing) setLoaded(false);
+    if (n.mode !== "comprendre") setIntro(false);
+    else if (!landing) first.current = false;
+  }, [landing, n.mode]);
+  const enter = useCallback(() => {
+    if (v.nav.mode === "observer" && first.current && variant === "d2") {
+      if (welcome) setIntro(true);
+      else {
+        resume(v);
+        return;
+      }
+    }
+    v.toggle("comprendre");
+  }, [v]);
+  useVisit(v, n, landing);
+  useKeys(v, panel !== null || landing, enter);
   useEffect(() => {
     let active = 0;
     v.onMessage = (text) => {
@@ -364,6 +394,7 @@ function Study() {
   return (
     <div
       className="lab"
+      data-welcome={landing}
       data-mode={n.mode}
       data-sustain={!obs && n.sustain}
       data-after={!obs && !!n.after}
@@ -374,138 +405,163 @@ function Study() {
       data-calibrated={!!v.path}
       data-ready={loaded || n.fallback}
     >
-      <Header {...desk} />
-      <main>
-        {!obs && <Title {...desk} />}
-        <section aria-label="Scène" className="workspace">
-          <div
-            ref={stageRef}
-            className="stage"
-            data-paper={sheet}
-            data-table={!obs && n.after === "table"}
-            data-still={n.setup === "still"}
-            data-loupe={n.loupe}
-          >
-            {!n.fallback && (
-              <Boundary fail={fail}>
-                <Canvas
-                  orthographic
-                  shadows="percentage"
-                  frameloop="demand"
-                  dpr={[1, 1.5]}
-                  style={{ touchAction: "none", position: "absolute" }}
-                  camera={{ near: 0.012, far: 20, position: [3, 3, 4] }}
-                  gl={{
-                    alpha: true,
-                    antialias: true,
-                    powerPreference: "low-power",
-                  }}
-                  onCreated={({ gl }) => {
-                    gl.domElement.addEventListener("webglcontextlost", fail, {
-                      once: true,
-                    });
-                  }}
-                  fallback="Le schéma du Do4 est disponible sans WebGL."
-                  aria-label="Piano à queue en 3D"
-                >
-                  <Stage v={v} n={n} ready={ready} />
-                </Canvas>
-              </Boundary>
-            )}
-            {n.fallback && obs ? (
-              <div
-                className="still"
-                role="img"
-                aria-label="Piano à queue D, vue fixe"
-                style={picture(n.setting === "ferme" ? "closed" : "open")}
-              />
-            ) : sheet ? (
-              <div
-                className="large-paper"
-                onPointerDown={(e) => {
-                  if (n.sustain || !e.isPrimary || e.button !== 0) return;
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  drag.current = {
-                    pointer: e.pointerId,
-                    start: e.clientX,
-                    step: position(v.clock.p),
-                  };
-                  if (v.clock.live) v.clock.pause();
-                }}
-                onPointerMove={(e) => {
-                  const s = drag.current;
-                  if (!s || s.pointer !== e.pointerId) return;
-                  void v.go(
-                    fromPosition(
-                      clamp(
-                        s.step +
-                          (7 * (e.clientX - s.start)) /
-                            e.currentTarget.clientWidth,
-                        0,
-                        7,
-                      ),
-                    ),
-                  );
-                }}
-                onLostPointerCapture={() => {
-                  drag.current = null;
-                }}
-              >
-                {n.after === "chevalet" || n.after === "table" ? (
-                  <Support v={v} stop={n.after} />
-                ) : (
-                  <Paper v={v} />
-                )}
-              </div>
-            ) : (
-              <>
-                <Flags v={v} n={n} />
-                {!loaded && (
-                  <div className="loading">Préparation du piano…</div>
-                )}
-                {n.loupe && (
-                  <canvas
-                    className="lens"
-                    width={440}
-                    height={440}
-                    ref={(c) => {
-                      v.api.lens = c;
+      <Header {...desk} enter={enter} />
+      {landing ? (
+        <Welcome
+          v={v}
+          start={() => {
+            setIntro(false);
+            requestAnimationFrame(() => {
+              window.scrollTo(0, 0);
+              document
+                .querySelector<HTMLButtonElement>(".heading .opener")
+                ?.focus({ preventScroll: true });
+            });
+          }}
+        />
+      ) : (
+        <main>
+          {!obs && <Title {...desk} />}
+          <section aria-label="Scène" className="workspace">
+            <div
+              ref={stageRef}
+              className="stage"
+              data-paper={sheet}
+              data-table={!obs && n.after === "table"}
+              data-still={n.setup === "still"}
+              data-loupe={n.loupe}
+            >
+              {!n.fallback && (
+                <Boundary fail={fail}>
+                  <Canvas
+                    orthographic
+                    shadows="percentage"
+                    frameloop="demand"
+                    dpr={[1, 1.5]}
+                    style={{ touchAction: "none", position: "absolute" }}
+                    camera={{ near: 0.012, far: 20, position: [3, 3, 4] }}
+                    gl={{
+                      alpha: true,
+                      antialias: true,
+                      powerPreference: "low-power",
                     }}
-                    aria-label="Loupe de la vue active"
-                  />
-                )}
-                {empty && (
-                  <button
-                    type="button"
-                    className="empty"
-                    onClick={() => v.patch({ masks: clearMasks() })}
+                    onCreated={({ gl }) => {
+                      // R3F releases the old context after leaving the scene for the welcome page.
+                      const canvas = gl.domElement;
+                      canvas.addEventListener(
+                        "webglcontextlost",
+                        () => {
+                          if (canvas.isConnected) fail();
+                        },
+                        { once: true },
+                      );
+                    }}
+                    fallback="Le schéma du Do4 est disponible sans WebGL."
+                    aria-label="Piano à queue en 3D"
                   >
-                    Réafficher toutes les pièces
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-          <CameraBar {...desk} />
-          <Guide {...desk} />
-        </section>
-        {n.mode !== "observer" && <Notice {...desk} />}
-        <Player {...desk} />
-        <Rail {...desk} />
-      </main>
+                    <Stage v={v} n={n} ready={ready} />
+                  </Canvas>
+                </Boundary>
+              )}
+              {n.fallback && obs ? (
+                <div
+                  className="still"
+                  role="img"
+                  aria-label="Piano à queue D, vue fixe"
+                  style={picture(n.setting === "ferme" ? "closed" : "open")}
+                />
+              ) : sheet ? (
+                <div
+                  className="large-paper"
+                  onPointerDown={(e) => {
+                    if (n.sustain || !e.isPrimary || e.button !== 0) return;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    drag.current = {
+                      pointer: e.pointerId,
+                      start: e.clientX,
+                      step: position(v.clock.p),
+                    };
+                    if (v.clock.live) v.clock.pause();
+                  }}
+                  onPointerMove={(e) => {
+                    const s = drag.current;
+                    if (!s || s.pointer !== e.pointerId) return;
+                    void v.go(
+                      fromPosition(
+                        clamp(
+                          s.step +
+                            (7 * (e.clientX - s.start)) /
+                              e.currentTarget.clientWidth,
+                          0,
+                          7,
+                        ),
+                      ),
+                    );
+                  }}
+                  onLostPointerCapture={() => {
+                    drag.current = null;
+                  }}
+                >
+                  {n.after === "chevalet" || n.after === "table" ? (
+                    <Support v={v} stop={n.after} />
+                  ) : (
+                    <Paper v={v} />
+                  )}
+                </div>
+              ) : (
+                <>
+                  <Flags v={v} n={n} />
+                  {!loaded && (
+                    <div className="loading">Préparation du piano…</div>
+                  )}
+                  {n.loupe && (
+                    <canvas
+                      className="lens"
+                      width={440}
+                      height={440}
+                      ref={(c) => {
+                        v.api.lens = c;
+                      }}
+                      aria-label="Loupe de la vue active"
+                    />
+                  )}
+                  {empty && (
+                    <button
+                      type="button"
+                      className="empty"
+                      onClick={() => v.patch({ masks: clearMasks() })}
+                    >
+                      Réafficher toutes les pièces
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+            <CameraBar {...desk} />
+            <Guide {...desk} />
+          </section>
+          {n.mode !== "observer" && <Notice {...desk} />}
+          <Player {...desk} />
+          <Rail {...desk} />
+        </main>
+      )}
       <footer>
-        {import.meta.env.VITE_REVIEW === "1" ? (
-          <a href="/review/index.html" rel="noreferrer" target="_blank">
-            <Grid2x2 />
-            Comparer
-          </a>
-        ) : (
-          <button type="button" onClick={() => open("lecon")}>
-            <Grid2x2 />
-            Parcours
+        {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
+        {variant === "d2" && !landing && !obs ? (
+          <button
+            type="button"
+            className="replay"
+            onClick={() => {
+              v.clock.stop();
+              setIntro(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            Revoir l’accueil
           </button>
+        ) : (
+          <span>Inside the Piano · {variant.toUpperCase()}</span>
         )}
-        <span>Inside the Piano · 2.4</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

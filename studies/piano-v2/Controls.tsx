@@ -1,5 +1,6 @@
 import { Compare, PedalPanel, PedalViews, PedalStatus } from "./Sustain";
-import { Courses, SoundNotice, TrailButtons } from "./SoundPath";
+import { Picker } from "./Catalogue";
+import { SoundNotice, TrailButtons } from "./SoundPath";
 import {
   ArrowLeft,
   ArrowRight,
@@ -85,7 +86,7 @@ function useMoment(v: Visit) {
   );
   return v.spot;
 }
-export function Header({ v, n, open }: Desk) {
+export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
   useMoment(v);
   return (
     <header className="mast">
@@ -128,7 +129,7 @@ export function Header({ v, n, open }: Desk) {
         </button>
         <button
           type="button"
-          onClick={() => v.toggle("comprendre")}
+          onClick={enter}
           aria-pressed={n.mode === "comprendre"}
         >
           Comprendre
@@ -173,8 +174,8 @@ export function Title(desk: Desk) {
           "Pourquoi le son persiste-t-il ?"
         ) : desk.n.after ? (
           <>
-            Après la
-            <br /> frappe
+            Des cordes
+            <br /> à l’air
           </>
         ) : (
           <>
@@ -183,7 +184,7 @@ export function Title(desk: Desk) {
           </>
         )}
       </h1>
-      <Courses {...desk} />
+      <Picker {...desk} />
     </section>
   );
 }

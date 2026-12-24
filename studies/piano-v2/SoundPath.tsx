@@ -1,30 +1,9 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
-import type { Desk } from "./Controls";
 import { eventAt, stops, trail, type Stop } from "./trail";
 import type { Visit } from "./visit";
 import { phases } from "./regulation";
 
-export function Courses({ v, n }: Desk) {
-  return (
-    <label className="courses">
-      Parcours
-      <select
-        aria-label="Parcours du Do4"
-        value={n.sustain ? "pedale" : n.after ? "apres" : "geste"}
-        onChange={(e) =>
-          e.target.value === "pedale"
-            ? v.choosePedal()
-            : v.chooseCourse(e.target.value === "apres")
-        }
-      >
-        <option value="geste">Le geste</option>
-        <option value="apres">Après la frappe</option>
-        <option value="pedale">Pédale forte</option>
-      </select>
-    </label>
-  );
-}
 export function TrailButtons({ v, stop }: { v: Visit; stop: Stop }) {
   return (
     <div className="choices itinerary">

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="data:," />
+  <title>Parcours · Comparer D1, D2 et D3</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #faf7ef;
+      color: #251f19;
+      font: 16px/1.5 system-ui;
+      width: min(94%, 1366px);
+      margin: 22px auto 50px;
+    }
+    header,
+    section,
+    nav,
+    .ruler,
+    .pickers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .ruler,
+    .pickers {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #bcab8c;
+      padding-bottom: 18px;
+    }
+    h1 {
+      font: normal clamp(30px, 4vw, 48px) / 1.15 Georgia;
+      margin: 5px 0;
+    }
+    small {
+      font: 13px monospace;
+      letter-spacing: 0.08em;
+      color: #795528;
+    }
+    a,
+    button,
+    select {
+      font: inherit;
+      min-height: 44px;
+      background: #fffdf9;
+      border: 1px solid #c5b495;
+      color: #852e28;
+      padding: 8px 12px;
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    a:hover,
+    button:hover {
+      background: #96322e;
+      color: white;
+    }
+    button[aria-pressed="true"] {
+      background: #95332e;
+      color: white;
+      border-color: #95332e;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    section {
+      margin: 18px 0;
+    }
+    .ruler {
+      font-size: 14px;
+      color: #625442;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin: 0;
+      height: 35px;
+      accent-color: #95332e;
+    }
+    figure {
+      margin: auto;
+      position: relative;
+      max-width: 100%;
+      border: 1px solid #c5b495;
+      box-shadow: 0 6px 24px #48361e18;
+    }
+    img {
+      width: 100%;
+      display: block;
+    }
+    #right {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 var(--cut));
+    }
+    i {
+      position: absolute;
+      inset: 0 auto 0 var(--cut);
+      border-left: 2px solid #95332e;
+    }
+    p {
+      max-width: 85ch;
+      color: #554b41;
+    }
+    :focus-visible {
+      outline: 2px solid #95332e;
+      outline-offset: 3px;
+    }
+    @media (max-width: 770px) {
+      label {
+        width: 100%;
+        justify-content: space-between;
+      }
+      select {
+        width: 63%;
+        min-width: 0;
+      }
+      nav {
+        gap: 6px;
+      }
+      .ruler span {
+        display: none;
+      }
+      .ruler button {
+        max-width: 48%;
+      }
+      a,
+      button,
+      select {
+        padding: 7px;
+        font-size: 14px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>INSIDE THE PIANO · ÉTUDE 02</small>
+      <h1>Découvrir les parcours</h1>
+    </div>
+    <nav aria-label="Essais interactifs">
+      <a id="d1">D1 · Compacte ↗</a><a id="d2">D2 · Immersive ↗</a
+      ><a id="d3">D3 · Illustrée ↗</a>
+    </nav>
+  </header>
+  <section>
+    <label
+      >Format
+      <select id="device">
+        <option value="pc">PC · 1366 × 768</option>
+        <option value="tablet">Paysage · 1024 × 768</option>
+        <option value="mobile">Mobile · 390 × 844</option>
+        <option value="small">Mobile · 320 × 568</option>
+      </select></label
+    >
+    <label
+      >Étape
+      <select id="step">
+        <option value="first">Première découverte</option>
+        <option value="return">Retour · Menu</option>
+        <option value="scene">Retour · Scène</option>
+        <option value="all">Pied de page</option>
+      </select></label
+    >
+    <label
+      >Liens d’essai
+      <select id="size">
+        <option value="3">3 parcours</option>
+        <option value="6">Simulation à 6</option>
+      </select></label
+    >
+  </section>
+  <div class="pickers">
+    <label
+      >Gauche
+      <select id="a"></select
+    ></label>
+    <button id="pair">Comparer 3 et 6</button>
+    <label
+      >Droite
+      <select id="b"></select
+    ></label>
+  </div>
+  <p id="info"></p>
+  <div class="ruler">
+    <button id="soloA"></button
+    ><span>Déplacez le curseur pour comparer les captures</span
+    ><button id="soloB"></button>
+  </div>
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label="Part de la capture de gauche"
+  />
+  <figure><img id="left" alt="" /><img id="right" alt="" /><i></i></figure>
+  <p>
+    Les liens du haut ouvrent les prototypes. Le bouton « Comparer 3 et 6 »
+    reprend la variante de gauche. Les exemples 04 à 06 sont fictifs et non
+    jouables.
+  </p>
+  <nav>
+    <a id="replay">D2 · Rejouer l’accueil ↗</a
+    ><a id="saved">D2 · Reprendre ma leçon ↗</a
+    ><a href="http://127.0.0.1:5687/review/selecteurs.html">Étude A/B/C ↗</a>
+  </nav>
+  <p>
+    Pour essayer la reprise, choisissez une leçon dans D2, puis ouvrez «
+    Reprendre ma leçon » dans le même navigateur. Chaque taille de catalogue a
+    sa propre mémoire. Sans choix enregistré, l’accueil apparaît.
+  </p>
+  <script type="module">
+    const el = (s) => document.querySelector(s),
+      a = el("#a"),
+      b = el("#b"),
+      range = el("input"),
+      size = el("#size"),
+      step = el("#step");
+    for (const s of [a, b])
+      for (const v of ["d1", "d2", "d3"])
+        for (const count of [3, 6])
+          s.add(
+            new Option(
+              v.toUpperCase() + " · " + count + " parcours",
+              v + "-" + count,
+            ),
+          );
+    b.value = "d2-3";
+    function split(x) {
+      range.value = x;
+      el("figure").style.setProperty("--cut", x + "%");
+    }
+    range.oninput = () => split(range.value);
+    el("#soloA").onclick = () => split(100);
+    el("#soloB").onclick = () => split(0);
+    el("#pair").onclick = () => {
+      const v = a.value.slice(0, 2);
+      a.value = v + "-3";
+      b.value = v + "-6";
+      split(50);
+      refresh();
+    };
+    function refresh() {
+      const k = el("#device").value,
+        st = step.value;
+      el("figure").style.width =
+        { pc: 1366, tablet: 1024, mobile: 390, small: 320 }[k] + "px";
+      for (const [select, img, button] of [
+        [a, "#left", "#soloA"],
+        [b, "#right", "#soloB"],
+      ]) {
+        el(img).src = [k, select.value, st].join("-") + ".png";
+        el(img).alt =
+          select.selectedOptions[0].text + " · " + step.selectedOptions[0].text;
+        el(button).textContent = select.selectedOptions[0].text;
+      }
+      const base =
+        "/?mode=comprendre" +
+        (size.value === "6" ? "&simulation=6" : "") +
+        "&selecteur=";
+      for (const id of ["d1", "d2", "d3"])
+        el("#" + id).href =
+          base +
+          id +
+          (st === "first"
+            ? id === "d2"
+              ? "&visite=premiere"
+              : ""
+            : "&parcours=apres&etape=cordes");
+      el("#replay").href = base + "d2&visite=premiere";
+      el("#saved").href = base + "d2";
+      el("#info").textContent = {
+        first:
+          "D1 et D3 montrent le premier choix après ouverture du menu. D2 propose les questions dès l’entrée dans Comprendre.",
+        return:
+          "Après la frappe, repère Cordes. D1 et D2 partagent le même menu. D3 affiche les questions à chaque ouverture.",
+        scene:
+          "Après la frappe, repère Cordes. Comparez la place de la scène, des commandes et des légendes.",
+        all: "Ouverture de Parcours en pied de page. D1 et D2 affichent la galerie. D3 déplie son menu vers le haut.",
+      }[st];
+    }
+    for (const s of document.querySelectorAll("select"))
+      s.onchange = () => {
+        if (s === size) {
+          for (const x of [a, b])
+            x.value = x.value.slice(0, 2) + "-" + size.value;
+        }
+        refresh();
+      };
+    for (const link of document.querySelectorAll("a")) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+    split(50);
+    refresh();
+  </script>
+</html>

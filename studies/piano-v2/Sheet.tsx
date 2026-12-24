@@ -1,4 +1,4 @@
-import { Courses } from "./SoundPath";
+import { studyQuery } from "./discovery";
 import {
   ArrowDown,
   ArrowLeft,
@@ -50,7 +50,7 @@ export function Sheet({
     }
   }, [panel]);
   const share = async () => {
-    const text = `${location.origin + location.pathname}?${v.query(true)}`;
+    const text = `${location.origin + location.pathname}?${studyQuery(v, false, true)}`;
     try {
       await navigator.clipboard.writeText(text);
       setDone(true);
@@ -165,7 +165,6 @@ export function Sheet({
       )}
       {panel === "lecon" && (
         <>
-          <Courses v={v} n={n} open={open} />
           {n.sustain && (
             <p>
               Maintenez K ou activez « Tenir Do4 ». P bascule la pédale forte.

@@ -2,6 +2,8 @@
 
 [Pourquoi le son persiste-t-il ?](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale) · [Piano entier](http://127.0.0.1:5685/?mode=comprendre&parcours=pedale&plan=piano) · [Comparer 93 paires](http://127.0.0.1:5685/review/index.html) · [Mesures](http://127.0.0.1:5685/review/perf.html) · [Témoin V2.3.1](http://127.0.0.1:5684/)
 
+[Étude indépendante D1/D2/D3](DECOUVERTE.md) · [Comparateur trois et six parcours](http://127.0.0.1:5688/review/decouverte.html)
+
 ## Troisième parcours · Pédale forte
 
 La branche `codex/piano-v2-4` part de [V2.3.1 validée](https://github.com/lgasteceau/inside-the-piano/commit/df2557d0e84455a7aeb47d9becf489b4180b118b). Le sélecteur natif « Parcours » dessert les trois leçons. On arrive aussi par Anatomie → Pédales, ou par la question finale d’Après la frappe. La galerie comparative reste dans la revue locale. Trois choix tiennent dans un menu sans charger d’illustrations supplémentaires.
