@@ -56,6 +56,7 @@ export function nap(groups: Group[]) {
     b = new Vector3(),
     c = new Vector3(),
     normal = new Vector3(),
+    curve = new Vector3(),
     tip = new Vector3(),
     p = new Vector3(),
     cross = new Vector3(),
@@ -63,6 +64,14 @@ export function nap(groups: Group[]) {
   for (const group of groups) {
     const points: number[] = [],
       shades: number[] = [];
+    function vertex(origin: Vector3, width: number, alpha: number) {
+      points.push(
+        origin.x + width * cross.x,
+        origin.y + width * cross.y,
+        origin.z + width * cross.z,
+      );
+      shades.push(colour.r, colour.g, colour.b, alpha);
+    }
     for (const mesh of group.children) {
       if (
         !(mesh instanceof Mesh) ||
@@ -74,6 +83,7 @@ export function nap(groups: Group[]) {
       const attr = mesh.geometry.getAttribute("position");
       const hammer = group.name === "hammer";
       const light = mesh.name === "wool";
+      const hide = mesh.name === "bassCut" || mesh.name === "leather";
       for (let i = 0; i < attr.count; i += 3) {
         a.fromBufferAttribute(attr, i);
         b.fromBufferAttribute(attr, i + 1).sub(a);
@@ -86,7 +96,7 @@ export function nap(groups: Group[]) {
         const edge = 1 - Math.abs(normal.x);
         const count = Math.floor(
           area *
-            (hammer ? (a.z > 370 ? 8.2 : light ? 2.32 : 1.51) : 2.77) *
+            (hammer ? (a.z > 370 ? 6.7 : light ? 2.19 : 1.44) : 2.44) *
             (0.51 + edge) +
             rand(),
         );
@@ -106,35 +116,49 @@ export function nap(groups: Group[]) {
           if (group.name === "fork" && normal.y > 0.3) continue;
           if (group.name === "jack" && Math.abs(normal.z) > 0.94) continue;
           const length =
-            (light ? (hammer ? 0.452 : 0.371) : 0.235) *
+            (light ? (hammer ? 0.37 : 0.321) : hide ? 0.135 : 0.221) *
             (0.32 + rand() ** 1.55);
           cross
             .set(rand() - 0.5, rand() - 0.5, rand() - 0.5)
             .cross(normal)
             .normalize()
-            .multiplyScalar(0.016 + 0.026 * rand());
+            .multiplyScalar((hide ? 0.01 : 0.012) + 0.014 * rand());
           tip
             .set(rand() - 0.5, rand() - 0.5, rand() - 0.5)
             .multiplyScalar(length * 1.65)
             .addScaledVector(normal, length)
             .add(p);
           p.addScaledVector(normal, -0.021);
-          const tint = 0.45 + rand() * 0.925;
+          // Never silhouette a loose tip in the actual strike footprint.
+          if (hammer && p.z < 342 && tip.y > tangent - 0.06) continue;
+          if (group.name === "damper" && tip.y < 888.83) continue;
+          const tint = 0.49 + rand() * 0.837;
           if (hammer && p.z > 370 && crossesPlug(p, tip)) continue;
-          points.push(
-            p.x - cross.x,
-            p.y - cross.y,
-            p.z - cross.z,
-            p.x + cross.x,
-            p.y + cross.y,
-            p.z + cross.z,
-            tip.x,
-            tip.y,
-            tip.z,
-          );
           colour.copy(mesh.material.color).multiplyScalar(tint);
-          for (const alpha of [0.77, 0.77, 0.14])
-            shades.push(colour.r, colour.g, colour.b, alpha);
+          // Keep the short nap on the suede. Longer wool fibres curve as
+          // they leave the mat; the root sits just below the solid cut.
+          if (!hide && length > 0.246 && (!hammer || p.z < 342)) {
+            curve
+              .lerpVectors(p, tip, 0.51)
+              .addScaledVector(
+                cross,
+                ((rand() - 0.5) * 0.49 * length) / cross.length(),
+              );
+            if (hammer && curve.y > tangent - 0.08) continue;
+            if (group.name === "damper" && curve.y < 888.86) continue;
+            vertex(p, -1, 0.71);
+            vertex(p, 1, 0.71);
+            vertex(curve, -0.63, 0.526);
+            vertex(curve, -0.63, 0.526);
+            vertex(p, 1, 0.71);
+            vertex(curve, 0.63, 0.526);
+            vertex(curve, -0.63, 0.526);
+            vertex(curve, 0.63, 0.526);
+          } else {
+            vertex(p, -1, 0.68);
+            vertex(p, 1, 0.68);
+          }
+          vertex(tip, 0, 0.112);
         }
       }
     }
@@ -151,7 +175,7 @@ export function nap(groups: Group[]) {
   }
   return {
     display(pixels: number) {
-      const alpha = ease((pixels - 2.37) / 4.3);
+      const alpha = ease((pixels - 5.2) / 10.1);
       material.opacity = alpha;
       for (const m of tips) m.visible = alpha > 0;
     },

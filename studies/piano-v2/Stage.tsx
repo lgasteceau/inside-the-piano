@@ -11,12 +11,14 @@ import {
 import {
   DirectionalLight,
   type Group,
-  type Mesh,
+  Mesh,
   Object3D,
   type OrthographicCamera,
+  ShaderMaterial,
   TOUCH,
   WebGLRenderTarget,
 } from "three";
+import { roomFragment } from "../grand-d/room";
 import { Studio } from "../grand-d/Studio";
 import { footing, silhouette } from "../grand-key/light";
 import { ease } from "../grand-key/motion";
@@ -26,6 +28,7 @@ import { touch } from "./gestures";
 import { attach, casing, type Layout } from "./layers";
 import { locate } from "./markers";
 import { mechanism } from "./surfaces";
+import { indexStatic } from "./vertices";
 import { vignette } from "./vignette";
 import { frameKey, type Nav, type Visit } from "./visit";
 
@@ -91,6 +94,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     phase: -1,
     selection: "",
     enclosed: false,
+    level: -1,
+    seconds: -1,
     mode: n.mode,
   });
   const [flying, setFlying] = useState(false);
@@ -104,6 +109,26 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       throw Error("La scène est indisponible.");
     const d = attach(body.current, rig),
       directorObj = new Director(v, controls.current, camera, invalidate);
+    indexStatic(body.current, rig.root, rig.guides, rig.anchorsOnly);
+    // The cabinet is locked to the studio in this study. Its far plane
+    // has clip z=1. Draw it behind the opaque instrument with a depth test
+    // so the floor mirror is evaluated only where it can be seen.
+    for (const node of body.current.children) {
+      if (
+        node instanceof Mesh &&
+        node.material instanceof ShaderMaterial &&
+        node.material.fragmentShader === roomFragment &&
+        node.material.uniforms.showroom.value === false
+      ) {
+        node.renderOrder = 90;
+        node.material.depthTest = true;
+        node.material.fragmentShader = roomFragment.replace(
+          "uniform bool showroom;",
+          "const bool showroom=false;",
+        );
+        node.material.needsUpdate = true;
+      }
+    }
     const interactions = touch(
       v,
       gl.domElement,
@@ -293,6 +318,18 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       lamp.current
     )
       lamp.current.shadow.needsUpdate = true;
+    // Rotating the eye never moves a shadow caster. Update the sectional
+    // light for the first frame, motion (including the sustained unison)
+    // and changes to the cutaway or its support, independently of orbit.
+    if (
+      sun.current &&
+      (d.level !== previous.current.level ||
+        c.p !== previous.current.phase ||
+        c.seconds !== previous.current.seconds)
+    )
+      sun.current.shadow.needsUpdate = true;
+    previous.current.level = d.level;
+    previous.current.seconds = c.seconds;
     previous.current.phase = c.p;
     previous.current.enclosed = inside;
     rig.move(c.pose, c.seconds);
@@ -417,6 +454,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
           color="#fff4e9"
           intensity={2.34}
           castShadow
+          shadow-autoUpdate={false}
           shadow-mapSize={[1792, 1792]}
           shadow-camera-near={0.23}
           shadow-camera-far={2.2}

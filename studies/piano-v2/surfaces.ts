@@ -7,13 +7,17 @@ import {
   SrcAlphaFactor,
 } from "three";
 import { nap } from "./nap";
+import type { Pose } from "./regulation";
 import { action } from "./rig";
-
+import { seats } from "./seats";
 import { finish, microsurface } from "./stock";
+import { carded } from "./wool";
 
 export function mechanism() {
-  const model = action();
-  const sheet = microsurface();
+  const model = action(),
+    contacts = seats();
+  const sheet = microsurface(),
+    wool = carded();
   const changed = new Set<MeshStandardMaterial>();
   for (const part of [model.root, model.anchorsOnly, model.guides]) {
     part.traverse((child) => {
@@ -25,7 +29,15 @@ export function mechanism() {
         return;
       changed.add(child.material);
       const mat = child.material;
-      finish(mat, child.name, child.parent?.name ?? "", sheet, model.ao.sky);
+      finish(
+        mat,
+        child.name,
+        child.parent?.name ?? "",
+        sheet,
+        wool,
+        model.ao.sky,
+        contacts.uniforms,
+      );
       // Share the same programs for the mounts and moving parts. Keep depth
       // writes and the opaque draw order when the supports are fully in place.
       const before = mat.onBeforeCompile;
@@ -64,8 +76,13 @@ export function mechanism() {
   return {
     ...model,
     fibres: pile.display,
+    move(pose: Pose, seconds: number) {
+      model.move(pose, seconds);
+      contacts.update(pose);
+    },
     dispose() {
       sheet.dispose();
+      wool.dispose();
       pile.dispose();
       model.dispose();
     },

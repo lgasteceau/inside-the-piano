@@ -49,15 +49,15 @@ function options(select, items, current) {
 const pressed = (button, on) => button.setAttribute("aria-pressed", String(on));
 const observation = {
   levee:
-    "La touche a parcouru 4,02 mm. En V2.1, le feutre est encore au contact, sur le point de se soulever. En V2.0, l’air passe déjà sous le feutre.",
+    "Au seuil de levée, la touche a parcouru 4,02 mm. Comparez les ombres dans les trois entailles du feutre.",
   echappement:
     "Le bâton atteint la butée. Dans ce scénario, il reste deux millisecondes avant la frappe. Le marteau termine sa montée en vol libre.",
   frappe:
-    "Le marteau atteint les trois cordes. L’étouffoir reste à distance dans les deux réglages.",
+    "Le marteau atteint les trois cordes. L’étouffoir reste à distance dans les deux versions.",
   retour:
     "Le doigt a commencé à se relever. Le levier de répétition soutient le rouleau. Les cordes vibrent encore.",
   etouffement:
-    "La touche repasse à 4,02 mm. Le feutre rejoint les cordes en V2.1. La V2.0 commandait le relâchement du son à 662 ms. La décroissance audio continue après ce contact.",
+    "La touche repasse à 4,02 mm. Le feutre rejoint les trois cordes. La décroissance audio continue après ce contact.",
 };
 function showInstant(i) {
   const s = instants[i];
@@ -67,7 +67,7 @@ function showInstant(i) {
   $("regulation").replaceChildren(
     ...[s.A, s.B].map((p, j) => {
       const f = figure(
-        j ? "V2.1" : "V2.0",
+        j ? "V2.1.1" : "V2.1",
         `Marteau à ${mm(Math.max(0, p.gap))} des cordes`,
         p.path,
       );
@@ -164,10 +164,10 @@ function position() {
   slider.setAttribute(
     "aria-valuetext",
     part < 5
-      ? "V2.1 seule"
+      ? "V2.1.1 seule"
       : part > 995
-        ? "V2.0 seule"
-        : `V2.0 à gauche, V2.1 à droite, séparation à ${Math.round(part / 10)} pour cent`,
+        ? "V2.1 seule"
+        : `V2.1 à gauche, V2.1.1 à droite, séparation à ${Math.round(part / 10)} pour cent`,
   );
 }
 slider.oninput = position;
@@ -177,24 +177,22 @@ function match() {
   const showBoth = grid.getAttribute("aria-pressed") === "true";
   $("plate").hidden = showBoth;
   $("lineup").hidden = !showBoth;
-  $("badge").textContent = "V2.0";
+  $("badge").textContent = "V2.1";
   $("left").src = item.A;
-  $("left").alt = `${item.label} · V2.0`;
+  $("left").alt = `${item.label} · V2.1`;
   $("right").src = item.B;
-  $("right").alt = `${item.label} · V2.1`;
+  $("right").alt = `${item.label} · V2.1.1`;
   $("lineup").replaceChildren(
-    figure("V2.0", "Étude validée", item.A),
-    figure("V2.1", "Étude en revue", item.B),
+    figure("V2.1", "Étude validée", item.A),
+    figure("V2.1.1", "Étude validée", item.B),
   );
   $("ordinal").textContent =
     `Vue ${ordered(i)} / ${pairs.length} · ${item.stop}`;
   $("subject").textContent = item.label;
   $("scope").textContent = item.identicalPixels
     ? "Les deux fichiers sont identiques."
-    : item.id === "dkmute"
-      ? "À 662 ms, le feutre rejoint les cordes en V2.0. En V2.1, le contact a déjà eu lieu à 634 ms. Les distances sont données dans l’ordre V2.0 puis V2.1."
-      : "Distances simulées dans l’ordre V2.0 puis V2.1. Le marteau est mesuré depuis la surface des cordes.";
-  const both = (key) => `${numeric(item.reference[key], 2)} → ${mm(item[key])}`;
+    : "La mécanique conserve les mêmes réglages dans les deux versions. Les valeurs simulées ci-dessous leur sont communes.";
+  const both = (key) => mm(item[key]);
   $("dimensions").replaceChildren(
     ...[
       ["Touche", both("travel")],
@@ -231,8 +229,8 @@ function drawDa() {
   const shot = screens[art.value];
   $("layouts").dataset.layout = shot.phone ? "mobile" : "other";
   $("layouts").replaceChildren(
-    figure("V2.0", "Étude validée", shot.before),
-    figure("V2.1", "Étude en revue", shot.path),
+    figure("V2.1", "Étude validée", shot.before),
+    figure("V2.1.1", "Étude validée", shot.path),
   );
   $("da-live").href = shot.link;
   $("da-caption").textContent =
@@ -352,11 +350,11 @@ function view(s, n, k) {
   const real = k === "R";
   const f = node("figure"),
     cap = node("figcaption"),
-    title = real ? "Photo" : k === "A" ? "V2.0" : "V2.1";
+    title = real ? "Photo" : k === "A" ? "V2.1" : "V2.1.1";
   f.dataset.panel = k;
   const factor = real ? n.ratio : n.ratio3d;
   const badge = node("b", title);
-  const badgeText = real ? "Référence" : k === "A" ? "Validée" : "En revue";
+  const badgeText = real ? "Référence" : k === "A" ? "Témoin" : "Validée";
   cap.append(badge, badgeText, node("small", `×${numeric(factor, 2)}`));
   const area = node("div"),
     plane = node("div"),
@@ -425,6 +423,7 @@ function showPhoto() {
   strip.dataset.set = s.id;
   strip.dataset.photo = n.id;
   strip.replaceChildren(...["R", "A", "B"].map((k) => view(s, n, k)));
+  $("timeline-focus").href = n.timeline;
   const sheet = $("sheet");
   sheet.href = `planche-${s.id}.png`;
   sheet.target = "_blank";
@@ -486,25 +485,49 @@ function table(id, headers, rows, description) {
   scroll.append(t);
   $(id).append(scroll);
 }
+$("rotation").hidden = !window.pianoReport.rotation;
 $("test-env").textContent = environment;
+const rotationTitles = [
+  "Format et vue",
+  "GPU 2.1 · ms",
+  "GPU 2.1.1 · ms",
+  "GPU 2.1.1 · p95",
+  "2.1 · i/s",
+  "2.1.1 · i/s",
+  "> 25 ms",
+  "Images par version",
+];
+table("bench", rotationTitles, runs.bench, "Temps GPU en rotation");
+table("repeat", rotationTitles, runs.repeat, "Contre-épreuve sur PC");
 table(
-  "bench",
+  "burst",
   [
-    "Format et vue",
-    "GPU 2.0 · ms",
+    "Vue",
     "GPU 2.1 · ms",
-    "GPU 2.1 · p95",
-    "2.0 · i/s",
+    "GPU 2.1.1 · ms",
+    "p95 2.1",
+    "p95 2.1.1",
     "2.1 · i/s",
-    "> 25 ms",
+    "2.1.1 · i/s",
+    "Appels 2.1 / 2.1.1",
     "Images par version",
   ],
-  runs.bench,
-  "Temps GPU en rotation",
+  runs.burst,
+  "Rotation sans limite de fréquence sur PC",
 );
 table(
   "sampling",
-  ["Vue", "RMS 2.0", "RMS 2.1", "Forts 2.0", "Forts 2.1", "p99 2.0", "p99 2.1"],
+  [
+    "Vue",
+    "RMS 2.1",
+    "RMS 2.1.1",
+    "Forts 2.1",
+    "Forts 2.1.1",
+    "p99 2.1",
+    "p99 2.1.1",
+    "Contraste 2.1 / 2.1.1",
+    "Erreur spatiale 2.1 / 2.1.1",
+  ],
   runs.sampling,
   "Variation temporelle de l’erreur de luminance",
 );
@@ -526,10 +549,10 @@ table(
   [
     "Format",
     "Trajets par version",
-    "Durée 2.0",
     "Durée 2.1",
-    "Pic initial 2.0",
+    "Durée 2.1.1",
     "Pic initial 2.1",
+    "Pic initial 2.1.1",
     "> 25 ms",
     "Images au repos",
   ],
@@ -541,11 +564,11 @@ table(
   [
     "Vue et vitesse",
     "Cycles chauds",
-    "Médiane 2.0",
     "Médiane 2.1",
-    "p95 en 2.1",
-    "Maximum absolu 2.1",
-    "i/s 2.0 / 2.1",
+    "Médiane 2.1.1",
+    "p95 en 2.1.1",
+    "Maximum absolu 2.1.1",
+    "i/s 2.1 / 2.1.1",
   ],
   runs.audio,
   "Soumission visuelle et attaque PCM",
@@ -584,7 +607,7 @@ function page() {
       ),
     );
   if (active.hash === "#maquette") drawDa();
-  document.title = `${active.textContent} · Revue de la V2.1`;
+  document.title = `${active.textContent} · Revue de la V2.1.1`;
   if (loaded) active.focus({ preventScroll: true });
   loaded = true;
   window.scrollTo(0, 0);

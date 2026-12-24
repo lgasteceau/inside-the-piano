@@ -16,7 +16,7 @@ import {
 import { compositions } from "./landmarks.mjs";
 
 const folder = await destination();
-const compare = process.env.V20_ANGLES;
+const compare = process.env.V21_ANGLES;
 const errors = [],
   chrome = await launch(),
   data = [];
@@ -59,6 +59,12 @@ try {
     if (before) {
       const target = before.data.find((f) => f.id === n.id);
       identical(target.pose, pose, n.id);
+      assert.equal(
+        hash(await readFile(join(compare, `${n.id}.png`))),
+        target.sha256,
+      );
+      assert.deepEqual(n.crop, target.crop);
+      assert.deepEqual(n.deltas, target.deltas);
       assert.equal(n.query, target.query);
       assert.deepEqual(gpu, before.gpu);
     }

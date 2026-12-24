@@ -29,6 +29,7 @@ import {
   type ZY,
 } from "../grand-key/motion";
 import { bearing, screw, sideStud, thread } from "./hardware";
+import { across } from "./maple";
 import { button, damperStop, drop } from "./regulation";
 
 export function lever(w: Workshop) {
@@ -53,7 +54,7 @@ export function lever(w: Workshop) {
   heel.lineTo(411.22, 756.87);
   heel.lineTo(391.3, 756.65);
   heel.closePath();
-  cheek(w, "maple", heel, 8.8, 0.22);
+  across(w, "heel", () => cheek(w, "maple", heel, 8.8, 0.22));
   w.box("felt", [x, 750.37, 401.1], [8.84, 0.87, 15.46], 0.21);
   w.box("wool", [x, 749.08, 401.1], [9.05, 2.16, 16.75], 0.447);
   for (const side of [-1, 1]) {
@@ -76,7 +77,9 @@ export function lever(w: Workshop) {
     post.lineTo(386.33, 757.17);
     post.lineTo(375.2, 757.38);
     post.closePath();
-    cheek(w, "maple", post, 1.66, 0.301, x + side * 4.43);
+    across(w, "post", () =>
+      cheek(w, "maple", post, 1.66, 0.301, x + side * 4.43),
+    );
   }
   bearing(w, wippen, 11.28);
   bearing(w, hinge, 8.84);
@@ -280,7 +283,7 @@ export function hammer(w: Workshop) {
   s.bezierCurveTo(305.2, 881.5, 318.8, 881.5, 318.4, 869.6);
   s.quadraticCurveTo(314.8, 833, 314.57, 810);
   s.bezierCurveTo(314.57, 806.57, 309.43, 806.57, 309.43, 810);
-  cheek(w, "maple", s, 9.42, 0.23);
+  across(w, "head", () => cheek(w, "maple", s, 9.42, 0.23));
   w.rod("maple", at(centre), at([303, 847.85]), 2.82, 32);
   w.rod("walnut", at([302.8, 847.93]), at([304, 847.56]), 2.72, 32);
   const stock = (z: number, y: number): ZY => turn([z, y], centre, -restAngle);
@@ -347,17 +350,19 @@ export function hammer(w: Workshop) {
   };
   sleeve(rollerRadius, 5.2, 0.26, "bassCut");
   sleeve(4.05, 5.263, 0.207, "wool");
-  cheek(
-    w,
-    "maple",
-    [
-      stock(429.22, 791.47),
-      stock(430.78, 791.47),
-      stock(430.87, 799.99),
-      stock(429.11, 799.99),
-    ],
-    10.6,
-    0.128,
+  across(w, "plug", () =>
+    cheek(
+      w,
+      "maple",
+      [
+        stock(429.22, 791.47),
+        stock(430.78, 791.47),
+        stock(430.87, 799.99),
+        stock(429.11, 799.99),
+      ],
+      10.6,
+      0.128,
+    ),
   );
   // A pair of sunk fasteners at the base of the pressed felt.
   for (const z of [305.96, 318.04]) {

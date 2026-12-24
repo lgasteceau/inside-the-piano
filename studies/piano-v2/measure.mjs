@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5650)}/`;
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5660)}/`;
 
 import {
   calibrate,
@@ -17,6 +17,8 @@ import {
   stats,
 } from "./browser.mjs";
 
+const phase = Number(process.env.PIANO_PHASE || 0);
+assert(Number.isFinite(phase) && phase >= 0 && phase <= 1);
 const dir = await destination();
 const layout = process.env.PIANO_LAYOUT || "desktop";
 assert(Object.hasOwn(devices, layout));
@@ -24,7 +26,20 @@ const device = devices[layout];
 const shots = (
   process.env.PIANO_VIEWS || "ensemble,clavier,cordes,action,ghost,escape"
 ).split(",");
-const browser = await launch();
+// Throughput is a separate stress run. The ordinary pass retains
+// the display clock and reports the visible frame intervals.
+const burst = process.env.PIANO_BURST === "1";
+const browser = burst
+  ? await (await import("@playwright/test")).chromium.launch({
+      channel: "chrome",
+      headless: true,
+      args: [
+        ...(process.platform === "darwin" ? ["--use-angle=metal"] : []),
+        "--disable-frame-rate-limit",
+        "--disable-gpu-vsync",
+      ],
+    })
+  : await launch();
 const errors = [],
   summary = {};
 const frames = Number(process.env.PIANO_FRAMES || 120),
@@ -50,20 +65,30 @@ try {
     frames,
     warm,
     orders,
+    phase,
+    burst,
     versions: { A: witness.url(), B: candidate.url() },
   });
   console.log(layout, gpu.renderer);
   for (const view of shots) {
     const series = [];
-    const d = await calibrate(witness, view, 0);
+    const d = await calibrate(witness, view, phase);
     const subjects = "AB";
-    identical(d, await calibrate(candidate, view, 0), `Calibration ${view}`);
+    identical(
+      d,
+      await calibrate(candidate, view, phase),
+      `Calibration ${view}`,
+    );
     for (const order of orders)
       for (const version of order) {
         if (!subjects.includes(version)) continue;
         const page = version === "B" ? candidate : witness;
         await page.bringToFront();
-        const pose = await calibrate(page, view, 0);
+        const pose = await calibrate(page, view, phase);
+        assert.equal(
+          await page.evaluate(() => window.pianoVisit.api.read().phase),
+          phase,
+        );
         identical(d, pose, `Camera ${version} ${view}`);
         const result = await page.evaluate(
           async ({ frames, warm }) => {
@@ -172,11 +197,11 @@ try {
         ].map((n) => n?.toFixed(2)),
       );
     }
-    await save(dir, `${view}.json`, { view, pose: d, series });
+    await save(dir, `${view}.json`, { view, phase, burst, pose: d, series });
     summary[view] = rows;
   }
   assert.deepEqual(errors, []);
 } finally {
-  await save(dir, "summary.json", { layout, summary, errors });
+  await save(dir, "summary.json", { layout, phase, burst, summary, errors });
   await browser.close();
 }

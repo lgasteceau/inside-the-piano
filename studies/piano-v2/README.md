@@ -1,22 +1,36 @@
-# Inside the Piano · V2.1
+# Inside the Piano · V2.1.1
 
-Étude du 24 décembre 2026 validée par Loïc sur `codex/piano-v2-1`. La [V2.0 validée](http://127.0.0.1:5650/) reste disponible au [commit a62df3b](https://github.com/lgasteceau/inside-the-piano/commit/a62df3b9437676ebcf2f728e9581ce5d90dbabd1). La [variante D](../grand-d/README.md), la [mécanique validée](../grand-key/README.md), la [maquette Ivoire & Papier](../../docs/piano-v2/README.md), les leçons et la V1 gardent leurs propres points d’entrée. L’étude reste limitée au Do4 du piano à queue.
+Dernière passe de finition du Do4, validée par Loïc le 24 décembre 2026 sur `codex/piano-v2-1-1`. La [V2.1 validée par Loïc](http://127.0.0.1:5660/) reste disponible au [commit b9ccdc8](https://github.com/lgasteceau/inside-the-piano/commit/b9ccdc88fafd055887bff2b59e0f33495316ea86). La [variante D](../grand-d/README.md), la [mécanique validée](../grand-key/README.md), la [maquette Ivoire & Papier](../../docs/piano-v2/README.md), les leçons et la V1 gardent leurs propres points d’entrée. L’étude reste limitée au Do4 du piano à queue.
 
-[Manipuler le piano](http://127.0.0.1:5660/) · [Voir la mécanique](http://127.0.0.1:5660/?mode=comprendre&phase=echappement&plan=detail&detail=escape) · [Comparer aux photos](http://127.0.0.1:5660/review/index.html?photo=levers-rouleau#photos) · [Suivre l’étouffoir](http://127.0.0.1:5660/review/index.html?instant=levee#reglage) · [Voir le film](http://127.0.0.1:5660/review/geste.webm) · [Historique privé](http://127.0.0.1:5469/?page=history&id=pianov21)
+[Manipuler le piano](http://127.0.0.1:5670/) · [Voir la mécanique](http://127.0.0.1:5670/?mode=comprendre&phase=echappement&plan=detail&detail=escape) · [Comparer aux photos](http://127.0.0.1:5670/review/index.html?photo=levers-rouleau#photos) · [Suivre l’étouffoir](http://127.0.0.1:5670/review/index.html?instant=levee#reglage) · [Comparer en mouvement](http://127.0.0.1:5670/review/rotation.webm) · [Film du parcours](http://127.0.0.1:5670/review/geste.webm) · [Historique privé](http://127.0.0.1:5469/?page=history&id=pianov211)
+
+## Examiner la finition
+
+Dans la [planche à taille native](http://127.0.0.1:5670/review/matieres.png), afficher les pixels à 100 %. Sur la [planche du rouleau](http://127.0.0.1:5670/review/planche-levers.png), vérifier le bord du cuir, le feutre au contact de l’insert et le fil vertical dans le montant. Sur [la couronne du marteau](http://127.0.0.1:5670/review/index.html?photo=head-noyau#photos), régler la loupe puis faire glisser la vue. La rotation interactive se fait dans la scène accessible depuis la colonne de droite.
+
+La V2.1.1 conserve la navigation, la direction artistique, les objectifs de caméra, les huit phases, les pièces porteuses et la chronologie audio de la V2.1. Les changements portent sur les surfaces, la lumière de contact et le coût de rendu. Le comparateur privé sert à la revue. Les photos, films, résultats de mesure et exports Timeline restent hors Git.
+
+- [wool.ts](wool.ts) calcule une tuile périodique de fibres courbes de 16 mm et filtre leurs pentes. Le feutre suit la couronne. Le cuir se déroule autour du rouleau, avec une tranche et une piste de roulement distinctes. Les brins libres de [nap.ts](nap.ts) s’estompent à distance. Leurs dimensions sont des choix de rendu.
+- [maple.ts](maple.ts) module les cernes, le fil, les rayons et les pores. Le sens de coupe accompagne chaque pièce de l’assemblage du marteau et du chevalet jusque dans les maillages regroupés. Le pied et le montant ont leur propre débit.
+- [contact.ts](contact.ts) lit la profondeur sur deux spirales complémentaires. [seats.ts](seats.ts) évalue la distance au rouleau, au bâton, au pilote et aux trois cordes dans les repères mobiles. Ce complément d’ombre est approximatif, surtout hors champ. Il utilise l’axe neutre des cordes. La compression des garnitures reste à modéliser.
+- [vertices.ts](vertices.ts) réindexe les lots statiques compatibles par égalité exacte des positions et des normales. La lumière de la mécanique réutilise sa carte d’ombres pendant une rotation sans changement de pose. La mise à jour reprend dès le mouvement. La passe de finition utilise la couleur résolue du tampon multiéchantillonné. Le sol de studio passe après les surfaces opaques.
+- [finish.test.ts](finish.test.ts) vérifie la reproductibilité, les dégagements, les repères d’appui et la conservation des données après indexation. [landings.mjs](landings.mjs) compare les matrices des pièces aux cinq mêmes instants dans les deux versions. [Les mesures](http://127.0.0.1:5670/review/index.html#mesures) distinguent cadence affichée, débit en charge et variation de l’écart à une référence suréchantillonnée.
 
 ## Essayer le geste
 
-1. Dans **Observer**, tourner l’instrument, zoomer et choisir une pièce. Passer de Fermé à Ouvert, Démonté puis [Éclaté](http://127.0.0.1:5660/?configuration=eclate). Jouer. Les ensembles se rapprochent. Le geste démarre après soumission de la vue assemblée. Au retour, vérifier la même orientation, les calques et les repères.
-2. Choisir Clavier puis **Centrer**. Cliquer sur le [Do4](http://127.0.0.1:5660/?piece=keys&macro=1) ou le maintenir enfoncé. Le glissement fait tourner la vue. La molette ou le pincement change le zoom.
+1. Dans **Observer**, tourner l’instrument, zoomer et choisir une pièce. Passer de Fermé à Ouvert, Démonté puis [Éclaté](http://127.0.0.1:5670/?configuration=eclate). Jouer. Les ensembles se rapprochent. Le geste démarre après soumission de la vue assemblée. Au retour, vérifier la même orientation, les calques et les repères.
+2. Choisir Clavier puis **Centrer**. Cliquer sur le [Do4](http://127.0.0.1:5670/?piece=keys&macro=1) ou le maintenir enfoncé. Le glissement fait tourner la vue. La molette ou le pincement change le zoom.
 3. Choisir **De la touche au marteau**. La caisse devient transparente, la mécanique occupe la scène. Suivre la course du bâton sous le rouleau au ralenti, ou passer d’un arrêt au suivant. Essayer **Détail** puis **En place**.
-4. Appuyer sur **Temps simulé**. La frise principale accorde une place égale aux huit phases. Le panneau situe les événements dans le temps et propose cinq arrêts silencieux, dont le [départ de levée](http://127.0.0.1:5660/?mode=comprendre&plan=detail&detail=mute&phase=levee) et le [retour du feutre](http://127.0.0.1:5660/?mode=comprendre&plan=detail&detail=mute&phase=etouffement). Les temps décrivent le geste automatique. Une tenue libre dépend du doigt.
-5. Ouvrir la [coupe](http://127.0.0.1:5660/?mode=comprendre&plan=coupe&phase=retour). Glisser sur le schéma ou la frise. Sur ordinateur et tablette, la petite vue 3D suit le geste. Passer en mode Observer puis revenir. L’arrêt, la pièce sélectionnée et le cadrage personnel restent en mémoire. Une lecture en cours se met en pause au changement de mode.
+4. Appuyer sur **Temps simulé**. La frise principale accorde une place égale aux huit phases. Le panneau situe les événements dans le temps et propose cinq arrêts silencieux, dont le [départ de levée](http://127.0.0.1:5670/?mode=comprendre&plan=detail&detail=mute&phase=levee) et le [retour du feutre](http://127.0.0.1:5670/?mode=comprendre&plan=detail&detail=mute&phase=etouffement). Les temps décrivent le geste automatique. Une tenue libre dépend du doigt.
+5. Ouvrir la [coupe](http://127.0.0.1:5670/?mode=comprendre&plan=coupe&phase=retour). Glisser sur le schéma ou la frise. Sur ordinateur et tablette, la petite vue 3D suit le geste. Passer en mode Observer puis revenir. L’arrêt, la pièce sélectionnée et le cadrage personnel restent en mémoire. Une lecture en cours se met en pause au changement de mode.
 
 **Clavier.** O et C changent de mode. Espace lance ou suspend la lecture. K maintient le Do4. Page précédente et Page suivante changent de phase. Les flèches servent à la rotation ou, lorsque la frise a le focus, au déplacement d’une phase. Les touches +, − et R contrôlent le zoom et le retour au cadre initial. Le menu détaille les raccourcis et permet de copier le lien vers la vue active.
 
 **Tactile.** Utiliser un doigt pour tourner, deux pour déplacer ou pincer. En petit format, faire défiler depuis le texte ou l’en-tête. Les descriptions scientifiques et les huit noms d’étape restent les mêmes. Les repères secondaires s’effacent s’ils se chevauchent. Les pédales sont décrites et restent levées.
 
 ## Réglage et temps du geste
+
+Les réglages de la colonne V2.1 s’appliquent aussi à la V2.1.1. La [V2.0](http://127.0.0.1:5650/) figure dans ce tableau pour retracer le réglage de la levée.
 
 [regulation.ts](regulation.ts) réutilise les pivots de la [mécanique Do4](../grand-key/motion.ts). Les réglages de référence viennent du _Grand Piano Regulation Manual_ de Kawai. L’enveloppe du piano D est proche des dimensions d’un [Yamaha GB1K](https://europe.yamaha.com/en/musical-instruments/pianos/products/grand-pianos/gb1k/specs.html). Les réglages ci-dessous sont une transposition pédagogique. Aucun de ces chiffres ne vient d’un relevé sur un GB1K.
 
@@ -44,16 +58,16 @@ Le [moteur audio V1](../../src/lib/audio/audioEngine.ts) initialise neuf échant
 
 ## Trois colonnes, droits et précision
 
-Les trois champs rapprochent une photographie, le témoin V2.0 et le candidat V2.1 au repos. Chaque sujet comporte trois cadrages. [landmarks.mjs](landmarks.mjs) consigne les repères choisis et les cadres. [angles.mjs](angles.mjs) vérifie que la projection, l’orientation, le zoom et la position des deux rendus sont les mêmes. Les prises de vue de référence sont en perspective inconnue. Le rapprochement emploie une caméra orthographique, un recadrage proportionnel et les marges nécessaires. Aucun étirement local. L’erreur affichée est la distance entre deux repères rapportée à la largeur du cadre. Un point unique ne suffit pas à vérifier l’angle.
+Les trois champs rapprochent une photographie, le témoin V2.1 et le candidat V2.1.1 au repos. Chaque sujet comporte trois cadrages. [landmarks.mjs](landmarks.mjs) consigne les repères choisis et les cadres. [angles.mjs](angles.mjs) vérifie que la projection, l’orientation, le zoom et la position des deux rendus sont les mêmes. Les prises de vue de référence sont en perspective inconnue. Le rapprochement emploie une caméra orthographique, un recadrage proportionnel et les marges nécessaires. Aucun étirement local. L’erreur affichée est la distance entre deux repères rapportée à la largeur du cadre. Un point unique ne suffit pas à vérifier l’angle.
 
 | Planche                                                                  | Photographie d’origine                                                                                                                                | Auteur et statut                                                                                          | Limite principale                                                               |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [Bâton et rouleau](http://127.0.0.1:5660/review/planche-levers.png)      | [Calgary · mécanismes](https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_lots_of_levers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg)     | Rhona-Mae Arca · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)                                | Plusieurs mécaniques en enfilade, modèle inconnu                                |
-| [Chevalet de mécanique](http://127.0.0.1:5660/review/planche-berlin.png) | [Berlin · action d’un piano à queue](https://commons.wikimedia.org/wiki/File:Berlin-_Musical_instruments-_Action_of_the_Grand_Piano_-_4050.jpg)       | © Jorge Royan / http://www.royan.com.ar / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Support commun à plusieurs notes                                                |
-| [Échappement](http://127.0.0.1:5660/review/planche-reglage.png)          | [Double échappement](https://commons.wikimedia.org/wiki/File:Double_escapement1.jpg)                                                                  | Gérard Delafond · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)                         | Numéros présents sur le cliché, modèle inconnu                                  |
-| [Marteau](http://127.0.0.1:5660/review/planche-head.png)                 | [Marteaux Boston à Calgary](https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_Piano_Hammers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg) | Rhona-Mae Arca · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)                                | Série et registre non précisés                                                  |
-| [Étouffoir](http://127.0.0.1:5660/review/planche-etouffoir.png)          | [Piano hammers](https://commons.wikimedia.org/wiki/File:Piano_hammers.jpg)                                                                            | Jean-Etienne Poirrier · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)                   | Matières seulement. Deux cordes filées du grave contre trois cordes nues du Do4 |
-| [Ensemble](http://127.0.0.1:5660/review/planche-mim.png)                 | [Flügelmechanik MIM](https://commons.wikimedia.org/wiki/File:Fl%C3%BCgelmechanik_MIM.jpg)                                                             | Museumsinsulaner · domaine public                                                                         | Mécanique de musée, modèle inconnu                                              |
+| [Bâton et rouleau](http://127.0.0.1:5670/review/planche-levers.png)      | [Calgary · mécanismes](https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_lots_of_levers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg)     | Rhona-Mae Arca · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)                                | Plusieurs mécaniques en enfilade, modèle inconnu                                |
+| [Chevalet de mécanique](http://127.0.0.1:5670/review/planche-berlin.png) | [Berlin · action d’un piano à queue](https://commons.wikimedia.org/wiki/File:Berlin-_Musical_instruments-_Action_of_the_Grand_Piano_-_4050.jpg)       | © Jorge Royan / http://www.royan.com.ar / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Support commun à plusieurs notes                                                |
+| [Échappement](http://127.0.0.1:5670/review/planche-reglage.png)          | [Double échappement](https://commons.wikimedia.org/wiki/File:Double_escapement1.jpg)                                                                  | Gérard Delafond · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)                         | Numéros présents sur le cliché, modèle inconnu                                  |
+| [Marteau](http://127.0.0.1:5670/review/planche-head.png)                 | [Marteaux Boston à Calgary](https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_Piano_Hammers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg) | Rhona-Mae Arca · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)                                | Série et registre non précisés                                                  |
+| [Étouffoir](http://127.0.0.1:5670/review/planche-etouffoir.png)          | [Piano hammers](https://commons.wikimedia.org/wiki/File:Piano_hammers.jpg)                                                                            | Jean-Etienne Poirrier · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)                   | Matières seulement. Deux cordes filées du grave contre trois cordes nues du Do4 |
+| [Ensemble](http://127.0.0.1:5670/review/planche-mim.png)                 | [Flügelmechanik MIM](https://commons.wikimedia.org/wiki/File:Fl%C3%BCgelmechanik_MIM.jpg)                                                             | Museumsinsulaner · domaine public                                                                         | Mécanique de musée, modèle inconnu                                              |
 
 Les fichiers originaux restent intacts et privés hors Git. Les recadrages sont placés sous les licences d’origine, avec attribution et renvoi aux fiches. Le code de la galerie n’accorde aucun droit supplémentaire sur ces photographies.
 
@@ -64,8 +78,9 @@ Après installation des dépendances du verrou et de Chrome, depuis le worktree 
 ```sh
 umask 077
 export Z=studies/piano-v2
-export PIANO_PORT=5663
-export PIANO_DIST="$(mktemp -d "$HOME/.local/piano-v21.XXXXXX")"
+export PIANO_PORT=5673
+export WITNESS_PORT=5660
+export PIANO_DIST="$(mktemp -d "$HOME/.local/piano-v211.XXXXXX")"
 node "$Z/build.mjs"
 node "$Z/serve.mjs" "$PIANO_PORT"
 ```
@@ -78,7 +93,7 @@ Dans un second terminal avec les mêmes variables et un dossier neuf. Les tests 
 
 ```sh
 umask 077
-export PIANO_RUNS_DIR="$(mktemp -d "$HOME/.local/piano-v21-tests.XXXXXX")"
+export PIANO_RUNS_DIR="$(mktemp -d "$HOME/.local/piano-v211-tests.XXXXXX")"
 R="$PIANO_RUNS_DIR"
 node_modules/.bin/tsc --noEmit -p "$Z/tsconfig.json"
 node_modules/.bin/biome check "$Z"
@@ -95,19 +110,26 @@ node "$Z/transitions.mjs" "$R/final-transitions"
 node "$Z/configurations.mjs" "$R/final-config"
 ```
 
-Les contrôles suivants nécessitent le serveur V2.0 sur 5650 et `V20_RUNS`, racine privée de ses captures approuvées. Chaque série inspecte les poses et les empreintes des fichiers. Les mesures de rendu et de son s’exécutent successivement, en limitant les autres charges graphiques.
+Les contrôles suivants nécessitent le serveur V2.1 sur 5660 et `V21_RUNS`, racine privée de ses captures approuvées. Chaque série inspecte les poses et les empreintes des fichiers. Les mesures de rendu et de son s’exécutent successivement, en limitant les autres charges graphiques.
 
 ```sh
-export WITNESS_PORT=5650
+export WITNESS_PORT=5660
 PIANO_PORT="$WITNESS_PORT" node "$Z/transitions.mjs" "$R/witness-transitions"
-PIANO_PORT="$WITNESS_PORT" node "$Z/angles.mjs" "$R/witness-angles"
-V20_ANGLES="$R/witness-angles" node "$Z/angles.mjs" "$R/final-angles"
-V20_REFERENCE="$V20_RUNS/final-pairs" node "$Z/paired.mjs" "$R/final-pairs"
+V21_ANGLES="$V21_RUNS/final-angles" node "$Z/angles.mjs" "$R/final-angles"
+V21_REFERENCE="$V21_RUNS/final-pairs" node "$Z/paired.mjs" "$R/final-pairs"
 node "$Z/landings.mjs" "$R/final-contacts"
-PIANO_FRAMES=32 node "$Z/shimmer.mjs" "$R/final-shimmer"
-PIANO_VIEWS=ensemble,clavier,cordes,action,ghost,escape,strike,mute node "$Z/measure.mjs" "$R/bench-desktop"
+PIANO_FRAMES=40 node "$Z/shimmer.mjs" "$R/final-shimmer"
+PIANO_SHOTS="escape strike" PIANO_PHASE=.34 PIANO_FRAMES=48 node "$Z/shimmer.mjs" "$R/final-shimmer-trip"
+PIANO_SHOTS="escape strike mute" PIANO_PHASE=.44 PIANO_FRAMES=48 node "$Z/shimmer.mjs" "$R/final-shimmer-hit"
+PIANO_SHOTS=escape PIANO_PHASE=.79 PIANO_FRAMES=48 node "$Z/shimmer.mjs" "$R/final-shimmer-return"
+PIANO_SHOTS="escape strike" PIANO_PHASE=.292 PIANO_TO_PHASE=.442 PIANO_FRAMES=51 node "$Z/shimmer.mjs" "$R/final-shimmer-sweep"
+PIANO_VIEWS=ensemble,clavier,cordes,action,ghost,escape,strike,mute PIANO_WARM=36 node "$Z/measure.mjs" "$R/bench-desktop"
+PIANO_VIEWS=cordes,clavier,ensemble,escape,strike PIANO_ORDERS=BA,AB,AB,BA PIANO_WARM=36 PIANO_FRAMES=120 node "$Z/measure.mjs" "$R/bench-repeat"
+PIANO_BURST=1 PIANO_VIEWS=ensemble,strike,escape PIANO_ORDERS=AB,BA,BA,AB,AB,BA PIANO_FRAMES=240 PIANO_WARM=72 node "$Z/measure.mjs" "$R/bench-burst"
+PIANO_BURST=1 PIANO_VIEWS=clavier,cordes,ensemble PIANO_ORDERS=BA,AB,AB,BA,BA,AB PIANO_WARM=72 PIANO_FRAMES=240 node "$Z/measure.mjs" "$R/bench-extra"
+PIANO_BURST=1 PIANO_VIEWS=escape,strike PIANO_PHASE=.34 PIANO_ORDERS=BA,AB,AB,BA,BA,AB PIANO_WARM=72 PIANO_FRAMES=240 node "$Z/measure.mjs" "$R/bench-trip"
 for layout in tablet mobile; do
-  PIANO_LAYOUT="$layout" PIANO_VIEWS=ensemble,action,escape PIANO_ORDERS=AB,BA PIANO_FRAMES=90 PIANO_WARM=24 node "$Z/measure.mjs" "$R/bench-$layout"
+  PIANO_LAYOUT="$layout" PIANO_VIEWS=ensemble,action,escape,strike PIANO_FRAMES=92 PIANO_WARM=28 node "$Z/measure.mjs" "$R/bench-$layout"
 done
 for edition in witness-sync sync; do
   port="$PIANO_PORT"
@@ -121,13 +143,18 @@ node "$Z/film.mjs" "$R/film"
 PIANO_FILM_DIR="$R/film" node "$Z/film-check.mjs" "$R/decoded"
 ```
 
-Le film enregistre uniquement la page Playwright de cette étude et son mixage numérique. La compensation facultative `PIANO_MOVIE_OFFSET` en millisecondes s’applique à cette seule piste d’enregistrement après essai du délai de capture. Le lecteur de contrôle du WebM de Chrome replace les attaques sur les horodatages des blocs Opus et repère la première image encodée après le transfert du geste. Ce rapprochement reste approximatif à la cadence de capture. Employer [sync.mjs](sync.mjs) pour les mesures de synchronisation. [shimmer.mjs](shimmer.mjs) compare les résidus de luminance de deux rotations avec et sans suréchantillonnage. Sa lecture de pixels est séparée des mesures de cadence de [measure.mjs](measure.mjs). Les résultats mobiles sur ordinateur correspondent à la taille, à la densité et au tactile simulés.
+Le test `PIANO_BURST=1` désactive la limitation de cadence dans une session dédiée. Le débit ainsi obtenu renseigne sur la charge de calcul. La fréquence variable du GPU, les fenêtres et la charge système influencent les temps. Pour la fluidité visible, consulter les passages ordinaires avec rafraîchissement actif. `PIANO_TO_PHASE` fait progresser la mécanique à caméra fixe par intervalles égaux de phase, indépendamment de la durée physique de chaque phase.
 
-Pour fabriquer les planches, `PIANO_PHOTOS` doit contenir les six originaux autorisés et un fichier de provenance JSON par sujet de [documents.mjs](documents.mjs). Chaque paire de fichiers porte le nom de la clé, suivi de `.jpg` et `.json`. Le JSON fournit `name`, `title`, `source`, `licence`, `author` et `sha256`. Vérifier les droits et la correspondance aux originaux avant toute substitution. La galerie est facultative.
+Le film du parcours enregistre uniquement la page Playwright de cette étude et son mixage numérique. La compensation facultative `PIANO_MOVIE_OFFSET` en millisecondes s’applique à cette seule piste d’enregistrement après essai du délai de capture. Le lecteur de contrôle du WebM de Chrome replace les attaques sur les horodatages des blocs Opus et repère la première image encodée après le transfert du geste. Ce rapprochement reste approximatif à la cadence de capture. Employer [sync.mjs](sync.mjs) pour les mesures de synchronisation. [shimmer.mjs](shimmer.mjs) compare les résidus de luminance de deux rotations avec et sans suréchantillonnage. Sa lecture de pixels est séparée des mesures de cadence de [measure.mjs](measure.mjs). Les résultats mobiles sur ordinateur correspondent à la taille, à la densité et au tactile simulés.
+
+La rotation comparative nécessite un exécutable `ffmpeg` avec VP9, accessible dans le chemin de commande ou via `FFMPEG`. Pour fabriquer les planches, `PIANO_PHOTOS` doit contenir les six originaux autorisés et un fichier de provenance JSON par sujet de [documents.mjs](documents.mjs). Chaque paire de fichiers porte le nom de la clé, suivi de `.jpg` et `.json`. Le JSON fournit `name`, `title`, `source`, `licence`, `author` et `sha256`. Vérifier les droits et la correspondance aux originaux avant toute substitution. La galerie est facultative.
 
 ```sh
 export PIANO_MOVIE="$R/film/geste.webm"
 export PIANO_REVIEW="$R/review"
+PIANO_DRAFT=1 node "$Z/review.mjs" "$R/brouillon"
+PIANO_REVIEW="$R/brouillon" node "$Z/rotation.mjs" "$R/rotation"
+export PIANO_ROTATION="$R/rotation/rotation.webm"
 node "$Z/review.mjs" "$PIANO_REVIEW"
 node "$Z/plates.mjs" "$R/plates"
 cp "$R/plates/"*.png "$PIANO_REVIEW/"
@@ -135,6 +162,8 @@ node "$Z/review-check.mjs" "$R/layouts"
 node "$Z/links.mjs" "$R/links"
 env -u PIANO_REVIEW node "$Z/review-check.mjs" "$R/live"
 ```
+
+[rotation.mjs](rotation.mjs) crée le film comparatif muet à partir des deux scènes. Chaque paire est vérifiée avant encodage. La variable `FFMPEG` peut indiquer un exécutable local avec prise en charge MJPEG et VP9. Pour une revue sans ce film, omettre les trois lignes qui préparent le brouillon, lancent la rotation et définissent `PIANO_ROTATION`.
 
 Le dernier passage interroge vraiment le serveur de revue sans substitution. Il faut l’avoir lancé avec le même chemin `PIANO_REVIEW`.
 

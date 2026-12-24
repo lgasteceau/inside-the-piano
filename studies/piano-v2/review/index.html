@@ -8,19 +8,19 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="review.css">
-  <title>Le geste du Do4 · Revue de la V2.1</title>
+  <title>Le geste du Do4 · Revue de la V2.1.1</title>
   <script defer src="data.js"></script>
   <script defer src="review.js"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="/">Inside the Piano</a>
-    <span>V2.1 · Étude privée</span>
+    <span>V2.1.1 · Étude privée</span>
     <a class="primary" href="/">Manipuler le piano <span aria-hidden="true">↗</span></a>
   </header>
   <nav aria-label="Revue">
     <a href="#photos">Photos et 3D</a>
-    <a href="#temoins">V2.0 / V2.1</a>
+    <a href="#temoins">V2.1 / V2.1.1</a>
     <a href="#reglage">Réglages</a>
     <a href="#phases">Le geste</a>
     <a href="#maquette">Ivoire &amp; Papier</a>
@@ -46,8 +46,8 @@
       </div>
       <fieldset id="mobile-compare" class="seg" aria-label="Colonne à examiner">
         <button type="button" aria-pressed="true" data-panel="R">Photo</button>
-        <button type="button" aria-pressed="false" data-panel="A">V2.0</button>
-        <button type="button" aria-pressed="false" data-panel="B">V2.1</button>
+        <button type="button" aria-pressed="false" data-panel="A">V2.1</button>
+        <button type="button" aria-pressed="false" data-panel="B">V2.1.1</button>
         <button type="button" aria-pressed="false" data-panel="all">Toutes</button>
       </fieldset>
       <div class="triptych" id="strips" data-panel="R"></div>
@@ -66,6 +66,7 @@
         <p>Augmentez la loupe, puis faites glisser une image ou utilisez les flèches du clavier sur celle-ci. Les trois images restent solidaires. Le bouton Recentrer rétablit le cadrage initial.</p>
         <a href="#sources">Voir les crédits, les licences et les réglages</a>
       </details>
+      <div class="row"><a class="primary" href="matieres.png">Matières à taille native ↗</a><a id="rotation" href="rotation.webm" hidden>Film des deux versions ↗</a><a id="timeline-focus" href="#temoins">Comparer dans Timeline ↗</a></div>
       <h2>Les six planches</h2>
       <div id="all-sheets" class="row"></div>
     </section>
@@ -77,7 +78,7 @@
       <div id="instant" aria-live="polite"></div>
       <div id="regulation" class="duo"></div>
       <div class="row"><a class="primary" id="reg-live" href="/">Explorer le Do4 ↗</a><a href="reglages.png">Planche des réglages</a><a href="#sources">Sources et limites</a></div>
-      <p class="caption">Au repos, le marteau est à 46 mm des cordes. Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">manuel Kawai, p. 24</a> situe le départ de levée à 23 mm. La V2.0 commençait vers 34 mm. Les hypothèses de vitesse et les 550 ms avant relâchement dépendent du scénario.</p>
+      <p class="caption">Au repos, le marteau est à 46 mm des cordes. Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">manuel Kawai, p. 24</a> situe le départ de levée à 23 mm. Les hypothèses de vitesse et les 550 ms avant relâchement dépendent du scénario.</p>
     </section>
     <section id="phases" hidden>
       <p class="kicker">04 · Parcours complet</p>
@@ -91,8 +92,8 @@
     </section>
     <section id="temoins" hidden>
       <p class="kicker">02 · 19 cadrages vérifiés</p>
-      <h1>V2.0 et V2.1 à caméra identique</h1>
-      <p>Déplacez le trait pour comparer les rendus. La projection, la position, la cible, la rotation, le zoom et la phase sont identiques. Les réglages du marteau et de l’étouffoir ont changé.</p>
+      <h1>V2.1 et V2.1.1 à caméra identique</h1>
+      <p>Déplacez le trait pour comparer les rendus. La projection, la position, la cible, la rotation, le zoom et la phase sont identiques. La finition évolue à réglages mécaniques constants.</p>
       <div class="row">
         <label>Vue <select id="pair"></select></label>
         <button type="button" id="grid" aria-pressed="false">Côte à côte</button>
@@ -102,7 +103,7 @@
           <img alt="" id="right" width="1440" height="900">
           <div class="left"><img alt="" id="left" width="1440" height="900"></div>
           <div class="rule" aria-hidden="true"></div>
-          <span id="badge"></span><span class="right-badge">V2.1</span>
+          <span id="badge"></span><span class="right-badge">V2.1.1</span>
           <input type="range" min="0" max="1000" value="500" id="slider" aria-label="Largeur du rendu témoin">
         </div>
         <div class="duo" id="lineup" hidden></div>
@@ -110,10 +111,10 @@
           <p class="kicker" id="ordinal"></p><h2 id="subject">Piano ouvert</h2>
           <p id="scope"></p><dl id="dimensions"></dl>
           <a id="live" class="primary" href="/">Explorer en 3D ↗</a>
-          <a id="original" href="/">V2.0 · Cadrage témoin ↗</a>
-          <a id="calibrated" href="/">V2.1 · Cadrage témoin ↗</a>
+          <a id="original" href="/">V2.1 · Cadrage témoin ↗</a>
+          <a id="calibrated" href="/">V2.1.1 · Cadrage témoin ↗</a>
           <a id="timeline" href="/">Comparer dans Timeline</a>
-          <a href="comparaison.png">Planche V2.0 et V2.1</a>
+          <a href="comparaison.png">Planche V2.1 et V2.1.1</a>
         </aside>
       </div>
     </section>
@@ -134,13 +135,20 @@
       <h1>Fluidité et synchronisation</h1>
       <p id="test-env"></p>
       <h2>Rotation à caméra identique</h2>
-      <p>Coût GPU médian par image en millisecondes. Les fréquences correspondent à la rotation mesurée, hors préparation. Les deux versions alternent en première position. La colonne « &gt; 25 ms » compte les intervalles longs en V2.0 puis en V2.1.</p>
+      <p>Coût GPU médian par image en millisecondes. Les fréquences correspondent à la rotation mesurée, hors préparation. Les deux versions alternent en première position. La colonne « &gt; 25 ms » compte les intervalles longs en V2.1 puis en V2.1.1.</p>
       <div id="bench"></div>
+      <h2>Contre-épreuve sur PC</h2>
+      <p>Pour cinq vues, une seconde série de 480 images par version inverse l’ordre de passage. A désigne la V2.1, B la V2.1.1. La première série suit AB, BA, BA, AB et la deuxième BA, AB, AB, BA. Les deux gardent le rafraîchissement actif. Comparer les temps GPU des deux passages permet d’apprécier leur variabilité.</p>
+      <div id="repeat"></div>
+      <h2>Débit en charge sur PC</h2>
+      <p>Cette série séparée désactive la limite de fréquence de Chrome. Les images par seconde indiquent un débit de calcul. À l’écran, la cadence reste limitée par le rafraîchissement. Les appels comptent les passes du rendu WebGL, y compris les reflets. La fréquence du GPU varie avec sa charge.</p>
+      <div id="burst"></div>
       <h2>Reflets et scintillement</h2>
       <p>Chaque rotation sur PC est comparée à sa propre référence calculée à deux fois la largeur et la hauteur. On suit la variation de l’écart de luminance entre deux images. La moyenne quadratique (RMS), les pixels à variation forte (au moins 12 niveaux sur 255) et le 99ᵉ percentile décrivent cet écart. Ces indicateurs dépendent des matières et du contraste.</p>
+      <p>Le dernier essai garde la caméra fixe et fait avancer la mécanique de part et d’autre de l’échappement, jusqu’à la frappe. Les pas de phase sont réguliers. Les colonnes finales donnent le contraste horizontal et l’erreur spatiale de chaque image par rapport au suréchantillonnage, dans l’ordre V2.1 puis V2.1.1. Les comparer évite d’attribuer au seul filtrage les changements de matière.</p>
       <div id="sampling"></div>
       <h2>Passage du piano à la mécanique</h2>
-      <p>Chaque durée est la médiane des trajets entre Observer et Comprendre, du clic à la dernière image. Le pic initial est le plus grand intervalle entre images du premier trajet. Les deux dernières colonnes comparent la V2.0 et la V2.1, dans cet ordre. Après le dernier retour, le compteur mesure les images produites en une seconde sans sollicitation.</p>
+      <p>Chaque durée est la médiane des trajets entre Observer et Comprendre, du clic à la dernière image. Le pic initial est le plus grand intervalle entre images du premier trajet. Les deux dernières colonnes comparent la V2.1 et la V2.1.1, dans cet ordre. Après le dernier retour, le compteur mesure les images produites en une seconde sans sollicitation.</p>
       <div id="trips"></div>
       <h2>Du piano éclaté au jeu</h2>
       <p>Le châssis et les cordes reprennent leur place avant la frappe, puis le cadrage et la séparation reviennent. Le tableau regroupe les trois mouvements de couvercle et les trois changements de séparation par format. Il indique le plus grand p95 parmi ces trois mouvements.</p>
@@ -158,9 +166,12 @@
           <p>La touche actionne le pilote, le chevalet de mécanique, le bâton d’échappement et le marteau. Après l’impact, l’attrape reçoit le marteau. Le levier de répétition soutient le rouleau au retour partiel. L’étouffoir arrête la vibration au relâchement.</p>
           <p><a href="https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html">Yamaha · fonctionnement de la mécanique</a> · <a href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/">Étouffoirs et pédales</a></p>
           <p>La coupe projette les axes et contacts de la scène. Les feutres et les traits sont simplifiés. Le mouvement des cordes est amplifié et ralenti. Il s’agit d’une cinématique à une vélocité, sans calcul des forces, sans jeu des pédales et sans polyphonie.</p>
+          <h2>Ce qui change dans la V2.1.1</h2>
+          <p>Le feutre associe des fibres courbes et des brins visibles à la loupe. Le cuir du rouleau présente une piste plus lisse que sa tranche. Le fil de l’érable suit le débit des pièces jusque dans les assemblages. Le relief reste une approximation sur les bords découpés.</p>
+          <p>La proximité du pilote, des cordes, du rouleau et du bâton module les ombres à partir du mouvement des pièces. La lumière utilise l’axe au repos de chaque corde. La simulation ne calcule ni la compression du feutre ni la déformation du cuir.</p>
           <h2>Réglages et simulation</h2>
           <p>Les cibles proviennent du manuel de réglage Kawai. Le calcul du Do4 adopte une <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=13">course de touche de 10,1 mm</a>, un <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=15">échappement à 1,5 mm</a>, une <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=17">distance initiale de 46 mm</a> et une <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=20">prise par l’attrape à 15 mm</a>.</p>
-          <p>Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">départ de levée</a> correspond à un écart de 23 mm entre marteau et cordes. La V2.0 commençait vers 34 mm. Le calcul donne 4,02 mm à l’avant de la touche à cet instant. La vitesse, la durée de tenue et le retour à 634 ms appartiennent à notre scénario. Il reste à vérifier la chute statique du marteau et les tolérances sur un instrument.</p>
+          <p>Le <a href="https://portal.kawaius.com/api/media/file/Kawai_Grand_Piano_Regulation_Manual_EN.pdf#page=24">départ de levée</a> correspond à un écart de 23 mm entre marteau et cordes. Le calcul donne 4,02 mm à l’avant de la touche à cet instant. La vitesse, la durée de tenue et le retour à 634 ms appartiennent à notre scénario. Il reste à vérifier la chute statique du marteau et les tolérances sur un instrument.</p>
           <p><a href="/?mode=comprendre&amp;plan=detail&amp;detail=mute&amp;phase=levee">Examiner le départ</a> · <a href="/?mode=comprendre&amp;plan=detail&amp;detail=mute&amp;phase=etouffement">Examiner le retour</a> · <a href="https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=12">Renner · ressort de répétition</a></p>
           <p>En vue isolée, un socle et deux montants soutiennent les sections de sommier et de guide de l’étouffoir. Ce dispositif de présentation s’inspire du principe de la <a href="https://rennerusa.com/wp-content/uploads/2021/07/Renner-USA-Piano-Action-Parts-Catalog.pdf#page=26">maquette Renner, p. 26</a>. Il disparaît dans la caisse.</p>
           <h2>Son et licences</h2>
@@ -171,9 +182,9 @@
           <p><a href="http://127.0.0.1:5612/?v=D&amp;vue=ensemble">Variante D</a> · <a href="http://127.0.0.1:5624/">Mécanique validée</a> · <a href="http://127.0.0.1:5640/visite.html">Maquette hybride</a></p>
           <p>La 3D est générée par le code. Les vignettes d’anatomie reprennent les rendus D. Les dimensions extérieures sont proches de celles du <a href="https://europe.yamaha.com/en/musical-instruments/pianos/products/grand-pianos/gb1k/specs.html">Yamaha GB1K</a>. La mécanique est une reconstitution pédagogique. Les photographies montrent plusieurs instruments. Aucune ne sert de texture.</p>
           <p>Le socle clair sert à présenter l’action hors du piano. Les pièces voisines et une partie des barres communes sont omises pour dégager la lecture.</p>
-          <p><a href="http://127.0.0.1:5650/">V2.0 validée</a> · <a href="http://127.0.0.1:5650/review/index.html">Dossier V2.0</a> · <a href="https://github.com/lgasteceau/inside-the-piano/commit/a62df3b9437676ebcf2f728e9581ce5d90dbabd1">a62df3b</a>. V2.1 locale en revue sur <code>codex/piano-v2-1</code>.</p>
+          <p><a href="http://127.0.0.1:5660/">V2.1 validée</a> · <a href="http://127.0.0.1:5660/review/index.html">Dossier V2.1</a> · <a href="https://github.com/lgasteceau/inside-the-piano/commit/b9ccdc88fafd055887bff2b59e0f33495316ea86">b9ccdc8</a>. V2.1.1 validée par Loïc sur <code>codex/piano-v2-1-1</code>.</p>
           <h2>Timeline privée</h2>
-          <p><a href="http://127.0.0.1:5469/?page=history&amp;id=pianov20">Validation V2.0</a> · <a href="http://127.0.0.1:5469/?page=history&amp;id=pianov21">Jalon V2.1</a> · <a href="http://127.0.0.1:5661/?page=history&amp;id=pianov21">Catalogue autonome</a></p>
+          <p><a href="http://127.0.0.1:5469/?page=history&amp;id=pianov21">Validation V2.1</a> · <a href="http://127.0.0.1:5469/?page=history&amp;id=pianov211">Jalon V2.1.1</a> · <a href="http://127.0.0.1:5671/?page=history&amp;id=pianov211">Catalogue autonome</a></p>
           <h2>Crédits photographiques</h2>
           <p>Les originaux sont conservés dans le dossier privé. Les extraits sont recadrés et agrandis. Chaque extrait photographique conserve la licence indiquée. Les auteurs ne cautionnent pas cette étude.</p>
           <div id="credits"></div>
@@ -181,6 +192,6 @@
       </div>
     </section>
   </main>
-  <footer>Inside the Piano · V2.1 · En revue <a href="/">Retour au piano</a></footer>
+  <footer>Inside the Piano · V2.1.1 · Validée <a href="/">Retour au piano</a></footer>
 </body>
 </html>

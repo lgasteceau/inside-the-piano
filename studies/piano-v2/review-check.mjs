@@ -95,6 +95,14 @@ async function screen(layout) {
       const credit = await locate("#provenance").textContent();
       assert(credit.includes(s.credit));
       assert.equal(
+        await locate("#timeline-focus").getAttribute("href"),
+        l.timeline,
+      );
+      assert.match(
+        l.timeline,
+        /a=pianov211&b=pianov211&vue=(v211p[01]\d)a&vueB=\1b&mode=duo/,
+      );
+      assert.equal(
         await locate("#provenance a").first().getAttribute("href"),
         s.source,
       );
@@ -190,8 +198,7 @@ async function screen(layout) {
     );
     const caption = await locate("#regulation figcaption").allTextContents();
     if (j === 0) assert(caption.every((t) => t.includes("23,00 mm")));
-    if (j === 1)
-      assert(caption[0].includes("1,35 mm") && caption[1].includes("1,50 mm"));
+    if (j === 1) assert(caption.every((t) => t.includes("1,50 mm")));
     if (j === 4 || j === 0)
       assert.equal(
         await locate("#regulation figure:last-child dd").first().textContent(),
@@ -236,7 +243,7 @@ async function screen(layout) {
     assert.match(await locate("#right").getAttribute("src"), /^B-/);
     assert.match(
       await locate("#timeline").getAttribute("href"),
-      /a=pianov20&b=pianov21/,
+      /a=pianov21&b=pianov211/,
     );
   }
   await link("maquette");
@@ -256,10 +263,12 @@ async function screen(layout) {
   await link("mesures");
   await check("times", 0);
   if (!process.env.PIANO_DRAFT) {
-    assert((await locate("#bench tbody tr").count()) >= 12);
+    assert.equal(await locate("#bench tbody tr").count(), 16);
+    assert.equal(await locate("#repeat tbody tr").count(), 5);
     assert.equal(await locate("#trips tbody tr").count(), 3);
     assert.equal(await locate("#config tbody tr").count(), 6);
-    assert((await locate("#sampling tbody tr").count()) >= 5);
+    assert((await locate("#sampling tbody tr").count()) >= 10);
+    assert.equal(await locate("#burst tbody tr").count(), 8);
     assert((await locate("#audio tbody tr").count()) >= 6);
   }
   await link("sources");

@@ -17,13 +17,19 @@ import {
 // highlight sliding along the rim. Subtract a higher resolution sequence
 // at the same angles first. This reports a proxy for temporal sampling error,
 // not a perception score. All framebuffer reads are outside the FPS runs.
-const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5650)}/`;
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5660)}/`;
+const phase = Number(process.env.PIANO_PHASE || 0);
+assert(Number.isFinite(phase) && phase >= 0 && phase <= 1);
+// Optionally move only the mechanism through a phase interval. This is
+// a sequence of equally spaced phase samples, not the physical clock.
+const end = Number(process.env.PIANO_TO_PHASE ?? phase);
+assert(Number.isFinite(end) && end >= phase && end <= 1);
 const dir = await destination();
 const browser = await launch();
 const errors = [],
   series = [];
 const frames = Number(process.env.PIANO_FRAMES || 32);
-const angle = 0.235 / 60;
+const angle = end === phase ? 0.235 / 60 : 0;
 const shots = (
   process.env.PIANO_SHOTS || "ensemble action escape strike mute"
 ).split(" ");
@@ -49,6 +55,8 @@ try {
   assert.deepEqual(context, await renderer(pages.B));
   await save(dir, "device.json", {
     context,
+    phase,
+    end,
     windowSize,
     angle,
     frames,
@@ -65,10 +73,14 @@ try {
         width: windowSize.width,
         height: windowSize.height,
       });
-      await calibrate(page, name, 0);
+      await calibrate(page, name, phase);
+      assert.equal(
+        await page.evaluate(() => window.pianoVisit.api.read().phase),
+        phase,
+      );
       const evaluate = async (factor) =>
         page.evaluate(
-          async ({ factor, angle, frames, width, height }) => {
+          async ({ factor, angle, frames, width, height, phase, end }) => {
             const gl = document.querySelector("canvas").getContext("webgl2");
             const probe = window.pianoVisit.api;
             const W = width * factor,
@@ -98,6 +110,8 @@ try {
               Math.round(((255 - pixels[i + 3]) * background) / 255);
             for (let j = 0; j < frames; j++) {
               const theta = (j - (frames - 1) / 2) * angle;
+              const target = phase + ((end - phase) * j) / (frames - 1);
+              if (end !== phase) await window.pianoVisit.go(target);
               await new Promise((resolve) => {
                 probe.after = () => {
                   gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -107,7 +121,19 @@ try {
                 probe.orbit(theta);
               });
               const s = probe.read();
-              poses.push([s.target, s.position, s.orientation, s.projection]);
+              if (Math.abs(s.phase - target) > 1e-8)
+                throw Error("Phase mismatch");
+
+              poses.push([
+                s.target,
+                s.position,
+                s.orientation,
+                s.projection,
+                s.phase,
+                s.gap,
+                s.lifter,
+                s.seconds,
+              ]);
               if (factor === 1) {
                 const native = new Uint8ClampedArray(n);
                 for (let p = 0; p < n; p++) native[p] = luma(p * 4);
@@ -187,10 +213,15 @@ try {
               rows,
             };
           },
-          { factor, frames, angle, ...windowSize },
+          { factor, frames, angle, phase, end, ...windowSize },
         );
       const low = await evaluate(1);
-      if (poses) identical(poses, low.poses, "2.0/2.1 projections and motion");
+      if (poses)
+        identical(
+          poses,
+          low.poses,
+          "Witness / candidate projections, phase and motion",
+        );
       poses = low.poses;
       await page.setViewportSize({
         width: windowSize.width * scale,
@@ -213,6 +244,6 @@ try {
   }
   assert.deepEqual(errors, []);
 } finally {
-  await save(dir, "summary.json", { series, errors });
+  await save(dir, "summary.json", { phase, end, series, errors });
   await browser.close();
 }

@@ -5,6 +5,7 @@ import { finishSet } from "../grand-key/finishes";
 import { course } from "../grand-key/motion";
 import { release } from "../grand-key/partition";
 import * as builders from "./linkage";
+import { Mill } from "./maple";
 import { fitPilot } from "./pilot";
 import { type Pose, sample, stringPhase } from "./regulation";
 import { springArms } from "./repetition";
@@ -46,7 +47,8 @@ export function action() {
     keyof typeof builders,
     (work: Workshop) => void,
   ][]) {
-    const work = new Workshop();
+    const work =
+      part === "lever" || part === "hammer" ? new Mill() : new Workshop();
     const materials = finishSet(part, rig.ao.sky);
     const bone = rig.parts[part];
     palettes.set(part, materials);

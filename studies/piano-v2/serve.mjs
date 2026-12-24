@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const port = Number(process.argv[2] || 5660);
+const port = Number(process.argv[2] || 5670);
 const folder = resolve(
   process.env.PIANO_DIST ||
     fileURLToPath(new URL("../../build/piano-v2/", import.meta.url)),

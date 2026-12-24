@@ -6,9 +6,13 @@ import {
   RepeatWrapping,
 } from "three";
 import { encodeFilm } from "../grand-d/film";
-import { ambientShader, type Proximity } from "../grand-key/light";
-import { tangent } from "../grand-key/motion";
+import type { Proximity } from "../grand-key/light";
+import { restAngle, x } from "../grand-key/motion";
+import { contact } from "./contact";
+import { billet, timber } from "./maple";
 import { passage } from "./pilot";
+import { type Seats, seatLight, seatUniforms } from "./seats";
+import { fabric } from "./wool";
 
 // A tile of independent random channels, never a photo. Generate it once
 // and let the hardware low-pass the small pores instead of evaluating
@@ -38,20 +42,12 @@ export function microsurface() {
 const materialCoordinates = `
   varying vec3 stockPoint;
   uniform sampler2D fibres;
+  uniform sampler2D carding;
+  uniform vec4 cutStock;
   vec4 fleck(vec2 millimetres) {
     return texture2D(fibres,millimetres/512.,.6)-.5;
   }
 `;
-const contact = ambientShader
-  .replace("max(.018,.58*footprint)", "max(.012,.43*footprint)")
-  .replace(
-    "footprint*1.6+.26+ring*ring*13.8",
-    "footprint*1.31+.128+ring*ring*12.85",
-  )
-  .replace(
-    "max(.34,1.-occlusion*(2.61/28.))",
-    "max(.239,1.-occlusion*(3.14/28.))",
-  );
 
 // All material axes are local and metric. The hammer stock is shaped in
 // its impact coordinates. Its shank is slanted and the moulding vertical.
@@ -59,81 +55,29 @@ function board(part: string) {
   switch (part) {
     case "hammer":
       return `
-      if (stockPoint.z>319. && stockPoint.y<849.) {
-         p.yz=mat2(.95147,-.30776,.30776,.95147)*p.yz;
-         // Tongue let into the roller at right angles to the shank.
-         if (stockPoint.y < (799.3 - .316 * (stockPoint.z - 448.))) {
-           diffuseColor.rgb*=vec3(.69,.54,.41);
-           p=p.xzy;
-         }
-      } else {
+       if(piece>1.5 && piece<2.5) {
          p=p.xzy;
          diffuseColor.rgb*=vec3(.63,.455,.352);
-      }
-    `;
+       } else {
+         float c=${Math.cos(restAngle).toFixed(8)};
+         float s=${Math.sin(restAngle).toFixed(8)};
+         p.yz=mat2(c,-s,s,c)*p.yz;
+         if(piece>2.5) {
+           diffuseColor.rgb*=vec3(.71,.55,.42);
+           p=p.xzy;
+         }
+       }
+      `;
     case "jack":
       return "p=vec3(p.x,p.z-.14*p.y,p.y);";
     case "lever":
-      return "if(p.y>.9 && p.z<0.) p=p.xzy;";
+      return "if(piece>3.5) p+=vec3(3.2,12.6,81.74); else if(piece>0.5) p=p.xzy;";
     case "stand":
       return "if(stockPoint.y>681.)p=p.xzy;";
     default:
       return "";
   }
 }
-const timber = `
-  vec2 slice=p.xy+vec2(29.,182.);
-  float radius=length(slice);
-  // The latewood line follows the sawn ring even on a bevelled end.
-  vec2 cell=vec2(p.z+.084*p.x,radius);
-  vec4 sweep=fleck(cell*vec2(.027,.071));
-  float layer=radius+.43*sweep.x+.033*p.z+.004*p.x;
-  vec4 tangle=fleck(vec2(p.z*.117,radius*.593));
-  float bed=layer+tangle.y*.194;
-  float gate=1.-smoothstep(.18,.84,fwidth(bed));
-  float late=pow(max(0.,cos(bed*2.83+sweep.z*3.1)),6.)*gate;
-  vec2 face=vec2(p.z+.23*p.x,bed);
-  vec4 bundle=fleck(face*vec2(.4,3.8));
-  vec4 hair=fleck(face*vec2(1.05,12.64));
-  vec4 openPore=fleck(vec2(p.z*2.+p.x*.59,bed*16.1));
-  float pore=smoothstep(.22,.44,openPore.r+.15*hair.a);
-  float ray=pow(max(0.,cos((p.y*-.26+p.x+.24*tangle.z)*4.07)),7.)*gate;
-  float mark=.227*sweep.g+.126*tangle.x+.209*bundle.g+.184*hair.r-.143*late-.19*pore;
-  diffuseColor.rgb*=max(vec3(.36),vec3(.974)+vec3(.83,1.09,1.29)*mark+ray*.106);
-  vec2 slopeUV=vec2(face.x,radius+.033*p.z);
-  vec2 slopeHint=vec2(.023*hair.b+.016*bundle.a,
-    .143*hair.g+.066*bundle.r-.024*late+.053*openPore.b);
-  float tooth=mark*.116-.042*ray+.037*hair.a;
-`;
-const felt = `
-  vec2 face=p.zy+vec2(.482,-.91)*p.x;
-  vec2 bias=vec2(p.z*.66-p.y*.71+.64*p.x,p.z*.71+p.y*.66-p.x*.27);
-  vec4 clumps=fleck(face*vec2(.83,1.28));
-  vec4 cut=fleck(face*vec2(7.7,14.4));
-  vec4 loose=fleck(bias*vec2(20.3,4.31));
-  vec4 fine=fleck(face*vec2(23.,23.));
-  float pile=loose.g*.49+cut.b*.54+fine.r*.42+clumps.a*.151;
-  diffuseColor.rgb*=max(.41, .987+.85*pile+.18*cut.r+.128*clumps.r);
-  vec2 slopeUV=face;
-  vec2 slopeHint=.214*cut.ga+.269*loose.rb+.16*fine.gb+.035*clumps.rg;
-  float tooth=.16*pile;
-`;
-// Unroll the bent strip of wool. A fixed side projection would stretch
-// the pores into long stripes along the crown when seen from above.
-const hammerFelt = `
-  if(stockPoint.z<342.) {
-     vec2 local=stockPoint.zy-vec2(312.,${(tangent - 15.35).toFixed(6)});
-     float vl=max(.001,local.y);
-     float radius=length(vec2(local.x,vl));
-     float arc=15.35*atan(local.x,vl)+sign(local.x)*max(0.,-local.y);
-     // Distance across the band, carried around the fillet and on to
-     // each cut face. Keep the centre of the striking area continuous.
-     float side=smoothstep(.22,4.59,abs(p.x));
-     float across=p.x+sign(p.x)*side*(15.35-radius);
-     diffuseColor.rgb*=.921+.092*smoothstep(839.,879.,stockPoint.y);
-     p=vec3(.0,arc,across);
-  }
-`;
 const velvet = `
  float rim=1.-max(0.,dot(normal,geometryViewDir));
  outgoingLight+=sqrt(diffuseColor.rgb)*(.016+.298*rim*rim)*(.87+pile*.55);
@@ -201,7 +145,9 @@ export function finish(
   kind: string,
   component: string,
   sheet: DataTexture,
+  wool: DataTexture,
   sky: Proximity,
+  bearing: Seats,
 ) {
   const tone = shades[kind];
   if (!tone) return;
@@ -228,35 +174,38 @@ export function finish(
   if (kind === "maple" && component === "jack") mat.color.set("#dfb987");
   if (kind === "maple" && component === "lever") mat.color.set("#e4c7a6");
   const gloss = kind === "damper";
+  const sawn =
+    kind === "maple" && (component === "hammer" || component === "lever");
   const grain = wood
-    ? board(component) + timber
+    ? (kind === "maple" ? board(component) : "") + timber
     : fibre
-      ? (component === "damper"
-          ? "p=p.zyx;"
-          : component === "hammer"
-            ? hammerFelt
-            : "") + felt
+      ? fabric(kind, component)
       : gloss
         ? polish
         : alloy;
-  const detail = fibre
-    ? velvet
-    : gloss
-      ? softbox
-      : kind === "gold" && component === "key"
-        ? passage
-        : "";
-  mat.customProgramCacheKey = () => `stock24-${grain}-${detail}`;
+  const detail =
+    (fibre
+      ? velvet
+      : gloss
+        ? softbox
+        : kind === "gold" && component === "key"
+          ? passage
+          : "") + seatLight(kind, component);
+  mat.customProgramCacheKey = () => `stock25-${grain}-${detail}`;
   mat.onBeforeCompile = (shader) => {
     encodeFilm(shader);
-    Object.assign(shader.uniforms, sky, {
+    Object.assign(shader.uniforms, sky, bearing, {
       fibres: { value: sheet },
+      carding: { value: wool },
+      cutStock: { value: billet(component) },
       grainScale: { value: kind === "cast" ? 1 : 0.27 },
     });
-    shader.vertexShader = `varying vec3 stockPoint;\n${shader.vertexShader.replace(
+    const varying = sawn ? "varying float piece;" : "";
+    shader.vertexShader = `${sawn ? "attribute float timberCut;" : ""}${varying}varying vec3 stockPoint;\n${shader.vertexShader.replace(
       "#include <begin_vertex>",
       `
      #include <begin_vertex>
+     ${sawn ? "piece=timberCut;" : ""}
      stockPoint=position;
      #ifdef USE_INSTANCING
      stockPoint=(instanceMatrix*vec4(position,1.)).xyz;
@@ -264,6 +213,8 @@ export function finish(
     `,
     )}`;
     shader.fragmentShader =
+      varying +
+      seatUniforms +
       contact +
       materialCoordinates +
       "uniform float grainScale;\n" +
@@ -271,7 +222,7 @@ export function finish(
         .replace(
           "#include <color_fragment>",
           `#include <color_fragment>
-         vec3 p=stockPoint-vec3(-33.54,760.,400.);
+         vec3 p=stockPoint-vec3(${x.toFixed(5)},760.,400.);
          ${grain}`,
         )
         .replace(
@@ -288,7 +239,7 @@ export function finish(
           "#include <opaque_fragment>",
           `
          ${detail}
-         outgoingLight*=jointVisibility(normal,vViewPosition);
+         outgoingLight*=jointVisibility(nonPerturbedNormal,vViewPosition);
          #include <opaque_fragment>`,
         );
   };

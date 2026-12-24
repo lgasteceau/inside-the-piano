@@ -9,10 +9,11 @@ import { compositions } from "./landmarks.mjs";
 
 const {
   PIANO_RUNS_DIR: runs,
-  V20_RUNS: witness,
+  V21_RUNS: witness,
   PIANO_PHOTOS: references,
   PIANO_DIST: demo,
   PIANO_MOVIE: movie,
+  PIANO_ROTATION: rotation,
   PIANO_PREFIX: prefix = "final",
   PIANO_DRAFT: draft,
 } = process.env;
@@ -69,7 +70,7 @@ const saved = await read(witness, "final-pairs", "captures.json");
 const ui = await read(current("screens"), "report.json");
 const prior = await read(witness, "final-screens", "report.json");
 const frames = await read(current("angles"), "angles.json");
-const original = await read(runs, "witness-angles", "angles.json");
+const original = await read(witness, "final-angles", "angles.json");
 for (const r of [proofs, saved, ui, prior, frames, original])
   assert.deepEqual(r.errors, []);
 assert.equal(proofs.series.length, 19);
@@ -79,6 +80,13 @@ assert.equal(frames.data.length, compositions.length);
 assert.equal(original.data.length, frames.data.length);
 assert.deepEqual(original.gpu, frames.gpu);
 const sets = [];
+const timelinePair = (shot) =>
+  `http://127.0.0.1:5469/?a=pianov21&b=pianov211&vue=${shot}&part=50`;
+function compareMacro(n) {
+  const key = `v211p${String(n).padStart(2, "0")}`;
+  return `http://127.0.0.1:5469/?a=pianov211&b=pianov211&vue=${key}a&vueB=${key}b&mode=duo`;
+}
+let studyFrame = 0;
 for (const [id, subject] of Object.entries(subjects)) {
   const meta = await read(references, `${id}.json`);
   assert.equal(meta.name, id);
@@ -118,13 +126,14 @@ for (const [id, subject] of Object.entries(subjects)) {
         proof.sha256,
         [1600, 1200],
       );
-    const A = await image("A", join(runs, "witness-angles"), a);
+    const A = await image("A", join(witness, "final-angles"), a);
     const B = await image("B", current("angles"), b);
     assert(n.deltas.length);
     levels.push({
       ...n,
       A,
       B,
+      timeline: compareMacro(++studyFrame),
       linkA: a.url,
       linkB: web(b.url),
       label: subject.labels[levels.length],
@@ -149,6 +158,9 @@ assert.equal(contactProof.pairs.length, 5);
 const instants = [];
 for (const { id, title, ms, elapsed, pose, A, B } of contactProof.pairs) {
   identical(contactProof.pairs[0].pose, pose, "instant");
+  assert.equal(A.gap, B.gap);
+  assert.equal(A.travel, B.travel);
+  assert.equal(A.lifter, B.lifter);
   assert.equal(A.phase, B.phase);
   assert.equal(A.seconds, B.seconds);
   assert.equal(Math.round(elapsed), ms);
@@ -163,7 +175,7 @@ for (const { id, title, ms, elapsed, pose, A, B } of contactProof.pairs) {
 }
 // The approved captures were recorded on a temporary test server. Keep
 // their original query and serve it on the current witness origin.
-const witnessOrigin = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5650)}/`;
+const witnessOrigin = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5660)}/`;
 const pairs = [];
 for (const {
   id,
@@ -184,6 +196,9 @@ for (const {
   const entry = saved.series.find((s) => s.id === id);
   identical(entry.pose, pose, id);
   assert.equal(entry.phase, phase);
+  assert.equal(entry.gap, gap);
+  assert.equal(entry.lifter, lifter);
+  assert.equal(entry.travel, travel);
   assert.equal(entry.sha256, reference.sha256);
   assert.equal(new URL(entry.url).search, new URL(url).search);
   const A = await copy(
@@ -199,7 +214,7 @@ for (const {
     [1440, 900],
   );
   const shot = id.startsWith("photo") ? id : `${id}b`;
-  const timeline = `http://127.0.0.1:5469/?a=pianov20&b=pianov21&vue=${shot}&part=50`;
+  const timeline = timelinePair(shot);
   const focus =
     view === "action"
       ? ""
@@ -280,31 +295,100 @@ for (const [id, item] of Object.entries(ui.report)) {
 }
 
 const bench = [],
+  repeat = [],
+  burst = [],
   travel = [],
   audio = [],
   sampling = [],
   config = [];
 if (!draft) {
+  function rotationRows(rows, trial, platform) {
+    for (const [view, { A, B }] of Object.entries(trial.summary)) {
+      assert.equal(A.interval.n, B.interval.n);
+      rows.push([
+        `${platform} · ${views[view]}`,
+        format(A.gpu?.median, 2),
+        format(B.gpu?.median, 2),
+        time(B.gpu?.p95),
+        format(A.fps),
+        format(B.fps),
+        `${A.over25} / ${B.over25}`,
+        B.interval.n,
+      ]);
+    }
+  }
+  const repeated = await read(runs, "bench-repeat", "summary.json");
+  const order = await read(runs, "bench-repeat", "device.json");
+  assert.deepEqual(order.orders, ["BA", "AB", "AB", "BA"]);
+  assert.equal(order.frames, 120);
+  assert.equal(order.warm, 36);
+  assert.equal(order.browser, proofs.browser);
+  assert.equal(order.gpu.renderer, proofs.gpu.renderer);
+  assert.equal(repeated.phase, 0);
+  assert.equal(repeated.burst, false);
+  assert.deepEqual(repeated.errors, []);
+  rotationRows(repeat, repeated, "PC");
   const routes = await read(current("transitions"), "report.json");
   const previous = await read(runs, "witness-transitions", "report.json");
   assert.deepEqual(previous.errors, []);
   assert.equal(previous.browser, routes.browser);
   const moves = await read(current("config"), "report.json");
   const shimmer = await read(current("shimmer"), "summary.json");
+  for (const nameGroup of ["bench-burst", "bench-extra", "bench-trip"]) {
+    const stress = await read(runs, nameGroup, "summary.json");
+    assert.equal(stress.phase, nameGroup === "bench-trip" ? 0.34 : 0);
+    assert.equal(stress.burst, true);
+    assert.deepEqual(stress.errors, []);
+    for (const [name, { A, B }] of Object.entries(stress.summary)) {
+      assert.equal(A.interval.n, B.interval.n);
+      burst.push([
+        views[name] +
+          (nameGroup === "bench-trip"
+            ? " · déclenchement"
+            : nameGroup === "bench-extra" && name === "ensemble"
+              ? " · répétition"
+              : ""),
+        format(A.gpu?.median, 2),
+        format(B.gpu?.median, 2),
+        format(A.gpu?.p95, 2),
+        format(B.gpu?.p95, 2),
+        format(A.fps),
+        format(B.fps),
+        `${A.draws.median} / ${B.draws.median}`,
+        A.interval.n,
+      ]);
+    }
+  }
   assert.deepEqual([...routes.errors, ...moves.errors, ...shimmer.errors], []);
-  for (const { name, v, metrics: A } of shimmer.series) {
-    if (v !== "A") continue;
-    const B = shimmer.series.find(
-      (row) => row.v === "B" && row.name === name,
-    ).metrics;
-    sampling.push([
-      views[name],
-      format(A.rms, 3),
-      format(B.rms, 3),
-      ...[A, B].map((m) => `${format(m.pct12, 3)} %`),
-      A.p99,
-      B.p99,
-    ]);
+  for (const [suffix, phase, end, title] of [
+    ["", 0, 0, "repos"],
+    ["-trip", 0.34, 0.34, "échappement"],
+    ["-hit", 0.44, 0.44, "frappe"],
+    ["-return", 0.79, 0.79, "retour partiel"],
+    ["-sweep", 0.292, 0.442, "geste · vue fixe"],
+  ]) {
+    const part = suffix
+      ? await read(current(`shimmer${suffix}`), "summary.json")
+      : shimmer;
+    assert.deepEqual(part.errors, []);
+    assert.equal(part.phase, phase);
+    assert.equal(part.end, end);
+    for (const { name, v, metrics: A } of part.series) {
+      if (v !== "A") continue;
+      const B = part.series.find(
+        (row) => row.v === "B" && row.name === name,
+      ).metrics;
+      sampling.push([
+        `${views[name]} · ${title}`,
+        format(A.rms, 3),
+        format(B.rms, 3),
+        ...[A, B].map((m) => `${format(m.pct12, 3)} %`),
+        A.p99,
+        B.p99,
+        `${format(A.horizontalContrast, 2)} / ${format(B.horizontalContrast, 2)}`,
+        `${format(A.spatial, 2)} / ${format(B.spatial, 2)}`,
+      ]);
+    }
   }
   for (const [layout, platform] of Object.entries(labels)) {
     const trial = await read(runs, `bench-${layout}`, "summary.json");
@@ -315,11 +399,14 @@ if (!draft) {
       "summary.json",
     );
     assert.deepEqual(reference.errors, []);
+    assert.equal(trial.burst, false);
     assert.deepEqual(reference.meta.device, sound.meta.device);
     assert.deepEqual(reference.meta.config, sound.meta.config);
     assert.equal(reference.meta.browser, sound.meta.browser);
     assert.equal(reference.meta.gpu.renderer, sound.meta.gpu.renderer);
-    assert(reference.series.every((s) => s.seatPhase === 0.93));
+    assert(
+      reference.series.every((s) => Math.round(s.seatPhase * 1e5) === 86077),
+    );
     assert(sound.series.every((s) => Math.round(s.seatPhase * 1e5) === 86077));
     assert.deepEqual([...trial.errors, ...sound.errors], []);
     const device = routes.results[layout];
@@ -359,19 +446,7 @@ if (!draft) {
         lines.reduce((n, r) => n + r.dt.n, 0),
       ]);
     }
-    for (const [view, { A, B }] of Object.entries(trial.summary)) {
-      assert.equal(A.interval.n, B.interval.n);
-      bench.push([
-        `${platform} · ${views[view]}`,
-        format(A.gpu?.median, 2),
-        format(B.gpu?.median, 2),
-        time(B.gpu?.p95),
-        format(A.fps),
-        format(B.fps),
-        `${A.over25} / ${B.over25}`,
-        B.interval.n,
-      ]);
-    }
+    rotationRows(bench, trial, platform);
     for (const [id, group] of Object.entries(sound.groups)) {
       const [view, rate] = id.split("-");
       const laps = sound.series.filter(
@@ -408,6 +483,12 @@ const css = ["sans", "source-serif-4", "mono"]
   })
   .join("\n");
 if (movie) await copy("geste.webm", movie);
+if (rotation) {
+  const motion = await read(dirname(rotation), "report.json");
+  assert.deepEqual(motion.errors, []);
+  assert(motion.trace.length >= 15);
+  await copy("rotation.webm", rotation);
+}
 const data = {
   sets,
   instants,
@@ -415,8 +496,9 @@ const data = {
   pairs,
   screens,
   phases: ui.phases,
-  runs: { bench, travel, audio, sampling, config },
+  runs: { bench, repeat, burst, travel, audio, sampling, config },
   environment,
+  rotation: Boolean(rotation),
   movie: Boolean(movie),
   movieDelay: movie
     ? (await read(dirname(movie), "report.json")).delayMs || 0

@@ -63,6 +63,11 @@ export function antialias() {
   const virtual = new WebGLRenderTarget(1, 1, {
     type: UnsignedByteType,
     samples: 4,
+    // The following pass reads only the resolved colour. Depth here is
+    // transient. Joint occlusion uses its own single-sample depth texture.
+    resolveDepthBuffer: false,
+    storeMultisampledColorBuffer: false,
+    storeMultisampledDepthBuffer: false,
   });
   const pixel = new Vector2(),
     size = new Vector2();

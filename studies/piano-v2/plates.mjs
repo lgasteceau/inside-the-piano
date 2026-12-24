@@ -51,6 +51,8 @@ const layout = `
   footer{margin-top:27px;padding-top:15px;border-top:1px solid #bba076}
   footer small{font-size:17px}
   .artboard .focus{aspect-ratio:4/3;background:#f0ebdf;box-shadow:0 0 0 1px #cabda8;border:0}
+  .fibre .focus{height:526px}
+  .fibre .focus img{width:1600px;height:1200px}
   .artboard h2{justify-content:space-between;font-size:30px}
   .artboard h2 b{font-size:20px}
   .artboard h2 i{font:500 19px/1.3 Mono,monospace;font-style:normal;color:#765021}
@@ -97,11 +99,11 @@ const action = [
 ];
 const designs = ["observer", "m3"].flatMap((id, i) => [
   flat(
-    "V2.0",
+    "V2.1",
     i ? "Comprendre · étude validée" : "Observer · étude validée",
     `before-${id}`,
   ),
-  screen("V2.1", i ? "Comprendre · en revue" : "Observer · en revue", id),
+  screen("V2.1.1", i ? "Comprendre · validée" : "Observer · validée", id),
 ]);
 const matching = [
   ["dkextract", "Mécanique isolée"],
@@ -110,7 +112,7 @@ const matching = [
   ["dkmute", "Étouffoir en appui"],
 ].flatMap(([id, title]) =>
   ["A", "B"].map((kind, j) =>
-    flat(["V2.0", "V2.1"][j], title, `${kind}-${id}`, "match"),
+    flat(["V2.1", "V2.1.1"][j], title, `${kind}-${id}`, "match"),
   ),
 );
 const details = [
@@ -127,10 +129,10 @@ const details = [
 async function plate(id, width, columns, title, intro, rows, note) {
   const code = tag(Object.keys(sheets).length);
   const html = `<!doctype html><html lang="fr"><head><meta charset="UTF-8"><link rel="stylesheet" href="fonts.css"><style>${layout}</style></head>
- <body><header><strong>Inside the Piano</strong><b>V2.1 · Étude privée · Planche ${code}</b></header>
+ <body><header><strong>Inside the Piano</strong><b>V2.1.1 · Étude privée · Planche ${code}</b></header>
  <h1>${clean(title)}</h1><p>${intro}</p>
  <main style="grid-template-columns:repeat(${columns},1fr)">${rows.join("")}</main>
- <footer class="footer"><small>${note}</small><small>En revue · Do4</small></footer></body></html>`;
+ <footer class="footer"><small>${note}</small><small>Validée · Do4</small></footer></body></html>`;
   const page = await browser.newPage({
     viewport: { width, height: 200 },
     deviceScaleFactor: 1,
@@ -158,10 +160,17 @@ async function plate(id, width, columns, title, intro, rows, note) {
       width: document.body.scrollWidth,
       height: document.body.scrollHeight,
       count: document.images.length,
+      native: [...document.querySelectorAll(".fibre img")].every(
+        (i) =>
+          i.naturalWidth === i.width &&
+          i.naturalHeight === i.height &&
+          i.parentElement.clientWidth === 900,
+      ),
       fonts: [...document.fonts].map((f) => [f.family, f.status]),
     };
   });
   assert.equal(proof.width, width);
+  assert(proof.native);
   assert.equal(proof.count, rows.length);
   assert(proof.fonts.every(([, status]) => status === "loaded"));
   const path = join(dir, `${id}.png`);
@@ -180,7 +189,7 @@ function triptych(item, n, i) {
       ? `width:${100 / w}%;left:${(-100 * l) / w}%;top:${(-100 * t) / h}%`
       : "top:0;left:0";
     const src = photo ? item.photo : n[kind];
-    const title = ["Photographie", "V2.0 validée", "V2.1 en revue"][k];
+    const title = ["Photographie", "V2.1 validée", "V2.1.1 validée"][k];
     const num = photo ? `${tag(i)} · ${n.label}` : `Champ de ${metric(n.w)} mm`;
     const delta = Math.max(...n.deltas.map((d) => d.err));
     const help = photo
@@ -207,7 +216,7 @@ try {
   const rows = instants.flatMap((s) =>
     [s.A, s.B].map(
       (p, j) =>
-        `<figure class="match"><h2><b>V2.${j} · ${s.ms} ms</b>${s.title}</h2><img alt="" src="${p.path}"><p class="note"><span>Touche ↓ ${metric(p.travel)} mm</span><span>Marteau ↕ ${metric(Math.max(0, p.gap))} mm</span><span>Levée ↑ ${metric(p.lifter)} mm</span></p></figure>`,
+        `<figure class="match"><h2><b>${j ? "V2.1.1" : "V2.1"} · ${s.ms} ms</b>${s.title}</h2><img alt="" src="${p.path}"><p class="note"><span>Touche ↓ ${metric(p.travel)} mm</span><span>Marteau ↕ ${metric(Math.max(0, p.gap))} mm</span><span>Levée ↑ ${metric(p.lifter)} mm</span></p></figure>`,
     ),
   );
   await plate(
@@ -226,7 +235,7 @@ try {
     "Du piano entier au geste du Do4",
     "Quatre moments du premier parcours. Les vues montrent l’interface réellement manipulée.",
     action,
-    "PC · 1 440 × 900 · Captures de l’interface V2.1",
+    "PC · 1 440 × 900 · Captures de l’interface V2.1.1",
   );
   await plate(
     "huit-phases",
@@ -250,8 +259,8 @@ try {
     "comparaison",
     2180,
     2,
-    "V2.0 et V2.1 à caméra identique",
-    "Les deux colonnes conservent le même point de vue et la même phase. Les réglages du marteau et de l’étouffoir changent.",
+    "V2.1 et V2.1.1 à caméra identique",
+    "Les deux colonnes conservent le même point de vue et la même phase. Les réglages du marteau et de l’étouffoir sont identiques.",
     matching,
     "Projection orthographique · Cible, zoom et orientation vérifiées pour chaque ligne",
   );
@@ -259,10 +268,30 @@ try {
     "interface",
     2140,
     2,
-    "Ivoire & Papier dans la V2.1",
-    "V2.0 à gauche, V2.1 à droite. La frise suit les huit phases du geste. L’horloge indique le temps simulé.",
+    "Ivoire & Papier dans la V2.1.1",
+    "V2.1 à gauche, V2.1.1 à droite. La frise suit les huit phases du geste. L’horloge indique le temps simulé.",
     designs,
     "PC · 1 440 × 900 · DPR 1 · Même fenêtre et même étape",
+  );
+  const grains = [
+    ["head-noyau", "Couronne et sous-feutre", 387, 94],
+    ["levers-rouleau", "Cuir du rouleau et insert", 373, 194],
+    ["levers-axe", "Sens du fil à l’assemblage", 367, 525],
+    ["etouffoir-contact", "Entailles des trois cordes", 306, 527],
+  ].flatMap(([stem, title, x, y]) =>
+    ["A", "B"].map(
+      (key) =>
+        `<figure class="fibre"><h2><b>${key === "A" ? "V2.1" : "V2.1.1"}</b>${title}</h2><div class="focus"><img alt="" src="${key}-${stem}.png" style="left:-${x}px;top:-${y}px"></div></figure>`,
+    ),
+  );
+  await plate(
+    "matieres",
+    1946,
+    2,
+    "Le bois, la laine et le cuir",
+    "Extraits de 900 × 524 pixels, à taille native. Affichez la planche à 100 % pour examiner les fibres et leurs ombres.",
+    grains,
+    "Même caméra et mêmes réglages · Do4 au repos · Rendus indépendants des photographies",
   );
   assert.deepEqual(errors, []);
   await save(dir, "plates.json", { sheets, errors });

@@ -17,10 +17,10 @@ import {
 } from "./browser.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const ref = process.env.V20_REFERENCE;
+const ref = process.env.V21_REFERENCE;
 assert(
   ref,
-  "V20_REFERENCE must point to the read-only, approved V2.0 capture set",
+  "V21_REFERENCE must point to the read-only, approved V2.1 capture set",
 );
 const index = await readFile(join(ref, "captures.json"));
 const archived = JSON.parse(index);
@@ -50,8 +50,7 @@ try {
       phase: p,
       frame,
     } = await page.evaluate(() => window.pianoVisit.api.read());
-    // Equal camera, phase and vibration time. The hammer setting at
-    // escapement and the damper travel are deliberately different.
+    // This pass changes only the finish. Camera and regulation must agree.
     assert.equal(phase, p);
     assert(Math.abs(seconds - entry.seconds) < 1e-8);
     const diff = {
@@ -59,14 +58,9 @@ try {
       travel: travel - entry.travel,
       lifter: lifter - entry.lifter,
     };
-    if (phase === 0.34) {
-      assert(Math.abs(gap - 1.5) < 1e-8);
-      assert(Math.abs(diff.gap - 0.15) < 1e-8);
-    } else {
-      assert(Math.abs(diff.gap) < 1e-8);
-      assert(Math.abs(diff.travel) < 1e-8);
-    }
-    assert(lifter >= 0 && lifter <= entry.lifter + 1e-8);
+    if (phase === 0.34) assert(Math.abs(gap - 1.5) < 1e-8);
+    for (const delta of Object.values(diff)) assert(Math.abs(delta) < 1e-8);
+    assert(lifter >= 0);
     const path = `${id}.png`;
     const bytes = await page.screenshot({
       path: join(dir, path),
@@ -92,7 +86,7 @@ try {
       path,
       sha256: digest,
       reference: {
-        version: "2.0",
+        version: "2.1",
         path: entry.path,
         sha256: entry.sha256,
         url: entry.url,

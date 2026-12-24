@@ -44,7 +44,7 @@ try {
     assert.equal(hash, digest(await readFile(join(root, file))), file);
     gallery.push({ file, hash });
   }
-  const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5650)}/`;
+  const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5660)}/`;
   for (const [side, origin, readings] of [
     ["A", previous, baseline],
     ["B", home, routes],
@@ -113,11 +113,17 @@ try {
     await target.close();
   }
   for (const [side, folder, origin] of [
-    ["A", "witness-angles", previous],
+    ["A", "final-angles", previous],
     ["B", "final-angles", home],
   ]) {
     const archived = JSON.parse(
-      await readFile(join(process.env.PIANO_RUNS_DIR, folder, "angles.json")),
+      await readFile(
+        join(
+          side === "A" ? process.env.V21_RUNS : process.env.PIANO_RUNS_DIR,
+          folder,
+          "angles.json",
+        ),
+      ),
     );
     const frame = await pageFor(browser, archived.device, errors, {}, origin);
     for (const level of sets.flatMap((s) => s.levels)) {
