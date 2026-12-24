@@ -166,7 +166,9 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
                       : n.selected === id
                 }
                 onClick={() => {
-                  if (view === "clavier") v.play();
+                  if (n.mode === "comprendre" && n.after)
+                    v.inspectPart(id as Part);
+                  else if (view === "clavier") v.play();
                   else if (n.mode !== "comprendre") v.part(id as Item);
                   else if (id === "key" && view !== "check")
                     v.read("detail", "balance");

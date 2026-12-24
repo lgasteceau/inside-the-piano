@@ -1,7 +1,7 @@
+import { Courses, SoundNotice, TrailButtons } from "./SoundPath";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Box,
   ChevronDown,
   ChevronRight,
@@ -164,17 +164,23 @@ export function Header({ v, n, open }: Desk) {
     </header>
   );
 }
-export function Title({ open }: Desk) {
+export function Title(desk: Desk) {
   return (
     <section className="heading">
       <h1>
-        De la touche
-        <br /> au marteau
+        {desk.n.after ? (
+          <>
+            Après la
+            <br /> frappe
+          </>
+        ) : (
+          <>
+            De la touche
+            <br /> au marteau
+          </>
+        )}
       </h1>
-      <button type="button" className="sub" onClick={() => open("lecon")}>
-        <BookOpen />
-        Parcours 1 · Le geste
-      </button>
+      <Courses {...desk} />
     </section>
   );
 }
@@ -185,6 +191,8 @@ export function Notice({ v, n, open }: Desk) {
   const macro = n.isolated || n.macro;
   const drawing = n.fallback || n.reading === "coupe";
   const final = v.clock.p === 1;
+  if (n.mode === "comprendre" && n.after)
+    return <SoundNotice v={v} stop={n.after} />;
   return (
     <aside
       className="notice"
@@ -410,7 +418,8 @@ export function CameraBar({ v, n, open }: Desk) {
           )}
         </div>
       )}
-      {!observe && !n.fallback && (
+      {!observe && n.after && <TrailButtons v={v} stop={n.after} />}
+      {!observe && !n.after && !n.fallback && (
         <div className="choices">
           {readingKeys.map((k) => (
             <button
@@ -496,7 +505,7 @@ export function CameraBar({ v, n, open }: Desk) {
           </div>
         </>
       )}
-      {no3D && (
+      {no3D && (observe || !n.after) && (
         <button
           type="button"
           className="sheet-tip"
@@ -518,6 +527,35 @@ export function Guide({ n, v, open }: Desk) {
         Son indisponible · Réessayer
       </button>
     );
+  if (!obs && n.after) {
+    const support = n.after === "chevalet" || n.after === "table";
+    const diagram = n.fallback || n.reading === "coupe";
+    return (
+      <div className="guide path-guide">
+        <span>
+          {diagram
+            ? "Coupe schématique · hors échelle"
+            : support
+              ? "Do4 · longueur vibrante"
+              : "Do4 · mouvement illustré"}
+        </span>
+        {!n.fallback && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => n.after && v.follow(n.after, !diagram)}
+          >
+            {diagram
+              ? "Situer en 3D"
+              : support
+                ? "Coupe de l’appui"
+                : "Voir la coupe"}{" "}
+            <ChevronRight />
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="guide">
       {n.fallback ? (
@@ -577,6 +615,7 @@ export function Player({ n, v, open }: Desk) {
   useMoment(v);
   const c = v.clock,
     obs = n.mode !== "comprendre";
+  const after = !obs && !!n.after;
   const hold = useRef(false);
   const label =
     c.state === "loading"
@@ -585,7 +624,7 @@ export function Player({ n, v, open }: Desk) {
         : "Chargement"
       : c.live
         ? "Pause"
-        : c.p === 1
+        : c.p === 1 || (after && c.state === "step")
           ? "Rejouer"
           : c.p > 0
             ? "Reprendre"
@@ -649,39 +688,51 @@ export function Player({ n, v, open }: Desk) {
         </button>
       ) : (
         <fieldset className="rates" aria-label="Maintien et vitesse de lecture">
-          <button
-            type="button"
-            className="hold"
-            aria-pressed={c.state === "holding"}
-            title="Maintenir le Do4 · K"
-            onPointerDown={(e) => {
-              if (e.isPrimary && e.button === 0) {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                hold.current = true;
-                v.play(true);
-              }
-            }}
-            onPointerUp={release}
-            onPointerCancel={release}
-            onLostPointerCapture={release}
-            onBlur={release}
-            onKeyDown={(e) => {
-              if (!e.repeat && [" ", "Enter"].includes(e.key)) {
-                e.preventDefault();
-                hold.current = true;
-                v.play(true);
-              }
-            }}
-            onKeyUp={(e) => {
-              if ([" ", "Enter"].includes(e.key)) {
-                e.preventDefault();
-                release();
-              }
-            }}
-          >
-            <Piano />
-            Tenir Do4
-          </button>
+          {after ? (
+            <button
+              type="button"
+              className="hold"
+              aria-pressed={c.manual}
+              onClick={() => (c.manual ? c.release() : v.play(true))}
+            >
+              <Piano />
+              {c.manual ? "Relâcher" : "Tenir Do4"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="hold"
+              aria-pressed={c.state === "holding"}
+              title="Maintenir le Do4 · K"
+              onPointerDown={(e) => {
+                if (e.isPrimary && e.button === 0) {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  hold.current = true;
+                  v.play(true);
+                }
+              }}
+              onPointerUp={release}
+              onPointerCancel={release}
+              onLostPointerCapture={release}
+              onBlur={release}
+              onKeyDown={(e) => {
+                if (!e.repeat && [" ", "Enter"].includes(e.key)) {
+                  e.preventDefault();
+                  hold.current = true;
+                  v.play(true);
+                }
+              }}
+              onKeyUp={(e) => {
+                if ([" ", "Enter"].includes(e.key)) {
+                  e.preventDefault();
+                  release();
+                }
+              }}
+            >
+              <Piano />
+              Tenir Do4
+            </button>
+          )}
           <button
             type="button"
             title="Vitesse réelle"

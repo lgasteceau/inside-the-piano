@@ -79,7 +79,10 @@ export function touch(
     pointer = e.pointerId;
     origin.set(e.clientX, e.clientY);
     clicked = hit(e);
-    if (clicked.part === "key") {
+    if (
+      clicked.part === "key" &&
+      !(v.nav.mode === "comprendre" && v.nav.after)
+    ) {
       timer = window.setTimeout(() => {
         if (pointer === e.pointerId) {
           held = true;

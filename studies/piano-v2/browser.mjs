@@ -9,7 +9,7 @@ export {
   save,
   stats,
 } from "../grand-key/browser.mjs";
-export const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || 5681)}/`;
+export const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || 5683)}/`;
 export async function pageFor(
   browser,
   device,

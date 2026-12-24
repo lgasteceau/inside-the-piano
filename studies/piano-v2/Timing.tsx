@@ -67,14 +67,21 @@ export function Chronology({ v, close }: { v: Visit; close: () => void }) {
             onClick={() => {
               v.toggle("comprendre");
               void v.go(p);
-              v.read(
-                v.nav.fallback ? "coupe" : "detail",
-                p === departure || p === phases.held || p === phases.damped
-                  ? "mute"
-                  : p === phases.strike
-                    ? "strike"
-                    : "escape",
-              );
+              if (v.nav.after)
+                v.follow(
+                  p === phases.strike || p === phases.escapement
+                    ? "marteau"
+                    : "etouffoir",
+                );
+              else
+                v.read(
+                  v.nav.fallback ? "coupe" : "detail",
+                  p === departure || p === phases.held || p === phases.damped
+                    ? "mute"
+                    : p === phases.strike
+                      ? "strike"
+                      : "escape",
+                );
               close();
             }}
           >

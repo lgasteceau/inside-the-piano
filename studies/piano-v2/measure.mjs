@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5680)}/`;
+const previous = `http://127.0.0.1:${Number(process.env.WITNESS_PORT || 5681)}/`;
 
 import {
   calibrate,

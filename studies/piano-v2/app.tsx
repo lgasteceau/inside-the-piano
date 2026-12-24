@@ -1,3 +1,4 @@
+import { Support } from "./SoundPath";
 import { Canvas } from "@react-three/fiber";
 import { ArrowLeft, Grid2x2, Info } from "lucide-react";
 import {
@@ -30,6 +31,7 @@ import { Sheet } from "./Sheet";
 import { Stage } from "./Stage";
 import { clearMasks, type Controls, type Nav, Visit } from "./visit";
 import "./style.css";
+import "./trail.css";
 
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
   state = { broken: false };
@@ -126,7 +128,7 @@ function useKeys(v: Visit, blocking: boolean) {
           break;
         case "KeyT":
           if (obs) v.angle(n.angle === "dessus" ? "ensemble" : "dessus");
-          else v.read("detail", "top");
+          else if (!n.after) v.read("detail", "top");
           break;
         case "KeyF":
           v.patch({ full: !n.full });
@@ -139,6 +141,7 @@ function useKeys(v: Visit, blocking: boolean) {
         case "Digit3": {
           const i = Number(e.code.at(-1)) - 1;
           if (obs) v.angle((["ensemble", "profil", "dessus"] as const)[i]);
+          else if (n.after) v.follow(n.after, i === 1);
           else v.read((["action", "coupe", "detail"] as const)[i]);
           break;
         }
@@ -148,7 +151,9 @@ function useKeys(v: Visit, blocking: boolean) {
           else if (obs && n.isolated) v.isolate();
           else if (obs && n.macro) v.patch({ isolated: false, macro: false });
           else if (c.live || c.sounding) c.pause();
-          else if (!obs && n.reading !== "action") v.read("action");
+          else if (!obs && n.after && n.reading === "coupe")
+            v.follow(n.after, false);
+          else if (!obs && !n.after && n.reading !== "action") v.read("action");
           else v.reset();
           break;
         default:
@@ -196,7 +201,7 @@ function useVisit(v: Visit, n: Nav) {
   }, [v, n.setup]);
   useEffect(() => {
     if (v.inspect) window.pianoVisit = v;
-    document.title = `${n.mode === "comprendre" ? "De la touche au marteau" : "Piano à queue"} · Inside the Piano`;
+    document.title = `${n.mode === "comprendre" ? (n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     const update = () => {
       if (v.inspect || v.clock.live) return;
       const q = v.query();
@@ -319,6 +324,7 @@ function Study() {
     <div
       className="lab"
       data-mode={n.mode}
+      data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
       data-big={n.full}
@@ -401,7 +407,11 @@ function Study() {
                   drag.current = null;
                 }}
               >
-                <Paper v={v} />
+                {n.after === "chevalet" || n.after === "table" ? (
+                  <Support v={v} stop={n.after} />
+                ) : (
+                  <Paper v={v} />
+                )}
               </div>
             ) : (
               <>
@@ -451,7 +461,7 @@ function Study() {
             Parcours
           </button>
         )}
-        <span>Inside the Piano · 2.2.1</span>
+        <span>Inside the Piano · 2.3</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

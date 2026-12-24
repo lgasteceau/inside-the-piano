@@ -1,3 +1,4 @@
+import { Visit } from "./visit";
 import { describe, expect, it, vi } from "vitest";
 import { type EventRecord, timeAt, times } from "../grand-key/playback";
 import { type Engine, Playback, releaseAt } from "./clock";
@@ -188,3 +189,38 @@ describe("Le temps du geste et la lecture", () => {
     expect(audio.attackNote).toHaveBeenCalledOnce();
   });
 });
+
+it.each([false, true])(
+  "maintient une seule attaque sur le trajet entier, mouvement réduit %s",
+  async (reduced) => {
+    const { c, at, audio } = harness();
+    const v = new Visit(
+      new URLSearchParams("mode=comprendre&parcours=apres&vitesse=reel"),
+      c,
+    );
+    c.reduced = reduced;
+    await c.play(true);
+    at(86);
+    at(140);
+    for (const point of [
+      "cordes",
+      "chevalet",
+      "table",
+      "chevalet",
+      "cordes",
+      "etouffoir",
+    ] as const) {
+      v.follow(point);
+      at(200);
+      expect(c.p).toBe(phases.held);
+      expect(c.sounding).toBe(true);
+      expect(audio.releaseNote).not.toHaveBeenCalled();
+    }
+    c.release();
+    at(350);
+    at(360);
+    expect(c.p).toBe(1);
+    expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+    expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+  },
+);

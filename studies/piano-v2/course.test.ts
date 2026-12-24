@@ -241,9 +241,9 @@ describe("Navigation du prototype", () => {
 describe("D’Anatomie au Do4", () => {
   it.each([
     ["keys", "front"],
-    ["strings", "strike"],
+    ["strings", "vibration"],
     ["pins", "strike"],
-    ["board", "strike"],
+    ["board", null],
     ["frame", "strike"],
     ["action", null],
     ["casework", null],
@@ -257,7 +257,9 @@ describe("D’Anatomie au Do4", () => {
     v.openLesson();
     expect(v.nav.mode).toBe("comprendre");
     expect(v.nav.detail).toBe(detail);
-    expect(v.nav.reading).toBe(detail ? "detail" : "action");
+    expect(v.nav.reading).toBe(
+      piece === "board" ? "coupe" : detail ? "detail" : "action",
+    );
     expect(clock.p).toBe(0.34);
     expect(audio.attackNote).not.toHaveBeenCalled();
     v.toggle("anatomie");
@@ -270,5 +272,49 @@ describe("D’Anatomie au Do4", () => {
     expect(v.lessonLink.label).toContain("coupe");
     v.openLesson();
     expect(v.nav.reading).toBe("coupe");
+  });
+});
+
+describe("Après la frappe", () => {
+  it.each(["marteau", "cordes", "chevalet", "table", "etouffoir"] as const)(
+    "partage le point %s sans son et préserve le cadrage du geste",
+    async (stop) => {
+      const { v, clock, audio } = session(
+        "mode=comprendre&plan=detail&detail=escape&phase=tenue",
+      );
+      v.follow(stop);
+      const clone = session(v.query().toString());
+      expect(clone.v.nav.after).toBe(stop);
+      expect(clone.v.nav.reading).toBe(v.nav.reading);
+      expect(clone.clock.p).toBe(phases.held);
+      expect(clone.audio.attackNote).not.toHaveBeenCalled();
+      v.chooseCourse(false);
+      expect(v.nav.detail).toBe("escape");
+      v.chooseCourse(true);
+      expect(v.nav.after).toBe(stop);
+      expect(clock.p).toBe(phases.held);
+      expect(audio.attackNote).not.toHaveBeenCalled();
+    },
+  );
+  it("conserve l’appui en revenant d’Observer et permet le trajet inverse", () => {
+    const { v } = session(
+      "mode=comprendre&parcours=apres&etape=table&phase=rebond",
+    );
+    v.toggle("observer");
+    v.toggle("comprendre");
+    expect(v.nav.after).toBe("table");
+    v.follow("chevalet", false);
+    expect(v.nav.detail).toBe("length");
+    v.follow("cordes");
+    expect(v.nav.detail).toBe("vibration");
+    expect(v.clock.p).toBe(phases.rebound);
+  });
+  it("ignore une étape absente et ne démarre pas la lecture", () => {
+    const { v, clock } = session(
+      "mode=comprendre&parcours=apres&etape=inconnu",
+    );
+    expect(v.nav.after).toBe("marteau");
+    expect(clock.live).toBe(false);
+    expect(clock.p).toBe(0);
   });
 });

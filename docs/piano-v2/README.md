@@ -26,6 +26,10 @@ La [V2.2.1](http://127.0.0.1:5681/) est validée au [commit 39d97de](https://git
 - [Feuille de route pédagogique proposée et critères de revue](feuille-de-route-v2-3.md)
 - [Sources scientifiques, documents de facture et limites](sources-v2-3.md)
 
+## V2.3 · Après la frappe validée
+
+Le [cadrage validé](https://github.com/lgasteceau/inside-the-piano/commit/7632464110b3d27cc3e446265dcd31c5372238d9) retient le Do4 du modèle D. Dans [Comprendre](http://127.0.0.1:5683/?mode=comprendre&parcours=apres&etape=marteau&phase=rebond), suivre le rebond, les trois cordes, leur appui sur le chevalet de table, la table et l’air, puis le retour de l’étouffoir. La coupe schématique et le texte partagent la phase du geste. [Lancement, protocole et limites](../../studies/piano-v2/README.md) · [Revue locale](http://127.0.0.1:5683/review/index.html)
+
 ## Feuille de route historique de la V2.1
 
 Le tableau conserve les intentions de l’époque. Pour les décisions à venir, consulter le cadrage V2.3 ci-dessus. L’étude des registres reste une option à arbitrer.

@@ -17,10 +17,10 @@ import {
 } from "./browser.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const ref = process.env.V22_REFERENCE;
+const ref = process.env.V221_REFERENCE;
 assert(
   ref,
-  "V22_REFERENCE must point to the read-only, approved V2.2 capture set",
+  "V221_REFERENCE must point to the read-only, approved V2.2.1 capture set",
 );
 const index = await readFile(join(ref, "captures.json"));
 const archived = JSON.parse(index);
@@ -86,7 +86,7 @@ try {
       path,
       sha256: digest,
       reference: {
-        version: "2.2",
+        version: "2.2.1",
         path: entry.path,
         sha256: entry.sha256,
         url: entry.url,

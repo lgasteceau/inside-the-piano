@@ -1,3 +1,4 @@
+import { Courses } from "./SoundPath";
 import {
   ArrowDown,
   ArrowLeft,
@@ -21,7 +22,7 @@ const labels: Record<Panel, string> = {
   cadrages: "Orienter la caméra",
   plan: "Détails du mécanisme",
   reglages: "Affichage",
-  lecon: "De la touche au marteau",
+  lecon: "Parcours du Do4",
   notes: "Notes et pédales",
   mesures: "Mesures du geste",
   bilan: "Tenir une note",
@@ -139,6 +140,35 @@ export function Sheet({
         </>
       )}
       {panel === "lecon" && (
+        <>
+          <Courses v={v} n={n} open={open} />
+          {n.after && (
+            <>
+              <p>
+                Après le rebond, suivez les trois cordes du Do4 jusqu’au
+                chevalet de table. La table d’harmonie met l’air en mouvement.
+              </p>
+              <p>
+                Les cinq vues changent le point d’observation. Les huit phases
+                changent l’instant du geste. La vibration est ralentie et
+                amplifiée. Les traits dans l’air sont symboliques, sans mesure
+                de pression ni de délai de propagation.
+              </p>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  v.chooseCourse(true);
+                  close();
+                }}
+              >
+                Explorer la vibration <ArrowRight />
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {panel === "lecon" && !n.after && (
         <>
           <p>
             Comment le marteau peut-il quitter les cordes pendant que le doigt
@@ -367,6 +397,20 @@ export function Sheet({
             Le premier parcours suit le Do4 d’un piano à queue de petit format.
             La géométrie est procédurale. Les vignettes d’anatomie proviennent
             du rendu D.
+          </p>
+          <h3>Après la frappe</h3>
+          <p>
+            La coupe situe les cordes, leur appui et la table. Le dessin ne
+            calcule ni les modes propres de la table ni le champ acoustique.
+          </p>
+          <p>
+            <a
+              href="https://doi.org/10.1016/j.jsv.2012.10.012"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ege, Boutillon et Rébillat · vibrations de la table
+            </a>
           </p>
           <h3>Facture et fonctionnement</h3>
           <p>

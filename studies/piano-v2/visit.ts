@@ -1,3 +1,4 @@
+import { scene, trail, type Stop } from "./trail";
 import { createStore } from "zustand/vanilla";
 import type { Part } from "../grand-key/assembly";
 import { clamp } from "../grand-key/motion";
@@ -35,6 +36,7 @@ export type Mask = 0 | 1 | 2;
 export const clearMasks = (): Mask[] => Array(9).fill(0);
 export type Nav = {
   mode: Model;
+  after: Stop | null;
   setting: Setting;
   audition: boolean;
   angle: Angle;
@@ -98,6 +100,10 @@ export function navFrom(q: URLSearchParams): Nav {
         : "observer";
   return {
     mode,
+    after:
+      q.get("parcours") === "apres"
+        ? match(trail, q.get("etape"), "marteau")
+        : null,
     audition: false,
     setting: match(
       settings,
@@ -186,6 +192,19 @@ export class Visit {
     if (p > 0) void clock.seek(p);
     if (init.reading === "detail")
       init.detail = match(focusViews, q.get("detail"), momentAt(p).view);
+    if (init.after) this.lastStop = init.after;
+    if (init.after)
+      Object.assign(
+        init,
+        scene(
+          init.after,
+          q.get("plan") === "detail"
+            ? false
+            : q.get("plan") === "coupe"
+              ? true
+              : undefined,
+        ),
+      );
     if (this.capture) init.labels = false;
     this.store = createStore<Nav>(() => init);
     const saved = frameFrom(q.get("cadre"));
@@ -311,15 +330,43 @@ export class Visit {
           : {}),
     });
   }
+  private gestureView: Pick<Nav, "reading" | "detail"> = {
+    reading: "action",
+    detail: null,
+  };
+  private lastStop: Stop = "marteau";
+  follow(stop: Stop, section?: boolean) {
+    const { after, reading, detail } = this.nav;
+    if (!after) this.gestureView = { reading, detail };
+    this.lastStop = stop;
+    this.patch({
+      after: stop,
+      ...scene(stop, section),
+      selected: null,
+      loupe: false,
+    });
+  }
+  chooseCourse(after: boolean) {
+    this.toggle("comprendre");
+    if (after === !!this.nav.after) return;
+    if (after) this.follow(this.lastStop);
+    else this.patch({ after: null, ...this.gestureView, selected: null });
+  }
   get lessonLink() {
+    const piece = this.nav.piece;
+    if (piece === "strings")
+      return {
+        label: "Suivre les trois cordes du Do4",
+        stop: "cordes" as const,
+      };
+    if (piece === "board")
+      return { label: "De la table à l’air", stop: "table" as const };
     if (this.nav.fallback) return { label: "Voir la coupe du Do4", view: null };
     switch (this.nav.piece) {
       case "keys":
         return { label: "Voir la touche du Do4", view: "front" as const };
-      case "strings":
       case "pins":
       case "frame":
-      case "board":
         return { label: "Voir les cordes du Do4", view: "strike" as const };
       case "lyre":
         return { label: "Voir l’étouffoir du Do4", view: "mute" as const };
@@ -330,8 +377,11 @@ export class Visit {
     }
   }
   openLesson() {
-    const { view } = this.lessonLink;
+    const link = this.lessonLink;
     this.toggle("comprendre");
+    if (link.stop) return this.follow(link.stop);
+    this.chooseCourse(false);
+    const view = link.view;
     this.read(this.nav.fallback ? "coupe" : view ? "detail" : "action", view);
   }
   configure(setting: Setting) {
@@ -363,6 +413,16 @@ export class Visit {
     this.patch({ piece, macro: false, loupe: false });
   }
   inspectPart(part: Part) {
+    if (this.nav.mode === "comprendre" && this.nav.after) {
+      this.follow(
+        part === "damper" || part === "lift"
+          ? "etouffoir"
+          : part === "strings"
+            ? "cordes"
+            : "marteau",
+      );
+      return;
+    }
     if (part === "key") {
       this.play();
       return;
@@ -375,6 +435,7 @@ export class Visit {
   }
   read(reading: Reading, view: View | null = null) {
     this.patch({
+      after: null,
       reading,
       detail: reading === "detail" ? (view ?? this.spot.view) : null,
       selected: null,
@@ -422,6 +483,12 @@ export class Visit {
   }
   run() {
     if (this.clock.live) this.clock.pause();
+    else if (
+      this.nav.mode === "comprendre" &&
+      this.nav.after &&
+      this.clock.state === "step"
+    )
+      this.play();
     else this.play(false, this.clock.p > 0 && this.clock.p < 1);
   }
   query(withCamera = false) {
@@ -429,6 +496,10 @@ export class Visit {
       c = this.clock,
       q = new URLSearchParams();
     if (n.mode !== "observer") q.set("mode", n.mode);
+    if (n.after) {
+      q.set("parcours", "apres");
+      q.set("etape", n.after);
+    }
     if (n.reading !== "action") q.set("plan", n.reading);
     if (n.detail) q.set("detail", n.detail);
     if (c.p > 0) q.set("phase", phasesLink(c.p));
