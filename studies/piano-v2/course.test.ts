@@ -237,3 +237,38 @@ describe("Navigation du prototype", () => {
     expect(v.clock.p).toBeCloseTo(0.34);
   });
 });
+
+describe("D’Anatomie au Do4", () => {
+  it.each([
+    ["keys", "front"],
+    ["strings", "strike"],
+    ["pins", "strike"],
+    ["board", "strike"],
+    ["frame", "strike"],
+    ["action", null],
+    ["casework", null],
+    ["cover", null],
+    ["lyre", "mute"],
+  ] as const)("conserve la phase et les calques depuis %s", (piece, detail) => {
+    const { v, clock, audio } = session(
+      `mode=anatomie&piece=${piece}&phase=echappement`,
+    );
+    v.layer(4, 2);
+    v.openLesson();
+    expect(v.nav.mode).toBe("comprendre");
+    expect(v.nav.detail).toBe(detail);
+    expect(v.nav.reading).toBe(detail ? "detail" : "action");
+    expect(clock.p).toBe(0.34);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+    v.toggle("anatomie");
+    expect(v.nav.piece).toBe(piece);
+    expect(v.nav.masks[4]).toBe(2);
+  });
+  it("propose la coupe en mode de secours", () => {
+    const { v } = session("mode=anatomie&piece=lyre");
+    v.patch({ fallback: true });
+    expect(v.lessonLink.label).toContain("coupe");
+    v.openLesson();
+    expect(v.nav.reading).toBe("coupe");
+  });
+});

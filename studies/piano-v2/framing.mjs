@@ -15,14 +15,14 @@ const dir = await destination();
 const browser = await launch(),
   errors = [],
   report = [];
-const reference = "http://127.0.0.1:5675/";
+const reference = "http://127.0.0.1:5680/";
 try {
   for (const kind of (
     process.env.PIANO_LAYOUT || "desktop,pc,tablet,mobile"
   ).split(",")) {
     for (const [iteration, origin] of [
-      ["nav2", reference],
-      ["v22", home],
+      ["v22", reference],
+      ["v221", home],
     ]) {
       const p = await pageFor(
         browser,
@@ -152,10 +152,10 @@ try {
   }
   await save(dir, "measurements.json", report);
   assert.deepEqual(errors, []);
-  for (const current of report.filter((r) => r.iteration === "v22")) {
+  for (const current of report.filter((r) => r.iteration === "v221")) {
     const prev = report.find(
       (r) =>
-        r.iteration === "nav2" &&
+        r.iteration === "v22" &&
         r.setting === current.setting &&
         r.kind === current.kind,
     );

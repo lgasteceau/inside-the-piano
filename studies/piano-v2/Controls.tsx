@@ -18,7 +18,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Ruler,
   Scan,
   StepBack,
   StepForward,
@@ -311,14 +310,8 @@ export function Notice({ v, n, open }: Desk) {
               </div>
             </>
           )}
-          <button
-            type="button"
-            className="cta"
-            onClick={() => v.toggle("comprendre")}
-          >
-            {v.clock.p > 0 && v.clock.p < 1
-              ? "Reprendre le geste"
-              : "De la touche au marteau"}
+          <button type="button" className="cta" onClick={() => v.openLesson()}>
+            {v.lessonLink.label}
             <ArrowRight />
           </button>
         </>
@@ -353,7 +346,6 @@ export function Notice({ v, n, open }: Desk) {
               </button>
             )}
             <div className="prose" aria-live={v.clock.live ? "off" : "polite"}>
-              <div className="count">Phase {number(v.index)} / 08</div>
               <h2>{entry.title}</h2>
               <p>{entry.text}</p>
             </div>
@@ -656,7 +648,7 @@ export function Player({ n, v, open }: Desk) {
           Notes et pédales
         </button>
       ) : (
-        <div className="rates">
+        <fieldset className="rates" aria-label="Maintien et vitesse de lecture">
           <button
             type="button"
             className="hold"
@@ -692,6 +684,7 @@ export function Player({ n, v, open }: Desk) {
           </button>
           <button
             type="button"
+            title="Vitesse réelle"
             aria-pressed={c.rate === "real"}
             onClick={() => c.setRate("real")}
           >
@@ -699,12 +692,13 @@ export function Player({ n, v, open }: Desk) {
           </button>
           <button
             type="button"
+            title="Lecture au ralenti"
             aria-pressed={c.rate === "slow"}
             onClick={() => c.setRate("slow")}
           >
             Ralenti
           </button>
-        </div>
+        </fieldset>
       )}
     </div>
   );
@@ -822,8 +816,8 @@ export function Rail({ v, n, open }: Desk) {
             title="Mesures et chronologie du geste"
             onClick={() => open("mesures")}
           >
-            <Ruler />
             <TimeReadout clock={v.clock} />
+            <ChevronRight />
           </button>
         ) : null}
       </div>

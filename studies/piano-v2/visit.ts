@@ -311,6 +311,29 @@ export class Visit {
           : {}),
     });
   }
+  get lessonLink() {
+    if (this.nav.fallback) return { label: "Voir la coupe du Do4", view: null };
+    switch (this.nav.piece) {
+      case "keys":
+        return { label: "Voir la touche du Do4", view: "front" as const };
+      case "strings":
+      case "pins":
+      case "frame":
+      case "board":
+        return { label: "Voir les cordes du Do4", view: "strike" as const };
+      case "lyre":
+        return { label: "Voir l’étouffoir du Do4", view: "mute" as const };
+      case "action":
+        return { label: "Suivre la mécanique du Do4", view: null };
+      default:
+        return { label: "Découvrir le geste du Do4", view: null };
+    }
+  }
+  openLesson() {
+    const { view } = this.lessonLink;
+    this.toggle("comprendre");
+    this.read(this.nav.fallback ? "coupe" : view ? "detail" : "action", view);
+  }
   configure(setting: Setting) {
     if (
       this.nav.setting !== setting &&

@@ -451,7 +451,7 @@ function Study() {
             Parcours
           </button>
         )}
-        <span>Inside the Piano · 2.2</span>
+        <span>Inside the Piano · 2.2.1</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

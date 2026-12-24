@@ -142,6 +142,22 @@ try {
         await click('[data-at="' + id + '"]');
       assert.equal((await state()).phase, 1);
     }
+    await button("Anatomie");
+    await choose("Pédales");
+    await button("Translucide");
+    const back = await state();
+    const link = p.locator(".notice .cta");
+    assert.match(await link.textContent(), /étouffoir du Do4/);
+    if (devices[kind].touch) await link.tap();
+    else await link.press("Enter");
+    await settle(p);
+    const lesson = await state();
+    assert.equal(lesson.mode, "comprendre");
+    assert.equal(lesson.detail, "mute");
+    assert.equal(lesson.phase, back.phase);
+    await button("Anatomie");
+    assert.deepEqual((await state()).masks, back.masks);
+    assert.equal((await state()).piece, "lyre");
     await p.close();
   }
   assert.deepEqual(errors, []);
