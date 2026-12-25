@@ -1,6 +1,10 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.7.3 · Repères scientifiques en revue
+## V2.8.0 · Audit photoréalisme en revue
+
+[Diagnostic et mesures](audit-photorealisme-v2-8-0.md) · [Sept planches locales](http://127.0.0.1:5703/) · [Feuille de route](feuille-de-route-v2-7.md)
+
+## V2.7.3 · Repères scientifiques validés en `103e8be`
 
 [Galerie](http://127.0.0.1:5702/?mode=comprendre&visite=premiere) · [Comparaison des remontées](http://127.0.0.1:5702/?mode=comprendre&parcours=repetition&comparatif=1) · [Journal, sources et recette](../../studies/piano-v2/V273.md)
 

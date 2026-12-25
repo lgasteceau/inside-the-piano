@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Inside the Piano · Examen visuel V2.8.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1536px;padding:clamp(14px,3vw,48px);background:#faf7ef;color:#302921;font:16px/1.5 system-ui,sans-serif}
+header,nav,figcaption,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header,footer{font-size:.85rem;color:#685949}
+header strong,small{font:600 .78rem/1.5 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#813a28}
+h1{font:normal clamp(2rem,4vw,4rem)/1.07 Georgia,serif;margin:.45em 0}
+a{color:#7c3323;text-underline-offset:4px}
+nav{justify-content:start;gap:4px;padding-block:12px;border-block:1px solid #d5c9b9}
+nav a{padding:9px 13px;border-radius:4px;text-decoration:none}
+nav a:hover{background:#ebdfcd}
+nav [aria-current]{background:#743021;color:white}
+a:focus-visible{outline:3px solid #126987;outline-offset:3px}
+section,article{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+figure{margin:0;min-width:0}
+figcaption{padding:14px 0 7px;font-size:.86rem}
+img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#efe9dd}
+figure>a{display:block}
+p{margin:.45rem 0 1rem}
+article{margin:16px 0 4px;line-height:1.55}
+footer{padding-top:12px;border-top:1px solid #d5c9b9}
+@media(max-width:720px){section,article{grid-template-columns:1fr}nav a{font-size:.9rem;padding:9px 7px}article{gap:0}}
+</style>
+<header><strong>Inside the Piano · Étude 2.8.0</strong><span>Comparaison visuelle · Rendu 2.7.3</span></header>
+<nav aria-label="Planches"></nav>
+<main aria-live="polite"></main>
+<footer><span>Photos externes chargées sans référent. Cliquer sur une image pour l’ouvrir seule.</span><a href="http://127.0.0.1:5702/">Ouvrir la visite</a></footer>
+<script>
+const boards=[
+  {
+    "id": "ensemble",
+    "q": "",
+    "label": "Ensemble",
+    "title": "Le reflet du couvercle",
+    "note": "Suivre le bord du couvercle jusqu’à la joue droite. Sur la photo, le plafond et les murs dessinent des plages claires. Dans D, l’épaisseur se lit bien mais le grand aplat sombre efface une partie de la courbe.",
+    "alt": "GB1K ouvert · trois quarts",
+    "limit": "La lumière de la salle et le parquet diffèrent. Comparer les reflets, pas leur couleur exacte.",
+    "version": "8.1",
+    "src": "https://toyo-piano.com/wp-content/uploads/300.jpg",
+    "source": "https://toyo-piano.com/used/gb1k/",
+    "credit": "Toyo Piano · Yamaha GB1K de 2013",
+    "license": "",
+    "angle": "39° / 16°"
+  },
+  {
+    "id": "clavier",
+    "q": "piece=keys&macro=1",
+    "label": "Clavier",
+    "title": "Le noir derrière les touches",
+    "note": "La traverse réelle mêle les touches réfléchies, les sources hautes et le fond de la pièce. Dans D, la frontière du reflet des touches reste très droite. Examiner aussi le filet de lumière sur les dièses.",
+    "alt": "GB1K · côté aigu",
+    "limit": "Le monogramme de D est original. La photo ne fixe ni sa forme ni les proportions du lettrage.",
+    "version": "8.1",
+    "src": "https://toyo-piano.com/wp-content/uploads/302.jpg",
+    "source": "https://toyo-piano.com/used/gb1k/",
+    "credit": "Toyo Piano · Yamaha GB1K de 2013",
+    "license": "",
+    "angle": "35° / 15°"
+  },
+  {
+    "id": "cadre",
+    "q": "configuration=demonte&piece=strings&macro=1",
+    "label": "Cadre",
+    "title": "La profondeur sous les nervures",
+    "note": "Suivre l’ombre sous les arcs et le dégradé autour des ouïes. Le cadre de D garde une valeur or très régulière. La table claire et les fils clairs tendent à se confondre.",
+    "alt": "GB1K · intérieur en plongée",
+    "limit": "Le nombre d’ouïes et le tracé des nervures ne sont pas un relevé de fonderie. Le couvercle est retiré dans D.",
+    "version": "8.2",
+    "src": "https://toyo-piano.com/wp-content/uploads/304.jpg",
+    "source": "https://toyo-piano.com/used/gb1k/",
+    "credit": "Toyo Piano · Yamaha GB1K de 2013",
+    "license": "",
+    "angle": "0° / 63°"
+  },
+  {
+    "id": "chevilles",
+    "q": "configuration=demonte&piece=pins&macro=1",
+    "label": "Chevilles",
+    "title": "Les points de lumière",
+    "note": "Comparer la succession des têtes métalliques, les spires et la bande de feutre. Dans D, les facettes grises se répètent avec un contraste semblable d’une rangée à la suivante.",
+    "alt": "Steinway · Université du Texas à Austin",
+    "limit": "La photo couvre une plus grande largeur. Ne pas transférer son plan de perçage ni ses couleurs au GB1K.",
+    "version": "8.2",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Steinway_grand_piano_strings_and_keys.JPG/960px-Steinway_grand_piano_strings_and_keys.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Steinway_grand_piano_strings_and_keys.JPG",
+    "credit": "Wingchi Poon",
+    "license": "by-sa/3.0",
+    "angle": "−32° / 42°"
+  },
+  {
+    "id": "action",
+    "q": "mode=comprendre&parcours=geste",
+    "label": "Cordes",
+    "title": "Séparer le cuivre de l’acier",
+    "note": "Regarder les fils en biais. Sur la photo, des filets lumineux continus distinguent les matériaux. Dans D, les deux nappes et leurs croisements créent un réseau très graphique.",
+    "alt": "Cordes · magasin Steinway Pianos of Calgary",
+    "limit": "Zones et appuis différents. Examiner la brillance à incidence oblique. La miniature seule ne permet pas de juger le scintillement.",
+    "version": "8.3",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Grand_piano_string_-_Copper_and_Steel_Strings%2C_at_piano_shop_Steinway_Pianos_of_Calgary.jpg/960px-Grand_piano_string_-_Copper_and_Steel_Strings%2C_at_piano_shop_Steinway_Pianos_of_Calgary.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Grand_piano_string_-_Copper_and_Steel_Strings,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg",
+    "credit": "Rhona-Mae Arca",
+    "license": "by/2.0",
+    "angle": "−76° / 38°"
+  },
+  {
+    "id": "feutre",
+    "q": "mode=comprendre&plan=detail&detail=strike",
+    "label": "Mécanique",
+    "title": "Lire le bois et les contacts",
+    "note": "Comparer les profils, touche vers la droite. Dans D, les blocs de support, les leviers et les axes se détachent bien. Les pièces de bois proches ont toutefois des chants et une teinte très semblables.",
+    "alt": "Mécanique de démonstration · profil légendé",
+    "limit": "La photo est annotée et très claire. Elle renseigne surtout la silhouette. La mécanique isolée de D ne représente pas quatre-vingt-huit notes.",
+    "version": "8.4",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Repetitionsmechanik.JPG/960px-Repetitionsmechanik.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Repetitionsmechanik.JPG",
+    "credit": "Bms72",
+    "license": "by-sa/3.0",
+    "angle": "−90° / 8°"
+  },
+  {
+    "id": "cuivre",
+    "q": "configuration=demonte&piece=strings&macro=1",
+    "label": "Feutres",
+    "title": "La couronne du marteau",
+    "note": "Sur la première tête de la rangée, repérer l’âme, la sous-couche rouge et la laine. Dans D, les trois couches sont lisibles mais le contour extérieur reste aussi net que celui du bois.",
+    "alt": "Marteaux · magasin Steinway Pianos of Calgary",
+    "limit": "Comparer le premier marteau au Do4 isolé. Les autres têtes, l’usure et la profondeur de champ ne sont pas à reproduire.",
+    "version": "8.4",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Grand_piano_action_-_Piano_Hammers%2C_at_piano_shop_Steinway_Pianos_of_Calgary.jpg/500px-Grand_piano_action_-_Piano_Hammers%2C_at_piano_shop_Steinway_Pianos_of_Calgary.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Grand_piano_action_-_Piano_Hammers,_at_piano_shop_Steinway_Pianos_of_Calgary.jpg",
+    "credit": "Rhona-Mae Arca",
+    "license": "by/2.0",
+    "angle": "87° / 10°"
+  }
+]
+const nav=document.querySelector('nav')
+nav.innerHTML=boards.map((b,i)=>'<a href="#'+b.id+'">0'+(i+1)+' · '+b.label+'</a>').join('')
+function show(){
+ const b=boards.find(x=>x.id===location.hash.slice(1))||boards[0]
+ for(const link of nav.children){
+ if(link.hash==='#'+b.id)link.setAttribute('aria-current','page')
+ else link.removeAttribute('aria-current')
+ }
+ const rights=b.license?'<a href="https://creativecommons.org/licenses/'+b.license+'/">'+('CC '+b.license.replace('/',' ').toUpperCase())+'</a>':'Droits réservés'
+ document.querySelector('main').innerHTML=`
+ <h1>${b.title}</h1>
+ <section aria-label="Comparaison">
+ <figure><figcaption><small>Photographie</small><span>${b.alt}</span></figcaption>
+ <a href="${b.src}"><img src="${b.src}" alt="Photo de référence · ${b.alt}"></a>
+ <figcaption><a href="${b.source}">${b.credit} ↗</a>${rights}</figcaption></figure>
+ <figure><figcaption><small>Rendu du laboratoire</small><span>Azimut / élévation · ${b.angle}</span></figcaption>
+ <a href="${b.id}.webp"><img src="${b.id}.webp" alt="Rendu V2.7.3 · ${b.label}"></a>
+ <figcaption><span>Projection orthographique</span><a href="http://127.0.0.1:5702/?${b.q}">Explorer la vue de départ ↗</a></figcaption></figure>
+ </section>
+ <article><div><small>À observer · V2.${b.version}</small><p>${b.note}</p></div><div><small>Limite de comparaison</small><p>${b.limit}</p></div></article>`
+}
+window.addEventListener('hashchange',show)
+show()
+</script>
+</html>

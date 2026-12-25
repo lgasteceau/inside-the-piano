@@ -1,6 +1,10 @@
 # Inside the Piano
 
-## V2.7.3 · Repères scientifiques en revue
+## V2.8.0 · Audit visuel en revue
+
+[Rapport](../../docs/piano-v2/audit-photorealisme-v2-8-0.md) · [Planches](http://127.0.0.1:5703/)
+
+## V2.7.3 · Repères scientifiques validés en `103e8be`
 
 [Galerie](http://127.0.0.1:5702/?mode=comprendre&visite=premiere) · [Comparaison des remontées](http://127.0.0.1:5702/?mode=comprendre&parcours=repetition&comparatif=1) · [Journal, sources et recette](V273.md)
 

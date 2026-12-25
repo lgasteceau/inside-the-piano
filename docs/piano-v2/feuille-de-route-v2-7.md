@@ -1,6 +1,6 @@
 # Inside the Piano · De la préproduction locale à la comparaison des instruments
 
-Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) a été validée par Loïc et vérifiée sur GitHub en `4a4d6d9`. La [V2.7.2](../../studies/piano-v2/V272.md) a été validée et sauvegardée sur GitHub en `a567bc4`. La [V2.7.3](../../studies/piano-v2/V273.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
+Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) a été validée par Loïc et vérifiée sur GitHub en `4a4d6d9`. La [V2.7.2](../../studies/piano-v2/V272.md) a été validée et sauvegardée sur GitHub en `a567bc4`. La [V2.7.3](../../studies/piano-v2/V273.md) a été validée et sauvegardée sur GitHub en `103e8be`. L’[audit V2.8.0](audit-photorealisme-v2-8-0.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
 
 ## V2.7.0 · Pouvoir reproduire et identifier ce qu’on teste
 
@@ -30,11 +30,20 @@ Distinguer sur chaque vue observation, donnée publiée, modèle réglé et sch�
 
 **Critères.** Chaque nombre renvoie à une source ou à une hypothèse explicite. Faire relire les contacts par un technicien. Vérifier auprès d’élèves qu’ils savent expliquer ce qui vibre, ce qui a été mesuré et pourquoi la seconde frappe peut échouer. Repartir des dossiers [propagation](sources-v2-3.md), [cordage](sources-v2-5.md) et [répétition](sources-v2-6.md).
 
-**Bilan en revue.** [Journal V2.7.3 et protocole](../../studies/piano-v2/V273.md). Chaque parcours précise son origine temporelle et ses limites dans Sources. La courbe de pédale distingue le retour du doigt (+464 ms après l’attaque) du contact du feutre (environ +548 ms sans pédale). La répétition propose directement la 3D et le schéma comparatif, y compris sur machine compatible. La validation des contacts sur instrument et les essais avec élèves restent à organiser avant diffusion.
+**Bilan validé.** [Journal V2.7.3 et protocole](../../studies/piano-v2/V273.md). Chaque parcours précise son origine temporelle et ses limites dans Sources. La courbe de pédale distingue le retour du doigt (+464 ms après l’attaque) du contact du feutre (environ +548 ms sans pédale). La répétition propose directement la 3D et le schéma comparatif, y compris sur machine compatible. La validation des contacts sur instrument et les essais avec élèves restent à organiser avant diffusion.
 
 ## V2.8 · Photoréalisme sélectif
 
-Prioriser les surfaces qui expliquent un contact, notamment cuivre et acier, feutres, rouleau et bâton. Références traçables avec droits d’utilisation, mêmes cadrages, échelles et éclairages avant/après. Conserver les coupes, le contraste des repères et un mode léger.
+**V2.8.0 en revue.** [Sept planches](http://127.0.0.1:5703/) et [diagnostic, références, mesures et critères](audit-photorealisme-v2-8-0.md). Proposition de quatre étapes indépendantes, sans changement du modèle dans cet audit.
+
+| Étape proposée | Périmètre | Critère visuel de sortie |
+| --- | --- | --- |
+| V2.8.1 | Éclairage, vernis du meuble, clavier | Reflets continus à l’ouverture et en rotation, noires lisibles et pieds ancrés au sol |
+| V2.8.2 | Table, fonte, chevilles | Séparer bois et métal sous les cordes et préserver la lecture des appuis |
+| V2.8.3 | Cuivre et acier | Continuité du filage et stabilité en mouvement, du piano entier à la loupe |
+| V2.8.4 | Mécanique, rouleau et feutres | Différencier laine, bois et cuir tout en conservant les contacts et les 1/2/2 impacts |
+
+Conserver des références traçables, les coupes, le contraste des repères et un mode léger. À cadrage identique, contrôler en AB/BA tout recul GPU reproductible supérieur à 10 %, l’inactivité au repos et les ressources après 30 cycles. Sur le poste de référence, viser un p95 GPU ≤ 13 ms et un intervalle p95 ≤ 20 ms. Vérifier ensuite sur appareils physiques.
 
 **Critères.** Les contacts restent identifiables pendant le mouvement et à la loupe sur petit écran. Refuser un gain purement décoratif qui compromet les budgets de V2.7.1 ou suggère une précision de relevé inexistante.
 
