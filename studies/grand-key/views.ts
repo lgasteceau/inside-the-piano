@@ -1,6 +1,6 @@
 import type { Vector3Tuple } from "three";
 import type { Pose as Angle } from "../grand/camera";
-import { preset } from "../grand-d/camera";
+import { preset } from "../grand/camera";
 import type { Part } from "./assembly";
 import {
   balance,

@@ -2,12 +2,9 @@ import release from "./release.json";
 import { gallery, Picker, Welcome } from "./Catalogue";
 import { entry, remember, courseQuery, resume } from "./discovery";
 import { Support } from "./SoundPath";
-import { Canvas } from "@react-three/fiber";
 import { ArrowLeft, Info } from "lucide-react";
 import {
   Component,
-  lazy,
-  Suspense,
   type ReactNode,
   useCallback,
   useEffect,
@@ -30,17 +27,47 @@ import {
   Title,
 } from "./Controls";
 import { fromPosition, position } from "./course";
-import { Flags } from "./markers";
 import { Paper } from "./Paper";
 import { Sheet } from "./Sheet";
-import { Stage } from "./Stage";
 import { clearMasks, type Controls, type Nav, Visit } from "./visit";
 import "./style.css";
 import "./trail.css";
 import "./pedal.css";
 
-const RepeatStage = lazy(() => import("./RepeatStage"));
-const Registers = lazy(() => import("../registers/app"));
+const loadScene = () => import("./PianoScene");
+const loadRegisters = () => import("../registers/app");
+
+// Commit the scene as soon as the module arrives. Nesting a lazy Canvas
+// inside Suspense delayed the first frame by ~275 ms on cold visits.
+function useModule<T>(active: boolean, load: () => Promise<T>) {
+  const [module, setModule] = useState<T | null | false>(null);
+  useEffect(() => {
+    if (!active || module !== null) return;
+    let current = true;
+    load().then(
+      (value) => {
+        if (current) setModule(() => value);
+      },
+      () => {
+        if (current) setModule(false);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [active, load, module]);
+  return module;
+}
+function Reload() {
+  return (
+    <p role="alert">
+      Chargement interrompu.{" "}
+      <button type="button" onClick={() => location.reload()}>
+        Réessayer
+      </button>
+    </p>
+  );
+}
 const {
   q: initial,
   welcome,
@@ -375,6 +402,8 @@ function Study() {
   const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
   const strings = n.registers && n.mode === "comprendre";
   const landing = intro && n.mode === "comprendre";
+  const scene = useModule(!landing && !strings && !n.fallback, loadScene);
+  const registers = useModule(!landing && strings, loadRegisters);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
     if (landing || strings) setLoaded(false);
@@ -454,9 +483,13 @@ function Study() {
         />
       ) : strings ? (
         <main className="register-page">
-          <Suspense fallback={<p role="status">Préparation des cordes…</p>}>
-            <Registers {...desk} picker={<Picker {...desk} />} />
-          </Suspense>
+          {registers ? (
+            <registers.default {...desk} picker={<Picker {...desk} />} />
+          ) : registers === false ? (
+            <Reload />
+          ) : (
+            <p role="status">Préparation des cordes…</p>
+          )}
         </main>
       ) : (
         <main>
@@ -470,45 +503,22 @@ function Study() {
               data-still={n.setup === "still"}
               data-loupe={n.loupe}
             >
-              {!n.fallback && (
+              {!n.fallback && scene && (
                 <Boundary fail={fail}>
-                  <Canvas
-                    orthographic
-                    shadows="percentage"
-                    frameloop="demand"
-                    dpr={[1, 1.5]}
-                    style={{ touchAction: "none", position: "absolute" }}
-                    camera={{ near: 0.012, far: 20, position: [3, 3, 4] }}
-                    gl={{
-                      alpha: true,
-                      antialias: true,
-                      powerPreference: "low-power",
-                    }}
-                    onCreated={({ gl }) => {
-                      // R3F releases the old context after leaving the scene for the welcome page.
-                      const canvas = gl.domElement;
-                      canvas.addEventListener(
-                        "webglcontextlost",
-                        () => {
-                          if (canvas.isConnected) fail();
-                        },
-                        { once: true },
-                      );
-                    }}
-                    fallback="Le schéma du Do4 est disponible sans WebGL."
-                    aria-label="Piano à queue en 3D"
-                  >
-                    {repeat ? (
-                      <Suspense fallback={null}>
-                        <RepeatStage v={v} ready={ready} />
-                      </Suspense>
-                    ) : (
-                      <Stage v={v} n={n} ready={ready} />
-                    )}
-                  </Canvas>
+                  <scene.default
+                    v={v}
+                    n={n}
+                    repeat={repeat}
+                    ready={ready}
+                    fail={fail}
+                  />
                 </Boundary>
               )}
-              {repeat ? (
+              {scene === false && !n.fallback ? (
+                <div className="loading">
+                  <Reload />
+                </div>
+              ) : repeat ? (
                 n.fallback ? (
                   <div className="repeat-fallback">
                     <h2>Le double échappement</h2>
@@ -568,7 +578,6 @@ function Study() {
                 </div>
               ) : (
                 <>
-                  <Flags v={v} n={n} />
                   {!loaded && (
                     <div className="loading">Préparation du piano…</div>
                   )}

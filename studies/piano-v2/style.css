@@ -416,7 +416,7 @@
   .stage[data-loupe="true"] {
     cursor: crosshair;
   }
-  .stage > div:first-child {
+  .stage > div:first-child:not(.loading) {
     inset: 0;
   }
   .lab[data-capture="false"][data-case="true"]
@@ -425,7 +425,7 @@
     mask-image: linear-gradient(to top, transparent, #000 5.3%);
     mask-composite: intersect;
   }
-  .stage[data-paper="true"] > div:not(.large-paper, .still) {
+  .stage[data-paper="true"] > div:not(.large-paper, .still, .loading) {
     visibility: hidden;
   }
   .still {

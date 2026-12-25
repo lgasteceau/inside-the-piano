@@ -1,6 +1,10 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.7.0 · Préproduction locale en revue
+## V2.7.1 · Chargement à la demande en revue
+
+[Galerie](http://127.0.0.1:5700/?mode=comprendre&visite=premiere) · [Mesures et protocole](../../studies/piano-v2/V271.md) · [Feuille de route](feuille-de-route-v2-7.md)
+
+## V2.7.0 · Préproduction locale validée en `d04f014`
 
 [Visite](http://127.0.0.1:5699/) · [Compilation et bilan](../../studies/piano-v2/V270.md) · [Feuille de route vers V3](feuille-de-route-v2-7.md) · [Audit](audit-transversal-v2-6-4.md) · [V2.6.4 validée](../../studies/piano-v2/V264.md)
 

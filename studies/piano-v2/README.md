@@ -1,6 +1,10 @@
 # Inside the Piano
 
-## V2.7.0 · Préproduction locale en revue
+## V2.7.1 · Chargement à la demande en revue
+
+[Galerie](http://127.0.0.1:5700/?mode=comprendre&visite=premiere) · [Mesures et protocole](V271.md) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md)
+
+## V2.7.0 · Préproduction locale validée en `d04f014`
 
 [Visite](http://127.0.0.1:5699/) · [Compilation et bilan](V270.md) · [Feuille de route vers V3](../../docs/piano-v2/feuille-de-route-v2-7.md) · [Audit](../../docs/piano-v2/audit-transversal-v2-6-4.md) · [V2.6.4 validée](V264.md)
 

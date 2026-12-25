@@ -1,5 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from "three";
-import { course, phases } from "./motion";
+import { course } from "./motion";
 
 // Sample the *same* three paths between D's agraffe and bridge point.
 // The idle shape includes the bent afterlength. Zero displacement at both
@@ -50,17 +50,7 @@ for (const [v, points] of section.entries()) {
     }
   }
 }
-export function oscillation(p: number, seconds: number) {
-  if (p <= phases.strike || p >= phases.damped || seconds >= 4) return 0;
-  const contact = Math.min(1, (p - phases.strike) / 0.032);
-  // Pedagogic envelope; this is deliberately not a 261.63 Hz signal at
-  // screen refresh. The audio itself is always the V1 C4 sample.
-  return (
-    Math.min(contact, (phases.damped - p) / 0.11, 1) *
-    Math.exp(-seconds * 0.89) *
-    2.1
-  );
-}
+export { oscillation } from "./oscillation";
 const bend = Array.from({ length: n + 1 }, (_, i) => [
   Math.sin((Math.PI * i) / n),
   Math.sin((2 * Math.PI * i) / n),

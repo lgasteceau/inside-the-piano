@@ -1,25 +1,8 @@
 import { BufferGeometry, Float32BufferAttribute, Shape, Vector3 } from "three";
 import { panel, path, type Workshop } from "./workshop";
 
-const pitch = 23.72;
-const sharpOffsets = new Map([
-  [1, -1.7],
-  [3, 1.7],
-  [6, -2.25],
-  [8, 0],
-  [10, 2.25],
-]);
-export function keyLayout() {
-  let white = 0;
-  return Array.from({ length: 88 }, (_, i) => {
-    const midi = 21 + i;
-    const offset = sharpOffsets.get(midi % 12);
-    const x = (white - 26) * pitch;
-    if (offset !== undefined) return { midi, x: x + offset, sharp: true };
-    white++;
-    return { midi, x: x + pitch * 0.5, sharp: false };
-  });
-}
+import { pitch, keyLayout } from "./layout";
+export { keyLayout };
 
 // A phenolic key has a crown, two radiused longitudinal edges and a
 // separate blended front plane. Sweep a symmetric profile up the nose.

@@ -3,8 +3,7 @@ import {
   computeActionState,
 } from "../../src/lib/mechanics/kinematics";
 import { CHAPTERS, PEDALS_UP } from "../../src/types/piano";
-import { keyLayout } from "../grand-d/keyboard";
-import { scalePlan } from "../grand-d/strings";
+import { keyLayout, scalePlan } from "../grand-d/layout";
 
 export const note = CHAPTERS[1].defaultNote;
 export const course = scalePlan()[note - 21];

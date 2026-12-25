@@ -140,6 +140,23 @@ async function verifyApp() {
       return route.continue();
     });
     await page.addInitScript(meters);
+    await page.addInitScript(() => {
+      window.glRequests = 0;
+      const proto = HTMLCanvasElement.prototype;
+      const get = proto.getContext;
+      proto.getContext = function (kind, ...args) {
+        if (kind.includes("webgl")) window.glRequests++;
+        return get.call(this, kind, ...args);
+      };
+      window.scripts = () =>
+        performance
+          .getEntriesByType("resource")
+          .filter((r) => r.name.endsWith(".js"))
+          .map((r) => ({
+            path: new URL(r.name).pathname,
+            bytes: r.encodedBodySize,
+          }));
+    });
     await page.goto(origin);
     await page
       .locator('[data-mode="observer"][data-ready="true"] canvas')
@@ -159,6 +176,24 @@ async function verifyApp() {
     await cards.evaluateAll((els) =>
       Promise.all(els.map((el) => el.querySelector("img").decode())),
     );
+    // Half the V2.7.0 gallery payload, measured on the same local server.
+    const scripts = await page.evaluate(() => window.scripts());
+    const bytes = scripts.reduce((total, file) => total + file.bytes, 0);
+    assert.ok(
+      bytes > 0 && bytes <= Math.floor(1515023 / 2),
+      JSON.stringify(scripts),
+    );
+    assert.ok(
+      scripts.every(
+        (file) => !/(PianoScene|three-module|do4-runtime)/.test(file.path),
+      ),
+    );
+    assert.equal(await page.evaluate(() => window.glRequests), 0);
+    console.log("Galerie", bytes, "octets JS, aucun appel WebGL");
+    await page.goto(`${origin}/?mode=comprendre&parcours=geste&diagramme=1`);
+    await page.locator(".large-paper").waitFor();
+    assert.equal(await page.evaluate(() => window.glRequests), 0);
+    assert.deepEqual(await page.evaluate(() => window.scripts()), scripts);
     for (const [id, selector] of Object.entries(routes)) {
       await page.goto(`${origin}/?mode=comprendre&parcours=${id}`);
       await page.locator(`.heading .opener[data-course="${id}"]`).waitFor();
@@ -185,6 +220,13 @@ async function verifyApp() {
       assert.deepEqual(local, credits);
       await page.keyboard.press("Escape");
       assert.equal(sounds.size, 0, "Chargement audio sans geste");
+      assert.ok(await page.evaluate(() => window.glRequests > 0));
+      assert.equal(
+        await page.evaluate(() =>
+          window.scripts().some((f) => f.path.includes("/do4-runtime-")),
+        ),
+        false,
+      );
       console.log(id, "OK");
     }
     await page.goto(`${origin}/?mode=comprendre&parcours=pedale`);
@@ -195,10 +237,27 @@ async function verifyApp() {
       window.mix.samples.some((s) => s.peak > 0.0005),
     );
     assert.deepEqual([...sounds], [audio]);
+    assert.ok(
+      await page.evaluate(() =>
+        window.scripts().some((f) => f.path.includes("/do4-runtime-")),
+      ),
+    );
     assert.deepEqual(await page.evaluate(() => window.mix.faults), []);
     await page.locator(".do-key").press("Enter");
     assert.deepEqual(errors, []);
     console.log("Do4 · attaque et signal vérifiés");
+    // Inject the expected network failure on a separate page so the main
+    // console and HTTP checks stay strict.
+    const retry = await context.newPage();
+    retry.setDefaultTimeout(60000);
+    await retry.route("**/PianoScene-*.js", (route) => route.abort(), {
+      times: 1,
+    });
+    await retry.goto(`${origin}/?mode=comprendre&parcours=geste`);
+    await retry.getByRole("button", { name: "Réessayer" }).click();
+    await retry.locator('[data-ready="true"] canvas').first().waitFor();
+    assert.equal(new URL(retry.url()).searchParams.get("parcours"), "geste");
+    console.log("Reprise après échec de chargement OK");
   } finally {
     await browser.close();
   }

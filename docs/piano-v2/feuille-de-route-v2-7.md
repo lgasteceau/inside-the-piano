@@ -1,6 +1,6 @@
 # Inside the Piano · De la préproduction locale à la comparaison des instruments
 
-Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. Seule la [V2.7.0](../../studies/piano-v2/V270.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
+Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
 
 ## V2.7.0 · Pouvoir reproduire et identifier ce qu’on teste
 
@@ -13,6 +13,8 @@ Garder Next et la production V1 intacts. Compiler l’entrée Vite de la visite 
 La galerie V2.6.4 chargeait 1 479 Kio de JavaScript sur le serveur local. Reprendre la mesure sur V2.7.0 avec le même protocole. Différer le moteur, les modèles et les instruments de mesure jusqu’à l’intention de visite. Préserver la priorité d’un lien direct et prévoir une reprise après échec de chargement.
 
 **Critères.** Viser au moins 50 % de JS en moins à froid dans la galerie, zéro contexte WebGL et zéro MP3 avant choix. Mesurer aussi du clic à la première manipulation possible pour chaque parcours, les tâches longues et la reprise à chaud. Comparer A/B puis B/A, mêmes appareils, cache, résolution et scènes. Publier médiane et p95 des temps d’image et GPU quand disponible. Les 4,65 et 8,07 ms GPU d’Observer ouvert dans l’audit sont un repère local. Examiner tout recul reproductible supérieur à 10 % avant acceptation. Après chauffe et 30 allers-retours, vérifier contextes, mémoire sans références de test retenues, absence de rendu continu au repos et hors vue. Inclure Safari, Firefox et téléphone réel avant de réduire la qualité des matières.
+
+**Bilan en revue.** Sur le même poste, 352 568 octets JS au lieu de 1 515 023 en galerie (−76,7 %), aucun appel WebGL ni MP3. Premier clic vers Le geste en 818 ms contre 794 ms. Le module audio à la demande baisse de 29,9 %. Les tâches longues de construction de la mécanique restent à traiter séparément. Les [mesures comparatives](../../studies/piano-v2/V271.md) précisent les contrôles sur 30 cycles, les variations GPU et les limites réseau et appareils. Après les 30 tours, un contexte actif, 107 géométries et 11 textures au retour sur Le geste. Le surcoût GPU du piano entier avec deux pages ouvertes ne se retrouve pas en visite isolée. Contre-vérifier sur un second appareil et conserver les matières actuelles. La recette multi-navigateur et mobile physique reste ouverte.
 
 ## V2.7.2 · Rendre les cinq questions accessibles
 

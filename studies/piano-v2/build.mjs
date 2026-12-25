@@ -42,6 +42,18 @@ const bundle = await build({
   plugins: [
     thumbnails,
     {
+      // Only the standalone piano needs this subset of the Tone namespace.
+      name: "do4-runtime",
+      enforce: "pre",
+      resolveId(source, importer) {
+        if (
+          source === "tone" &&
+          importer?.endsWith("/src/lib/audio/audioEngine.ts")
+        )
+          return resolve(root, "do4-runtime.ts");
+      },
+    },
+    {
       name: "do4-only",
       async load(id) {
         if (!id.endsWith("/public/piano-samples.json")) return null;
@@ -57,6 +69,10 @@ const bundle = await build({
     write: false,
     assetsInlineLimit: 0,
     rolldownOptions: {
+      output: {
+        chunkFileNames: ({ name }) =>
+          `assets/${name.replace(/[^\w-]/g, "-")}-[hash].js`,
+      },
       onwarn(warning, report) {
         // This bundle runs entirely in the browser, including client components.
         if (

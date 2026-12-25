@@ -25,7 +25,7 @@ import {
   underlever,
   type ZY,
 } from "../grand-key/motion";
-import { oscillation as vibration } from "../grand-key/unison";
+import { oscillation as vibration } from "../grand-key/oscillation";
 
 export {
   clamp,
