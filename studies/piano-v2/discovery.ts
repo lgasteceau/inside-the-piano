@@ -8,7 +8,8 @@ export const courses = [
     id: "geste",
     name: "Le geste",
     question: "Comment la touche lance-t-elle le marteau ?",
-    active: (v: Visit) => !v.nav.registers && !v.nav.sustain && !v.nav.after,
+    active: (v: Visit) =>
+      !v.nav.repeating && !v.nav.registers && !v.nav.sustain && !v.nav.after,
     open: (v: Visit) => v.chooseCourse(false),
   },
   {
@@ -33,6 +34,13 @@ export const courses = [
     active: (v: Visit) => v.nav.registers,
     open: (v: Visit) => v.chooseRegisters(),
   },
+  {
+    id: "repetition",
+    name: "La répétition",
+    question: "Comment rejouer sans laisser la touche remonter complètement ?",
+    active: (v: Visit) => v.nav.repeating,
+    open: (v: Visit) => v.chooseRepetition(),
+  },
 ] as const;
 export type Course = (typeof courses)[number];
 export const currentCourse = (v: Visit) =>
@@ -41,6 +49,7 @@ const key = "inside-piano.comprendre.v1";
 const fields = [
   "parcours",
   "etape",
+  "remontee",
   "plan",
   "detail",
   "phase",
@@ -106,6 +115,7 @@ export function resume(v: Visit, q = recall()) {
     v.patch({ panorama: q.get("plan") === "piano" });
     return;
   }
+  if (v.nav.repeating) v.patch({ preparation: navFrom(q).preparation });
   if (v.nav.after) {
     const stop = stops.find((k) => k === q.get("etape")) ?? "marteau";
     v.follow(stop, q.has("plan") ? q.get("plan") === "coupe" : undefined);

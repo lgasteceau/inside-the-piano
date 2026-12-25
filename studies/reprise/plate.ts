@@ -4,19 +4,26 @@ import type { studio } from "./view";
 export function plate(
   canvas: HTMLCanvasElement,
   draw: ReturnType<typeof studio>,
+  embedded?: {
+    main: HTMLElement;
+    labels: Element;
+    choose: (amount: number) => void;
+  },
 ) {
-  const labels = document.querySelector("#leaders");
-  const main = document.querySelector("main");
+  const labels = embedded?.labels ?? document.querySelector("#leaders");
+  const main = embedded?.main ?? document.querySelector("main");
   const link = document.querySelector("a");
-  if (!labels || !main || !link) throw Error("Planche absente");
+  if (!labels || !main) throw Error("Planche absente");
   const markers = labels;
-  link.href = "./";
-  link.textContent = "Essayer Do4 ↗";
+  if (!embedded && link) {
+    link.href = "./";
+    link.textContent = "Essayer Do4 ↗";
+  }
   main.className = "plate";
   main.innerHTML =
     '<div class="eyebrow">Do4 · Piano à queue · Deux pressions</div><h1>Quand le bâton <em>revient sous le rouleau</em></h1><p>Trois positions juste avant de réappuyer. La même mécanique est vue de profil puis à la loupe.</p><div class="switch"><button type="button">Insuffisant</button><button type="button">Partiel</button><button type="button">Complet</button></div><div class="cases"></div>';
-  document.body.append(canvas);
-  canvas.className = "offscreen";
+  if (!embedded) document.body.append(canvas);
+  canvas.classList.add("offscreen");
   function still(n: number, zoom: boolean) {
     draw(release(n), 0, zoom, true);
     return `<div class="still"><img alt="" src="${canvas.toDataURL()}"><svg viewBox="0 0 540 310" aria-hidden="true">${markers.innerHTML}</svg></div>`;
@@ -52,7 +59,17 @@ export function plate(
         `<article><label>Deux pressions <b>${hits}</b></label><h2>${title}</h2>${still(amount, false)}${still(amount, true)}<p>${hint}</p><a href="?retour=${amount * 100}">Essayer cette position →</a></article>`,
       );
   }
-  canvas.remove();
+  if (embedded) {
+    canvas.classList.remove("offscreen");
+    for (const a of main.querySelectorAll<HTMLAnchorElement>("article a")) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = a.textContent;
+      const n = Number(new URL(a.href).searchParams.get("retour")) / 100;
+      b.onclick = () => embedded.choose(n);
+      a.replaceWith(b);
+    }
+  } else canvas.remove();
   const tabs = main.querySelectorAll<HTMLButtonElement>(".switch button");
   const cards = main.querySelectorAll("article");
   const select = (index: number) => {

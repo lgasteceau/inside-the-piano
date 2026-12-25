@@ -38,6 +38,7 @@ import "./style.css";
 import "./trail.css";
 import "./pedal.css";
 
+const RepeatStage = lazy(() => import("./RepeatStage"));
 const Registers = lazy(() => import("../registers/app"));
 const {
   q: initial,
@@ -93,7 +94,17 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
       const n = v.nav,
         c = v.clock;
       const obs = n.mode !== "comprendre";
-      if (!obs && n.registers && !["KeyO", "KeyN", "KeyC"].includes(e.code))
+      if (
+        !obs &&
+        n.repeating &&
+        e.composedPath().some((el) => el instanceof HTMLDialogElement)
+      )
+        return;
+      if (
+        !obs &&
+        (n.registers || n.repeating) &&
+        !["KeyO", "KeyN", "KeyC"].includes(e.code)
+      )
         return;
       const cmd =
         e.key === "+" ? "in" : e.key === "-" ? "out" : commands[e.code];
@@ -255,7 +266,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     if (v.inspect) window.pianoVisit = v;
     document.title = landing
       ? "Du geste au son · Inside the Piano"
-      : `${n.mode === "comprendre" ? (n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
+      : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     const update = () => {
       if (v.clock.live) return;
       const q = courseQuery(v, landing);
@@ -350,7 +361,8 @@ function Study() {
     (k: Panel) => {
       if (v.nav.sustain && v.nav.mode === "comprendre") v.clock.reset();
       else if (v.clock.live || v.clock.sounding) v.clock.pause();
-      if (v.nav.registers) window.dispatchEvent(new Event("piano:quiet"));
+      if (v.nav.registers || v.nav.repeating)
+        window.dispatchEvent(new Event("piano:quiet"));
       setPanel(k);
     },
     [v],
@@ -392,7 +404,16 @@ function Study() {
     };
   }, [v]);
   const obs = n.mode !== "comprendre";
-  const sheet = n.fallback || (!obs && n.reading === "coupe");
+  const repeat = n.repeating && !obs && !landing;
+  const sheet = !repeat && (n.fallback || (!obs && n.reading === "coupe"));
+  useEffect(() => {
+    if (repeat) {
+      document
+        .querySelector<HTMLButtonElement>(".heading .opener")
+        ?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }, [repeat]);
   const drag = useRef<{ pointer: number; start: number; step: number } | null>(
     null,
   );
@@ -400,6 +421,7 @@ function Study() {
   return (
     <div
       className="lab"
+      data-repeat={repeat}
       data-registers={strings}
       data-welcome={landing}
       data-motion={n.setup !== "still" && !v.capture}
@@ -473,11 +495,30 @@ function Study() {
                     fallback="Le schéma du Do4 est disponible sans WebGL."
                     aria-label="Piano à queue en 3D"
                   >
-                    <Stage v={v} n={n} ready={ready} />
+                    {repeat ? (
+                      <Suspense fallback={null}>
+                        <RepeatStage v={v} ready={ready} />
+                      </Suspense>
+                    ) : (
+                      <Stage v={v} n={n} ready={ready} />
+                    )}
                   </Canvas>
                 </Boundary>
               )}
-              {n.fallback && obs ? (
+              {repeat ? (
+                n.fallback ? (
+                  <div className="repeat-fallback">
+                    <h2>Le double échappement</h2>
+                    <p>
+                      Le levier soutient le rouleau pour permettre au bâton de
+                      revenir sous lui. La manipulation nécessite WebGL.
+                    </p>
+                    <button type="button" onClick={() => v.chooseCourse(false)}>
+                      Retour à la coupe du Geste
+                    </button>
+                  </div>
+                ) : null
+              ) : n.fallback && obs ? (
                 <div
                   className="still"
                   role="img"
@@ -551,17 +592,25 @@ function Study() {
                 </>
               )}
             </div>
-            <CameraBar {...desk} />
-            <Guide {...desk} />
+            {!repeat && (
+              <>
+                <CameraBar {...desk} />
+                <Guide {...desk} />
+              </>
+            )}
           </section>
-          {n.mode !== "observer" && <Notice {...desk} />}
-          <Player {...desk} />
-          <Rail {...desk} />
+          {!repeat && (
+            <>
+              {n.mode !== "observer" && <Notice {...desk} />}
+              <Player {...desk} />
+              <Rail {...desk} />
+            </>
+          )}
         </main>
       )}
       <footer>
         {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span>Inside the Piano · 2.5.3</span>
+        <span>Inside the Piano · 2.6.2</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

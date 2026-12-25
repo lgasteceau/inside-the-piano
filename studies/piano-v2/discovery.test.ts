@@ -141,3 +141,46 @@ it("ne force pas une scène isolée en mode de secours", () => {
   v.toggle("comprendre");
   expect(v.nav.registers).toBe(true);
 });
+
+describe("La répétition", () => {
+  it.each([
+    ["tenue", 0],
+    ["retour", 0.4],
+    ["frappe", null],
+  ] as const)(
+    "reprend la pose compatible de %s sans jouer",
+    (phase, amount) => {
+      const v = new Visit(
+        params(
+          "mode=comprendre&parcours=geste&plan=detail&detail=escape&phase=" +
+            phase,
+        ),
+      );
+      const pose = v.clock.p;
+      v.chooseRepetition(true);
+      expect(v.nav.preparation).toBe(amount);
+      expect(currentCourse(v).id).toBe("repetition");
+      expect(v.clock.live).toBe(false);
+      v.patch({ preparation: 0.45 });
+      const saved = courseQuery(v, false);
+      const restored = new Visit(saved);
+      expect(restored.nav.preparation).toBe(0.45);
+      expect(restored.clock.p).toBe(pose);
+      v.chooseCourse(false);
+      expect(v.nav.detail).toBe("escape");
+      expect(v.clock.p).toBe(pose);
+      expect(v.nav.preparation).toBeNull();
+      expect(v.clock.sounding).toBeFalsy();
+    },
+  );
+  it("écarte une position invalide et retrouve le choix par Observer", () => {
+    const v = new Visit(
+      params("mode=comprendre&parcours=repetition&remontee=1.5"),
+    );
+    expect(v.nav.preparation).toBeNull();
+    v.toggle("observer");
+    resume(v, params("parcours=repetition&remontee=0.1&phase=retour"));
+    expect(v.nav.preparation).toBe(0.1);
+    expect(v.clock.live).toBe(false);
+  });
+});

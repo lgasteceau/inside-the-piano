@@ -1,3 +1,4 @@
+import { phases } from "./regulation";
 import {
   registersFrom,
   writeRegisters,
@@ -41,6 +42,8 @@ export type Mask = 0 | 1 | 2;
 export const clearMasks = (): Mask[] => Array(9).fill(0);
 export type Nav = {
   mode: Model;
+  repeating: boolean;
+  preparation: number | null;
   registers: boolean;
   strings: Registers;
   after: Stop | null;
@@ -110,6 +113,11 @@ export function navFrom(q: URLSearchParams): Nav {
         : "observer";
   return {
     mode,
+    repeating: q.get("parcours") === "repetition",
+    preparation:
+      q.has("remontee") && /^(0|1|0\.\d+)$/.test(q.get("remontee") ?? "")
+        ? Number(q.get("remontee"))
+        : null,
     registers: q.get("parcours") === "registres",
     strings: registersFrom(q),
     sustain: q.get("parcours") === "pedale",
@@ -198,7 +206,8 @@ export class Visit {
   constructor(q: URLSearchParams, clock = new Playback()) {
     const init = navFrom(q);
     this.clock = clock;
-    if (init.registers && init.mode === "comprendre") init.full = false;
+    if ((init.registers || init.repeating) && init.mode === "comprendre")
+      init.full = false;
     const theta = Number(q.get("tour"));
     this.openingRotation = Number.isFinite(theta)
       ? clamp(theta, -Math.PI, Math.PI)
@@ -369,7 +378,9 @@ export class Visit {
     this.patch({
       mode: next,
       ...previous,
-      ...(next === "comprendre" && n.registers ? { full: false } : {}),
+      ...(next === "comprendre" && (n.registers || n.repeating)
+        ? { full: false }
+        : {}),
       loupe: false,
       labels: next === "comprendre" ? this.lessonLabels : this.observerLabels,
       ...(next === "observer"
@@ -384,6 +395,40 @@ export class Visit {
     detail: null,
   };
   private prior?: Pick<Nav, "after" | "reading" | "detail"> & { phase: number };
+  private gestureFull = false;
+  fromGesture = false;
+  chooseRepetition(link = false) {
+    const n = this.nav;
+    if (n.repeating) {
+      this.toggle("comprendre");
+      return;
+    }
+    const from =
+      n.mode === "comprendre" && !n.after && !n.registers && !n.sustain;
+    this.chooseCourse(false);
+    this.clock.stop();
+    const phase = this.clock.p;
+    this.fromGesture = link;
+    this.gestureFull = from && n.full;
+    this.patch({
+      repeating: true,
+      full: false,
+      loupe: false,
+      preparation:
+        from && phase >= phases.held && phase < 1
+          ? Math.round(((phase - phases.held) / (1 - phases.held)) * 1e8) / 1e8
+          : null,
+    });
+  }
+  private leaveRepetition() {
+    if (!this.nav.repeating) return;
+    this.patch({
+      repeating: false,
+      full: this.gestureFull && this.nav.mode === "comprendre",
+      preparation: null,
+    });
+    this.gestureFull = false;
+  }
   chooseRegisters() {
     if (this.nav.registers) this.toggle("comprendre");
     else this.chooseCourse(false);
@@ -394,6 +439,7 @@ export class Visit {
     this.patch({ strings: { ...this.nav.strings, ...update } });
   }
   choosePedal() {
+    this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
     if (this.nav.sustain) return;
@@ -426,6 +472,7 @@ export class Visit {
   }
   private lastStop: Stop = "marteau";
   follow(stop: Stop, section?: boolean) {
+    this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
     this.exitPedal();
     const { after, reading, detail } = this.nav;
@@ -439,6 +486,7 @@ export class Visit {
     });
   }
   chooseCourse(after: boolean) {
+    this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
     this.exitPedal();
@@ -607,6 +655,10 @@ export class Visit {
         if (c.muted) q.set("son", "0");
         return q;
       }
+    }
+    if (n.repeating) {
+      q.set("parcours", "repetition");
+      if (n.preparation !== null) q.set("remontee", String(n.preparation));
     }
     if (n.sustain) q.set("parcours", "pedale");
     if (n.after) {

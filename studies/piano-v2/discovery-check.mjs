@@ -66,7 +66,9 @@ try {
               .reduce((n, e) => n + e.encodedBodySize, 0),
             images: performance
               .getEntriesByType("resource")
-              .filter((e) => /\/(geste|apres|pedale|registres)-/.test(e.name))
+              .filter((e) =>
+                /\/(geste|apres|pedale|registres|repetition)-/.test(e.name),
+              )
               .reduce((n, e) => n + e.encodedBodySize, 0),
           };
         });
@@ -95,16 +97,16 @@ try {
         await p.goto(url);
         await p.waitForSelector(".discovery");
         assert.equal(await p.locator("canvas,select").count(), 0);
-        assert.equal(await p.locator("[data-lesson]").count(), 4);
+        assert.equal(await p.locator("[data-lesson]").count(), 5);
         await shot("first");
         const boxes = await p
           .locator("[data-lesson]")
           .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-        assert.equal(new Set(boxes).size, device.width > 740 ? 2 : 4);
+        assert.equal(new Set(boxes).size, device.width > 740 ? 3 : 5);
         await p.locator("[data-lesson=geste]").press("End");
         assert.equal(
           await p.evaluate(() => document.activeElement.dataset.lesson),
-          "registres",
+          "repetition",
         );
         await choice("apres");
         await ready();
@@ -188,19 +190,17 @@ try {
           );
         }
       }
-      {
-        for (const [label, q] of [
-          ["geste", "parcours=geste&phase=echappement"],
-          ["cordes", "parcours=apres&etape=cordes&phase=tenue&vitesse=reel"],
-          ["pedale", "parcours=pedale"],
-          ["piano", "parcours=pedale&plan=piano"],
-        ]) {
-          await p.goto(`${url}&${q}`);
-          await ready();
+      for (const [label, q] of [
+        ["geste", "parcours=geste&phase=echappement"],
+        ["cordes", "parcours=apres&etape=cordes&phase=tenue&vitesse=reel"],
+        ["pedale", "parcours=pedale"],
+        ["piano", "parcours=pedale&plan=piano"],
+      ]) {
+        await p.goto(`${url}&${q}`);
+        await ready();
 
-          assert.equal(await p.locator("select,.discovery").count(), 0);
-          await shot(label);
-        }
+        assert.equal(await p.locator("select,.discovery").count(), 0);
+        await shot(label);
       }
       console.log(JSON.stringify(row));
       report.push(row);

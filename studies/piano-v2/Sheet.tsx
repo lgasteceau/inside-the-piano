@@ -61,9 +61,11 @@ export function Sheet({
   };
   const obs = n.mode !== "comprendre";
   const strings = n.registers && !obs;
-  const list: Panel[] = strings
-    ? ["sources"]
-    : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
+  const repeat = n.repeating && !obs;
+  const list: Panel[] =
+    strings || repeat
+      ? ["sources"]
+      : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
   const modes = {
     auto: "Selon l’appareil",
     still: "Réduit",
@@ -97,7 +99,14 @@ export function Sheet({
               ))}
           </div>
           <h3>Raccourcis</h3>
-          {strings ? (
+          {repeat ? (
+            <p>
+              Glissez la touche Do4 vers le haut ou réglez la remontée avec les
+              flèches. Appuyez de nouveau pour tester le réarmement. La loupe
+              compare les positions du bâton. Le pas à pas respecte le mouvement
+              réduit. O, N et C changent de mode.
+            </p>
+          ) : strings ? (
             <p>
               O, N et C changent de mode. Tab parcourt les commandes. Les
               flèches règlent le temps ou l’angle. Ce parcours est silencieux.
@@ -457,7 +466,26 @@ export function Sheet({
           </p>
         </>
       )}
-      {panel === "sources" && !strings && (
+      {panel === "sources" && repeat && (
+        <>
+          <h3>Le double échappement</h3>
+          <p>
+            Le levier soutient le rouleau pour permettre au bâton de revenir
+            sous lui. Les trois retours illustrent un réglage du modèle. La
+            vitesse, les forces et les frottements ne sont pas simulés.
+          </p>
+          <p>
+            <a href="https://www.speech.kth.se/music/5_lectures/askenflt/timing.html">
+              Askenfelt et Jansson · figure 2
+            </a>{" "}
+            ·{" "}
+            <a href="https://ericjohnsonpianos.com/wp-content/uploads/2016/08/kawaigrandregulation.pdf#page=12">
+              Kawai · réglages 8 et 9
+            </a>
+          </p>
+        </>
+      )}
+      {panel === "sources" && !strings && !repeat && (
         <>
           <p>
             Le premier parcours suit le Do4 d’un piano à queue de petit format.

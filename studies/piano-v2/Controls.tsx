@@ -136,7 +136,7 @@ export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
         </button>
       </nav>
       <div className="tools">
-        {n.registers && n.mode === "comprendre" ? (
+        {(n.registers || n.repeating) && n.mode === "comprendre" ? (
           <span className="silent" title="Parcours silencieux">
             <VolumeX /> <span>Sans son</span>
           </span>
@@ -180,7 +180,9 @@ export function Title(desk: Desk) {
   return (
     <section className="heading">
       <h1>
-        {desk.n.sustain ? (
+        {desk.n.repeating ? (
+          "Rejouer Do4"
+        ) : desk.n.sustain ? (
           "Pourquoi le son persiste-t-il ?"
         ) : desk.n.after ? (
           <>
@@ -404,6 +406,16 @@ export function Notice({ v, n, open }: Desk) {
             <div className="prose" aria-live={v.clock.live ? "off" : "polite"}>
               <h2>{entry.title}</h2>
               <p>{entry.text}</p>
+              {!n.fallback &&
+                (entry.id === "tenue" || entry.id === "retour") && (
+                  <button
+                    type="button"
+                    className="link to-repeat"
+                    onClick={() => v.chooseRepetition(true)}
+                  >
+                    Essayer la répétition <ArrowRight />
+                  </button>
+                )}
             </div>
           </div>
           <button

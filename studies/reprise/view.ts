@@ -1,5 +1,6 @@
 import {
   DirectionalLight,
+  NoToneMapping,
   HemisphereLight,
   OrthographicCamera,
   PCFShadowMap,
@@ -12,8 +13,13 @@ import type { Pose } from "../piano-v2/regulation";
 import { mechanism } from "../piano-v2/surfaces";
 import { catchSeat } from "./motion";
 
-export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
-  const gl = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+export function studio(
+  canvas: HTMLCanvasElement,
+  overlay: SVGSVGElement,
+  shared?: WebGLRenderer,
+) {
+  const gl =
+    shared ?? new WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new Scene(),
     camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 2);
   const rig = mechanism();
@@ -44,14 +50,25 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     fill,
     new HemisphereLight(0xfffef3, 0x775043, 0.5),
   );
+  const previous = {
+    enabled: gl.shadowMap.enabled,
+    tone: gl.toneMapping,
+    auto: gl.autoClear,
+    shadow: gl.shadowMap.type,
+    update: gl.shadowMap.autoUpdate,
+  };
+  gl.toneMapping = NoToneMapping;
+  gl.autoClear = true;
+  gl.shadowMap.autoUpdate = true;
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = PCFShadowMap;
-  gl.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  if (!shared) gl.setPixelRatio(Math.min(2, window.devicePixelRatio));
   let width = 0,
     height = 0;
   function draw(p: Pose, angle = 0, zoom = false, tags = true, ghost?: Pose) {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
+    const offscreen = canvas.classList.contains("offscreen");
+    const w = offscreen ? 540 : canvas.clientWidth,
+      h = offscreen ? 310 : canvas.clientHeight;
     if (!w || !h) return;
     if (w !== width || h !== height) {
       gl.setSize(w, h, false);
@@ -160,5 +177,15 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     const [right, y1] = xy(turn([514, 726], balance, p.key));
     return { positions, left: Math.max(left, 5), right, top: (y0 + y1) / 2 };
   }
+  draw.dispose = () => {
+    rig.dispose();
+    sun.shadow.dispose();
+    gl.shadowMap.enabled = previous.enabled;
+    gl.toneMapping = previous.tone;
+    gl.autoClear = previous.auto;
+    gl.shadowMap.type = previous.shadow;
+    gl.shadowMap.autoUpdate = previous.update;
+    if (!shared) gl.dispose();
+  };
   return draw;
 }
