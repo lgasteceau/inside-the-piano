@@ -194,6 +194,33 @@ async function verifyApp() {
     await page.locator(".large-paper").waitFor();
     assert.equal(await page.evaluate(() => window.glRequests), 0);
     assert.deepEqual(await page.evaluate(() => window.scripts()), scripts);
+    await page.goto(
+      `${origin}/?mode=comprendre&parcours=repetition&diagramme=1`,
+    );
+    const options = page.locator(".paper-cases button");
+    await options.first().waitFor();
+    assert.equal(await options.count(), 3);
+    for (const [i, result] of [
+      "1 frappe",
+      "2 frappes",
+      "2 frappes",
+    ].entries()) {
+      await options.nth(i).press("Enter");
+      await page.locator(".paper-try button").press("Enter");
+      assert.ok(
+        (await page.locator(".paper-try [role=status]").textContent()).includes(
+          `${result} au total`,
+        ),
+      );
+    }
+    assert.equal(await page.evaluate(() => window.glRequests), 0);
+    assert.equal(await page.locator("canvas").count(), 0);
+    await page.locator(".brand").press("n");
+    assert.equal(
+      await page.locator(".lab").getAttribute("data-mode"),
+      "comprendre",
+    );
+    console.log("Planche sans WebGL · 1/2/2 frappes et portée de N vérifiées");
     for (const [id, selector] of Object.entries(routes)) {
       await page.goto(`${origin}/?mode=comprendre&parcours=${id}`);
       await page.locator(`.heading .opener[data-course="${id}"]`).waitFor();

@@ -107,6 +107,7 @@ try {
     await shot("coupe");
     await button("Observer");
     assert.equal((await state()).phase, 0.34);
+    await p.locator("[data-workspace]").focus();
     await p.keyboard.press("n");
     await settle(p);
     assert.equal((await state()).mode, "anatomie");

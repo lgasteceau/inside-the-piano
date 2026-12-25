@@ -93,14 +93,16 @@ export function mount(
     b.setAttribute("aria-pressed", String(value));
   }
   function explain(title: string, description: string) {
-    el("title").textContent = title;
-    el("hint").textContent = description;
+    if (el("title").textContent !== title) el("title").textContent = title;
+    if (el("hint").textContent !== description)
+      el("hint").textContent = description;
   }
   function refresh() {
     const busy = state === "first" || state === "second";
     const done = state === "end";
     const c = contacts(pose);
-    el("score").textContent = `${hits} frappe${hits > 1 ? "s" : ""}`;
+    const score = `${hits} frappe${hits > 1 ? "s" : ""}`;
+    if (el("score").textContent !== score) el("score").textContent = score;
     root.querySelectorAll("i").forEach((i, n) => {
       i.classList.toggle("on", n < hits);
     });
@@ -444,6 +446,15 @@ export function mount(
   window.addEventListener("blur", quiet, options);
   window.addEventListener("pagehide", quiet, options);
   window.addEventListener("piano:quiet", quiet, options);
+  window.addEventListener(
+    "piano:reduce",
+    () => {
+      quiet();
+      steps = true;
+      refresh();
+    },
+    options,
+  );
   document.addEventListener(
     "visibilitychange",
     () => {

@@ -1,3 +1,4 @@
+import { inWorkspace } from "./keyboard";
 import {
   type Group,
   Mesh,
@@ -133,12 +134,12 @@ export function touch(
       v.part(p.piece);
       if (p.piece === "keys")
         v.onMessage(
-          "La touche active est le Do4, près du centre. Appuyez sur K pour l’écouter.",
+          "La touche active est le Do4, près du centre. Utilisez la commande Écouter Do4.",
         );
     }
   };
   const keys = (e: KeyboardEvent) => {
-    if (!v.nav.loupe || !e.key.startsWith("Arrow")) return;
+    if (!inWorkspace(e) || !v.nav.loupe || !e.key.startsWith("Arrow")) return;
     const d = e.key.substring(5);
     spot.set(
       clamp(spot.x + (d === "Left" ? -0.045 : d === "Right" ? 0.045 : 0)),

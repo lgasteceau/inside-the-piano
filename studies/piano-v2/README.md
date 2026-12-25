@@ -1,6 +1,10 @@
 # Inside the Piano
 
-## V2.7.1 · Chargement à la demande en revue
+## V2.7.2 · Accessibilité en revue
+
+[Visite](http://127.0.0.1:5701/) · [Planche sans WebGL](http://127.0.0.1:5701/?mode=comprendre&parcours=repetition&diagramme=1) · [Journal et recette](V272.md) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md)
+
+## V2.7.1 · Chargement à la demande validé en `4a4d6d9`
 
 [Galerie](http://127.0.0.1:5700/?mode=comprendre&visite=premiere) · [Mesures et protocole](V271.md) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md)
 

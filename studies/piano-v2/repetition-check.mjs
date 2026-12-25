@@ -98,6 +98,8 @@ try {
     console.log(width, "au repos", before);
     await go("parcours=geste&phase=retour&plan=detail&detail=escape");
     await loc(".to-repeat").waitFor();
+    // The text link can be usable before the lazy canvas has mounted.
+    await loc('[data-ready="true"] .stage canvas').waitFor();
     await p.evaluate(() => {
       window.original = document.querySelector("canvas");
     });
@@ -144,6 +146,7 @@ try {
       await p.emulateMedia({ reducedMotion: "no-preference" });
       await go("parcours=geste&inspect=1&vitesse=reel");
       await p.waitForFunction(() => window.pianoVisit?.api.read?.()?.frame > 0);
+      await p.locator("[data-workspace]").focus();
       await p.keyboard.down("k");
       await p.waitForFunction(
         () => window.pianoVisit.clock.state === "holding",
@@ -167,6 +170,7 @@ try {
         "parcours=geste&phase=retour&plan=detail&detail=escape&inspect=1",
       );
       await p.waitForFunction(() => window.pianoVisit?.api.read?.()?.frame > 0);
+      await p.locator("[data-workspace]").focus();
       await p.keyboard.press("a");
       await p.waitForTimeout(500);
       const framing = () =>
@@ -199,7 +203,7 @@ try {
       );
       console.log("Retour après trois essais", initial);
       await go("parcours=repetition&diagramme=1");
-      await hit(".repeat-fallback button");
+      await hit(".repeat-paper .link");
       await p.waitForURL(/parcours=geste/);
     }
     await p.context().close();

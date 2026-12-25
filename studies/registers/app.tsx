@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { MapView, StringView } from "./panels";
 import { cycles, type Note, fmt, hz, ideal, notes, pair } from "./scale";
-import { studio } from "./scene";
+import type { studio } from "./scene";
 
 import "./style.css";
 
@@ -68,7 +68,7 @@ function Board({
   const canvas = useRef<HTMLCanvasElement>(null),
     context = useRef<ReturnType<typeof studio> | null>(null);
   const [stopped, freeze] = useState(false);
-  const [failed, fail] = useState(false),
+  const [failed, fail] = useState(v.nav.fallback),
     [running, run] = useState(false),
     [prefersStill, reduce] = useState(motion.matches);
   const reduced = prefersStill || v.nav.setup === "still";
@@ -98,11 +98,23 @@ function Board({
       stop();
       reduce(motion.matches);
     };
-    try {
-      context.current = studio(el);
-    } catch {
+    if (
+      v.nav.fallback ||
+      !el.getContext("webgl2", { alpha: true, antialias: true })
+    ) {
       fail(true);
+      return;
     }
+    let disposed = false;
+    import("./scene")
+      .then(({ studio }) => {
+        if (disposed) return;
+        context.current = studio(el);
+        redraw.current();
+      })
+      .catch(() => {
+        if (!disposed) fail(true);
+      });
     el.addEventListener("webglcontextlost", loss);
     el.addEventListener("webglcontextrestored", restore);
     motion.addEventListener("change", pref);
@@ -110,6 +122,7 @@ function Board({
     window.addEventListener("blur", stop);
     window.addEventListener("piano:quiet", stop);
     return () => {
+      disposed = true;
       context.current?.dispose();
       el.removeEventListener("webglcontextlost", loss);
       el.removeEventListener("webglcontextrestored", restore);
@@ -118,7 +131,7 @@ function Board({
       window.removeEventListener("blur", stop);
       window.removeEventListener("piano:quiet", stop);
     };
-  }, []);
+  }, [v]);
   useEffect(() => {
     if (close) {
       seconds.current = 0;
@@ -377,7 +390,7 @@ function Board({
           </div>
         )}
         {failed
-          ? "Schéma de longueur · rechargez pour réessayer la 3D."
+          ? "Schéma des longueurs · pour 1 cycle du La0, le La5 en effectue 32."
           : close
             ? focus >= 0
               ? "Loupe · changez de note au clavier. Grossissement adapté, raccords illustratifs."

@@ -27,6 +27,9 @@ export default function RepeatStage({
     const main = template.querySelector("main");
     if (!main) throw Error("Commandes du Do4 absentes");
     main.querySelector("canvas")?.replaceWith(document.createElement("slot"));
+    main
+      .querySelector("#rise")
+      ?.setAttribute("aria-label", "Remontée de la touche Do4");
     const intro = main.querySelector(".intro > div");
     if (intro)
       intro.innerHTML =
@@ -73,6 +76,19 @@ export default function RepeatStage({
    .intro button{min-height:34px}
    }
    `;
+    style.textContent += `
+      :host([data-large-text=true]) main {overflow-wrap:anywhere;min-height:0}
+      :host([data-large-text=true]) :is(.intro,.examples,.intro>div,nav,.actions div,label,footer) {flex-wrap:wrap;gap:6px;max-width:100%}
+      :host([data-large-text=true]) .desk {display:block}
+      :host([data-large-text=true]) :is(.actions,.lesson,.control) {height:auto;display:block;margin:12px 0}
+      :host([data-large-text=true]) button {white-space:normal;height:auto;max-width:100%;padding-block:8px}
+      :host([data-large-text=true]) .stage {margin:0;min-height:0;padding-top:260px}
+      :host([data-large-text=true]) button#key {display:none}
+      :host([data-large-text=true]) #parts button {position:static;transform:none}
+      :host([data-large-text=true]) :is(nav,.comparison) {position:static;transform:none}
+      :host([data-large-text=true]) slot::slotted(div) {height:255px!important}
+      :host([data-large-text=true]) #leaders {display:none}
+    `;
     root.replaceChildren(style, main);
     // Moving the slot changes the viewport before Fiber's resize observer runs.
     function syncViewport() {

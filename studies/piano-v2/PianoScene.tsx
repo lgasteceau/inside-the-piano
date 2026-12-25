@@ -10,12 +10,14 @@ export default function PianoScene({
   v,
   n,
   repeat,
+  largeText,
   ready,
   fail,
 }: {
   v: Visit;
   n: Nav;
   repeat: boolean;
+  largeText: boolean;
   ready: () => void;
   fail: () => void;
 }) {
@@ -56,7 +58,7 @@ export default function PianoScene({
         )}
       </Canvas>
       {!repeat && (n.mode !== "comprendre" || n.reading !== "coupe") && (
-        <Flags v={v} n={n} />
+        <Flags key={String(largeText)} v={v} n={n} list={largeText} />
       )}
     </>
   );

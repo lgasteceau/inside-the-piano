@@ -46,18 +46,20 @@ export function PedalPanel({ v, n }: Desk) {
         <button
           type="button"
           className="do-key"
+          aria-label={c.manual ? "Relâcher Do4" : "Tenir Do4"}
           aria-pressed={down}
-          aria-keyshortcuts="K"
+          aria-keyshortcuts={n.shortcuts ? "K" : undefined}
           onClick={() => c.toggleKey()}
         >
           <Piano />
           {c.manual ? "Relâcher Do4" : "Tenir Do4"}
-          <kbd>K</kbd>
+          {n.shortcuts && <kbd>K</kbd>}
         </button>
         <button
           type="button"
           className="do-pedal"
-          aria-keyshortcuts="P"
+          aria-label={c.pedal ? "Lever la pédale forte" : "Pédale forte"}
+          aria-keyshortcuts={n.shortcuts ? "P" : undefined}
           aria-pressed={c.pedal}
           onClick={() => c.setPedal(!c.pedal)}
         >
@@ -87,7 +89,7 @@ export function PedalPanel({ v, n }: Desk) {
             )}
           </span>
           {c.pedal ? "Lever la pédale" : "Pédale forte"}
-          <kbd>P</kbd>
+          {n.shortcuts && <kbd>P</kbd>}
         </button>
       </div>
       <div className="pedal-caption" role="status">

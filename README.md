@@ -103,7 +103,7 @@ src/
 
 </details>
 
-The separate V2 preview has its own [local build and checks](studies/piano-v2/V271.md) and [roadmap](docs/piano-v2/feuille-de-route-v2-7.md). The commands above run V1.
+The separate V2 preview has its own [local build and checks](studies/piano-v2/V272.md) and [roadmap](docs/piano-v2/feuille-de-route-v2-7.md). The commands above run V1.
 
 ## 📱 Install on your phone
 

@@ -1,3 +1,4 @@
+import { saveShortcuts } from "./keyboard";
 import { courseQuery } from "./discovery";
 import {
   ArrowDown,
@@ -98,8 +99,47 @@ export function Sheet({
                 </button>
               ))}
           </div>
+          {(repeat || strings) && (
+            <button
+              className="link"
+              type="button"
+              onClick={() => {
+                v.patch({ fallback: !n.fallback });
+                close();
+              }}
+            >
+              {n.fallback
+                ? "Réessayer la 3D"
+                : repeat
+                  ? "Comparer les trois remontées sans 3D"
+                  : "Utiliser le schéma sans 3D"}
+            </button>
+          )}
           <h3>Raccourcis</h3>
-          {repeat ? (
+          <label className="shortcut-option">
+            <input
+              type="checkbox"
+              checked={n.shortcuts}
+              onChange={(e) => {
+                const shortcuts = e.target.checked;
+                saveShortcuts(shortcuts);
+                v.patch({ shortcuts });
+              }}
+            />
+            Activer les raccourcis à une touche
+          </label>
+          <p>
+            Tab place le focus dans la zone de travail. Les lettres, chiffres et
+            signes y sont actifs uniquement si cette option est cochée, hors
+            champs et menus. Tab, Entrée et les flèches des curseurs restent
+            disponibles.
+          </p>
+          {repeat && n.fallback ? (
+            <p>
+              Choisissez une remontée puis appuyez de nouveau pour comparer les
+              frappes.
+            </p>
+          ) : repeat ? (
             <p>
               Glissez la touche Do4 vers le haut ou réglez la remontée avec les
               flèches. Appuyez de nouveau pour tester le réarmement. La loupe

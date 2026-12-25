@@ -63,6 +63,7 @@ export type Nav = {
   // Keep the chosen detail stable while the mechanism moves through a cycle.
   detail: View | null;
   selected: Part | null;
+  shortcuts: boolean;
   setup: "auto" | "still" | "move";
   fallback: boolean;
 };
@@ -155,6 +156,7 @@ export function navFrom(q: URLSearchParams): Nav {
     reading: match(readings, plan, "action"),
     detail: null,
     selected: null,
+    shortcuts: true,
     setup: "auto",
     fallback: q.has("diagramme"),
   };
@@ -279,6 +281,7 @@ export class Visit {
       ...prev,
       full: this.nav.full,
       setup: this.nav.setup,
+      shortcuts: this.nav.shortcuts,
     });
   }
   submitted(n: Nav, joined: boolean) {

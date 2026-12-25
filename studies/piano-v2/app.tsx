@@ -1,6 +1,14 @@
+import { inWorkspace, shortcutsEnabled } from "./keyboard";
+
 import release from "./release.json";
 import { gallery, Picker, Welcome } from "./Catalogue";
-import { entry, remember, courseQuery, resume } from "./discovery";
+import {
+  currentCourse,
+  entry,
+  remember,
+  courseQuery,
+  resume,
+} from "./discovery";
 import { Support } from "./SoundPath";
 import { ArrowLeft, Info } from "lucide-react";
 import {
@@ -33,7 +41,9 @@ import { clearMasks, type Controls, type Nav, Visit } from "./visit";
 import "./style.css";
 import "./trail.css";
 import "./pedal.css";
+import "./access.css";
 
+const loadPaper = () => import("./RepeatPaper");
 const loadScene = () => import("./PianoScene");
 const loadRegisters = () => import("../registers/app");
 
@@ -109,25 +119,19 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
   useEffect(() => {
     let held = false;
     const down = (e: KeyboardEvent) => {
-      if (blocking || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented)
-        return;
+      if (blocking || e.defaultPrevented) return;
+      if (!inWorkspace(e) && !(v.nav.full && e.code === "Escape")) return;
       if (
-        e.target instanceof HTMLSelectElement ||
-        (e.target instanceof HTMLInputElement &&
-          (e.target.type !== "range" ||
-            ["Home", "End", "PageUp", "PageDown"].includes(e.key) ||
-            e.key.startsWith("Arrow")))
+        !v.nav.shortcuts &&
+        (e.code.startsWith("Key") ||
+          e.code.startsWith("Digit") ||
+          (e.key.length === 1 && e.code !== "Space") ||
+          (commands[e.code] && !e.code.startsWith("Arrow")))
       )
         return;
       const n = v.nav,
         c = v.clock;
       const obs = n.mode !== "comprendre";
-      if (
-        !obs &&
-        n.repeating &&
-        e.composedPath().some((el) => el instanceof HTMLDialogElement)
-      )
-        return;
       if (
         !obs &&
         (n.registers || n.repeating) &&
@@ -247,6 +251,13 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
         default:
           return;
       }
+      if (["KeyN", "KeyC", "KeyO"].includes(e.code)) {
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>("[data-workspace]")
+            ?.focus({ preventScroll: true }),
+        );
+      }
       e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
@@ -284,7 +295,10 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     const apply = () => {
       v.clock.reduced =
         n.setup === "still" || (n.setup === "auto" && media.matches);
-      if (v.clock.reduced) v.api.settle?.();
+      if (v.clock.reduced) {
+        v.api.settle?.();
+        window.dispatchEvent(new Event("piano:reduce"));
+      }
     };
     apply();
     media.addEventListener("change", apply);
@@ -373,12 +387,25 @@ function useStageVisibility(n: Nav) {
 function Study() {
   const [v] = useState(() => {
     const s = new Visit(initial);
+    s.patch({ shortcuts: shortcutsEnabled() });
     if (typeof WebGL2RenderingContext === "undefined")
       s.patch({ fallback: true });
     s.clock.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     return s;
   });
   const n = useStore(v.store);
+  const measure = useRef<HTMLSpanElement>(null);
+  const [largeText, reflow] = useState(false);
+  useEffect(() => {
+    // Text-only zoom can change glyph widths without changing the viewport.
+    const element = measure.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) =>
+      reflow(entry.contentRect.width > 135),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [toast, setToast] = useState("");
@@ -404,6 +431,19 @@ function Study() {
   const landing = intro && n.mode === "comprendre";
   const scene = useModule(!landing && !strings && !n.fallback, loadScene);
   const registers = useModule(!landing && strings, loadRegisters);
+  // A cold import may outlast the frame scheduled by the gallery or picker.
+  // Never steal focus if the visitor moved on while waiting.
+  useEffect(() => {
+    if (
+      strings &&
+      !landing &&
+      registers &&
+      document.activeElement === document.body
+    )
+      document
+        .querySelector<HTMLButtonElement>(".heading .opener")
+        ?.focus({ preventScroll: true });
+  }, [strings, landing, registers]);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
     if (landing || strings) setLoaded(false);
@@ -437,6 +477,7 @@ function Study() {
   }, [v]);
   const obs = n.mode !== "comprendre";
   const repeat = n.repeating && !obs && !landing;
+  const paper = useModule(repeat && n.fallback, loadPaper);
   const sheet = !repeat && (n.fallback || (!obs && n.reading === "coupe"));
   useEffect(() => {
     if (repeat) {
@@ -453,6 +494,7 @@ function Study() {
   return (
     <div
       className="lab"
+      data-large-text={largeText}
       data-repeat={repeat}
       data-registers={strings}
       data-welcome={landing}
@@ -467,7 +509,30 @@ function Study() {
       data-calibrated={!!v.path}
       data-ready={!landing && (strings || loaded || n.fallback)}
     >
+      <span className="text-measure" aria-hidden="true" ref={measure}>
+        MMMMMMMMMM
+      </span>
+      {!landing && (
+        <button
+          className="skip"
+          type="button"
+          onClick={() =>
+            document.querySelector<HTMLElement>("[data-workspace]")?.focus()
+          }
+        >
+          Aller à la zone de travail
+        </button>
+      )}
       <Header {...desk} enter={enter} />
+      <div className="visually-hidden" role="status" aria-atomic="true">
+        {n.mode === "observer"
+          ? "Observer"
+          : n.mode === "anatomie"
+            ? "Anatomie"
+            : landing
+              ? "Choisir un parcours"
+              : currentCourse(v).name}
+      </div>
       {landing ? (
         <Welcome
           v={v}
@@ -482,9 +547,18 @@ function Study() {
           }}
         />
       ) : strings ? (
-        <main className="register-page">
+        <main
+          data-workspace=""
+          tabIndex={-1}
+          aria-label="Du grave à l’aigu"
+          className="register-page"
+        >
           {registers ? (
-            <registers.default {...desk} picker={<Picker {...desk} />} />
+            <registers.default
+              key={String(n.fallback)}
+              {...desk}
+              picker={<Picker {...desk} />}
+            />
           ) : registers === false ? (
             <Reload />
           ) : (
@@ -492,12 +566,23 @@ function Study() {
           )}
         </main>
       ) : (
-        <main>
+        <main
+          data-workspace=""
+          tabIndex={-1}
+          aria-label={
+            obs
+              ? n.mode === "anatomie"
+                ? "Anatomie"
+                : "Observer"
+              : "Comprendre"
+          }
+        >
           {!obs && <Title {...desk} />}
           <section aria-label="Scène" className="workspace">
             <div
               ref={stageRef}
               className="stage"
+              data-large-text={largeText}
               data-paper={sheet}
               data-table={!obs && n.after === "table"}
               data-still={n.setup === "still"}
@@ -508,6 +593,7 @@ function Study() {
                   <scene.default
                     v={v}
                     n={n}
+                    largeText={largeText}
                     repeat={repeat}
                     ready={ready}
                     fail={fail}
@@ -520,16 +606,13 @@ function Study() {
                 </div>
               ) : repeat ? (
                 n.fallback ? (
-                  <div className="repeat-fallback">
-                    <h2>Le double échappement</h2>
-                    <p>
-                      Le levier soutient le rouleau pour permettre au bâton de
-                      revenir sous lui. La manipulation nécessite WebGL.
-                    </p>
-                    <button type="button" onClick={() => v.chooseCourse(false)}>
-                      Retour à la coupe du Geste
-                    </button>
-                  </div>
+                  paper ? (
+                    <paper.RepeatPaper v={v} />
+                  ) : paper === false ? (
+                    <Reload />
+                  ) : (
+                    <p role="status">Préparation de la planche…</p>
+                  )
                 ) : null
               ) : n.fallback && obs ? (
                 <div
@@ -579,7 +662,9 @@ function Study() {
               ) : (
                 <>
                   {!loaded && (
-                    <div className="loading">Préparation du piano…</div>
+                    <div className="loading" role="status">
+                      Préparation du piano…
+                    </div>
                   )}
                   {n.loupe && (
                     <canvas

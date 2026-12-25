@@ -175,7 +175,7 @@ function markers(n: Nav, spot: Part): Mark[] {
     };
   });
 }
-export function Flags({ v, n }: { v: Visit; n: Nav }) {
+export function Flags({ v, n, list }: { v: Visit; n: Nav; list: boolean }) {
   const spot = useSyncExternalStore(v.clock.subscribe, () => v.spot.part);
   // Reproject freshly mounted pins even when a step stops the demand loop.
   useLayoutEffect(() => {
@@ -184,9 +184,9 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
   return (
     <div
       ref={(el) => {
-        v.api.tags = el;
+        v.api.tags = list ? null : el;
       }}
-      className="references"
+      className={list ? "pin-list" : "references"}
       data-sheet={n.mode === "comprendre"}
     >
       {(n.labels || n.mode === "anatomie") &&
@@ -196,7 +196,7 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
           .map(({ id, view, text, placement, serial, left }) => (
             <div
               key={`${id}-${placement?.join(",") ?? view}`}
-              className="reference"
+              className={list ? undefined : "reference"}
               data-id={id}
               data-side={left ? "left" : "right"}
               data-point={placement?.join(",")}
@@ -207,7 +207,7 @@ export function Flags({ v, n }: { v: Visit; n: Nav }) {
               </svg>
               <button
                 type="button"
-                className="note-line"
+                className={list ? undefined : "note-line"}
                 title={text}
                 aria-label={
                   view === "clavier"

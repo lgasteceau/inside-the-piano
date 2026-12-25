@@ -157,7 +157,7 @@ export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
               aria-label={
                 n.full ? "Quitter la grande vue" : "Agrandir la scène"
               }
-              title="Grande vue · F"
+              title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
               onClick={() => v.patch({ full: !n.full })}
             >
               {n.full ? <Minimize /> : <Maximize />}
@@ -406,16 +406,15 @@ export function Notice({ v, n, open }: Desk) {
             <div className="prose" aria-live={v.clock.live ? "off" : "polite"}>
               <h2>{entry.title}</h2>
               <p>{entry.text}</p>
-              {!n.fallback &&
-                (entry.id === "tenue" || entry.id === "retour") && (
-                  <button
-                    type="button"
-                    className="link to-repeat"
-                    onClick={() => v.chooseRepetition(true)}
-                  >
-                    Essayer la répétition <ArrowRight />
-                  </button>
-                )}
+              {(entry.id === "tenue" || entry.id === "retour") && (
+                <button
+                  type="button"
+                  className="link to-repeat"
+                  onClick={() => v.chooseRepetition(true)}
+                >
+                  Essayer la répétition <ArrowRight />
+                </button>
+              )}
             </div>
           </div>
           <button
@@ -513,7 +512,7 @@ export function CameraBar({ v, n, open }: Desk) {
             <button
               type="button"
               aria-label="Réinitialiser la caméra"
-              title="Recentrer · R"
+              title={n.shortcuts ? "Recentrer · R" : "Recentrer"}
               onClick={() => v.api.send?.("reset")}
             >
               <RotateCcw />
@@ -544,7 +543,7 @@ export function CameraBar({ v, n, open }: Desk) {
               <button
                 type="button"
                 aria-label="Repères"
-                title="Repères · L"
+                title={n.shortcuts ? "Repères · L" : "Repères"}
                 aria-pressed={n.labels && !n.loupe}
                 onClick={() =>
                   v.patch({ labels: n.loupe || !n.labels, loupe: false })
@@ -767,7 +766,7 @@ export function Player({ n, v, open }: Desk) {
               type="button"
               className="hold"
               aria-pressed={c.state === "holding"}
-              title="Maintenir le Do4 · K"
+              title={n.shortcuts ? "Maintenir le Do4 · K" : "Maintenir le Do4"}
               onPointerDown={(e) => {
                 if (e.isPrimary && e.button === 0) {
                   e.currentTarget.setPointerCapture(e.pointerId);
