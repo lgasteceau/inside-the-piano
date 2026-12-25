@@ -1,11 +1,17 @@
 import { ChevronRight } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { gestureTime, type Playback, releaseAt } from "./clock";
+import {
+  gestureTime,
+  type Playback,
+  releaseAt,
+  strikeAt,
+  returnAfterStrike,
+} from "./clock";
 import { departure, phases } from "./regulation";
 import type { Visit } from "./visit";
 
 const total = gestureTime(1);
-const sound = gestureTime(phases.strike);
+
 const seat = gestureTime(phases.damped);
 const lift = gestureTime(departure);
 
@@ -29,7 +35,7 @@ export function TimeReadout({ clock: c }: { clock: Playback }) {
 const stops = [
   [departure, "Départ de l’étouffoir", lift],
   [phases.escapement, "Échappement", gestureTime(phases.escapement)],
-  [phases.strike, "Frappe", sound],
+  [phases.strike, "Frappe", strikeAt],
   [phases.held, "Touche maintenue", gestureTime(phases.held)],
   [phases.damped, "Retour sur les cordes", seat],
 ] as const;
@@ -46,8 +52,8 @@ export function Chronology({ v, close }: { v: Visit; close: () => void }) {
       <div className="time-axis" aria-hidden="true">
         <i
           style={{
-            left: `${(sound / total) * 100}%`,
-            width: `${((seat - sound) / total) * 100}%`,
+            left: `${(strikeAt / total) * 100}%`,
+            width: `${((seat - strikeAt) / total) * 100}%`,
           }}
         />
         <b style={{ left: `${(at / total) * 100}%` }} />
@@ -92,10 +98,11 @@ export function Chronology({ v, close }: { v: Visit; close: () => void }) {
         ))}
       </div>
       <p>
-        Dans cet exemple, le doigt remonte à {releaseAt.real} ms. En tenue
-        libre, vous choisissez l’instant du relâchement. Le ralenti étire le
-        mouvement à l’écran et conserve ces repères. Les temps proviennent du
-        scénario.
+        À t = 0, la touche commence à descendre. Le doigt commence à remonter à{" "}
+        {releaseAt.real} ms, soit {returnAfterStrike} ms après la frappe. En
+        tenue libre, vous choisissez l’instant du relâchement. Le ralenti étire
+        inégalement le mouvement à l’écran et conserve ces repères. Les temps
+        proviennent du scénario.
       </p>
     </section>
   );

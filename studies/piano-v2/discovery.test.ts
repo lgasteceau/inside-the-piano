@@ -184,3 +184,21 @@ describe("La répétition", () => {
     expect(v.clock.live).toBe(false);
   });
 });
+
+it("partage et reprend le schéma de répétition sans imposer le mode sans WebGL", () => {
+  const q = params(
+    "mode=comprendre&parcours=repetition&comparatif=1&remontee=0.45",
+  );
+  const v = new Visit(q);
+  expect(v.nav.comparative).toBe(true);
+  expect(v.nav.fallback).toBe(false);
+  const saved = courseQuery(v, false);
+  expect(saved.get("comparatif")).toBe("1");
+  v.chooseCourse(false);
+  expect(courseQuery(v, false).has("comparatif")).toBe(false);
+  expect(v.nav.comparative).toBe(false);
+  resume(v, saved);
+  expect(v.nav.comparative).toBe(true);
+  expect(v.nav.preparation).toBe(0.45);
+  expect(v.nav.fallback).toBe(false);
+});

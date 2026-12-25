@@ -196,6 +196,32 @@ export function Title(desk: Desk) {
           </>
         )}
       </h1>
+      {desk.n.repeating && (
+        <fieldset aria-label="Vue de la répétition" className="repeat-views">
+          <button
+            type="button"
+            disabled={typeof WebGL2RenderingContext === "undefined"}
+            title={
+              typeof WebGL2RenderingContext === "undefined"
+                ? "WebGL 2 indisponible"
+                : undefined
+            }
+            aria-pressed={!desk.n.comparative && !desk.n.fallback}
+            onClick={() =>
+              desk.v.patch({ comparative: false, fallback: false })
+            }
+          >
+            Mécanique 3D
+          </button>
+          <button
+            type="button"
+            aria-pressed={desk.n.comparative || desk.n.fallback}
+            onClick={() => desk.v.patch({ comparative: true })}
+          >
+            Schéma comparatif
+          </button>
+        </fieldset>
+      )}
       <Picker {...desk} />
     </section>
   );
@@ -668,7 +694,7 @@ export function Guide({ n, v, open }: Desk) {
       ) : n.reading === "ghost" ? (
         "Do4 · la caisse en transparence situe la mécanique."
       ) : (
-        "Do4 · glissez pour tourner la mécanique."
+        "Modèle Do4 · glissez pour tourner."
       )}
     </div>
   );
@@ -880,11 +906,12 @@ function Rates({ v }: { v: Visit }) {
     <>
       <button
         type="button"
-        title="Vitesse réelle"
+        title="Vitesse du scénario simulé"
+        aria-label="×1 · Vitesse du scénario simulé"
         aria-pressed={c.rate === "real"}
         onClick={() => c.setRate("real")}
       >
-        Réel
+        ×1
       </button>
       <button
         type="button"
@@ -951,7 +978,7 @@ function Timeline({ v, n, open }: Desk) {
             type="button"
             className="link"
             aria-label={`Mesurer · ${v.spot.title}`}
-            title="Mesures et chronologie du geste"
+            title="Valeurs du modèle et chronologie"
             onClick={() => open("mesures")}
           >
             <TimeReadout clock={v.clock} />
@@ -961,8 +988,8 @@ function Timeline({ v, n, open }: Desk) {
       </div>
       {course && (
         <span className="sr-timing" id="lesson-axis">
-          Les huit phases occupent le même espace. Le bouton de mesure indique
-          séparément la durée du geste simulé en millisecondes.
+          Les huit phases occupent le même espace. Le bouton de chronologie
+          indique séparément la durée du geste simulé en millisecondes.
         </span>
       )}
       <Scale v={v} n={n} />

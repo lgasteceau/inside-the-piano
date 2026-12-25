@@ -221,6 +221,33 @@ async function verifyApp() {
       "comprendre",
     );
     console.log("Planche sans WebGL · 1/2/2 frappes et portée de N vérifiées");
+    await page.goto(
+      `${origin}/?mode=comprendre&parcours=repetition&comparatif=1`,
+    );
+    await options.nth(1).press("Enter");
+    assert.equal(await page.evaluate(() => window.glRequests), 0);
+    const views = page.getByRole("group", { name: "Vue de la répétition" });
+    const model = views.getByRole("button", { name: "Mécanique 3D" });
+    const chart = views.getByRole("button", { name: "Schéma comparatif" });
+    await model.press("Enter");
+    await page.locator("#go").waitFor();
+    assert.equal(await page.locator("#rise").inputValue(), "45");
+    assert.equal(await model.getAttribute("aria-pressed"), "true");
+    assert.equal(new URL(page.url()).searchParams.has("comparatif"), false);
+    await chart.press("Space");
+    await options.first().waitFor();
+    assert.equal(await options.nth(1).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("canvas").count(), 0);
+    assert.ok(await chart.evaluate((el) => document.activeElement === el));
+    await page.locator(".repeat-paper .link").press("Enter");
+    await page
+      .locator('[data-ready="true"] canvas')
+      .first()
+      .waitFor({ state: "attached" });
+    assert.equal(new URL(page.url()).searchParams.get("parcours"), "geste");
+    console.log(
+      "Comparatif local · clavier, reprise partielle, retour au Geste en 3D",
+    );
     for (const [id, selector] of Object.entries(routes)) {
       await page.goto(`${origin}/?mode=comprendre&parcours=${id}`);
       await page.locator(`.heading .opener[data-course="${id}"]`).waitFor();
@@ -245,6 +272,16 @@ async function verifyApp() {
         .locator('dialog[open] a[href^="/"]')
         .evaluateAll((els) => els.map((el) => el.pathname).sort());
       assert.deepEqual(local, credits);
+      const text = await page.locator("dialog[open]").textContent();
+      assert.match(text, /t = 0/);
+      const evidence = {
+        geste: "Calculé",
+        apres: "Propagation schématique",
+        pedale: "464 ms",
+        registres: "plan publié",
+        repetition: "modèle qualitatif",
+      };
+      assert.ok(text.includes(evidence[id]), id);
       await page.keyboard.press("Escape");
       assert.equal(sounds.size, 0, "Chargement audio sans geste");
       assert.ok(await page.evaluate(() => window.glRequests > 0));

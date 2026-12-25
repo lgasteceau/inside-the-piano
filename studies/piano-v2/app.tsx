@@ -429,7 +429,15 @@ function Study() {
   const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
   const strings = n.registers && n.mode === "comprendre";
   const landing = intro && n.mode === "comprendre";
-  const scene = useModule(!landing && !strings && !n.fallback, loadScene);
+  const comparing =
+    !landing &&
+    n.mode === "comprendre" &&
+    n.repeating &&
+    (n.comparative || n.fallback);
+  const scene = useModule(
+    !landing && !strings && !n.fallback && !comparing,
+    loadScene,
+  );
   const registers = useModule(!landing && strings, loadRegisters);
   // A cold import may outlast the frame scheduled by the gallery or picker.
   // Never steal focus if the visitor moved on while waiting.
@@ -446,10 +454,10 @@ function Study() {
   }, [strings, landing, registers]);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
-    if (landing || strings) setLoaded(false);
+    if (landing || strings || comparing) setLoaded(false);
     if (n.mode !== "comprendre") setIntro(false);
     else if (!landing) first.current = false;
-  }, [landing, n.mode, strings]);
+  }, [landing, n.mode, strings, comparing]);
   const enter = useCallback(() => {
     if (v.nav.mode === "observer" && first.current && !direct) {
       if (welcome) setIntro(true);
@@ -477,7 +485,7 @@ function Study() {
   }, [v]);
   const obs = n.mode !== "comprendre";
   const repeat = n.repeating && !obs && !landing;
-  const paper = useModule(repeat && n.fallback, loadPaper);
+  const paper = useModule(comparing, loadPaper);
   const sheet = !repeat && (n.fallback || (!obs && n.reading === "coupe"));
   useEffect(() => {
     if (repeat) {
@@ -507,7 +515,9 @@ function Study() {
       data-big={n.full}
       data-capture={v.capture}
       data-calibrated={!!v.path}
-      data-ready={!landing && (strings || loaded || n.fallback)}
+      data-ready={
+        !landing && (comparing ? !!paper : strings || loaded || n.fallback)
+      }
     >
       <span className="text-measure" aria-hidden="true" ref={measure}>
         MMMMMMMMMM
@@ -580,6 +590,7 @@ function Study() {
           {!obs && <Title {...desk} />}
           <section aria-label="Scène" className="workspace">
             <div
+              key={comparing ? "comparison" : "stage"}
               ref={stageRef}
               className="stage"
               data-large-text={largeText}
@@ -588,7 +599,7 @@ function Study() {
               data-still={n.setup === "still"}
               data-loupe={n.loupe}
             >
-              {!n.fallback && scene && (
+              {!comparing && !n.fallback && scene && (
                 <Boundary fail={fail}>
                   <scene.default
                     v={v}
@@ -600,12 +611,12 @@ function Study() {
                   />
                 </Boundary>
               )}
-              {scene === false && !n.fallback ? (
+              {scene === false && !n.fallback && !comparing ? (
                 <div className="loading">
                   <Reload />
                 </div>
               ) : repeat ? (
-                n.fallback ? (
+                comparing ? (
                   paper ? (
                     <paper.RepeatPaper v={v} />
                   ) : paper === false ? (

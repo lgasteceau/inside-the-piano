@@ -1,6 +1,10 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.7.2 · Accessibilité en revue
+## V2.7.3 · Repères scientifiques en revue
+
+[Galerie](http://127.0.0.1:5702/?mode=comprendre&visite=premiere) · [Comparaison des remontées](http://127.0.0.1:5702/?mode=comprendre&parcours=repetition&comparatif=1) · [Journal, sources et recette](../../studies/piano-v2/V273.md)
+
+## V2.7.2 · Accessibilité validée en `a567bc4`
 
 [Visite](http://127.0.0.1:5701/) · [Planche sans WebGL](http://127.0.0.1:5701/?mode=comprendre&parcours=repetition&diagramme=1) · [Journal et recette](../../studies/piano-v2/V272.md) · [Feuille de route](feuille-de-route-v2-7.md)
 

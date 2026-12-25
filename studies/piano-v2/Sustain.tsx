@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { Piano, RotateCcw, VolumeX } from "lucide-react";
 import type { Desk } from "./Controls";
-import type { Playback } from "./clock";
+import { type Playback, comparisonMs, returnAfterStrike } from "./clock";
 import levels from "./envelope.json";
 import { phases } from "./regulation";
 
@@ -184,10 +184,10 @@ export function Compare({ v }: Desk) {
           viewBox="0 0 600 82"
           preserveAspectRatio="none"
           role="img"
-          aria-label="Niveau numérique relatif de 0 à moins 60 décibels. Une seconde après la frappe, le signal est plus faible sans pédale (pointillés) qu’avec pédale (trait plein)."
+          aria-label={`Niveau numérique relatif de 0 à moins 60 décibels. Zéro à l’attaque du Do4. Le doigt commence à remonter après ${returnAfterStrike} ms. Une seconde après la frappe, le signal est plus faible sans pédale (pointillés) qu’avec pédale (trait plein).`}
         >
           <path
-            d="M0 5H600M0 41H600M0 77H600M99.4 2V80"
+            d={`M0 5H600M0 41H600M0 77H600M${(600 * returnAfterStrike) / comparisonMs} 2V80`}
             stroke="#ad9374"
             strokeDasharray="3 4"
           />
@@ -207,6 +207,7 @@ export function Compare({ v }: Desk) {
           {started && (
             <path
               className="cursor"
+              style={{ animationDuration: `${comparisonMs}ms` }}
               d="M1 2v78"
               stroke="#372922"
               strokeWidth="2"
@@ -214,16 +215,17 @@ export function Compare({ v }: Desk) {
           )}
         </svg>
         <div>
-          <span>Frappe</span>
-          <span>Doigt levé</span>
-          <span>2,8 s</span>
+          <span>0 s</span>
+          <span>+{returnAfterStrike} ms</span>
+          <span>{(comparisonMs / 1000).toLocaleString("fr-FR")} s</span>
         </div>
       </div>
       <p>
         <strong>Do4 · Niveau numérique mesuré</strong>
         <br />
-        Deux prises par courbe, de 0 à −60 dB relatifs. Tracés préenregistrés.
-        Seul l’étouffoir du Do4 est animé, sans résonance sympathique.
+        Zéro à l’attaque · trait vertical au début du relâchement. Deux prises
+        par courbe, de 0 à −60 dB relatifs. Seul l’étouffoir du Do4 est animé,
+        sans résonance sympathique.
       </p>
     </section>
   );

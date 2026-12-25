@@ -1,6 +1,6 @@
 # Inside the Piano · De la préproduction locale à la comparaison des instruments
 
-Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) a été validée par Loïc et vérifiée sur GitHub en `4a4d6d9`. La [V2.7.2](../../studies/piano-v2/V272.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
+Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) a été validée par Loïc et vérifiée sur GitHub en `4a4d6d9`. La [V2.7.2](../../studies/piano-v2/V272.md) a été validée et sauvegardée sur GitHub en `a567bc4`. La [V2.7.3](../../studies/piano-v2/V273.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
 
 ## V2.7.0 · Pouvoir reproduire et identifier ce qu’on teste
 
@@ -22,13 +22,15 @@ Limiter les raccourcis à leur zone active ou proposer désactivation et remappa
 
 **Critères.** Parcourir et quitter chaque leçon au clavier, suivre le focus à 320 px et avec zoom, tester VoiceOver et NVDA, mouvement réduit, contraste et tactile. Sans GPU, distinguer les trois situations de répétition et leurs 1, 2 et 2 impacts, comparer les cordes et lire les quatre états de la pédale. Aucun raccourci à lettre active hors contexte.
 
-**Bilan en revue.** [Journal V2.7.2](../../studies/piano-v2/V272.md). Les raccourcis sont locaux à la zone de travail et désactivables. La répétition sans WebGL réutilise le calcul des contacts pour les trois retours. La galerie conserve 76,5 % d’économie JS par rapport à V2.7.0. Les contrôles automatisés couvrent 96 configurations de mise en page, avec ou sans 3D. Avant diffusion, valider le ressenti au clavier, les annonces réelles VoiceOver et NVDA, le zoom natif texte seul et les contrastes sur appareils physiques. Le test Chromium ne certifie pas la conformité.
+**Bilan validé.** [Journal V2.7.2](../../studies/piano-v2/V272.md). Les raccourcis sont locaux à la zone de travail et désactivables. La répétition sans WebGL réutilise le calcul des contacts pour les trois retours. La galerie conserve 76,5 % d’économie JS par rapport à V2.7.0. Les contrôles automatisés couvrent 96 configurations de mise en page, avec ou sans 3D. Avant diffusion, valider le ressenti au clavier, les annonces réelles VoiceOver et NVDA, le zoom natif texte seul et les contrastes sur appareils physiques. Le test Chromium ne certifie pas la conformité.
 
 ## V2.7.3 · Rendre les preuves lisibles au point d’usage
 
 Distinguer sur chaque vue observation, donnée publiée, modèle réglé et schéma amplifié. Harmoniser le vocabulaire, les unités et les origines temporelles. Le relâchement à 550 ms depuis le début du geste correspond à 464 ms depuis l’impact à 86 ms. Séparer enveloppe numérique du Do4, animation et acoustique de salle. D est un petit queue illustré aux proportions inspirées du GB1K. Le plan de Stulov concerne l’Estonia-Minion. Aucun seuil de réarmement universel.
 
 **Critères.** Chaque nombre renvoie à une source ou à une hypothèse explicite. Faire relire les contacts par un technicien. Vérifier auprès d’élèves qu’ils savent expliquer ce qui vibre, ce qui a été mesuré et pourquoi la seconde frappe peut échouer. Repartir des dossiers [propagation](sources-v2-3.md), [cordage](sources-v2-5.md) et [répétition](sources-v2-6.md).
+
+**Bilan en revue.** [Journal V2.7.3 et protocole](../../studies/piano-v2/V273.md). Chaque parcours précise son origine temporelle et ses limites dans Sources. La courbe de pédale distingue le retour du doigt (+464 ms après l’attaque) du contact du feutre (environ +548 ms sans pédale). La répétition propose directement la 3D et le schéma comparatif, y compris sur machine compatible. La validation des contacts sur instrument et les essais avec élèves restent à organiser avant diffusion.
 
 ## V2.8 · Photoréalisme sélectif
 

@@ -1,4 +1,6 @@
 import { saveShortcuts } from "./keyboard";
+import { phases } from "./regulation";
+import { gestureTime, releaseAt, strikeAt, returnAfterStrike } from "./clock";
 import { courseQuery } from "./discovery";
 import {
   ArrowDown,
@@ -25,7 +27,7 @@ const labels: Record<Panel, string> = {
   reglages: "Affichage",
   lecon: "Parcours du Do4",
   notes: "Notes et pédales",
-  mesures: "Mesures du geste",
+  mesures: "Valeurs du modèle",
   bilan: "Tenir une note",
 };
 export function Sheet({
@@ -99,7 +101,7 @@ export function Sheet({
                 </button>
               ))}
           </div>
-          {(repeat || strings) && (
+          {strings && (
             <button
               className="link"
               type="button"
@@ -108,11 +110,7 @@ export function Sheet({
                 close();
               }}
             >
-              {n.fallback
-                ? "Réessayer la 3D"
-                : repeat
-                  ? "Comparer les trois remontées sans 3D"
-                  : "Utiliser le schéma sans 3D"}
+              {n.fallback ? "Réessayer la 3D" : "Utiliser le schéma sans 3D"}
             </button>
           )}
           <h3>Raccourcis</h3>
@@ -134,7 +132,7 @@ export function Sheet({
             champs et menus. Tab, Entrée et les flèches des curseurs restent
             disponibles.
           </p>
-          {repeat && n.fallback ? (
+          {repeat && (n.fallback || n.comparative) ? (
             <p>
               Choisissez une remontée puis appuyez de nouveau pour comparer les
               frappes.
@@ -479,7 +477,13 @@ export function Sheet({
       )}
       {panel === "sources" && strings && (
         <>
-          <h3>Du grave à l’aigu</h3>
+          <h3>Du grave à l’aigu · plan publié</h3>
+          <p>
+            <strong>Calculé.</strong> À t = 0 commence l’animation, indépendante
+            du Do4. Au ralenti ×220, huit secondes montrent un cycle du La0 et
+            32 du La5. Ce rapport théorique ne mesure pas l’accord réel. La
+            corde idéale néglige rigidité et pertes.
+          </p>
           <p>
             Les dimensions par corde proviennent du plan proposé pour
             l’Estonia-Minion par{" "}
@@ -508,7 +512,15 @@ export function Sheet({
       )}
       {panel === "sources" && repeat && (
         <>
-          <h3>Le double échappement</h3>
+          <h3>Double échappement · modèle qualitatif</h3>
+          <p>
+            <strong>Calculé dans les deux vues.</strong> Seul un contact
+            marteau-cordes ajoute une frappe. Le schéma compare trois remontées
+            prédéfinies. Le repère de départ (t = 0) est le repos pour la
+            première pression, puis l’inversion du geste pour le nouvel essai.
+            Aucun temps de répétition ni seuil universel ne se déduit de ces
+            positions.
+          </p>
           <p>
             Le levier soutient le rouleau pour permettre au bâton de revenir
             sous lui. Les trois retours illustrent un réglage du modèle. La
@@ -527,55 +539,95 @@ export function Sheet({
       )}
       {panel === "sources" && !strings && !repeat && (
         <>
-          <p>
-            Le premier parcours suit le Do4 d’un piano à queue de petit format.
-            La géométrie est procédurale. Les vignettes d’anatomie proviennent
-            du rendu D.
-          </p>
-          <h3>Pédale forte</h3>
-          <p>
-            Deux frappes du même Do4 à la même vélocité. Le doigt remonte après
-            550 ms. Dans « Avec pédale », la pédale se relève environ 2,8 s
-            après la frappe. Les courbes montrent le niveau numérique du mixage
-            mesuré au préalable par fenêtres de 50 ms, réverbération comprise.
-            La référence commune est le maximum des quatre prises. Le curseur
-            indique le temps du geste. Le dessin des cordes est amplifié et ne
-            représente ni cette mesure ni le niveau acoustique dans la pièce.
-          </p>
-          <p>
-            <a
-              href="https://pubmed.ncbi.nlm.nih.gov/17927438/"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Lehtonen et al. · décroissance des partiels
-            </a>{" "}
-            ·{" "}
-            <a
-              href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Yamaha · étouffoirs et pédales
-            </a>
-          </p>
-          <h3>Après la frappe</h3>
-          <p>
-            La pédale forte libère les cordes munies d’étouffoirs. Ici, seul le
-            Do4 est représenté en détail, sans demi-pédale. La coupe situe les
-            cordes, leur appui et la table. Le dessin ne calcule ni les modes
-            propres de la table ni le champ acoustique.
-          </p>
-          <p>
-            <a
-              href="https://doi.org/10.1016/j.jsv.2012.10.012"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ege, Boutillon et Rébillat · vibrations de la table
-            </a>
-          </p>
+          {!obs && !landing && !n.sustain && (
+            <>
+              <h3>{n.after ? "Après la frappe" : "Le geste"} · temps simulé</h3>
+              <p>
+                À t = 0, la touche part du repos. La frappe à {strikeAt} ms et
+                le début du relâchement à {releaseAt.real} ms sont des choix du
+                scénario. La tenue libre change cette durée.
+              </p>
+            </>
+          )}
+          {!n.after && !n.sustain && (
+            <p>
+              <strong>Calculé.</strong> Les distances résultent du réglage et de
+              la géométrie des leviers. Le ralenti dilate certaines phases pour
+              rendre les contacts visibles. Les huit cases ne représentent pas
+              des durées égales.
+            </p>
+          )}
+          {(obs || landing || n.sustain) && (
+            <>
+              <h3>Pédale forte · signal mesuré</h3>
+              <p>
+                Courbes préenregistrées du Do4. À t = 0, le son démarre, soit la
+                frappe à {strikeAt} ms dans le scénario. Le trait vertical
+                indique le début du relâchement prévu à {releaseAt.real} ms du
+                geste, donc {returnAfterStrike} ms après la frappe. Sans pédale,
+                l’étouffoir retrouve les cordes environ{" "}
+                {Math.round(gestureTime(phases.damped) - strikeAt)} ms après la
+                frappe.
+              </p>
+              <p>
+                Deux prises par condition à même vélocité. Niveau efficace (RMS)
+                du mixage à 48 kHz par fenêtres de 50 ms, réverbération
+                comprise. Référence commune de 0 dB au maximum des quatre
+                prises, plancher à −60 dB.
+              </p>
+              <p>
+                <strong>Schématique.</strong> Le curseur est indicatif, sans
+                mesure en direct. Dans l’essai avec pédale, celle-ci remonte
+                environ 2,8 s après la frappe. Ni demi-pédale ni résonance
+                sympathique. Le tracé ne mesure ni le déplacement des cordes ni
+                la pression sonore dans la pièce.
+              </p>
+              <p>
+                <a
+                  href="https://pubmed.ncbi.nlm.nih.gov/17927438/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Lehtonen et al. · décroissance des partiels
+                </a>{" "}
+                ·{" "}
+                <a
+                  href="https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Yamaha · étouffoirs et pédales
+                </a>
+              </p>
+            </>
+          )}
+          {(obs || landing || n.after) && (
+            <>
+              <h3>Propagation schématique</h3>
+              <p>
+                Les cinq étapes sont des lieux à explorer, pas des délais de
+                propagation. La vibration amplifiée et ralentie peut être revue
+                sans nouvelle frappe. Le chevalet de mécanique transmet le
+                geste. Le chevalet de table transmet la vibration. La coupe
+                situe les cordes, leur appui et la table. Le dessin ne calcule
+                ni les modes propres de la table ni le champ acoustique.
+              </p>
+              <p>
+                <a
+                  href="https://doi.org/10.1016/j.jsv.2012.10.012"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ege, Boutillon et Rébillat · vibrations de la table
+                </a>
+              </p>
+            </>
+          )}
           <h3>Facture et fonctionnement</h3>
+          <p>
+            D est une illustration procédurale de petit piano à queue. Les
+            vignettes d’anatomie proviennent de son rendu.
+          </p>
           <p>
             <a
               href="https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html"
@@ -609,9 +661,10 @@ export function Sheet({
           </p>
           <p>
             La touche parcourt 10,1 mm. Le marteau part à 46 mm des cordes,
-            l’étouffoir se soulève à 23 mm et l’échappement intervient à 1,5 mm.
-            Après le rebond, l’attrape retient le marteau à 15 mm. Le seuil de
-            4,02 mm à l’avant de la touche résulte du calcul des leviers.
+            l’étouffoir commence à se lever quand le marteau est encore à 23 mm
+            des cordes et l’échappement intervient à 1,5 mm. Après le rebond,
+            l’attrape retient le marteau à 15 mm. La touche a parcouru environ
+            4,02 mm au départ de l’étouffoir dans ce modèle.
           </p>
           <p>
             La caisse reprend les proportions du{" "}

@@ -43,6 +43,7 @@ export const clearMasks = (): Mask[] => Array(9).fill(0);
 export type Nav = {
   mode: Model;
   repeating: boolean;
+  comparative: boolean;
   preparation: number | null;
   registers: boolean;
   strings: Registers;
@@ -114,6 +115,8 @@ export function navFrom(q: URLSearchParams): Nav {
         : "observer";
   return {
     mode,
+    comparative:
+      q.get("parcours") === "repetition" && q.get("comparatif") === "1",
     repeating: q.get("parcours") === "repetition",
     preparation:
       q.has("remontee") && /^(0|1|0\.\d+)$/.test(q.get("remontee") ?? "")
@@ -427,6 +430,7 @@ export class Visit {
     if (!this.nav.repeating) return;
     this.patch({
       repeating: false,
+      comparative: false,
       full: this.gestureFull && this.nav.mode === "comprendre",
       preparation: null,
     });
@@ -661,6 +665,7 @@ export class Visit {
     }
     if (n.repeating) {
       q.set("parcours", "repetition");
+      if (n.comparative) q.set("comparatif", "1");
       if (n.preparation !== null) q.set("remontee", String(n.preparation));
     }
     if (n.sustain) q.set("parcours", "pedale");

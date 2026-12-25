@@ -50,6 +50,7 @@ const fields = [
   "parcours",
   "etape",
   "remontee",
+  "comparatif",
   "plan",
   "detail",
   "phase",
@@ -115,7 +116,10 @@ export function resume(v: Visit, q = recall()) {
     v.patch({ panorama: q.get("plan") === "piano" });
     return;
   }
-  if (v.nav.repeating) v.patch({ preparation: navFrom(q).preparation });
+  if (v.nav.repeating) {
+    const { preparation, comparative } = navFrom(q);
+    v.patch({ preparation, comparative });
+  }
   if (v.nav.after) {
     const stop = stops.find((k) => k === q.get("etape")) ?? "marteau";
     v.follow(stop, q.has("plan") ? q.get("plan") === "coupe" : undefined);

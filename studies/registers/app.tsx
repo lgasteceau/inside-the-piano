@@ -390,12 +390,12 @@ function Board({
           </div>
         )}
         {failed
-          ? "Schéma des longueurs · pour 1 cycle du La0, le La5 en effectue 32."
+          ? "Fréquences calculées · pour 1 cycle du La0, le La5 en effectue 32."
           : close
             ? focus >= 0
               ? "Loupe · changez de note au clavier. Grossissement adapté, raccords illustratifs."
               : "Même grossissement · extrémités dégagées pour voir l’acier. Couches de La0 et espacements illustratifs."
-            : "Longueurs en mm · épaisseurs élargies. Les points suivent le milieu des groupes. Vibration amplifiée et ralentie 220 fois à l’écran."}
+            : "Plan en mm · fréquences calculées (La4 à 440 Hz). Épaisseurs élargies. Les points suivent le milieu des groupes. Vibration amplifiée et ralentie 220 fois à l’écran."}
         {reduced && !failed && !close && " Instant figé sur demande."}
       </div>
     </>

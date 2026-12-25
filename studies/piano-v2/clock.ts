@@ -34,6 +34,9 @@ const current = (p: number) =>
 // first instant. While it sounds, interpolate the 135–550 ms plateau.
 export const gestureTime = (p: number) =>
   p === phases.held ? times.real[5] : timeAt(p, "real");
+export const strikeAt = gestureTime(phases.strike);
+export const returnAfterStrike = releaseAt.real - strikeAt;
+export const comparisonMs = 2800;
 const progressAtHold = (t: number, rate: Rate) =>
   clamp((t - times[rate][5]) / (releaseAt[rate] - times[rate][5]));
 const equivalent = (t: number, p: number, rate: Rate, next: Rate) =>
@@ -111,14 +114,14 @@ export class Playback {
   // needs one wake-up for the automatic pedal release, even in reduced motion.
   get releaseDelay() {
     return this.demo && this.p === 1 && this.vibrates
-      ? Math.max(0, this.impactTime + 2800 - this.now())
+      ? Math.max(0, this.impactTime + comparisonMs - this.now())
       : null;
   }
   private sustainTail() {
     // The comparison cursor runs independently of the 3D clock.
     if (!this.vibrates) return false;
     const elapsed = (this.now() - this.impactTime) / 1000;
-    if (this.demo && elapsed >= 2.8) {
+    if (this.demo && elapsed >= comparisonMs / 1000) {
       this.demo = false;
       this.setPedal(false);
       return false;
