@@ -330,7 +330,16 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       v.api.read = undefined;
     };
   }, [v, c, n, rig, gl, camera, board, glaze]);
-  useFrame(() => {
+  const awaitingFit = useRef(false);
+  useFrame(({ size }) => {
+    // When the repetition slot is removed, Fiber updates its viewport before
+    // React commits the matching camera fit. Skip that stale projection.
+    awaitingFit.current =
+      !frames.current && (size.width !== width || size.height !== height);
+    if (awaitingFit.current) {
+      invalidate();
+      return;
+    }
     const d = director.current;
     if (
       !d ||
@@ -416,6 +425,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   }, -3);
   useFrame(() => {
     if (
+      awaitingFit.current ||
       !body.current ||
       !deck.current ||
       !overlay.current ||

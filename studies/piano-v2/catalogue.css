@@ -496,3 +496,217 @@
 .lab[data-repeat="true"] .stage canvas {
   cursor: grab;
 }
+
+/* Review alternatives. The compact menu keeps its sequential order. */
+@media (min-width: 741px) {
+  .catalogue:is(.discovery, .album) .lesson-list[data-gallery="a"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(10px, 1.3vw, 20px);
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="a"]
+    button[data-lesson] {
+    grid-template-columns: auto 1fr auto;
+    grid-column: span 2;
+    width: 100%;
+    gap: 8px;
+    padding: 12px clamp(12px, 1.3vw, 20px) 16px;
+    grid-template-rows: auto auto 1fr;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="a"]
+    button:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .catalogue:is(.discovery, .album) .lesson-list[data-gallery="a"] .still {
+    grid-area: 1 / 1 / 2 / -1;
+    width: min(100%, 36vh, 340px);
+    justify-self: center;
+  }
+  .catalogue:is(.discovery, .album) .lesson-list[data-gallery="a"] .question {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="b"]
+    button[data-lesson="repetition"] {
+    width: 100%;
+    grid-template-columns: 25% auto 1fr 40% auto;
+    align-content: center;
+    column-gap: clamp(10px, 2vw, 28px);
+    padding: 8px 3%;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="b"]
+    [data-lesson="repetition"]
+    .still {
+    grid-row: 1;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="b"]
+    [data-lesson="repetition"]
+    .question {
+    grid-area: 1 / 4;
+    max-width: 38ch;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="b"]
+    [data-lesson="repetition"]
+    > svg {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson] {
+    grid-template-columns: 48px 19% 28% 1fr auto;
+    padding: 6px 2%;
+    column-gap: clamp(8px, 2vw, 32px);
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson]
+    .still {
+    grid-area: 1 / 2;
+    width: min(100%, 22vh);
+    justify-self: center;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson]
+    .question {
+    grid-area: 1 / 4;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson]
+    > svg {
+    grid-area: 1 / 5;
+  }
+}
+.catalogue:is(.discovery, .album) .lesson-list[data-gallery="c"] {
+  grid-template-columns: 1fr;
+  max-width: 1100px;
+  margin: auto;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.catalogue:is(.discovery, .album)
+  .lesson-list[data-gallery="c"]
+  button[data-lesson] {
+  position: relative;
+  width: 100%;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  align-content: center;
+}
+.catalogue:is(.discovery, .album)
+  .lesson-list[data-gallery="c"]
+  button:not(:hover, [aria-current="true"]) {
+  background: transparent;
+}
+.catalogue .lesson-list[data-gallery="c"] .number {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--base);
+  color: var(--accent);
+}
+.catalogue .lesson-list[data-gallery="c"] button::before {
+  content: "";
+  position: absolute;
+  left: calc(2% + 20px);
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--rule);
+}
+.catalogue .lesson-list[data-gallery="c"] button:first-child::before {
+  top: 50%;
+}
+.catalogue .lesson-list[data-gallery="c"] button:last-child::before {
+  bottom: 50%;
+}
+@media (max-width: 740px) {
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson] {
+    grid-template-columns: 30px 24% 1fr;
+    padding: 10px 0;
+  }
+  .catalogue .lesson-list[data-gallery="c"] button .number {
+    width: 30px;
+    grid-row: 1 / 3;
+    font-size: 12px;
+  }
+  .catalogue .lesson-list[data-gallery="c"] button::before {
+    left: 15px;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson]
+    .still {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="c"]
+    button[data-lesson]
+    .question {
+    grid-area: 2 / 3;
+  }
+  .catalogue .lesson-list[data-gallery="c"] button > svg {
+    display: none;
+  }
+  .catalogue:is(.discovery, .album)
+    .lesson-list[data-gallery="b"]
+    button[data-lesson="repetition"] {
+    grid-template-columns: 34% auto 1fr;
+    border-left: 3px solid var(--gold);
+  }
+  .catalogue
+    .lesson-list[data-gallery="b"]
+    button[data-lesson="repetition"]
+    > svg {
+    display: none;
+  }
+}
+@media (min-width: 741px) and (max-height: 820px) {
+  .lab .discovery:has([data-gallery]) .intro h1 {
+    font-size: clamp(36px, 5vw, 50px);
+    margin: 5px 0;
+  }
+  .lab[data-welcome="true"] main.discovery:has([data-gallery]) {
+    padding-block: 10px;
+  }
+  .discovery:has([data-gallery]) .intro {
+    margin-bottom: 12px;
+  }
+  .catalogue.discovery .lesson-list[data-gallery="b"] button:not(:last-child) {
+    padding-block: 12px;
+  }
+}
+@media (min-width: 381px) and (max-width: 740px) {
+  .catalogue.discovery .lesson-list[data-gallery] button[data-lesson] {
+    padding-block: 10px;
+  }
+}
+@media (min-width: 741px) and (max-height: 740px) {
+  .catalogue.discovery .lesson-list[data-gallery="a"] .still {
+    width: min(100%, 33vh);
+  }
+}
+@media (max-width: 740px) and (min-height: 681px) and (max-height: 780px) {
+  .lab[data-welcome="true"] main.discovery:has([data-gallery]) {
+    padding-block: 12px;
+  }
+  .discovery:has([data-gallery]) .intro {
+    margin-bottom: 14px;
+  }
+  .lab .discovery:has([data-gallery]) .intro h1 {
+    margin: 4px 0;
+  }
+}

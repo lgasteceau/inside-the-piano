@@ -31,6 +31,10 @@ export default function RepeatStage({
     if (intro)
       intro.innerHTML =
         '<button type="button" id="back">← Le geste</button><button type="button" id="summary">Comparer les essais</button>';
+    const limit = main.querySelector("footer span");
+    if (limit)
+      limit.textContent =
+        "Modèle qualitatif · La remontée nécessaire varie selon le réglage.";
     main.insertAdjacentHTML(
       "beforeend",
       '<dialog id="plate" aria-label="Comparer les trois essais"><button id="dismiss" type="button">Fermer ×</button><div id="cases"></div></dialog>',
@@ -62,6 +66,12 @@ export default function RepeatStage({
    footer{padding:5px 0}
    }
    @media(max-width:370px){.stage{min-height:204px}.lesson{min-height:88px}#summary,#back{padding:0 3px}}
+   @media(max-width:370px) and (max-height:680px){
+   .stage{min-height:196px}
+   .desk{padding:4px 0;gap:2px}
+   .lesson{min-height:79px}
+   .intro button{min-height:34px}
+   }
    `;
     root.replaceChildren(style, main);
     // Moving the slot changes the viewport before Fiber's resize observer runs.

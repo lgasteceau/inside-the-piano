@@ -30,6 +30,8 @@ const images: Record<Course["id"], string> = {
   registres,
   repetition,
 };
+const variant = new URLSearchParams(location.search).get("galerie");
+export const gallery = variant && /^[abc]$/.test(variant) ? variant : undefined;
 const folio = (i: number) => String(i + 1).padStart(2, "0");
 
 function move(e: KeyboardEvent<HTMLElement>) {
@@ -50,6 +52,27 @@ function move(e: KeyboardEvent<HTMLElement>) {
   if (i >= 0 && Object.hasOwn(steps, e.key)) {
     e.preventDefault();
     e.stopPropagation();
+    if (
+      gallery &&
+      e.currentTarget.closest("[data-gallery]") &&
+      (e.key === "ArrowDown" || e.key === "ArrowUp")
+    ) {
+      // Rows may contain three, two or a single full-width card.
+      const rows = [...new Set(options.map((el) => el.offsetTop))];
+      const row = rows.indexOf(options[i].offsetTop);
+      const next =
+        rows[
+          (row + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length
+        ];
+      const center = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
+      const gap = (el: HTMLElement) =>
+        Math.abs(center(el) - center(options[i]));
+      options
+        .filter((el) => el.offsetTop === next)
+        .sort((a, b) => gap(a) - gap(b))[0]
+        ?.focus();
+      return;
+    }
     options[(steps[e.key] + options.length) % options.length].focus();
   }
 }
@@ -60,7 +83,11 @@ type ListProps = {
 };
 function List({ active, choose, pictures }: ListProps) {
   return (
-    <div className="lesson-list" data-count={courses.length}>
+    <div
+      className="lesson-list"
+      data-gallery={pictures ? gallery : undefined}
+      data-count={courses.length}
+    >
       {courses.map((course, i) => (
         <button
           type="button"
@@ -112,7 +139,11 @@ export function Welcome({ v, start }: { v: Desk["v"]; start: () => void }) {
         <h1 ref={title} tabIndex={-1}>
           Du geste au son
         </h1>
-        <p>Choisissez une question à explorer sur le piano à queue.</p>
+        <p>
+          {gallery === "c"
+            ? "Suivez le fil du geste ou commencez par la question de votre choix."
+            : "Choisissez une question à explorer sur le piano à queue."}
+        </p>
       </div>
       <List
         pictures

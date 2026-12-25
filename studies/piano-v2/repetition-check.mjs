@@ -106,7 +106,7 @@ try {
     assert.equal(await loc("#score").textContent(), "1 frappe");
     const box = await loc("#go").boundingBox();
     console.log(width, "bouton", box.y + box.height);
-    assert.ok(box.y + box.height <= height);
+    assert.ok(box.y + box.height <= height - 24);
     await hit("#back");
     await p.waitForFunction(() => document.activeElement.matches(".to-repeat"));
     assert.ok(
@@ -176,6 +176,14 @@ try {
           return { position, zoom, target, buffer, memory };
         });
       const initial = await framing();
+      await p.evaluate(() => {
+        window.firstZooms = [];
+        const api = window.pianoVisit.api;
+        api.rendered = () => {
+          const frame = api.read?.();
+          if (frame?.frame === 1) window.firstZooms.push(frame.zoom);
+        };
+      });
       for (let i = 0; i < 3; i++) {
         await hit(".to-repeat");
         await hit("#back");
@@ -185,6 +193,10 @@ try {
         );
         assert.deepEqual(await framing(), initial);
       }
+      assert.deepEqual(
+        await p.evaluate(() => window.firstZooms),
+        Array(3).fill(initial.zoom),
+      );
       console.log("Retour après trois essais", initial);
       await go("parcours=repetition&diagramme=1");
       await hit(".repeat-fallback button");

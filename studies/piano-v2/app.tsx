@@ -1,4 +1,4 @@
-import { Picker, Welcome } from "./Catalogue";
+import { gallery, Picker, Welcome } from "./Catalogue";
 import { entry, remember, courseQuery, resume } from "./discovery";
 import { Support } from "./SoundPath";
 import { Canvas } from "@react-three/fiber";
@@ -270,6 +270,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     const update = () => {
       if (v.clock.live) return;
       const q = courseQuery(v, landing);
+      if (gallery) q.set("galerie", gallery);
       remember(q);
       if (v.inspect) return;
       if (n.fallback) q.set("diagramme", "1");
@@ -610,7 +611,7 @@ function Study() {
       )}
       <footer>
         {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span>Inside the Piano · 2.6.2</span>
+        <span>Inside the Piano · 2.6.3</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources
