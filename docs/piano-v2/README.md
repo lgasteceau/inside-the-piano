@@ -1,10 +1,16 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.6.0 · Rejouer Do4 · Prototype validé
+
+[Essai silencieux](http://127.0.0.1:5694/) · [Planche des trois retours](http://127.0.0.1:5694/?planche) · [Hypothèses, mesures et recette](../../studies/reprise/README.md)
+
+Le prototype isolé reprend la mécanique de V2.5.3. Relever partiellement la touche puis réappuyer permet de comparer un bâton encore décalé à un bâton revenu sous le rouleau. Les proportions proposées décrivent les essais du modèle.
+
 ## V2.6 · Double échappement · Cadrage validé
 
 [Question et parcours](cadrage-v2-6.md) · [Sources et figures](sources-v2-6.md) · [Audit V1 et V2.5.3](audit-v1-v2-6.md) · [Feuille de route actuelle](feuille-de-route-v2-6.md)
 
-Étude documentaire uniquement. Le premier essai proposé porte sur deux pressions du Do4 sur le piano à queue avec un retour partiel entre les deux. Le témoin reste la V2.5.3.
+Le cadrage initial porte sur deux pressions du Do4 sur le piano à queue avec un retour partiel entre les deux. Le témoin reste la V2.5.3.
 
 ## V2.5.3 · Finitions validées
 
