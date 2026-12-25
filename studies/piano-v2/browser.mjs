@@ -1,11 +1,13 @@
 import release from "./release.json" with { type: "json" };
 import assert from "node:assert/strict";
+import { launch } from "../grand-key/browser.mjs";
+
+export { launch };
 
 export {
   destination,
   devices,
   identical,
-  launch,
   renderer,
   save,
   stats,
@@ -109,4 +111,91 @@ export async function calibrate(page, view, phase, orbit = 0) {
   await page.evaluate((delta) => window.pianoVisit.api.orbit(delta), orbit);
   await settle(page);
   return camera(page);
+}
+
+// Measure the same orbit for the session comparison and the studio views.
+// An optional anchor sets the origin of the sweep without changing its extent.
+export async function orbitRun(page, frames, warm, anchor) {
+  const result = await page.evaluate(
+    async ({ frames, warm, anchor }) => {
+      const a = window.pianoVisit?.api ?? window.keyStudy,
+        gl = document.querySelector(".stage canvas").getContext("webgl2");
+      const raf = () => new Promise(requestAnimationFrame);
+      const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+      const orbit = (i) =>
+        a.orbit(0.11 * Math.sin((i * Math.PI * 2) / frames), anchor);
+      for (let i = -warm; i < 0; i++) {
+        orbit(i);
+        await raf();
+      }
+      const data = [],
+        queries = [];
+      const disjoint = () =>
+        !!ext && Boolean(gl.getParameter(ext.GPU_DISJOINT_EXT));
+      const initial = disjoint();
+      let start = 0,
+        last = performance.now();
+      a.before = () => {
+        if (ext) {
+          const q = gl.createQuery();
+          queries.push(q);
+          gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+        }
+        start = performance.now();
+      };
+      a.after = (draws, triangles) => {
+        const end = performance.now();
+        if (ext) gl.endQuery(ext.TIME_ELAPSED_EXT);
+        data.push({
+          draws,
+          triangles,
+          cpu: end - start,
+          interval: end - last,
+        });
+        last = end;
+      };
+      for (let i = 0; i < frames; i++) {
+        orbit(i);
+        await raf();
+      }
+      delete a.before;
+      delete a.after;
+      const ready = () =>
+        queries.every((q) =>
+          gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE),
+        );
+      for (let i = 0; i < 90 && !ready(); i++) await raf();
+      const invalid = initial || disjoint() || !ready();
+      for (const [i, q] of queries.entries()) {
+        if (!invalid)
+          data[i].gpu = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
+        gl.deleteQuery(q);
+      }
+      a.orbit(0, anchor);
+      return {
+        samples: data,
+        ext: Boolean(ext),
+        invalid,
+        memory: a.read().memory,
+      };
+    },
+    { frames, warm, anchor },
+  );
+  assert.equal(result.samples.length, frames, "One redraw per orbit sample");
+  assert.equal(result.invalid, false, "Disjoint timer");
+  return result;
+}
+
+export async function launchBench(burst) {
+  return burst
+    ? (await import("@playwright/test")).chromium.launch({
+        channel: "chrome",
+        headless: true,
+        args: [
+          ...(process.platform === "darwin" ? ["--use-angle=metal"] : []),
+          "--disable-frame-rate-limit",
+          "--disable-gpu-vsync",
+        ],
+      })
+    : launch();
 }

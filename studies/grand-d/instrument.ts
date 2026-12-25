@@ -15,7 +15,7 @@ export function instrument(tile = 768) {
     lyre: reflection(),
   };
   const room = { showroom: { value: false }, grain: grainField() };
-  const materials = surfaces(mirrors, ao.uniforms, room);
+  const { materials, setLook } = surfaces(mirrors, ao.uniforms, room);
   const piano = new Group();
   function assemble(name: string, build: (w: Workshop) => void) {
     const w = new Workshop();
@@ -113,5 +113,5 @@ export function instrument(tile = 768) {
     });
     for (const m of Object.values(materials)) m.dispose();
   }
-  return { piano, pose, dispose, mirrors, ao, room };
+  return { piano, pose, dispose, mirrors, ao, room, setLook };
 }

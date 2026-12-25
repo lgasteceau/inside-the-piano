@@ -19,6 +19,7 @@ import { encodeFilm } from "./film";
 import { sampling } from "./filter";
 import { casterContact, legs } from "./hardware";
 import { instrument } from "./instrument";
+import type { StudioLook } from "./lighting";
 import { roomFragment, roomVertex } from "./room";
 import { type Mirror, type Reflections, studioMap } from "./surfaces";
 
@@ -249,7 +250,13 @@ function Signature() {
 
 // Reset Drei's finite shadow passes when the instrument changes pose.
 // The two render targets are reused even after several switches.
-const Ground = memo(function Ground({ pose }: { pose: string }) {
+const Ground = memo(function Ground({
+  pose,
+  relit,
+}: {
+  pose: string;
+  relit: boolean;
+}) {
   return (
     <group name={`ground-${pose}`}>
       <ContactShadows
@@ -259,8 +266,8 @@ const Ground = memo(function Ground({ pose }: { pose: string }) {
         scale={4.5}
         color="#2a1c12"
         far={1.6}
-        opacity={0.64}
-        blur={10}
+        opacity={relit ? 0.51 : 0.64}
+        blur={relit ? 8.4 : 10}
       />
       <ContactShadows
         frames={pose ? 1 : 0}
@@ -269,8 +276,8 @@ const Ground = memo(function Ground({ pose }: { pose: string }) {
         scale={3}
         color="#261a15"
         far={0.34}
-        opacity={0.86}
-        blur={2.2}
+        opacity={relit ? 0.97 : 0.86}
+        blur={relit ? 1.42 : 2.2}
       />
       {legs.map((leg) => (
         <mesh
@@ -298,7 +305,9 @@ export function Studio({
   open,
   exposed,
   active,
+  look = "A",
 }: {
+  look?: StudioLook;
   camera: Lens;
   covered: boolean;
   room: boolean;
@@ -341,6 +350,11 @@ export function Studio({
     };
   }, [active, camera, room, model]);
   const key = useRef<DirectionalLight>(null);
+  const relit = look !== "A";
+  useLayoutEffect(() => {
+    const changedRig = model.setLook(look);
+    if (changedRig && key.current) key.current.shadow.needsUpdate = true;
+  }, [model, look]);
   const scene = useThree((s) => s.scene);
   const prepared = useRef("");
   const pose = exposed
@@ -394,9 +408,9 @@ export function Studio({
       </mesh>
       <directionalLight
         ref={key}
-        position={[4.5, 7.8, 1.3]}
-        intensity={room ? 3.65 : 2.27}
-        color={room ? "#deecff" : "#fff7ec"}
+        position={relit ? [3.85, 7.8, 1.42] : [4.5, 7.8, 1.3]}
+        intensity={relit ? 2.53 : room ? 3.65 : 2.27}
+        color={relit ? "#fffaf6" : room ? "#deecff" : "#fff7ec"}
         castShadow
         shadow-autoUpdate={false}
         shadow-mapSize={innerWidth < 800 ? [1024, 1024] : [2048, 2048]}
@@ -412,15 +426,17 @@ export function Studio({
       />
       <directionalLight
         position={[-3, 4, -3]}
-        color="#e2ecff"
-        intensity={room ? 1.53 : 0.57}
+        color={relit ? "#d7e8ff" : "#e2ecff"}
+        intensity={relit ? 0.81 : room ? 1.53 : 0.57}
       />
       <hemisphereLight
-        args={[room ? "#d2e8ff" : "#fffcf8", "#dabfa4", room ? 0.94 : 0.34]}
+        color={relit ? "#e5edfc" : room ? "#d2e8ff" : "#fffcf8"}
+        groundColor={relit ? "#f6d5ad" : "#dabfa4"}
+        intensity={relit ? 0.47 : room ? 0.94 : 0.34}
       />
       <primitive object={model.piano} />
       {!covered && <Signature />}
-      <Ground pose={active ? pose : ""} />
+      <Ground pose={active ? pose : ""} relit={relit} />
       <Mirrors
         camera={camera}
         active={active}

@@ -1,6 +1,6 @@
 # Inside the Piano · De la préproduction locale à la comparaison des instruments
 
-Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) a été validée par Loïc et vérifiée sur GitHub en `4a4d6d9`. La [V2.7.2](../../studies/piano-v2/V272.md) a été validée et sauvegardée sur GitHub en `a567bc4`. La [V2.7.3](../../studies/piano-v2/V273.md) a été validée et sauvegardée sur GitHub en `103e8be`. L’[audit V2.8.0](audit-photorealisme-v2-8-0.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
+Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. La [V2.7.0](../../studies/piano-v2/V270.md) a été validée par Loïc et vérifiée sur GitHub en `d04f014`. La [V2.7.1](../../studies/piano-v2/V271.md) a été validée par Loïc et vérifiée sur GitHub en `4a4d6d9`. La [V2.7.2](../../studies/piano-v2/V272.md) a été validée et sauvegardée sur GitHub en `a567bc4`. La [V2.7.3](../../studies/piano-v2/V273.md) a été validée et sauvegardée sur GitHub en `103e8be`. L’[audit V2.8.0](audit-photorealisme-v2-8-0.md) a été validé et sauvegardé en `38efb83`. La [V2.8.1](../../studies/piano-v2/V281.md) est validée avec la finition C. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
 
 ## V2.7.0 · Pouvoir reproduire et identifier ce qu’on teste
 
@@ -34,7 +34,9 @@ Distinguer sur chaque vue observation, donnée publiée, modèle réglé et sch�
 
 ## V2.8 · Photoréalisme sélectif
 
-**V2.8.0 en revue.** [Sept planches](http://127.0.0.1:5703/) et [diagnostic, références, mesures et critères](audit-photorealisme-v2-8-0.md). Proposition de quatre étapes indépendantes, sans changement du modèle dans cet audit.
+**V2.8.0 validée.** [Sept planches](http://127.0.0.1:5703/) et [diagnostic, références, mesures et critères](audit-photorealisme-v2-8-0.md). Quatre étapes indépendantes, sans changement du modèle dans cet audit.
+
+**V2.8.1 · C retenue par Loïc.** [Comparer A/B/C](http://127.0.0.1:5704/) · [Planche de trois photos](http://127.0.0.1:5705/) · [Résultats et limites](../../studies/piano-v2/V281.md). C ouvre la visite. La brillance subsiste, le reflet des montants est adouci sur les deux flancs et les noirs du pupitre et du clavier sont plus lisibles. B isole la lumière. A correspond au pixel près à V2.7.3 sur les trois cadrages testés. Les liens directs et les bascules à chaud concordent. Les mesures sur Apple M5 à 1 440 × 900 donnent environ 60 images/s. Le p95 GPU de C atteint 10,89 ms en ensemble et 12,09 ms au clavier. Le budget de 10 ms pour le piano entier est dépassé sur l’un des passages, y compris par A. Conserver la vérification croisée et prévoir une recette sur appareils physiques.
 
 | Étape proposée | Périmètre | Critère visuel de sortie |
 | --- | --- | --- |

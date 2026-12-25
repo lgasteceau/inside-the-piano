@@ -25,6 +25,7 @@ import { useStore } from "zustand";
 import { clamp } from "../grand-key/motion";
 import {
   CameraBar,
+  Rendering,
   Guide,
   Header,
   Notice,
@@ -42,6 +43,7 @@ import "./style.css";
 import "./trail.css";
 import "./pedal.css";
 import "./access.css";
+import "./rendering.css";
 
 const loadPaper = () => import("./RepeatPaper");
 const loadScene = () => import("./PianoScene");
@@ -312,7 +314,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     document.title = `[Préproduction V${release.version}] ${title}`;
     const update = () => {
       if (v.clock.live) return;
-      const q = courseQuery(v, landing);
+      const q = courseQuery(v, landing, initial.has("cadre"));
       if (gallery) q.set("galerie", gallery);
       remember(q);
       if (v.inspect) return;
@@ -322,7 +324,12 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
         history.replaceState(null, "", url);
     };
     update();
-    return v.clock.subscribe(update);
+    const unclock = v.clock.subscribe(update);
+    const unlight = v.rendering.subscribe(update);
+    return () => {
+      unclock();
+      unlight();
+    };
   }, [v, n, landing]);
   useEffect(() => {
     if (!n.fallback) return;
@@ -534,6 +541,16 @@ function Study() {
         </button>
       )}
       <Header {...desk} enter={enter} />
+      {n.full && (
+        <div className="shrink">
+          <button type="button" onClick={() => v.patch({ full: false })}>
+            <ArrowLeft />
+            Retour
+          </button>
+          <QuickPlay v={v} />
+          <Rendering v={v} n={n} />
+        </div>
+      )}
       <div className="visually-hidden" role="status" aria-atomic="true">
         {n.mode === "observer"
           ? "Observer"
@@ -724,15 +741,6 @@ function Study() {
           Sources
         </button>
       </footer>
-      {n.full && (
-        <div className="shrink">
-          <button type="button" onClick={() => v.patch({ full: false })}>
-            <ArrowLeft />
-            Retour
-          </button>
-          <QuickPlay v={v} />
-        </div>
-      )}
       <Sheet
         landing={landing}
         {...desk}

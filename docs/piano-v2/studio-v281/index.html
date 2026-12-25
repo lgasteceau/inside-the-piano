@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Meuble et lumière · Inside the Piano V2.8.1</title>
+<style>
+  :root { color-scheme:light; --ink:#251f19; --sub:#615448; --red:#862e24; --line:#d5c9b8; --paper:#f8f5ee; --serif:Georgia,serif }
+  * { box-sizing:border-box }
+  html { scroll-padding-top:1rem }
+  body { margin:0 auto; max-width:1770px; padding:24px clamp(14px,3vw,54px); background:var(--paper); color:var(--ink); font:15px/1.5 system-ui,sans-serif }
+  a { color:var(--red); text-underline-offset:3px }
+  :focus-visible { outline:3px solid #09617a; outline-offset:3px }
+  h1,h2,p { margin:0 }
+  h1,b { font:normal clamp(27px,2.4vw,36px)/1.13 var(--serif); letter-spacing:-.03em }
+  b { font-size:21px }
+  header,nav,.head,.tools,.lines,.line,.switch { display:flex; align-items:center; gap:10px 20px; flex-wrap:wrap }
+  header,.head,.tools,.lines { justify-content:space-between }
+  header { border-bottom:1px solid var(--line); padding-bottom:16px }
+  nav,.line,.kicker,.switch { font-size:14px }
+  .kicker,.n { color:var(--red); letter-spacing:.09em; font-weight:650; font-size:12px; text-transform:uppercase }
+  .intro { padding:24px 0 6px }
+  .intro p { max-width:84ch; color:var(--sub); margin-top:9px }
+  .go { display:inline-block; text-decoration:none; background:var(--red); color:white; padding:10px 16px; border-radius:4px; font-size:14px; font-weight:550 }
+  button { font:inherit; color:inherit; cursor:pointer }
+  a:hover,button:hover { text-decoration:underline }
+  section { border-top:1px solid var(--line); padding-top:13px; margin-top:22px }
+  .head { align-items:baseline; margin-bottom:11px; gap:6px 12px }
+  h2 { font:normal 23px/1.35 var(--serif) }
+  .n { font:normal 13px ui-monospace,monospace; margin-right:12px }
+  .head p,.meta,footer,.sub { font-size:14px; color:var(--sub) }
+  .head p { max-width:78ch }
+  .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(10px,1vw,18px) }
+  .item { min-width:0 }
+  .view { display:block; position:relative; border:none; width:100%; padding:0; background:#fff; overflow:hidden; border-radius:3px; aspect-ratio:4/3; box-shadow:0 0 0 1px #6335111a }
+  img { width:100%; height:100%; display:block; object-fit:contain; font-size:14px }
+  .view::after { content:"＋"; position:absolute; bottom:8px; right:8px; width:26px; font:18px/26px system-ui; color:#342317; background:#ffffffec; border:1px solid #68524057; border-radius:50% }
+  .view:is(:focus-visible,:hover)::after { background:var(--red); color:white }
+  .view:hover { box-shadow:0 0 0 1px var(--red) }
+  .line { gap:.4em; justify-content:space-between; margin:9px 0 1px }
+  .line strong { font-weight:620 }
+  .line a { min-height:28px; display:inline-flex; align-items:center }
+  .source { margin-top:24px; padding:20px 0; border-top:1px solid var(--line); max-width:109ch }
+  .source p+p { margin-top:10px }
+  dialog { width:min(94vw,1060px); max-height:96svh; border:1px solid var(--line); padding:16px; background:var(--paper); color:var(--ink); border-radius:7px }
+  dialog::backdrop { background:#151312c9 }
+  body:has(dialog[open]) { overflow:hidden }
+  .switch { gap:4px; padding:0; border:0; margin:0; min-width:0 }
+  .tools button { padding:7px 12px; min-height:38px; border:1px solid var(--line); border-radius:4px; background:transparent }
+  .switch [aria-pressed=true] { border-color:var(--red); background:var(--red); color:white }
+  #large { margin:12px auto; width:100%; height:min(66svh,64vw); background:#eee8dd; display:grid; place-items:center }
+  #large img { min-height:0; max-height:min(66svh,64vw) }
+  .sub { margin-top:6px }
+  .unavailable { background:#efe8dc; color:var(--sub); padding:12px; font:14px/1.4 system-ui }
+  @media(max-width:930px) {
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px }
+    .line { margin-top:5px }
+  }
+  @media(max-width:560px) {
+    body { padding:14px }
+    nav { gap:6px 13px }
+    .intro { padding-top:18px }
+    .line { display:block; font-size:13px }
+    .line a { display:flex; min-height:32px }
+    .view::after { right:3px; bottom:3px; width:20px; font:15px/20px system-ui }
+    .tools button { padding:6px 9px }
+    .tools { gap:10px 6px }
+    dialog { padding:10px }
+    .meta { font-size:13px }
+  }
+</style>
+<header><b>Inside the Piano</b>
+  <nav aria-label="Cadrages"><a href="#ouvert">Ouvert</a><a href="#ferme">Fermé</a><a href="#clavier">Clavier</a><a href="#sources">Sources et limites</a></nav>
+  <span class="kicker">Étude locale · V2.8.1</span>
+</header>
+<main>
+  <div class="intro">
+    <div class="lines">
+      <h1>La lumière sur la laque</h1>
+      <a class="go" href="http://127.0.0.1:5704/?rendu=C">Tester les trois rendus en 3D ↗</a>
+    </div>
+    <p>Chaque ligne garde la même caméra pour A, B et C. B change la lumière et les ombres. La finition retenue, C, reprend B avec des reflets latéraux adoucis et un clavier plus contrasté. Sélectionnez une image pour comparer en grand.</p>
+  </div>
+  <div id="rows"></div>
+  <noscript>Activez JavaScript pour le comparateur. Les trois photos sont accessibles depuis la fiche Toyo ci-dessous.</noscript>
+</main>
+<footer class="source" id="sources">
+  <p><strong>Référence photographique.</strong> <a href="https://toyo-piano.com/used/gb1k/">Toyo Piano · Yamaha GB1K de 2013, J3049585</a>. Les photos 300, 306 et 302 sont chargées chez Toyo, avec une connexion Internet. Les neuf rendus restent disponibles hors ligne. Les droits des photos restent à leurs titulaires.</p>
+  <p><strong>Comment lire les écarts.</strong> Azimut et élévation estimés. Les photos en perspective montrent un parquet, des panneaux et le sigle Yamaha. Le modèle pédagogique D emploie une projection orthographique, un fond ivoire et le monogramme Sourceae. L’exposition et la couleur du vernis ne sont pas étalonnées. Les trois vues sont des cadrages, sans modification de la géométrie.</p>
+  <p><a href="http://127.0.0.1:5702/">Ouvrir la V2.7.3 d’origine</a> · <a href="http://127.0.0.1:5703/">Revoir l’audit V2.8.0</a></p>
+</footer>
+<dialog id="detail" aria-labelledby="caption">
+  <div class="tools">
+    <fieldset id="modes" aria-label="Comparaison à angle fixe" class="switch"></fieldset>
+    <button id="close" type="button">Fermer</button>
+  </div>
+  <div id="large"></div>
+  <div class="lines">
+    <h2 id="caption" aria-live="polite">Comparaison</h2>
+    <a class="go" id="act" href="http://127.0.0.1:5704/">Manipuler ↗</a>
+  </div>
+  <p id="readout" class="sub"></p>
+  <p class="sub">Flèches gauche et droite pour comparer les rendus. Haut et bas pour changer de cadrage. Échap pour fermer.</p>
+</dialog>
+<script>
+const shots = [
+  {
+    key:"ouvert", name:"Ouvert, trois quarts", photo:300, angle:"37° / 15°",
+    query:"cadre=-.156,.722,.21,.646,.263,.96",
+    note:"Suivre le reflet du pupitre à la joue et l’ombre sous les roulettes.",
+    photoAlt:"Le pupitre réfléchit le rideau et la joue droite reprend la paroi claire.",
+    alt:"Piano ouvert vu du côté aigu, pupitre relevé sur le cadre doré."
+  },
+  {
+    key:"ferme", name:"Fermé, trois quarts", photo:306, angle:"−39,5° / 8,8°",
+    query:"configuration=ferme&cadre=.015,.503,.115,-.69,.154,.79",
+    note:"Comparer le dessus et le flanc. Le couvre-clavier est rabattu sur la photo, relevé sur D.",
+    photoAlt:"Le dessus est fermé, la joue côté grave reflète deux panneaux verticaux.",
+    alt:"Piano côté grave, couvercle fermé et clavier dégagé."
+  },
+  {
+    key:"clavier", name:"Clavier, en détail", photo:302, angle:"35,1° / 19°",
+    query:"piece=keys&macro=1&cadre=0,.811,.642,.613,.331,1.58",
+    note:"Lire le monogramme, le reflet des touches et les arêtes des noires.",
+    photoAlt:"La marque Yamaha reste lisible contre le reflet des blanches et des noires.",
+    alt:"Touches noires et blanches sous la bande rouge et le monogramme Sourceae."
+  }
+];
+const variants = [
+  ["Photo", "Toyo Piano", "Photographie du GB1K"],
+  ["A", "Témoin", "Rendu V2.7.3"],
+  ["B", "Lumière", "Nouvelles sources, rebonds et ombres"],
+  ["C", "Finitions", "Éclairage B, laque, reflet du clavier et touches"]
+];
+const $ = id => document.getElementById(id);
+const source = "https://toyo-piano.com/used/gb1k/";
+const path = (s,i) => i ? `${s.key}-${variants[i][0]}.webp` : `https://toyo-piano.com/wp-content/uploads/${s.photo}.jpg`;
+const href = (s,i) => i ? `http://127.0.0.1:5704/?rendu=${variants[i][0]}&${s.query}` : source;
+const title = i => `${variants[i][0]} · ${variants[i][1]}`;
+function picture(s,i) {
+  const img = document.createElement("img");
+  img.alt = i ? `${s.alt} ${variants[i][2]}.` : s.photoAlt;
+  img.referrerPolicy = "no-referrer";
+  img.onerror = () => {
+    const msg = document.createElement("span");
+    msg.className = "unavailable";
+    msg.textContent = i ? "Rendu indisponible." : "Photo hors ligne. Consulter Toyo Piano.";
+    img.replaceWith(msg);
+  };
+  img.src = path(s,i);
+  return img;
+}
+let row = 0, col = 0;
+const dialog = $("detail");
+const tabs = variants.map(([label, name],i) => {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.setAttribute("aria-label", title(i));
+  b.title = name;
+  b.onclick = () => select(row,i);
+  $("modes").append(b);
+  return b;
+});
+function select(r,c) {
+  row = (r+shots.length)%shots.length;
+  col = (c+variants.length)%variants.length;
+  const s = shots[row];
+  tabs.forEach((b,i) => { b.setAttribute("aria-pressed",i===col); });
+  $("large").replaceChildren(picture(s,col));
+  $("caption").textContent = `${s.name} · ${title(col)}`;
+  $("readout").textContent = `${variants[col][2]}. ${s.note}`;
+  $("act").textContent = col ? "Manipuler en 3D ↗" : "Voir la fiche Toyo ↗";
+  $("act").href = href(s,col);
+  if (!dialog.open) dialog.showModal();
+  tabs[col].focus({preventScroll:true});
+}
+$("close").onclick = () => dialog.close();
+dialog.addEventListener("keydown",event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const delta = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowDown:[1,0],ArrowUp:[-1,0]}[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  select(row+delta[0],col+delta[1]);
+});
+shots.forEach((s,r) => {
+  const section = document.createElement("section");
+  section.id = s.key;
+  section.setAttribute("aria-labelledby",`h${r}`);
+  section.innerHTML = `<div class="head"><h2 id="h${r}"><span class="n">0${r+1}</span>${s.name} <span class="meta">· ${s.angle}</span></h2><p>${s.note}</p></div><div class="grid"></div>`;
+  variants.forEach((_,i) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const view = document.createElement("button");
+    view.className = "view";
+    view.setAttribute("aria-label",`Agrandir · ${s.name} · ${title(i)}`);
+    view.setAttribute("aria-haspopup","dialog");
+    view.onclick = () => select(r,i);
+    view.append(picture(s,i));
+    const label = document.createElement("div");
+    label.className = "line";
+    const link = document.createElement("a");
+    link.href = href(s,i);
+    link.textContent = i ? "3D ↗" : "Source ↗";
+    link.setAttribute("aria-label",`${i ? "3D" : "Source"} · ${s.name} · ${title(i)}`);
+    const name = document.createElement("strong");
+    name.textContent = title(i);
+    label.append(name,link);
+    item.append(view,label);
+    section.querySelector(".grid").append(item);
+  });
+  $("rows").append(section);
+});
+</script>
+</html>

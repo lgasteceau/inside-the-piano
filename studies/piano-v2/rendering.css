@@ -1,0 +1,106 @@
+/* One set of controls outside the image. Keep the original framing and
+   the same hit targets whichever finish is active. */
+.lab fieldset.rendering {
+  display: flex;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  margin: 0 8px 0 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.lab .rendering button {
+  width: auto;
+  min-width: 38px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  color: var(--muted);
+  font: 600 14px / 1.2 var(--mono);
+  gap: 7px;
+}
+.rendering button span {
+  font: 500 13px / 1.2 var(--sans);
+}
+.lab .rendering button:hover {
+  background: #e8dfd1;
+}
+.lab .rendering button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on);
+}
+@media (max-width: 1340px) {
+  .lab .rendering button span {
+    display: none;
+  }
+}
+@media (max-width: 924px) {
+  .lab fieldset.rendering {
+    margin-inline-end: 4px;
+  }
+  .lab .rendering button {
+    min-width: 32px;
+    padding: 0 6px;
+  }
+  .lab .mast:has(.rendering) .tools > button {
+    width: 36px;
+  }
+}
+@media (max-width: 430px) {
+  .lab .mast:has(.rendering) .brand span {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .lab .mast:has(.rendering) .brand {
+    width: 40px;
+  }
+  .lab .rendering button {
+    min-width: 38px;
+  }
+  .lab .shrink .rendering button {
+    min-width: 30px;
+  }
+  .lab .mast:has(.rendering) .tools > button {
+    width: 40px;
+  }
+}
+.lab[data-large-text="true"] .rendering {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* Large text reflows the normal header. In expanded view keep a single
+   toolbar in the reading order. Its height must follow the actual labels. */
+.lab[data-big="true"][data-capture="false"][data-large-text="true"]:has(
+  .shrink .rendering
+) {
+  & :is(.mast, footer, .heading, .notice, .player, .line-bar) {
+    display: none;
+  }
+  & .shrink {
+    position: static;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: max(env(safe-area-inset-top), 8px) 6px 6px;
+    gap: 4px;
+  }
+  & .shrink .rendering {
+    margin: 0;
+  }
+  & .shrink .rendering button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  & .workspace {
+    padding-top: 0;
+    height: auto;
+  }
+  & .workspace .stage:not(:has(.pin-list:not(:empty))) {
+    height: clamp(280px, 64svh, 890px);
+  }
+}

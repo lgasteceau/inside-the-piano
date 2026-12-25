@@ -481,10 +481,12 @@ export class Director {
     if (p === 1) this.travel = null;
     return this.moving;
   }
-  orbit = (delta: number) => {
+  // Inspect can rotate about an exact photographic pose. The controls and
+  // the reset gesture always use the instrument's original base view.
+  orbit = (delta: number, anchor = this.base) => {
     this.settle();
-    if (!this.base) return;
-    this.put({ ...this.base, az: this.base.az + delta });
+    if (!anchor) return;
+    this.put({ ...anchor, az: anchor.az + delta });
     this.changed();
   };
   send = (action: Controls) => {

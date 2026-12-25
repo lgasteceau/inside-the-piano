@@ -157,6 +157,43 @@ describe("États et cadrages indépendants", () => {
     expect(copy.nav.isolated).toBe(true);
     expect(copy.nav.masks).toEqual([0, 1, 2, 1, 2, 2, 2, 0, 2]);
   });
+  it("applique la finition C par défaut et conserve A par lien explicite", () => {
+    for (const q of ["", "rendu=D", "rendu=constructor", "rendu=C"]) {
+      const { v } = session(q);
+      expect(v.rendering.getState()).toBe("C");
+      expect(v.query(true).has("rendu")).toBe(false);
+    }
+    for (const id of ["A", "B"]) {
+      const { v } = session(`rendu=${id}`);
+      expect(v.rendering.getState()).toBe(id);
+      expect(v.query(true).get("rendu")).toBe(id);
+    }
+  });
+  it("compare les finitions sans modifier la visite, le Do4 ou le cadrage", () => {
+    const { v, clock, audio } = session(
+      "mode=anatomie&configuration=ferme&piece=keys&macro=1&calques=120000001&phase=tenue&cadre=0,0.811,0.642,0.613,0.331,1.58",
+    );
+    const nav = v.nav;
+    const phase = clock.p;
+    const frame = v.frames.get(frameKey(nav));
+    const observe = vi.fn();
+    const off = v.store.subscribe(observe);
+    expect(frame?.zoom).toBe(1.58);
+    for (const look of ["B", "C", "A"] as const) {
+      v.rendering.setState(look, true);
+      expect(v.nav).toBe(nav);
+      expect(v.frames.get(frameKey(nav))).toBe(frame);
+      expect(clock.p).toBe(phase);
+      const copy = new Visit(v.query(true));
+      expect(copy.rendering.getState()).toBe(look);
+      expect(copy.frames.get(frameKey(copy.nav))).toEqual(frame);
+      expect(copy.nav.masks).toEqual(nav.masks);
+    }
+    off();
+    expect(observe).not.toHaveBeenCalled();
+    expect(audio.attackNote).not.toHaveBeenCalled();
+    expect(audio.stopAllNotes).not.toHaveBeenCalled();
+  });
   it("sépare les douze cadres, l’isolation et le gros plan", () => {
     const keys = new Set<string>();
     for (const setting of configurations) {

@@ -1,3 +1,4 @@
+import { useStore } from "zustand";
 import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
@@ -65,6 +66,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const foot = useRef<ReturnType<typeof footCamera> | null>(null);
   const pedal = n.mode === "comprendre" && n.sustain;
   const whole = pedal && n.panorama;
+  const look = useStore(v.rendering);
   const releaseWake = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(releaseWake.current), []);
   const board = boardView(n);
@@ -277,6 +279,15 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     invalidate();
     return () => deck.current?.restore();
   }, [n, layout, board, width, height, invalidate, glaze, cabinetActive, v]);
+  // Refresh the static underlay on a studio switch, even with no orbit.
+  useLayoutEffect(
+    () =>
+      v.rendering.subscribe(() => {
+        glaze.invalidate();
+        invalidate();
+      }),
+    [v, glaze, invalidate],
+  );
   useLayoutEffect(() => {
     v.api.read = () => {
       const el = gl.domElement;
@@ -520,6 +531,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       <group ref={body}>
         <Cabinet
           active={cabinetActive}
+          look={n.mode !== "comprendre" || whole ? look : "A"}
           camera={camera}
           room={false}
           open={open}

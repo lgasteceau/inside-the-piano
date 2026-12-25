@@ -1,6 +1,10 @@
 # Inside the Piano
 
-## V2.8.0 · Audit visuel en revue
+## V2.8.1 · Éclairage, laque et clavier · finition C retenue
+
+[Comparer A, B et C](http://127.0.0.1:5704/?rendu=C) · [Planche photographique](http://127.0.0.1:5705/) · [Journal, mesures et limites](V281.md) · [Témoin V2.7.3](http://127.0.0.1:5702/)
+
+## V2.8.0 · Audit visuel validé en `38efb83`
 
 [Rapport](../../docs/piano-v2/audit-photorealisme-v2-8-0.md) · [Planches](http://127.0.0.1:5703/)
 

@@ -1,6 +1,10 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.8.0 · Audit photoréalisme en revue
+## V2.8.1 · Éclairage, laque et clavier · finition C retenue
+
+[Prototype A/B/C](http://127.0.0.1:5704/?rendu=C) · [Planche et agrandissements](http://127.0.0.1:5705/) · [Journal, mesures et limites](../../studies/piano-v2/V281.md) · [Feuille de route](feuille-de-route-v2-7.md)
+
+## V2.8.0 · Audit photoréalisme validé en `38efb83`
 
 [Diagnostic et mesures](audit-photorealisme-v2-8-0.md) · [Sept planches locales](http://127.0.0.1:5703/) · [Feuille de route](feuille-de-route-v2-7.md)
 

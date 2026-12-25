@@ -17,6 +17,7 @@ import { bearingShader, bridgeContact, keyContact } from "../grand/contact";
 import { skyShader, type visibility } from "../grand/visibility";
 import { plateContact, plateShader } from "./contact";
 import { encodeFilm } from "./film";
+import { type StudioLook, studioLights } from "./lighting";
 import { roomShader } from "./room";
 import { transfer } from "./transfer";
 
@@ -277,6 +278,7 @@ function material(
   sky: Sky,
   detail: {
     showroom: { value: boolean };
+    study: { value: number };
     print: Texture | null;
     grain: DataTexture;
     bass: DataTexture;
@@ -324,6 +326,7 @@ function material(
       !!contacts,
       metalness > 0.8,
       polish,
+      polish && detail.study.value > 0,
       mirror || f === "barrel" || f === "lowered" ? f : null,
       f === "ivory" || f === "ivorySide" ? f : null,
       timber,
@@ -342,6 +345,19 @@ function material(
   mat.onBeforeCompile = (shader) => {
     encodeFilm(shader);
     Object.assign(shader.uniforms, sky);
+    // A constant here keeps the original lacquer program bit-exact on
+    // Metal. A dormant uniform branch still changes rounding on bevels.
+    if (polish || f === "ivory" || f === "ivorySide" || f === "resin") {
+      // Three keeps the most recently compiled uniform table when reusing
+      // earlier programs. Bind the same object even for the constant in A
+      // so that a C → A → B visit can still update the cached B/C shader.
+      shader.uniforms.studioStudy = detail.study;
+      const decl =
+        polish && detail.study.value === 0
+          ? "const float studioStudy=0.;"
+          : "uniform float studioStudy;";
+      shader.fragmentShader = `${decl}\n${shader.fragmentShader}`;
+    }
     if (contacts) shader.uniforms.pinVisibility = { value: contacts };
     if (f === "spruce") shader.uniforms.printer = { value: detail.print };
     const litInterior = f === "cast" || f === "spruce";
@@ -377,6 +393,7 @@ function material(
         env =
           "uniform bool showroom;\n" +
           roomShader +
+          studioLights +
           env
             .replace(
               "vec3 offset=cameraPosition",
@@ -442,6 +459,22 @@ function material(
            }
            float filterWidth=length(fwidth(outgoingRay));
            float blend=smoothstep(.03,.24,filterWidth);
+           if(studioStudy>0.5) {
+             float side = abs(transformNormalByInverseViewMatrix(normal,viewMatrix).x);
+             float spread = studioStudy>1.5 ? smoothstep(.5,.91,side) : 0.;
+             studioLight(lightCard,offset+vec3(0.,.88,0.),outgoingRay,spread);
+             // Limit peak radiance of the studio lamps, especially where a
+             // bevel spans several reflected directions per pixel.
+             lightCard /= 1.+(.094+.4*smoothstep(.004,.08,filterWidth))*lightCard;
+             if(studioStudy>1.5) {
+               // Polished black: return the softbox with a cool clear surface,
+               // reserving the darkest values for the absorbent layer below.
+               float skim = 1.-clamp(dot(viewDir,normal),0.,1.);
+               float returnLight = dot(lightCard,vec3(.2126,.7152,.0722));
+               float depth = mix(.55,1.21,smoothstep(.22,2.4,returnLight));
+               lightCard *= vec3(.965,.997,1.066)*depth*(1.+.38*skim);
+             }
+           }
            envMapColor.rgb=mix(lightCard*(showroom?1.45:1.19),envMapColor.rgb,mix(.07,.96,blend));`,
             );
         shader.fragmentShader = shader.fragmentShader.replace(
@@ -452,7 +485,11 @@ function material(
             vec3 ripple=texture2D(grainMap,tangential*.069).xyz-.5;
             vec3 polish=texture2D(grainMap,tangential*4.05).xyz-.5;
             normal=normalize(normal+mat3(viewMatrix)*(.00235*ripple+.00053*polish));
-            roughnessFactor=clamp(roughnessFactor+ripple.y*.01,.049,.19);`,
+            roughnessFactor=clamp(roughnessFactor+ripple.y*.01,.049,.19);
+            if(studioStudy>1.5){
+              diffuseColor.rgb*=vec3(.73,.74,.77);
+              roughnessFactor=clamp(.051+ripple.x*.009+polish.y*.003,.046,.09);
+            }`,
         );
       }
       if (f === "pedal" || f === "brass" || f === "gold" || f === "steel") {
@@ -478,6 +515,18 @@ function material(
            float window=exp(-19.*(original.y-.353)*(original.y-.353))*smoothstep(-.13,.636,original.z);
            float top=exp(-56.*(original.y-.68)*(original.y-.68))*smoothstep(.23,.883,-original.z);
            envMapColor.rgb+=vec3(.57,.742,1.19)*(.84*window+.51*top);
+           ${
+             f === "resin"
+               ? `
+           if(studioStudy>1.5) {
+             // Soft sheen across the existing crowned black keys. Its width
+             // depends on the reflected normal, not the screen position.
+             float shoulder=exp(-33.*(original.z+.635)*(original.z+.635));
+             float edge=exp(-16.*(original.y-.365)*(original.y-.365));
+             envMapColor.rgb+=vec3(.655,.864,1.26)*(2.06*shoulder*smoothstep(.04,.36,original.y)+2.1*edge*smoothstep(.13,.68,original.z));
+           }`
+               : ""
+           }
            if(showroom){
             float glint=exp(-96.*(original.y-.475)*(original.y-.475))*smoothstep(-.53,.61,original.z);
             // Low return from the horizontal wall panels on the sloping
@@ -508,6 +557,19 @@ function material(
         +texture2D(reflected,uv+vec2(-d.x,d.y))+texture2D(reflected,uv+vec2(d.x,-d.y)));
       float alignment=dot(transformNormalByInverseViewMatrix(normal,viewMatrix),mirrorNormal);
       local*=smoothstep(.989,.999,alignment);
+      ${
+        f === "fall"
+          ? `
+      if(studioStudy>1.5){
+        // The fallboard's mirror remains registered to the swinging key.
+        // Reduce the milky return from the white fronts at the far lip.
+        vec3 surface=offset+vec3(0.,.88,0.);
+        float lip=surface.z+outgoingRay.z*(.742-surface.y)/min(-.0001,outgoingRay.y);
+        float fade=smoothstep(.637,.717,lip);
+        local.rgb*=vec3(.812,.897,1.062)*mix(1.04,.099,fade);
+      }`
+          : ""
+      }
       return envMapColor.rgb*envMapIntensity*(1.-local.a)+local.rgb*(showroom?
         ${f === "fall" ? "vec3(1.74,2.41,3.87)" : f === "lyre" ? "vec3(6.3,9.12,12.5)" : "vec3(.312,.515,.914)"}
         :vec3(${f === "fall" ? "2.73" : f === "lyre" ? "4.6" : "1.45"}));`,
@@ -526,6 +588,9 @@ function material(
         `#include <color_fragment>
     vec3 ivoryPoint=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
     float index=ivoryPoint.x/.02372;
+    if(studioStudy>1.5){
+      diffuseColor.rgb*=vec3(1.017,1.035,1.069);
+    }
     if(showroom)diffuseColor.rgb*=vec3(1.09,1.22,1.32);
     float warmth=fract(sin(floor(index)*15.251)*573.7)-.5;
     float seam=abs(fract(index)-.5);
@@ -535,7 +600,10 @@ function material(
         ? `
     float back=smoothstep(.565,.715,ivoryPoint.z);
     float nearSharp=texture2D(pinVisibility,(ivoryPoint.xz-vec2(-.64,.58))/vec2(1.28,.16)).r;
-    diffuseColor.rgb*=(.75+.25*back)*nearSharp*(1.-.235*exp(-abs(ivoryPoint.z-.585)/.0053));`
+    diffuseColor.rgb*=(.75+.25*back)*nearSharp*(1.-.235*exp(-abs(ivoryPoint.z-.585)/.0053));
+    if(studioStudy>1.5){
+      diffuseColor.rgb*=mix(.91,1.027,back);
+    }`
         : `
     float lip=abs(ivoryPoint.y-.7382);
     diffuseColor.rgb*=(.651+.349*smoothstep(0.,.0042,lip))*(.74+.26*smoothstep(.716,.728,ivoryPoint.y));`
@@ -664,6 +732,7 @@ function material(
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
+   ${f === "resin" ? "if(studioStudy>1.5)roughnessFactor=.193;" : ""}
    roughnessFactor=clamp(roughnessFactor+${pressed ? ".017*surfaceNoise+.014*polishMark" : alloy || f === "wire" || f === "drawn" ? ".052*surfaceNoise+.038*polishMark" : ".138*surfaceNoise"},.045,1.);
    normal=normalize(normal+mat3(viewMatrix)*grainNormal*${cloth ? ".42" : pressed ? ".0041" : alloy || f === "wire" || f === "drawn" ? ".015" : ".109"});`,
         );
@@ -699,6 +768,7 @@ export function surfaces(
 ) {
   const detail = {
     ...room,
+    study: { value: 0 },
     print: transfer(),
     bass: bridgeContact(true),
     treble: bridgeContact(false),
@@ -714,5 +784,15 @@ export function surfaces(
     for (const texture of [detail.grain, detail.bass, detail.treble])
       texture.dispose();
   });
-  return finishesByName;
+  function setLook(look: StudioLook) {
+    const changedRig = (look === "A") !== (detail.study.value === 0);
+    detail.study.value = look === "A" ? 0 : look === "B" ? 1 : 2;
+    // B and C share a program. Only entering/leaving A has to rebind
+    // lacquer variants. Three caches both, including the mirror samplers.
+    if (changedRig)
+      for (const f of Object.keys(finishes) as Finish[])
+        if (finishes[f] === lacquer) finishesByName[f].needsUpdate = true;
+    return changedRig;
+  }
+  return { materials: finishesByName, setLook };
 }

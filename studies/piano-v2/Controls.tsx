@@ -1,3 +1,4 @@
+import { useStore } from "zustand";
 import { Compare, PedalPanel, PedalViews, PedalStatus } from "./Sustain";
 import { Picker } from "./Catalogue";
 import { SoundNotice, TrailButtons } from "./SoundPath";
@@ -86,6 +87,48 @@ function useMoment(v: Visit) {
   );
   return v.spot;
 }
+const choices = [
+  ["A", "Témoin", "V2.7.3"],
+  ["B", "Lumière", "Lumière et ombres de contact"],
+  ["C", "Finitions", "Lumière B, laque et clavier"],
+] as const;
+export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
+  const look = useStore(v.rendering);
+  if (n.fallback || (n.mode === "comprendre" && !(n.sustain && n.panorama)))
+    return null;
+  return (
+    <fieldset className="rendering" aria-label="Comparer les rendus">
+      {choices.map(([id, label, description]) => (
+        <button
+          key={id}
+          type="button"
+          aria-label={`${id} · ${label}`}
+          title={description}
+          aria-pressed={look === id}
+          onClick={() => v.rendering.setState(id, true)}
+          onKeyDown={(event) => {
+            // The masthead is outside the workspace shortcut scope. Keep
+            // Escape available for a held Do4 after a lighting comparison.
+            if (
+              event.key === "Escape" &&
+              !event.nativeEvent.isComposing &&
+              !n.full &&
+              n.mode === "comprendre" &&
+              n.sustain
+            ) {
+              event.preventDefault();
+              v.clock.reset();
+            }
+          }}
+        >
+          {id}
+          <span>{label}</span>
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
   useMoment(v);
   return (
@@ -136,6 +179,7 @@ export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
         </button>
       </nav>
       <div className="tools">
+        {!n.full && <Rendering v={v} n={n} />}
         {(n.registers || n.repeating) && n.mode === "comprendre" ? (
           <span className="silent" title="Parcours silencieux">
             <VolumeX /> <span>Sans son</span>
