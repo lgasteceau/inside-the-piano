@@ -7,7 +7,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { x, turn, type ZY } from "../grand-key/motion";
+import { balance, x, turn, type ZY } from "../grand-key/motion";
 import type { Pose } from "../piano-v2/regulation";
 import { mechanism } from "../piano-v2/surfaces";
 import { catchSeat } from "./motion";
@@ -49,7 +49,7 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   gl.setPixelRatio(Math.min(2, window.devicePixelRatio));
   let width = 0,
     height = 0;
-  function draw(p: Pose, angle = 0, zoom = false, tags = true) {
+  function draw(p: Pose, angle = 0, zoom = false, tags = true, ghost?: Pose) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -59,10 +59,14 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       height = h;
     }
     const narrow = w < 650;
+    const interactive =
+      canvas.isConnected && !canvas.classList.contains("offscreen");
+    const compact = interactive && narrow;
+    const lens = zoom && interactive;
     const target = new Vector3(
       x * 0.001,
-      zoom ? 0.787 : 0.801,
-      zoom ? 0.421 : 0.378,
+      lens ? 0.792 : zoom ? 0.787 : 0.801,
+      lens ? 0.424 : zoom ? 0.421 : compact ? 0.411 : 0.378,
     );
     camera.position
       .copy(target)
@@ -74,11 +78,12 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       top: h / 2,
       bottom: -h / 2,
       zoom: Math.min(
-        w / (zoom ? 0.095 : narrow ? 0.29 : 0.48),
-        (h - 56) / (zoom ? 0.077 : 0.239),
+        w /
+          (lens ? 0.078 : zoom ? 0.095 : compact ? 0.39 : narrow ? 0.29 : 0.48),
+        (h - 56) / (lens ? 0.06 : zoom ? 0.077 : 0.239),
       ),
     });
-    camera.setViewOffset(w, h, 0, 24, w, h);
+    camera.setViewOffset(w, h, 0, lens ? 6 : 24, w, h);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     // The strings are the fixed contact plane of this silent study.
@@ -102,15 +107,28 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
         v = (h * (1 - pos.y)) / 2;
       return [u, v];
     }
+    const positions = new Map<string, [number, number]>();
     function callout(label: string, point: ZY, left: boolean, row: number) {
       const [u, v] = xy(point);
       const dx = left ? 1 : -1;
       const margin = narrow
-        ? 10
+        ? interactive
+          ? 16
+          : 10
         : Math.max(28, w / 2 - camera.zoom * (zoom ? 0.063 : 0.174));
       const tx = left ? margin : w - margin,
-        ty = 14 + row * (h - 93);
-      return `<path d="M${tx} ${ty + 7} h${dx * Math.min(Math.abs(tx - u) * 0.55, 72)} L${u} ${v}"/><circle cx="${u}" cy="${v}" r="4"/><text x="${tx}" y="${ty}" text-anchor="${left ? "start" : "end"}">${label}</text>`;
+        ty =
+          compact && label === "Attrape"
+            ? 23
+            : compact && label === "Rouleau"
+              ? 22
+              : 14 + row * (h - 93);
+      positions.set(label, [tx, ty]);
+      const line = `<path d="M${tx} ${ty + 7} h${dx * Math.min(Math.abs(tx - u) * 0.55, 72)} L${u} ${v}"/><circle cx="${u}" cy="${v}" r="4"/>`;
+      return interactive
+        ? line
+        : line +
+            `<text x="${tx}" y="${ty}" text-anchor="${left ? "start" : "end"}">${label}</text>`;
     }
     const [a, b] = xy(p.tip),
       [c, d] = xy(p.roller),
@@ -119,13 +137,28 @@ export function studio(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     const guide = zoom
       ? `<path class="axis" d="M${c} ${d} v${19 * scale}"/><path class="tip" style="stroke-width:${scale * 2.7}" d="M${a} ${b} L${e} ${f}"/><circle class="ring" cx="${c}" cy="${d}" r="${5.6 * scale}"/>`
       : "";
+    let outline = "";
+    if (ghost) {
+      const [i, j] = xy(ghost.tip),
+        [k, l] = xy(ghost.jack);
+      outline = `<path class="old" d="M${i} ${j} L${k} ${l}"/><circle class="old" cx="${i}" cy="${j}" r="${scale * 1.6}"/>`;
+    }
     overlay.innerHTML = tags
       ? guide +
+        outline +
         callout("Rouleau", p.roller, true, 0.13) +
-        callout("Bâton", p.tip, true, 0.8) +
-        callout("Levier", fork, false, 0.77) +
+        callout(
+          "Bâton",
+          p.tip,
+          true,
+          compact && !zoom ? 0.52 : interactive ? 0.71 : 0.8,
+        ) +
+        callout("Levier", fork, false, interactive ? 0.7 : 0.77) +
         (zoom ? "" : callout("Attrape", catchSeat(p), false, 0.19))
       : "";
+    const [left, y0] = xy(turn([732, 726], balance, p.key));
+    const [right, y1] = xy(turn([514, 726], balance, p.key));
+    return { positions, left: Math.max(left, 5), right, top: (y0 + y1) / 2 };
   }
   return draw;
 }

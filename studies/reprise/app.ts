@@ -1,3 +1,4 @@
+import { KeyStroke } from "./gesture";
 import { plate } from "./plate";
 import { sample, type Pose } from "../piano-v2/regulation";
 import { studio } from "./view";
@@ -27,8 +28,47 @@ let trace: Trace | undefined,
   last = 0,
   elapsed = 0;
 let state: "start" | "first" | "choose" | "second" | "end" = "start";
+const key = el("key");
+const parts = document.querySelectorAll<HTMLButtonElement>("#parts button");
+const words: Record<string, string> = {
+  Rouleau:
+    "Petit cylindre fixé au manche du marteau. Il reçoit la poussée du bâton et repose sur le levier.",
+  Bâton:
+    "Il pousse le rouleau puis pivote pour libérer le marteau. Il doit revenir dessous avant la reprise.",
+  Levier:
+    "Le levier de répétition soutient le rouleau pendant la remontée. Le bâton peut ainsi reprendre sa place.",
+  Attrape:
+    "Elle retient le marteau après le rebond. Elle le libère quand la touche remonte.",
+};
+let definition = "",
+  compare = false;
 function render() {
-  draw(pose, angle, zoom, tags);
+  const canCompare = state === "choose" && zoom;
+  el("compare").hidden = !canCompare;
+  const over = canCompare && compare && tags;
+  pressed(el("compare"), over);
+  const ready = contacts(pose).ready;
+  const ghost = over ? release(ready ? 0.1 : 0.45) : undefined;
+  el("legend").hidden = !over;
+  if (over) el("legend").textContent = ready ? "Bleu · avant" : "Bleu · après";
+  const layout = draw(pose, angle, zoom, tags, ghost);
+  if (!layout) return;
+  const { positions, left, right, top } = layout;
+  key.hidden = zoom;
+  key.disabled = state === "first" || state === "second";
+  key.style.left = `${left}px`;
+  key.style.top = `${top}px`;
+  key.style.width = `${Math.max(52, right - left)}px`;
+  for (const b of parts) {
+    const name = b.textContent || "";
+    const pos = positions.get(name);
+    b.hidden = !pos;
+    if (!pos) continue;
+    pressed(b, name === definition);
+    b.style.left = `${pos[0]}px`;
+    b.style.top = `${pos[1]}px`;
+    b.classList.toggle("end", name === "Levier" || name === "Attrape");
+  }
 }
 function pressed(b: HTMLButtonElement, value: boolean) {
   b.setAttribute("aria-pressed", String(value));
@@ -101,7 +141,7 @@ function refresh() {
   } else if (state === "start")
     explain(
       "Comment rejouer la note ?",
-      "Frappez le Do4, puis laissez remonter la touche juste assez pour relancer le marteau.",
+      "Appuyez sur Do4 dans la vue 3D. Touchez le nom d’une pièce pour découvrir son rôle.",
     );
   else if (done) {
     if (hits === 2)
@@ -121,7 +161,7 @@ function refresh() {
   } else if (c.caught)
     explain(
       "Marteau retenu",
-      "L’attrape retient le marteau. Remontez la touche ou tentez de réappuyer dès maintenant.",
+      "Glissez Do4 vers le haut. Réappuyez pour tenter la reprise ou comparez les positions à la loupe.",
     );
   else if (amount === 1)
     explain(
@@ -141,7 +181,21 @@ function refresh() {
   const locked = state === "start" || busy;
   rise.disabled = locked;
   rise.value = String(Math.round(amount * 100));
-  el("value").textContent = `${rise.value} %`;
+  const level =
+    amount === 0
+      ? "Au fond"
+      : amount === 1
+        ? "Complète"
+        : contacts(release(amount)).ready
+          ? "Partielle"
+          : "Insuffisante";
+  el("value").textContent =
+    state === "start" ? "Au repos" : state === "first" ? "En cours" : level;
+  rise.setAttribute("aria-valuetext", el("value").textContent || level);
+  if (definition) {
+    el("phase").textContent = "Repère · toucher pour fermer";
+    explain(definition, words[definition]);
+  }
   for (const b of examples) {
     b.disabled = locked;
     pressed(b, !locked && b.dataset.rise === rise.value);
@@ -201,6 +255,7 @@ function advance(t: number) {
   previous = key;
 }
 function start() {
+  definition = "";
   if (frame) {
     pause();
     refresh();
@@ -229,6 +284,7 @@ function start() {
   advance(performance.now());
 }
 function choose(n: number) {
+  definition = "";
   pause();
   trace = undefined;
   hits = firstHits;
@@ -238,6 +294,8 @@ function choose(n: number) {
   refresh();
 }
 el("reset").onclick = () => {
+  definition = "";
+  compare = false;
   pause();
   trace = undefined;
   hits = 0;
@@ -257,31 +315,99 @@ rise.oninput = () => choose(Number(rise.value) / 100);
 for (const b of examples)
   b.onclick = () => choose(Number(b.dataset.rise) / 100);
 function view(a: number, z: boolean) {
+  definition = "";
+  if (!z) compare = false;
   angle = a;
   zoom = z;
   pressed(el("profile"), !a && !z);
   pressed(el("zoom"), z);
   pressed(el("angle"), !!a && !z);
-  render();
+  refresh();
 }
 el("profile").onclick = () => view(0, false);
 el("angle").onclick = () => view(0.44, false);
 el("zoom").onclick = () => view(0, true);
 el("tags").onclick = () => {
+  definition = "";
   tags = !tags;
+  if (!tags) compare = false;
   pressed(el("tags"), tags);
-  render();
+  refresh();
+};
+for (const b of parts)
+  b.onclick = () => {
+    pause();
+    definition = definition === b.textContent ? "" : b.textContent || "";
+    refresh();
+  };
+el("compare").onclick = () => {
+  definition = "";
+  compare = !compare;
+  if (compare) {
+    angle = 0;
+    tags = true;
+    pressed(el("tags"), true);
+  }
+  refresh();
+};
+let stroke: KeyStroke | undefined;
+function tapKey() {
+  if (state === "end") {
+    choose(0);
+    start();
+  } else if (state === "start" || state === "choose") start();
+}
+key.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0 || key.disabled) return;
+  key.setPointerCapture(e.pointerId);
+  stroke = new KeyStroke(
+    e.pointerId,
+    e.clientY,
+    state === "choose" ? amount : 0,
+    Math.min(innerHeight * 0.24, 165),
+  );
+};
+key.onpointermove = (e) => {
+  if (
+    !stroke ||
+    stroke.id !== e.pointerId ||
+    state === "first" ||
+    state === "second"
+  )
+    return;
+  const lift = stroke.read(e.clientY);
+  if (lift !== undefined && state !== "start") choose(lift / 100);
+};
+key.onpointerup = (e) => {
+  if (stroke?.id !== e.pointerId) return;
+  const tap = stroke.tap;
+  stroke = undefined;
+  if (tap) tapKey();
+};
+key.onclick = (e) => {
+  if (e.detail === 0) tapKey();
+};
+key.onlostpointercapture = key.onpointercancel = () => {
+  stroke = undefined;
+};
+document.onkeydown = (e) => {
+  if (e.key === "Escape" && definition) {
+    definition = "";
+    refresh();
+  }
 };
 let origin = 0;
 canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0 || stroke) return;
   origin = e.clientX - angle * 320;
   canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove = (e) => {
-  if (canvas.hasPointerCapture(e.pointerId))
+  if (canvas.hasPointerCapture(e.pointerId) && !compare)
     view(Math.max(-0.65, Math.min(0.65, (e.clientX - origin) / 320)), zoom);
 };
 window.onblur = () => {
+  stroke = undefined;
   if (frame) {
     pause();
     refresh();
@@ -295,6 +421,12 @@ else {
     const first = new Trace(attempt());
     while (!first.done) first.advance(Infinity);
     firstHits = first.hits;
+    if (params.get("superposer") === "1") {
+      zoom = true;
+      compare = true;
+      pressed(el("profile"), false);
+      pressed(el("zoom"), true);
+    }
     choose(preset / 100);
   } else refresh();
 }

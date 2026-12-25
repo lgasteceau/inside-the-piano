@@ -8,12 +8,17 @@
 <div class="stage">
 <canvas aria-label="Mécanique en trois dimensions. Faites glisser horizontalement pour changer d’angle."></canvas>
 <svg id="leaders" aria-hidden="true"></svg>
+<button type="button" id="key" aria-label="Appuyer sur la touche Do4" hidden><span>Do4 ↕</span></button>
+<div id="parts">
+<button type="button">Rouleau</button><button type="button">Bâton</button><button type="button">Levier</button><button type="button">Attrape</button>
+</div>
+<div class="comparison"><button type="button" id="compare" aria-pressed="false" hidden>Superposer</button><small id="legend" hidden></small></div>
 <nav aria-label="Vue de la mécanique"><button type="button" id="profile" aria-pressed="true">Profil</button><button type="button" id="zoom" aria-pressed="false">Loupe</button><button type="button" id="angle" aria-pressed="false">Oblique</button><button type="button" id="tags" aria-pressed="true">Repères</button></nav>
 </div>
 <section class="desk">
 <div class="lesson"><div id="phase" class="eyebrow"></div><div aria-live="polite"><h2 id="title">Comment rejouer la note ?</h2><p id="hint"></p></div></div>
-<div class="control"><label for="rise">Remontée choisie <output id="value" for="rise"></output></label><input id="rise" type="range" min="0" max="100" step="1" value="0">
-<div class="examples"><button type="button" data-rise="10">À peine</button><button type="button" data-rise="45">En partie</button><button type="button" data-rise="100">Entièrement</button></div></div>
+<div class="control"><label for="rise">Remontée <output id="value" for="rise"></output></label><input id="rise" type="range" min="0" max="100" step="1" value="0">
+<div class="examples"><button type="button" data-rise="10">Insuffisante</button><button type="button" data-rise="45">Partielle</button><button type="button" data-rise="100">Complète</button></div></div>
 <div class="actions"><button type="button" id="go">Frapper et tenir</button><div><button type="button" id="step" aria-pressed="false">Pas à pas</button><button type="button" id="reset">Recommencer</button></div></div>
 </section>
 <footer>Geste ralenti · Pédales relevées · Sans son <span>Modèle illustratif. Le réglage varie selon le piano.</span></footer>

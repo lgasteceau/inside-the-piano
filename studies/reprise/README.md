@@ -1,5 +1,7 @@
 # V2.6.0 · Rejouer Do4 sans tout relâcher
 
+**Version actuelle validée** · [V2.6.1, manipulation directe et superposition](V261.md). Les mesures ci-dessous concernent le témoin V2.6.0.
+
 [Essai libre](http://127.0.0.1:5694/) · [Planche annotée](http://127.0.0.1:5694/?planche) · [Témoin V2.5.3](http://127.0.0.1:5693/?mode=comprendre&phase=retour) · [Cadrage et sources](../../docs/piano-v2/sources-v2-6.md)
 
 Prototype isolé validé, sur la base validée 8d024147dc4499803bffa8d825ebfa05771e8a8b. Do4 du piano à queue D, pédales relevées. Aucun son, aucune connexion MIDI, aucun ajout à la galerie.
@@ -44,7 +46,7 @@ Chrome sans fenêtre, contextes temporaires, DPR 1, tactile simulé hors PC. Deu
 
 Les quatre formats permettent la manipulation sans débordement horizontal. À 320 × 650, les commandes tiennent dans la fenêtre, les dernières lignes du pied de page demandent un léger défilement. La planche passe en colonne sur mobile. Les contrôles couvrent les trois résultats, les boutons tactiles, le curseur au clavier, le pas à pas, la pause, la perte de focus, la relecture et le lien de retour depuis la planche. WebGL est requis.
 
-### Reproduire depuis la racine du dépôt
+### Reproduire V2.6.0 depuis la racine du témoin b5c3e7f
 
 ```sh
 node studies/reprise/build.mjs

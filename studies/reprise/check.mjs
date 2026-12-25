@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { launch } from "../piano-v2/browser.mjs";
 const dir = process.env.REPRISE_SHOTS;
 if (dir) await mkdir(dir, { recursive: true });
-const url = "http://127.0.0.1:5694/";
+const url = "http://127.0.0.1:5695/";
 const browser = await launch();
 try {
   for (const [id, width, height] of [
@@ -54,13 +54,58 @@ try {
       document.body.scrollHeight,
       document.querySelector("#go").getBoundingClientRect().bottom,
     ]);
-    await click("#go");
+    const cdp = await p.context().newCDPSession(p);
+    async function drag(x, y, dx, dy, cancel = false) {
+      if (!touch) {
+        await p.mouse.move(x, y);
+        await p.mouse.down();
+        await p.mouse.move(x + dx, y + dy, { steps: 6 });
+        await p.mouse.up();
+      } else {
+        for (let i = 0; i <= 6; i++) {
+          await cdp.send("Input.dispatchTouchEvent", {
+            type: i === 0 ? "touchStart" : "touchMove",
+            touchPoints: [{ x: x + (dx * i) / 6, y: y + (dy * i) / 6 }],
+          });
+        }
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: cancel ? "touchCancel" : "touchEnd",
+          touchPoints: [],
+        });
+      }
+    }
+    await click("#key");
     await p.evaluate(() => window.dispatchEvent(new Event("blur")));
     await wait("Continuer");
     await click("#go");
     await wait("Réappuyer");
     assert.equal(await text("#score"), "1 frappe");
     await shot("tenue");
+    const box = await p.locator("#key").boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44);
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await drag(x, y, 20, -90, touch);
+    assert.ok(+(await p.inputValue("#rise")) >= 50);
+    assert.equal(await text("#score"), "1 frappe");
+    assert.equal(await p.getAttribute("#profile", "aria-pressed"), "true");
+    const v = await p.inputValue("#rise");
+    const stage = await p.locator("canvas").boundingBox();
+    await drag(width / 2, stage.y + stage.height * 0.4, 66, 2);
+    assert.equal(await p.getAttribute("#angle", "aria-pressed"), "true");
+    assert.equal(await p.inputValue("#rise"), v);
+    await click("#profile");
+    for (const name of ["Rouleau", "Bâton", "Levier", "Attrape"]) {
+      const b = p.locator("#parts button", { hasText: name });
+      if (touch) await b.tap();
+      else await b.press("Enter");
+      assert.equal(await text("#title"), name);
+      if (name === "Bâton") await shot("definition");
+      await p.keyboard.press("Escape");
+    }
+    await drag(x, y, 0, 45);
+    assert.ok(+(await p.inputValue("#rise")) < 40);
+    assert.equal(await text("#score"), "1 frappe");
     for (const [amount, total] of [
       [10, 1],
       [45, 2],
@@ -71,9 +116,18 @@ try {
       if (amount === 45) {
         await click("#zoom");
         await shot("loupe");
+        await click("#compare");
+        const axis = await p.getAttribute(".axis", "d");
+        await shot("superposition");
+        await click('[data-rise="10"]');
+        assert.equal(await text("#legend"), "Bleu · après");
+        await shot("inverse");
+        await click('[data-rise="45"]');
+        assert.equal(await p.getAttribute(".axis", "d"), axis);
+        await click("#compare");
         await click("#profile");
       }
-      await click("#go");
+      await click(amount === 100 ? "#go" : "#key");
       await wait("Revoir l’essai");
       assert.equal(
         await text("#score"),
@@ -137,6 +191,13 @@ try {
       "2 frappes",
       "2 frappes",
     ]);
+    if (width < 850) {
+      for (const i of [2, 1]) {
+        await p.locator(".switch button").nth(i).tap();
+        assert.equal(await p.locator("article:visible").count(), 1);
+        await shot(`planche${i}`);
+      }
+    }
     await p.locator("article a").nth(1).click();
     await wait("Réappuyer");
     assert.equal(await p.inputValue("#rise"), "45");

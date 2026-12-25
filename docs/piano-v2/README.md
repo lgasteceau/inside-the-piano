@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.6.1 · Touche directe et réarmement · Validée
+
+[Manipuler le Do4](http://127.0.0.1:5695/) · [Superposition à la loupe](http://127.0.0.1:5695/?retour=45&superposer=1) · [Planche](http://127.0.0.1:5695/?planche) · [Recette et proposition V2.6.2](../../studies/reprise/V261.md)
+
+Le prototype reste autonome et silencieux. Le cinquième parcours « La répétition » est proposé pour la suite, avec une seconde entrée depuis Le geste.
+
 ## V2.6.0 · Rejouer Do4 · Prototype validé
 
 [Essai silencieux](http://127.0.0.1:5694/) · [Planche des trois retours](http://127.0.0.1:5694/?planche) · [Hypothèses, mesures et recette](../../studies/reprise/README.md)
