@@ -1,3 +1,4 @@
+import release from "./release.json";
 import { gallery, Picker, Welcome } from "./Catalogue";
 import { entry, remember, courseQuery, resume } from "./discovery";
 import { Support } from "./SoundPath";
@@ -264,9 +265,10 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
   }, [v, n.setup]);
   useEffect(() => {
     if (v.inspect) window.pianoVisit = v;
-    document.title = landing
+    const title = landing
       ? "Du geste au son · Inside the Piano"
       : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
+    document.title = `[Préproduction V${release.version}] ${title}`;
     const update = () => {
       if (v.clock.live) return;
       const q = courseQuery(v, landing);
@@ -611,7 +613,7 @@ function Study() {
       )}
       <footer>
         {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span>Inside the Piano · 2.6.4</span>
+        <span className="build-label">Préprod · V{release.version}</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

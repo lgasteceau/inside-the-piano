@@ -29,3 +29,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Keep the application build above. Check the separate Vite entry once
+      # per PR, default-branch update or tag, sharing the same npm ci.
+      - name: Validate V2 preproduction
+        if: github.event_name == 'pull_request' || github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch
+        timeout-minutes: 12
+        run: |
+          npm exec -- playwright install --with-deps --only-shell chromium
+          npm run check:v2

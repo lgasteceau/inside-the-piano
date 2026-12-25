@@ -19,7 +19,12 @@
     "format:check": "biome format",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck:v2": "tsc -p studies/piano-v2 && tsc -p studies/reprise",
+    "build:v2": "node studies/piano-v2/build.mjs",
+    "preview:v2": "node studies/piano-v2/serve.mjs",
+    "smoke:v2": "node studies/piano-v2/smoke.mjs",
+    "check:v2": "npm run typecheck:v2 && npm run build:v2 && npm run smoke:v2"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -42,8 +47,10 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "0.188.0",
     "postcss": "^8.5.34",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "vite": "8.4.1",
     "vitest": "^4.1.12"
   }
 }

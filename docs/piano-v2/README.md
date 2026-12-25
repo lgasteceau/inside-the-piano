@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.7.0 · Préproduction locale en revue
+
+[Visite](http://127.0.0.1:5699/) · [Compilation et bilan](../../studies/piano-v2/V270.md) · [Feuille de route vers V3](feuille-de-route-v2-7.md) · [Audit](audit-transversal-v2-6-4.md) · [V2.6.4 validée](../../studies/piano-v2/V264.md)
+
+Les ports des versions antérieures ci-dessous sont historiques.
+
 ## V2.6.1 · Touche directe et réarmement · Validée
 
 [Manipuler le Do4](http://127.0.0.1:5695/) · [Superposition à la loupe](http://127.0.0.1:5695/?retour=45&superposer=1) · [Planche](http://127.0.0.1:5695/?planche) · [Recette et proposition V2.6.2](../../studies/reprise/V261.md)

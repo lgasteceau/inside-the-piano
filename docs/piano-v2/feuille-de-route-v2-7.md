@@ -1,0 +1,58 @@
+# Inside the Piano · De la préproduction locale à la comparaison des instruments
+
+Point de départ — [audit transversal V2.6.4 et inventaire V1](audit-transversal-v2-6-4.md), validé en `ffb397f`. Seule la [V2.7.0](../../studies/piano-v2/V270.md) est en revue. Les seuils futurs ci-dessous sont des objectifs proposés. Chaque jalon demande sa propre décision avant réalisation.
+
+## V2.7.0 · Pouvoir reproduire et identifier ce qu’on teste
+
+Garder Next et la production V1 intacts. Compiler l’entrée Vite de la visite avec les dépendances verrouillées du dépôt. Livrer un dossier autonome, contrôler ses empreintes, limiter le serveur à la boucle locale et maintenir le refus d’indexation. Une seule CI doit éprouver les deux produits lors de la revue.
+
+**Sortie attendue.** Deux builds dans le même environnement concordent. Un fichier altéré bloque la lecture. Observer, Anatomie, galerie, cinq entrées directes, licences et Do4 passent en navigateur isolé, sans requête externe. Confirmer ensuite sur le premier événement GitHub éligible. Aucun basculement de trafic.
+
+## V2.7.1 · Afficher la galerie avant de payer le coût des scènes
+
+La galerie V2.6.4 chargeait 1 479 Kio de JavaScript sur le serveur local. Reprendre la mesure sur V2.7.0 avec le même protocole. Différer le moteur, les modèles et les instruments de mesure jusqu’à l’intention de visite. Préserver la priorité d’un lien direct et prévoir une reprise après échec de chargement.
+
+**Critères.** Viser au moins 50 % de JS en moins à froid dans la galerie, zéro contexte WebGL et zéro MP3 avant choix. Mesurer aussi du clic à la première manipulation possible pour chaque parcours, les tâches longues et la reprise à chaud. Comparer A/B puis B/A, mêmes appareils, cache, résolution et scènes. Publier médiane et p95 des temps d’image et GPU quand disponible. Les 4,65 et 8,07 ms GPU d’Observer ouvert dans l’audit sont un repère local. Examiner tout recul reproductible supérieur à 10 % avant acceptation. Après chauffe et 30 allers-retours, vérifier contextes, mémoire sans références de test retenues, absence de rendu continu au repos et hors vue. Inclure Safari, Firefox et téléphone réel avant de réduire la qualité des matières.
+
+## V2.7.2 · Rendre les cinq questions accessibles
+
+Limiter les raccourcis à leur zone active ou proposer désactivation et remappage. Rejouer le cas de la lettre N hors scène, les formulaires, la sortie de dialogue et le retour depuis Anatomie. Donner le résultat d’une action en texte, y compris sans son. Avec WebGL indisponible ou perdu, proposer une lecture guidée avec commandes HTML, schémas et valeurs. Priorité à Répétition et aux registres.
+
+**Critères.** Parcourir et quitter chaque leçon au clavier, suivre le focus à 320 px et avec zoom, tester VoiceOver et NVDA, mouvement réduit, contraste et tactile. Sans GPU, distinguer les trois situations de répétition et leurs 1, 2 et 2 impacts, comparer les cordes et lire les quatre états de la pédale. Aucun raccourci à lettre active hors contexte.
+
+## V2.7.3 · Rendre les preuves lisibles au point d’usage
+
+Distinguer sur chaque vue observation, donnée publiée, modèle réglé et schéma amplifié. Harmoniser le vocabulaire, les unités et les origines temporelles. Le relâchement à 550 ms depuis le début du geste correspond à 464 ms depuis l’impact à 86 ms. Séparer enveloppe numérique du Do4, animation et acoustique de salle. D est un petit queue illustré aux proportions inspirées du GB1K. Le plan de Stulov concerne l’Estonia-Minion. Aucun seuil de réarmement universel.
+
+**Critères.** Chaque nombre renvoie à une source ou à une hypothèse explicite. Faire relire les contacts par un technicien. Vérifier auprès d’élèves qu’ils savent expliquer ce qui vibre, ce qui a été mesuré et pourquoi la seconde frappe peut échouer. Repartir des dossiers [propagation](sources-v2-3.md), [cordage](sources-v2-5.md) et [répétition](sources-v2-6.md).
+
+## V2.8 · Photoréalisme sélectif
+
+Prioriser les surfaces qui expliquent un contact, notamment cuivre et acier, feutres, rouleau et bâton. Références traçables avec droits d’utilisation, mêmes cadrages, échelles et éclairages avant/après. Conserver les coupes, le contraste des repères et un mode léger.
+
+**Critères.** Les contacts restent identifiables pendant le mouvement et à la loupe sur petit écran. Refuser un gain purement décoratif qui compromet les budgets de V2.7.1 ou suggère une précision de relevé inexistante.
+
+## V2.9 · Arbitrer l’acoustique et les fonctions V1
+
+Choisir selon le bénéfice pédagogique observé. Chaque ligne est une décision indépendante, sans restitution automatique de toute la V1.
+
+| Question | Première expérience envisageable | Condition de validation |
+|---|---|---|
+| Qu’entend-on réellement ? | Comparer avec et sans pédale à attaque identique, distinguer la levée collective, l’aigu sans étouffoir et la résonance sympathique | Séparer l’état mécanique, l’enveloppe du fichier et le couplage réel. Exiger une source adaptée avant de faire entendre ce dernier |
+| Comment la table rayonne-t-elle ? | Suivre chevalet, table et air, comparer un mode schématique et une mesure publiée | Indiquer instrument, fréquence, conditions et amplification. Ne pas déduire une carte vibratoire du seul MP3 |
+| Pourquoi accorder ? | À longueur et masse linéique fixes, varier la tension de la corde idéale puis expliquer rigidité et inharmonicité | Afficher N, m, kg/m et Hz. Distinguer accord réel, tempérament et prédiction, sans consigne de réglage physique |
+| Que change la pédale douce ? | Montrer décalage latéral et zone de feutre sur le queue, nombre de cordes selon le registre | Ne pas réduire l’effet au volume. Réserver au droit la comparaison par rapprochement des marteaux |
+| Faut-il rejouer plusieurs notes ? | Évaluer les notes, vélocités et commandes de V1 face aux trois registres illustrés | Vérifier licences et tessitures. Signaler toute transposition. Conserver Do4 seul tant que les écoutes ne sont pas justifiées |
+| Faut-il un clavier MIDI ? | Tester un usage en classe, entrée facultative, vélocité, Note Off, CC64 | Accès sans périphérique équivalent, arrêt de toutes les notes sur déconnexion, perte de focus et changement de vue |
+
+## V2.10 · Préparer la diffusion FR/EN
+
+Décider si la visite autonome reste un module ou rejoint une coque publique pré-rendue. Distinguer URL éditoriales FR/EN, paramètres de manipulation et reprise locale. Préparer traductions relues, titres, canoniques, alternances linguistiques, plan de site et redirections V1. Garder la préproduction protégée et non indexable. Réserver l’ouverture à l’indexation aux pages publiques validées.
+
+**Critères.** Tester les anciens et nouveaux liens sans stockage, reprise par langue, historique, partage et navigation mobile. Définir quels contenus PWA fonctionnent hors ligne, budget de cache et stratégie de mise à jour. Tester installation, coupure, retour réseau et retour arrière sans collision de service worker V1. Répéter la recette sur une préproduction distincte avant décision de migration. La V1 reste disponible jusqu’à validation explicite.
+
+## V3 · Comparer le piano droit et le queue
+
+Commencer par deux Do4 synchronisés à échelle commune. Sur le queue, marteau montant vers des cordes horizontales et retour principalement gravitaire. Sur le droit conventionnel, trajectoire vers les cordes verticales, ressort et lanière. Identifier les homologues et les pièces sans équivalent. Réutiliser la logique de comparaison V1 après vérification de la géométrie.
+
+**Critères.** Même note et même phase en changeant d’instrument, repère fixe et caméras comparables. Tester côte à côte sur ordinateur et bascule sur mobile. Appliquer le même relâchement et laisser chaque mécanique décider du résultat. Expliquer les différences de répétition et de pédale douce avec des réglages documentés avant de détailler le meuble entier.

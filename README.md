@@ -103,6 +103,8 @@ src/
 
 </details>
 
+The separate V2 preview has its own [local build and checks](studies/piano-v2/V270.md) and [roadmap](docs/piano-v2/feuille-de-route-v2-7.md). The commands above run V1.
+
 ## 📱 Install on your phone
 
 On iOS, open the demo in Safari and choose **Share → Add to Home Screen**. On Android, open Chrome’s menu and choose **Install app** or **Add to Home screen**. Leave the page open during the first load to make the assets and sounds available offline.

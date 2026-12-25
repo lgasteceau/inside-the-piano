@@ -1,5 +1,11 @@
 # Inside the Piano
 
+## V2.7.0 · Préproduction locale en revue
+
+[Visite](http://127.0.0.1:5699/) · [Compilation et bilan](V270.md) · [Feuille de route vers V3](../../docs/piano-v2/feuille-de-route-v2-7.md) · [Audit](../../docs/piano-v2/audit-transversal-v2-6-4.md) · [V2.6.4 validée](V264.md)
+
+Les ports des versions antérieures ci-dessous sont historiques.
+
 ## V2.5.3 · Finitions validées
 
 [Galerie](http://127.0.0.1:5693/?mode=comprendre&visite=premiere) · [Registres et cordes du D](http://127.0.0.1:5693/?mode=comprendre&parcours=registres) · [Comparer avec V2.5.2](http://127.0.0.1:5693/review/index.html) · [Mesures et arbitrages](V253.md)

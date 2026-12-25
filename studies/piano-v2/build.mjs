@@ -1,6 +1,14 @@
-import { copyFile, mkdir, readFile } from "node:fs/promises";
-import { basename, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { basename, resolve, dirname } from "node:path";
+import {
+  allowed,
+  root,
+  folder,
+  manifestName,
+  digest,
+  metadata,
+  readArtifact,
+} from "./artifact.mjs";
 import sharp from "sharp";
 import { build } from "vite";
 
@@ -23,11 +31,12 @@ const thumbnails = {
   },
 };
 
-const root = fileURLToPath(new URL(".", import.meta.url));
-const outDir = resolve(
-  process.env.PIANO_DIST || resolve(root, "../../build/piano-v264"),
-);
-await build({
+await mkdir(folder, { recursive: true });
+const existing = await readdir(folder);
+if (existing.length) await readArtifact();
+const bundle = await build({
+  envDir: false,
+  define: { "import.meta.env.VITE_REVIEW": JSON.stringify("0") },
   resolve: { dedupe: ["react", "three"] },
   configFile: false,
   plugins: [
@@ -43,28 +52,68 @@ await build({
   ],
   root,
   publicDir: false,
-  build: { outDir, emptyOutDir: false, assetsInlineLimit: 0 },
+  build: {
+    outDir: folder,
+    write: false,
+    assetsInlineLimit: 0,
+    rolldownOptions: {
+      onwarn(warning, report) {
+        // This bundle runs entirely in the browser, including client components.
+        if (
+          warning.code === "MODULE_LEVEL_DIRECTIVE" &&
+          warning.message.includes("use client")
+        )
+          return;
+        report(warning);
+      },
+    },
+  },
 });
-const samples = JSON.parse(
-  await readFile(resolve(root, "../../public/piano-samples.json")),
-);
-const folder = resolve(outDir, "audio/salamander");
-await mkdir(folder, { recursive: true });
-for (const name of [samples.urls.C4, "credits.txt"])
-  await copyFile(
-    resolve(root, "../../public/audio/salamander", name),
-    resolve(folder, name),
+const files = new Map();
+for (const output of bundle.output) {
+  files.set(
+    output.fileName,
+    output.type === "asset" ? output.source : output.code,
   );
-
-const licenses = resolve(outDir, "credits");
-await mkdir(licenses, { recursive: true });
+}
+const samples = JSON.parse(
+  await readFile(resolve(root, "../../public/piano-samples.json"), "utf8"),
+);
+if (samples.baseUrl !== "/audio/salamander/" || samples.urls.C4 !== "C4.mp3")
+  throw Error("Source Do4 inattendue");
+const audio = resolve(root, "../../public/audio/salamander");
+files.set(
+  "audio/salamander/C4.mp3",
+  await readFile(resolve(audio, samples.urls.C4)),
+);
+const credit = await readFile(resolve(audio, "credits.txt"), "utf8");
+files.set(
+  "audio/salamander/credits.txt",
+  `V2 · Seul Do4 (C4.mp3) est inclus, sans modification.\n\n${credit}`,
+);
 for (const name of [
   "fonts/Geist-OFL.txt",
   "fonts/sourceserif4-OFL.txt",
   "assets/lucide.txt",
 ]) {
-  await copyFile(
-    resolve(root, "../../docs/piano-v2", name),
-    resolve(licenses, name.split("/").at(-1)),
+  files.set(
+    `credits/${basename(name)}`,
+    await readFile(resolve(root, "../../docs/piano-v2", name)),
   );
 }
+const hashes = {};
+for (const name of [...files.keys()].sort()) {
+  if (!allowed(name)) throw Error(name);
+  hashes[name] = digest(files.get(name));
+}
+const manifest = metadata(hashes);
+for (const [name, data] of files) {
+  const path = resolve(folder, name);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, data);
+}
+await writeFile(
+  resolve(folder, manifestName),
+  `${JSON.stringify(manifest, null, 2)}\n`,
+);
+console.log(`Préproduction V${manifest.version}`, manifest.id, folder);

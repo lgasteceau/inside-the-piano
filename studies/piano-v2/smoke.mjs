@@ -1,0 +1,211 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "@playwright/test";
+import { meters } from "../grand-key/sound-probe.mjs";
+import { digest, manifestName } from "./artifact.mjs";
+import release from "./release.json" with { type: "json" };
+import { preview } from "./serve.mjs";
+
+const { server, manifest, origin } = await preview();
+const audio = "/audio/salamander/C4.mp3";
+const credits = [
+  "/audio/salamander/credits.txt",
+  "/credits/Geist-OFL.txt",
+  "/credits/lucide.txt",
+  "/credits/sourceserif4-OFL.txt",
+];
+async function request(path, status = 200, options = {}) {
+  const response = await fetch(origin + path, options);
+  assert.equal(response.status, status, path);
+  assert.match(response.headers.get("x-robots-tag"), /noindex/);
+  return response;
+}
+
+async function verifyFiles() {
+  assert.deepEqual(await (await request(`/${manifestName}`)).json(), manifest);
+  const names = Object.keys(manifest.files);
+  assert.deepEqual(
+    names.filter((n) => n.endsWith(".mp3")),
+    [audio.slice(1)],
+  );
+  for (const view of [
+    "closed",
+    "fonte",
+    "hinge",
+    "keys",
+    "lyre",
+    "open",
+    "pins",
+    "strings",
+    "table",
+    "top",
+    "touches",
+  ]) {
+    assert.ok(
+      names.some((name) => name.startsWith(`assets/photod-${view}-`)),
+      view,
+    );
+  }
+  for (const name of names) {
+    const response = await request(`/${name}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.ok(bytes.length > 0, name);
+    assert.equal(digest(bytes), manifest.files[name], name);
+  }
+  const source = await readFile(
+    new URL(`../../public${audio}`, import.meta.url),
+  );
+  assert.equal(manifest.files[audio.slice(1)], digest(source));
+  const head = await request(audio, 200, { method: "HEAD" });
+  assert.equal(head.headers.get("content-type"), "audio/mpeg");
+  assert.equal(Number(head.headers.get("content-length")), source.length);
+  const partial = await request(audio, 206, {
+    headers: { Range: "bytes=0-63" },
+  });
+  assert.equal(
+    partial.headers.get("content-range"),
+    `bytes 0-63/${source.length}`,
+  );
+  assert.deepEqual(
+    Buffer.from(await partial.arrayBuffer()),
+    source.subarray(0, 64),
+  );
+  await request(audio, 416, { headers: { Range: `bytes=${source.length}-` } });
+  for (const path of [
+    "/sw.js",
+    "/manifest.webmanifest",
+    "/review/index.html",
+    "/audio/salamander/C3.mp3",
+    "/package.json",
+  ])
+    await request(path, 404);
+  const attribution = await (await request(credits[0])).text();
+  assert.match(attribution, /Alexander Holm/);
+  assert.match(attribution, /C4\.mp3/);
+  for (const name of credits.slice(1)) {
+    const sourceFile = name.endsWith("lucide.txt")
+      ? "assets/lucide.txt"
+      : `fonts/${name.split("/").at(-1)}`;
+    const text = await readFile(
+      new URL(`../../docs/piano-v2/${sourceFile}`, import.meta.url),
+    );
+    assert.equal(manifest.files[name.slice(1)], digest(text));
+  }
+  assert.match(attribution, /creativecommons.org\/licenses\/by\/3.0/);
+  console.log(
+    `V${release.version}`,
+    manifest.id,
+    names.length,
+    "fichiers validés",
+  );
+}
+
+const routes = {
+  geste: '[data-at="frappe"]',
+  apres: '[data-stop="cordes"]',
+  pedale: ".do-pedal",
+  registres: ".registers .drawing canvas",
+  repetition: "#go",
+};
+
+async function verifyApp() {
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  });
+  try {
+    const context = await browser.newContext({
+      locale: "fr-FR",
+      viewport: { width: 1024, height: 768 },
+      serviceWorkers: "block",
+    });
+    const errors = [];
+    const page = await context.newPage();
+    page.setDefaultTimeout(60000);
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("response", (response) => {
+      if (response.status() >= 400) errors.push(response.url());
+    });
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+    const sounds = new Set();
+    await context.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) {
+        errors.push(url.origin);
+        return route.abort();
+      }
+      if (url.pathname.endsWith(".mp3")) sounds.add(url.pathname);
+      return route.continue();
+    });
+    await page.addInitScript(meters);
+    await page.goto(origin);
+    await page
+      .locator('[data-mode="observer"][data-ready="true"] canvas')
+      .first()
+      .waitFor();
+    await page.getByRole("button", { name: "Anatomie", exact: true }).click();
+    await page.locator(".catalog button").first().waitFor();
+    assert.equal(await page.locator(".catalog button").count(), 9);
+    await page.goto(`${origin}/?mode=comprendre&visite=premiere`);
+    const cards = page.locator("[data-lesson]");
+    await cards.first().waitFor();
+    assert.deepEqual(
+      await cards.evaluateAll((els) => els.map((el) => el.dataset.lesson)),
+      Object.keys(routes),
+    );
+    assert.equal(await page.locator("canvas").count(), 0);
+    await cards.evaluateAll((els) =>
+      Promise.all(els.map((el) => el.querySelector("img").decode())),
+    );
+    for (const [id, selector] of Object.entries(routes)) {
+      await page.goto(`${origin}/?mode=comprendre&parcours=${id}`);
+      await page.locator(`.heading .opener[data-course="${id}"]`).waitFor();
+      await page.locator(selector).first().waitFor();
+      await page
+        .locator('[data-ready="true"] canvas')
+        .first()
+        .waitFor({ state: "attached" });
+      assert.ok(
+        (await page.title()).includes(`Préproduction V${release.version}`),
+      );
+      assert.equal(
+        await page.locator("meta[name=robots]").getAttribute("content"),
+        "noindex,nofollow",
+      );
+      assert.equal(new URL(page.url()).searchParams.get("parcours"), id);
+      await page
+        .locator(".lab > footer")
+        .getByRole("button", { name: "Sources" })
+        .click();
+      const local = await page
+        .locator('dialog[open] a[href^="/"]')
+        .evaluateAll((els) => els.map((el) => el.pathname).sort());
+      assert.deepEqual(local, credits);
+      await page.keyboard.press("Escape");
+      assert.equal(sounds.size, 0, "Chargement audio sans geste");
+      console.log(id, "OK");
+    }
+    await page.goto(`${origin}/?mode=comprendre&parcours=pedale`);
+    await page.locator(".do-key").waitFor();
+    await page.evaluate(() => window.mix.arm(1));
+    await page.locator(".do-key").press("Enter");
+    await page.waitForFunction(() =>
+      window.mix.samples.some((s) => s.peak > 0.0005),
+    );
+    assert.deepEqual([...sounds], [audio]);
+    assert.deepEqual(await page.evaluate(() => window.mix.faults), []);
+    await page.locator(".do-key").press("Enter");
+    assert.deepEqual(errors, []);
+    console.log("Do4 · attaque et signal vérifiés");
+  } finally {
+    await browser.close();
+  }
+}
+try {
+  await verifyFiles();
+  await verifyApp();
+} finally {
+  server.close();
+}

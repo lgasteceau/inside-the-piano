@@ -2653,3 +2653,10 @@
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .lab footer .build-label {
+    font: 500 10px var(--mono);
+    white-space: nowrap;
+  }
+}

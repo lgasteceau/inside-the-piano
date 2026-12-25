@@ -1,3 +1,4 @@
+import release from "./release.json" with { type: "json" };
 import assert from "node:assert/strict";
 
 export {
@@ -9,7 +10,7 @@ export {
   save,
   stats,
 } from "../grand-key/browser.mjs";
-export const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || 5698)}/`;
+export const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || release.port)}/`;
 export async function pageFor(
   browser,
   device,

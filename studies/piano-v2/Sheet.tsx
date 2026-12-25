@@ -612,6 +612,10 @@ export function Sheet({
             épaisseurs des traits et des garnitures sont simplifiées. Le modèle
             ne calcule pas les forces.
           </p>
+        </>
+      )}
+      {panel === "sources" && (
+        <>
           <h3>Crédits</h3>
           <p>
             <a
