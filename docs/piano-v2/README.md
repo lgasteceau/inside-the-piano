@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.6 · Double échappement · Cadrage validé
+
+[Question et parcours](cadrage-v2-6.md) · [Sources et figures](sources-v2-6.md) · [Audit V1 et V2.5.3](audit-v1-v2-6.md) · [Feuille de route actuelle](feuille-de-route-v2-6.md)
+
+Étude documentaire uniquement. Le premier essai proposé porte sur deux pressions du Do4 sur le piano à queue avec un retour partiel entre les deux. Le témoin reste la V2.5.3.
+
 ## V2.5.3 · Finitions validées
 
 [Galerie](http://127.0.0.1:5693/?mode=comprendre&visite=premiere) · [Registres et cordes du D](http://127.0.0.1:5693/?mode=comprendre&parcours=registres) · [Comparer avec V2.5.2](http://127.0.0.1:5693/review/index.html) · [Mesures et arbitrages](../../studies/piano-v2/V253.md)
@@ -63,9 +69,9 @@ Le tableau conserve les intentions de l’époque. Pour les décisions à venir,
 | V2.3                    | Après validation de la note médium, étudier les registres et leurs variantes de cordes, de marteaux et d’étouffoirs.                                                                                                                                                                                                                                      |
 | V2.4                    | Étendre les parcours à la vibration, à la résonance et à la répétition. Contrôler les gestes et l’écoute avec les pédales.                                                                                                                                                                                                                                |
 | V2.5                    | Généraliser le clavier, les nuances, la polyphonie et le MIDI après validation des registres.                                                                                                                                                                                                                                                             |
-| V2.6                    | Ajouter le piano droit photoréaliste et comparer les mécanismes au même instant.                                                                                                                                                                                                                                                                          |
+| Ancienne piste V2.6     | Ajouter le piano droit photoréaliste et comparer les mécanismes au même instant.                                                                                                                                                                                                                                                                          |
 
-La mécanique d’une touche et la synchronisation du premier parcours, auparavant prévues en V2.3 et V2.4, ont été réalisées en V2.0. Les étapes après la V2.1 restent des propositions. La V1 et les études précédentes gardent leurs propres points d’entrée.
+La mécanique d’une touche et la synchronisation du premier parcours, auparavant prévues en V2.3 et V2.4, ont été réalisées en V2.0. Ce tableau conserve les hypothèses initiales après V2.1. La feuille de route actuelle place le double échappement avant le piano droit photoréaliste. La V1 et les études précédentes gardent leurs propres points d’entrée.
 
 Pour chaque jalon, vérifier la navigation clavier, le tactile simulé, la lisibilité et la continuité entre modes. Conserver les captures appariées, décisions et limites dans Timeline privée. Avant remplacement de la V1, contrôler la parité des fonctions et des langues ainsi que les solutions de repli.
 
