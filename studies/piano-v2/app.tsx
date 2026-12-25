@@ -611,7 +611,7 @@ function Study() {
       )}
       <footer>
         {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span>Inside the Piano · 2.6.3</span>
+        <span>Inside the Piano · 2.6.4</span>
         <button type="button" onClick={() => open("sources")}>
           <Info />
           Sources

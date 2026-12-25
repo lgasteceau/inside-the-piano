@@ -53,7 +53,6 @@ function move(e: KeyboardEvent<HTMLElement>) {
     e.preventDefault();
     e.stopPropagation();
     if (
-      gallery &&
       e.currentTarget.closest("[data-gallery]") &&
       (e.key === "ArrowDown" || e.key === "ArrowUp")
     ) {
@@ -81,11 +80,29 @@ type ListProps = {
   choose: (course: Course) => void;
   pictures: boolean;
 };
+// Three 238px cards and two 11px gutters. The dialog and the landing
+// page have different insets, even at the same viewport width.
+const gridWidth = 736;
 function List({ active, choose, pictures }: ListProps) {
+  const list = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState("c");
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el || !pictures || gallery) return;
+    const updateLayout = (width: number) =>
+      setLayout(width >= gridWidth ? "a" : "c");
+    updateLayout(el.getBoundingClientRect().width);
+    const observer = new ResizeObserver(([entry]) =>
+      updateLayout(entry.contentRect.width),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [pictures]);
   return (
     <div
       className="lesson-list"
-      data-gallery={pictures ? gallery : undefined}
+      ref={list}
+      data-gallery={pictures ? (gallery ?? layout) : undefined}
       data-count={courses.length}
     >
       {courses.map((course, i) => (
@@ -139,11 +156,7 @@ export function Welcome({ v, start }: { v: Desk["v"]; start: () => void }) {
         <h1 ref={title} tabIndex={-1}>
           Du geste au son
         </h1>
-        <p>
-          {gallery === "c"
-            ? "Suivez le fil du geste ou commencez par la question de votre choix."
-            : "Choisissez une question à explorer sur le piano à queue."}
-        </p>
+        <p>Commencez par la question de votre choix.</p>
       </div>
       <List
         pictures

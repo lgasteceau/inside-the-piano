@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { home, launch, pageFor } from "./browser.mjs";
 
-const witness = "http://127.0.0.1:5696/";
+const witness = "http://127.0.0.1:5697/";
 const browser = await launch();
 const errors = [];
 const ids = ["geste", "apres", "pedale", "registres", "repetition"];
@@ -11,13 +11,17 @@ try {
     [1366, 768],
     [1280, 720],
     [1024, 768],
+    [800, 800],
+    [799, 800],
+    [768, 1024],
     [390, 844],
     [360, 740],
     [320, 650],
   ]) {
     const touch = width <= 1024;
-    for (const variant of ["", "a", "b", "c"]) {
-      const origin = variant ? home : witness;
+    for (const origin of [witness, home]) {
+      const expected = width >= 800 ? "a" : "c";
+      const variant = origin === home ? null : expected;
       const page = await pageFor(
         browser,
         { width, height, touch },
@@ -75,7 +79,7 @@ try {
         );
         console.log(
           width,
-          variant || "témoin",
+          origin === home ? "hybride" : `témoin ${expected}`,
           data[0].illustration,
           data[4].illustration,
           Math.round(data[4].bottom),
@@ -87,35 +91,64 @@ try {
         assert.ok(
           data.every((c) => c.fits && c.x >= 0 && c.x + c.width <= width),
         );
-        if (!variant) continue;
+        if (origin === witness) continue;
+        const list = page.locator(".discovery .lesson-list");
+        assert.equal(await list.getAttribute("data-gallery"), expected);
+        assert.deepEqual(await list.locator(".number").allTextContents(), [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+        ]);
+        assert.ok(
+          await list.evaluate((el) =>
+            Array.from(el.querySelectorAll("img")).every((img) => {
+              const frame = img.parentElement.getBoundingClientRect();
+              const image = img.getBoundingClientRect();
+              return (
+                Math.abs(image.width - 2 * image.height) < 1 &&
+                Math.abs(
+                  image.x + image.width / 2 - frame.x - frame.width / 2,
+                ) < 1 &&
+                Math.abs(
+                  image.y + image.height / 2 - frame.y - frame.height / 2,
+                ) < 1
+              );
+            }),
+          ),
+        );
         assert.ok(data.at(-1).bottom <= height);
         assert.equal(
           new Set(data.map((c) => c.y)).size,
-          width <= 740 || variant === "c" ? 5 : variant === "a" ? 2 : 3,
+          expected === "a" ? 2 : 5,
         );
-        if (width > 740 && variant === "a")
+        if (expected === "a")
           assert.ok(
             Math.abs(data[3].x + data[4].x + data[4].width - width) < 2,
           );
-        if (width > 740 && variant === "b")
-          assert.ok(data[4].width >= 2 * data[0].width);
         const active = () =>
           page.evaluate(() => document.activeElement.dataset.lesson);
         await cards.first().press("ArrowDown");
-        assert.equal(
-          await active(),
-          width <= 740 || variant === "c"
-            ? "apres"
-            : variant === "a"
-              ? "registres"
-              : "pedale",
-        );
+        assert.equal(await active(), expected === "c" ? "apres" : "registres");
         await page.keyboard.press("Home");
         assert.equal(await active(), "geste");
         await page.keyboard.press("ArrowRight");
         assert.equal(await active(), "apres");
         await page.keyboard.press("End");
         assert.equal(await active(), "repetition");
+        if (width === 800) {
+          for (const [w, layout] of [
+            [799, "c"],
+            [800, "a"],
+          ]) {
+            await page.setViewportSize({ width: w, height });
+            await page
+              .locator(`.discovery [data-gallery="${layout}"]`)
+              .waitFor();
+            assert.equal(await active(), "repetition");
+          }
+        }
         if (touch) await cards.last().tap();
         else await page.keyboard.press("Enter");
         await page.locator("#go").waitFor();
@@ -135,6 +168,13 @@ try {
         assert.ok(
           await album.evaluate((el) => el.clientWidth === el.scrollWidth),
         );
+        const albumLayout =
+          (await album.locator(".lesson-list").boundingBox()).width >= 736
+            ? "a"
+            : "c";
+        await album.locator(`[data-gallery="${albumLayout}"]`).waitFor();
+        assert.equal(await active(), "repetition");
+        if (width === 800) assert.equal(albumLayout, "c");
         await page.keyboard.press("Escape");
         await page.waitForFunction(() =>
           document.activeElement.matches(".heading .opener"),

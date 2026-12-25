@@ -710,3 +710,28 @@
     margin: 4px 0;
   }
 }
+
+/* The copper windings and repetition lever are close-ups. Keep the
+   complete source frames inside the same 2:1 field as the full action. */
+.catalogue .lesson-list[data-gallery] .still {
+  aspect-ratio: 2 / 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: radial-gradient(ellipse, #f8f2e7, transparent 72%);
+}
+.catalogue .still img {
+  mix-blend-mode: multiply;
+}
+.catalogue [data-lesson="registres"] .still img {
+  width: 86%;
+  mask-image: linear-gradient(90deg, transparent, black 7% 93%, transparent);
+}
+.catalogue [data-lesson="repetition"] .still img {
+  width: 90%;
+  mask-image: linear-gradient(180deg, transparent, black 7% 93%, transparent);
+}
+.catalogue [data-lesson="apres"] .still img {
+  width: 92%;
+  mask-image: linear-gradient(180deg, transparent, black 7% 93%, transparent);
+}

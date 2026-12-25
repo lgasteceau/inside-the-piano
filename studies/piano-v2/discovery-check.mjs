@@ -102,7 +102,12 @@ try {
         const boxes = await p
           .locator("[data-lesson]")
           .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-        assert.equal(new Set(boxes).size, device.width > 740 ? 3 : 5);
+        assert.equal(
+          new Set(boxes).size,
+          (await p.locator(".lesson-list").getAttribute("data-gallery")) === "a"
+            ? 2
+            : 5,
+        );
         await p.locator("[data-lesson=geste]").press("End");
         assert.equal(
           await p.evaluate(() => document.activeElement.dataset.lesson),

@@ -25,7 +25,7 @@ const thumbnails = {
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const outDir = resolve(
-  process.env.PIANO_DIST || resolve(root, "../../build/piano-v263"),
+  process.env.PIANO_DIST || resolve(root, "../../build/piano-v264"),
 );
 await build({
   resolve: { dedupe: ["react", "three"] },
