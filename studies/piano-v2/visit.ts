@@ -216,7 +216,7 @@ export class Visit {
     const init = navFrom(q);
     const look = q.get("rendu");
     this.rendering = createStore<StudioLook>(() =>
-      look === "A" || look === "B" ? look : "C",
+      look === "A" || look === "B" || look === "C" ? look : "interieur",
     );
     this.clock = clock;
     if ((init.registers || init.repeating) && init.mode === "comprendre")
@@ -664,7 +664,7 @@ export class Visit {
       c = this.clock,
       q = new URLSearchParams();
     const look = this.rendering.getState();
-    if (look !== "C") q.set("rendu", look);
+    if (look !== "interieur") q.set("rendu", look);
     if (n.mode !== "observer") q.set("mode", n.mode);
     if (n.registers) {
       writeRegisters(q, n.strings);

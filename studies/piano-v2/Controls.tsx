@@ -90,7 +90,8 @@ function useMoment(v: Visit) {
 const choices = [
   ["A", "Témoin", "V2.7.3"],
   ["B", "Lumière", "Lumière et ombres de contact"],
-  ["C", "Finitions", "Lumière B, laque et clavier"],
+  ["C", "V2.8.1", "Laque et clavier de la V2.8.1"],
+  ["interieur", "Intérieur", "V2.8.2 · Fonte, table, chevalets et chevilles"],
 ] as const;
 export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   const look = useStore(v.rendering);
@@ -102,7 +103,7 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
         <button
           key={id}
           type="button"
-          aria-label={`${id} · ${label}`}
+          aria-label={`${id === "interieur" ? "C+" : id} · ${label}`}
           title={description}
           aria-pressed={look === id}
           onClick={() => v.rendering.setState(id, true)}
@@ -121,7 +122,7 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
             }
           }}
         >
-          {id}
+          {id === "interieur" ? "C+" : id}
           <span>{label}</span>
         </button>
       ))}

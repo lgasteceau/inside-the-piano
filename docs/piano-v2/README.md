@@ -1,6 +1,12 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.8.1 · Éclairage, laque et clavier · finition C retenue
+## V2.8.2 · Intérieur du piano à queue · C+ retenue
+
+[Explorer le cadre en 3D](http://127.0.0.1:5706/?configuration=demonte&piece=frame&macro=1&cadre=.024,.886,-.045,0,1.151,.698) · [Comparer photo, C et C+](http://127.0.0.1:5707/) · [Journal, mesures et limites](../../studies/piano-v2/V282.md)
+
+Dans le laboratoire, **C** rappelle la V2.8.1 et **C+** montre les matériaux de l’intérieur. La caméra, le zoom et les calques sont communs. Les deux rendus restent manipulables sur leurs ports respectifs.
+
+## V2.8.1 · Éclairage, laque et clavier · finition C retenue en [`cd461d1`](https://github.com/lgasteceau/inside-the-piano/commit/cd461d1a2f40b0255f69ae6033ca76e0e50de370)
 
 [Prototype A/B/C](http://127.0.0.1:5704/?rendu=C) · [Planche et agrandissements](http://127.0.0.1:5705/) · [Journal, mesures et limites](../../studies/piano-v2/V281.md) · [Feuille de route](feuille-de-route-v2-7.md)
 

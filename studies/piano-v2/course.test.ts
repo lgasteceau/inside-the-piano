@@ -11,7 +11,7 @@ import {
   position,
   stepIndex,
 } from "./course";
-import { casing } from "./layers";
+import { casing, interiorVisibility } from "./layers";
 import { course, note, phases, sample } from "./regulation";
 import { frameKey, navFrom, Visit } from "./visit";
 
@@ -157,13 +157,41 @@ describe("États et cadrages indépendants", () => {
     expect(copy.nav.isolated).toBe(true);
     expect(copy.nav.masks).toEqual([0, 1, 2, 1, 2, 2, 2, 0, 2]);
   });
-  it("applique la finition C par défaut et conserve A par lien explicite", () => {
-    for (const q of ["", "rendu=D", "rendu=constructor", "rendu=C"]) {
+  it("conserve l’éclairage des seules pièces présentes en Anatomie", () => {
+    const exposure = (q: string) =>
+      interiorVisibility(navFrom(new URLSearchParams(q))).parts;
+    expect(exposure("")).toEqual([1, 1, 1]);
+    expect(exposure("piece=board&calques=022000002")).toEqual([0, 0, 0]);
+    expect(exposure("calques=012000000")).toEqual([0.2, 0, 1]);
+    expect(exposure("piece=frame&isoler=1&calques=022000002")).toEqual([
+      1, 0, 0,
+    ]);
+    expect(exposure("piece=pins&isoler=1")).toEqual([0, 0, 1]);
+    expect(exposure("piece=strings&isoler=1")).toEqual([0, 1, 0]);
+    expect(exposure("piece=action&macro=1&calques=002000000")).toEqual([
+      0.2, 0, 0.2,
+    ]);
+    expect(exposure("piece=board&isoler=1")).toEqual([0, 0, 0]);
+    expect(exposure("mode=comprendre&calques=022000002")).toEqual([1, 1, 1]);
+  });
+  it("actualise l’ombre au sol uniquement selon les calques effectifs à pose fixe", () => {
+    const mask = (q: string) =>
+      interiorVisibility(navFrom(new URLSearchParams(q))).groundMask;
+    expect(mask("")).toBe("000000000");
+    expect(mask("piece=board&isoler=1")).toBe("122022222");
+    expect(mask("calques=000002000")).toBe("000002000");
+    expect(mask("piece=board&calques=000002000&reperes=1")).toBe(
+      mask("calques=000002000"),
+    );
+    expect(mask("mode=comprendre&calques=022000002")).toBe(mask(""));
+  });
+  it("ouvre C+ et conserve les trois témoins par lien explicite", () => {
+    for (const q of ["", "rendu=D", "rendu=constructor", "rendu=interieur"]) {
       const { v } = session(q);
-      expect(v.rendering.getState()).toBe("C");
+      expect(v.rendering.getState()).toBe("interieur");
       expect(v.query(true).has("rendu")).toBe(false);
     }
-    for (const id of ["A", "B"]) {
+    for (const id of ["A", "B", "C"]) {
       const { v } = session(`rendu=${id}`);
       expect(v.rendering.getState()).toBe(id);
       expect(v.query(true).get("rendu")).toBe(id);
@@ -179,7 +207,7 @@ describe("États et cadrages indépendants", () => {
     const observe = vi.fn();
     const off = v.store.subscribe(observe);
     expect(frame?.zoom).toBe(1.58);
-    for (const look of ["B", "C", "A"] as const) {
+    for (const look of ["B", "C", "interieur", "A", "interieur"] as const) {
       v.rendering.setState(look, true);
       expect(v.nav).toBe(nav);
       expect(v.frames.get(frameKey(nav))).toBe(frame);

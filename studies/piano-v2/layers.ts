@@ -4,6 +4,37 @@ import { CasingMotion, movingLid } from "./casing";
 import { atlas, type Item } from "./course";
 import type { Mask, Nav } from "./visit";
 
+// Include the effective masks of an isolated assembly. Only the housing
+// remains translucent around the selected piece.
+function layer(n: Nav, i: number): Mask {
+  if (n.mode === "comprendre") return 0;
+  if (n.isolated) {
+    if (i === atlas[n.piece].layer) return 0;
+    return i === 0 && n.piece !== "action" ? 1 : 2;
+  }
+  const mask = n.masks[i];
+  // The cutaway dims all visible context around the action. Its
+  // illumination should follow the same effective mask as the draw.
+  if (n.macro && n.piece === "action" && i !== atlas.action.layer && mask === 0)
+    return 1;
+  return mask;
+}
+
+function effectiveMasks(n: Nav) {
+  return n.masks.map((_, i) => layer(n, i));
+}
+
+export function interiorVisibility(n: Nav) {
+  const masks = effectiveMasks(n);
+  function visible(id: Item) {
+    return [1, 0.2, 0][masks[atlas[id].layer]];
+  }
+  return {
+    parts: [visible("frame"), visible("strings"), visible("pins")] as const,
+    groundMask: masks.join(""),
+  };
+}
+
 export function casing(n: Nav) {
   const obs = n.mode !== "comprendre";
   const focus = n.macro || n.isolated;
@@ -151,25 +182,10 @@ export function attach(body: Group, rig: Rig) {
     housing = show;
     isolate = n.isolated && show;
     explode = spread;
-    masks = n.masks.map((mask, i) =>
-      !show
-        ? 0
-        : !isolate
-          ? mask
-          : i === atlas[n.piece].layer
-            ? 0
-            : i === 0 && n.piece !== "action"
-              ? 1
-              : 2,
-    );
+    masks = effectiveMasks(n);
 
     asCase = show && !isolate;
     binding.switchModel(spread, asCase);
-    if (show && n.macro && n.piece === "action") {
-      masks = masks.map((mask, i) =>
-        i === atlas.action.layer || mask !== 0 ? mask : 1,
-      );
-    }
     lidMask = masks[atlas.cover.layer];
     background = !!(show && (isolate || masks.some((s) => s === 1)));
     for (const row of stages) {

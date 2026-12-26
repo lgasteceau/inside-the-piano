@@ -3,6 +3,7 @@ import {
   CatmullRomCurve3,
   InstancedMesh,
   Line3,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   Raycaster,
@@ -57,6 +58,59 @@ const { piano, pose } = model;
 afterAll(model.dispose);
 
 describe("GB1K D · fabrication", () => {
+  it("réserve les programmes C+ à la fonte, au bois et aux fixations", () => {
+    const materials = new Set<Material>();
+    piano.traverse((m) => {
+      if (m instanceof Mesh && !Array.isArray(m.material))
+        materials.add(m.material);
+    });
+    function snapshot() {
+      return Array.from(materials, (m) => ({
+        name: m.name,
+        key: m.customProgramCacheKey(),
+        version: m.version,
+      }));
+    }
+    const names = [
+      "cast",
+      "castRidge",
+      "spruce",
+      "pinTop",
+      "steel",
+      "thread",
+      "bassBridge",
+      "bassCap",
+      "bassCut",
+      "bassFelt",
+      "trebleFelt",
+      "trebleBridge",
+      "trebleCap",
+      "trebleCut",
+    ].sort();
+    try {
+      model.setLook("C");
+      const witness = snapshot();
+      // No new light rig. Only the materials listed here may recompile.
+      expect(model.setLook("interieur")).toBe(false);
+      const interior = snapshot();
+      for (const field of ["key", "version"] as const) {
+        expect(
+          interior
+            .filter((m, i) => m[field] !== witness[i][field])
+            .map((m) => m.name)
+            .sort(),
+        ).toEqual(names);
+      }
+      for (const weight of [0, 0.2, 1]) {
+        model.setLook("interieur", [weight, 0, 1]);
+        expect(snapshot()).toEqual(interior);
+      }
+      model.setLook("C");
+      expect(snapshot().map((m) => m.key)).toEqual(witness.map((m) => m.key));
+    } finally {
+      model.setLook("A");
+    }
+  });
   it("inscrit le piano fermé dans l’enveloppe du labo, roulettes au sol", () => {
     pose(false);
     const bounds = new Box3();

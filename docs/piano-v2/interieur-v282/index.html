@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Dans le piano à queue · Comparatif V2.8.2</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="board.css">
+    <script type="module" src="board.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+          <path fill="currentColor" d="M3 10a8 8 0 0 1 8-8h4c8 0 10 5 10 10 0 6 3 7 9 11a6 6 0 0 1 3 5v9H3z"/>
+          <path stroke="var(--paper)" stroke-width="1.5" d="M7 29V11m4 18V7m4 22V6m4 23V9m4 20V19m4 10v-6m4 6v-3M6 33h28"/>
+        </svg>
+        Inside the Piano
+        <span class="over">Labo · V2.8.2</span>
+      </div>
+      <h1>Dans le piano à queue</h1>
+      <p>Quatre détails du modèle D. Comparez le témoin <b>C</b> et l’essai <b>C+</b> à angle fixe, puis tournez le piano en 3D.</p>
+    </header>
+    <nav aria-label="Aller à un détail"></nav>
+    <main>
+      <noscript>Activez JavaScript pour comparer les rendus. <a href="http://127.0.0.1:5706/">Ouvrir la V2.8.2</a></noscript>
+    </main>
+    <footer>
+      <h2>Lire les écarts</h2>
+      <p>Les deux rendus partagent la même caméra orthographique, les mêmes pièces visibles et le même éclairage de studio. Les photographies montrent d’autres instruments en perspective. Lumière, exposition et balance des blancs varient d’une prise à l’autre.</p>
+      <p>Les photos restent sur les sites crédités. Les huit rendus locaux et le volet de comparaison fonctionnent hors ligne.</p>
+      <a href="http://127.0.0.1:5705/">Revoir le vernis et le clavier en V2.8.1</a>
+    </footer>
+    <dialog aria-labelledby="heading">
+      <div class="line">
+        <h2 id="heading">Détail du piano</h2>
+        <button id="close" type="button" aria-label="Fermer" autofocus>×</button>
+      </div>
+      <fieldset class="modes" aria-label="Choisir le visuel">
+        <button type="button">Photo</button>
+        <button type="button" aria-label="C · V2.8.1">C</button>
+        <button type="button" aria-label="C+ · V2.8.2">C+</button>
+        <button type="button" aria-label="Volet de comparaison">Volet</button>
+      </fieldset>
+      <div class="viewer">
+        <div class="stack">
+          <img id="front" alt="">
+          <img id="after" alt="" hidden>
+          <div class="handle" hidden aria-hidden="true"></div>
+          <input type="range" min="0" max="100" value="50" hidden aria-label="Part du témoin C à gauche">
+        </div>
+      </div>
+      <div class="line detail">
+        <span role="status"></span>
+        <a id="open" href="http://127.0.0.1:5706/" target="_blank" rel="noopener noreferrer">Ouvrir en 3D ↗</a>
+      </div>
+    </dialog>
+  </body>
+</html>

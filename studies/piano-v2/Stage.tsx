@@ -28,7 +28,7 @@ import { antialias } from "./filter";
 import { touch } from "./gestures";
 import { boardView } from "./trail";
 import { atlas } from "./course";
-import { attach, casing, type Layout } from "./layers";
+import { attach, casing, interiorVisibility, type Layout } from "./layers";
 import { locate } from "./markers";
 import { mechanism } from "./surfaces";
 import { indexStatic } from "./vertices";
@@ -98,6 +98,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     };
   }, [n, board, whole]);
   const { open, exposed } = casing({ ...layout, mode: "observer" });
+  const interior = useMemo(() => interiorVisibility(layout), [layout]);
   const rig = useMemo(mechanism, []);
   const ground = useMemo(() => {
     const plane = footing();
@@ -531,7 +532,13 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       <group ref={body}>
         <Cabinet
           active={cabinetActive}
-          look={n.mode !== "comprendre" || whole ? look : "A"}
+          look={
+            n.mode !== "comprendre" || whole || (board && look === "interieur")
+              ? look
+              : "A"
+          }
+          interior={interior.parts}
+          groundMask={interior.groundMask}
           camera={camera}
           room={false}
           open={open}

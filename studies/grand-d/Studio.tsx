@@ -248,7 +248,7 @@ function Signature() {
   );
 }
 
-// Reset Drei's finite shadow passes when the instrument changes pose.
+// Reset Drei's finite shadow passes on changes of pose or visible layers.
 // The two render targets are reused even after several switches.
 const Ground = memo(function Ground({
   pose,
@@ -306,8 +306,12 @@ export function Studio({
   exposed,
   active,
   look = "A",
+  interior,
+  groundMask = "",
 }: {
   look?: StudioLook;
+  interior?: readonly [number, number, number];
+  groundMask?: string;
   camera: Lens;
   covered: boolean;
   room: boolean;
@@ -352,9 +356,9 @@ export function Studio({
   const key = useRef<DirectionalLight>(null);
   const relit = look !== "A";
   useLayoutEffect(() => {
-    const changedRig = model.setLook(look);
+    const changedRig = model.setLook(look, interior);
     if (changedRig && key.current) key.current.shadow.needsUpdate = true;
-  }, [model, look]);
+  }, [model, look, interior]);
   const scene = useThree((s) => s.scene);
   const prepared = useRef("");
   const pose = exposed
@@ -436,7 +440,7 @@ export function Studio({
       />
       <primitive object={model.piano} />
       {!covered && <Signature />}
-      <Ground pose={active ? pose : ""} relit={relit} />
+      <Ground pose={active ? pose + groundMask : ""} relit={relit} />
       <Mirrors
         camera={camera}
         active={active}

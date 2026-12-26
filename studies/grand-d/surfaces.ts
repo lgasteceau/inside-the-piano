@@ -17,6 +17,21 @@ import { bearingShader, bridgeContact, keyContact } from "../grand/contact";
 import { skyShader, type visibility } from "../grand/visibility";
 import { plateContact, plateShader } from "./contact";
 import { encodeFilm } from "./film";
+import {
+  anchorFinish,
+  boardNormal,
+  bridgeNormal,
+  bridgeWood,
+  castBase,
+  castingLight,
+  castingNormal,
+  hardwareLight,
+  interiorShadow,
+  interiorSky,
+  refinable,
+  soundboardWood,
+  spruceLight,
+} from "./interior";
 import { type StudioLook, studioLights } from "./lighting";
 import { roomShader } from "./room";
 import { transfer } from "./transfer";
@@ -279,6 +294,8 @@ function material(
   detail: {
     showroom: { value: boolean };
     study: { value: number };
+    interior: boolean;
+    parts: { value: Vector3 };
     print: Texture | null;
     grain: DataTexture;
     bass: DataTexture;
@@ -327,6 +344,7 @@ function material(
       metalness > 0.8,
       polish,
       polish && detail.study.value > 0,
+      detail.interior && refinable(f) ? f : null,
       mirror || f === "barrel" || f === "lowered" ? f : null,
       f === "ivory" || f === "ivorySide" ? f : null,
       timber,
@@ -344,6 +362,9 @@ function material(
     ]);
   mat.onBeforeCompile = (shader) => {
     encodeFilm(shader);
+    const inside = detail.interior && refinable(f);
+    if (inside) anchorFinish(shader, f);
+    if (refinable(f)) shader.uniforms.interiorParts = detail.parts;
     Object.assign(shader.uniforms, sky);
     // A constant here keeps the original lacquer program bit-exact on
     // Metal. A dormant uniform branch still changes rounding on bevels.
@@ -375,14 +396,15 @@ function material(
       shader.uniforms.showroom = detail.showroom;
     if (timber || grainy || polish)
       shader.uniforms.grainMap = { value: detail.grain };
+    const contact = bearing ? bearingShader : f === "cast" ? plateShader : "";
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        `#include <common>\n${skyShader}${contacts ? "uniform sampler2D pinVisibility;" : ""}${timber || grainy || polish ? "uniform sampler2D grainMap;" : ""}${f === "spruce" ? "uniform sampler2D printer;" : ""}`,
+        `#include <common>\n${inside ? interiorSky : skyShader}${contacts ? "uniform sampler2D pinVisibility;" : ""}${timber || grainy || polish ? "uniform sampler2D grainMap;" : ""}${f === "spruce" ? "uniform sampler2D printer;" : ""}`,
       )
       .replace(
         "#include <aomap_fragment>",
-        applySky + (bearing ? bearingShader : f === "cast" ? plateShader : ""),
+        inside ? interiorShadow(f, applySky, contact) : applySky + contact,
       );
     if (polish || pressed || metalness > 0.8) {
       let env = ShaderChunk.envmap_physical_pars_fragment.replace(
@@ -611,7 +633,30 @@ function material(
     `,
       );
     }
-    if (f === "cast") {
+    if (inside && (f === "pinTop" || f === "thread" || f === "steel")) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `${hardwareLight(f)}\n#include <opaque_fragment>`,
+      );
+    }
+    if (inside && f === "spruce") {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `${spruceLight}\n#include <opaque_fragment>`,
+      );
+    }
+    if (inside && f === "castRidge") {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        "#include <color_fragment>\n diffuseColor.rgb *= vec3(1.,1.129,1.364);",
+      );
+    }
+    if (inside && f === "cast") {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `${castingLight}\n#include <opaque_fragment>`,
+      );
+    } else if (f === "cast") {
       // The oblique glint belongs to the enamel. Evaluate the broad ceiling
       // return on the curved fillet, over the micro-grain of the casting.
       shader.fragmentShader = shader.fragmentShader.replace(
@@ -630,8 +675,9 @@ function material(
       );
     }
     if (timber || grainy || winding) {
-      let code =
-        "vec3 P=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;\n";
+      let code = inside
+        ? "vec3 P=workshopPoint;\n"
+        : "vec3 P=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;\n";
       if (litInterior)
         code +=
           f === "cast"
@@ -639,7 +685,10 @@ function material(
             : `if(showroom) diffuseColor.rgb*=vec3(1.41,1.81,1.57);\n`;
       if (bridge || bearing)
         code += `#define BRIDGE\n${f.startsWith("bass") ? "#define BASS\n" : ""}${bridgeLine}`;
-      if (timber) code += (f === "lining" ? "#define LINING\n" : "") + wood;
+      if (inside && f === "spruce") code += soundboardWood;
+      else if (inside && bridge) code += bridgeWood(f);
+      else if (timber)
+        code += (f === "lining" ? "#define LINING\n" : "") + wood;
       if (f === "spruce")
         code += `
         vec2 face=(P.xz-vec2(.024,.081))/vec2(.207,-.15525)+.5;
@@ -685,6 +734,7 @@ function material(
    diffuseColor.rgb*=1.+.073*polishMark;`
        : ""
    }`;
+      if (inside && f === "cast") code += castBase;
       if (f === "copper") {
         // The local Y axis is the actual string, regardless of its angle over
         // the bridge. Unwrap the helix without an angular discontinuity.
@@ -728,7 +778,12 @@ function material(
         "#include <color_fragment>",
         `#include <color_fragment>\n${code}`,
       );
-      if (grainy)
+      if (inside && f === "cast")
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <normal_fragment_maps>",
+          `#include <normal_fragment_maps>\n${castingNormal}`,
+        );
+      else if (grainy)
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
@@ -744,7 +799,13 @@ function material(
         outgoingLight+=diffuseColor.rgb*(.063+.33*tips)*fuzz;
         #include <opaque_fragment>`,
         );
-      if (timber)
+      if (inside && timber)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <normal_fragment_maps>",
+          "#include <normal_fragment_maps>\n" +
+            (f === "spruce" ? boardNormal : bridgeNormal),
+        );
+      else if (timber)
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
@@ -769,6 +830,8 @@ export function surfaces(
   const detail = {
     ...room,
     study: { value: 0 },
+    interior: false,
+    parts: { value: new Vector3(1, 1, 1) },
     print: transfer(),
     bass: bridgeContact(true),
     treble: bridgeContact(false),
@@ -784,7 +847,17 @@ export function surfaces(
     for (const texture of [detail.grain, detail.bass, detail.treble])
       texture.dispose();
   });
-  function setLook(look: StudioLook) {
+  function setLook(
+    look: StudioLook,
+    parts: readonly [number, number, number] = [1, 1, 1],
+  ) {
+    detail.parts.value.set(...parts);
+    const interior = look === "interieur";
+    if (detail.interior !== interior) {
+      detail.interior = interior;
+      for (const f of Object.keys(finishes) as Finish[])
+        if (refinable(f)) finishesByName[f].needsUpdate = true;
+    }
     const changedRig = (look === "A") !== (detail.study.value === 0);
     detail.study.value = look === "A" ? 0 : look === "B" ? 1 : 2;
     // B and C share a program. Only entering/leaving A has to rebind

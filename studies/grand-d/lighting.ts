@@ -1,8 +1,8 @@
-// The three views share the same camera, geometry, PMREM and mirror targets.
-// A is the original studio. B and C share a light rig. Only C changes the
+// The four views share the same camera, geometry, PMREM and mirror targets.
+// A is the original studio. B, C and C+ share a rig. C and C+ change the
 // surface response. The extra cards are virtual lights in world coordinates,
 // never an overlay projected from the viewer.
-export type StudioLook = "A" | "B" | "C";
+export type StudioLook = "A" | "B" | "C" | "interieur";
 export const studioLights = /* glsl */ `
 void studioLight(inout vec3 light, vec3 p, vec3 ray, float spread) {
   // A pair of tall diffusion panels either side of the case. Intersect the
