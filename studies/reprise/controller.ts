@@ -501,6 +501,10 @@ export function mount(
   }
   return {
     render,
+    felts(look: Parameters<typeof draw.felts>[0]) {
+      draw.felts(look);
+      render();
+    },
     dispose() {
       pause();
       events.abort();

@@ -177,6 +177,7 @@ export function studio(
     const [right, y1] = xy(turn([514, 726], balance, p.key));
     return { positions, left: Math.max(left, 5), right, top: (y0 + y1) / 2 };
   }
+  draw.felts = rig.felts;
   draw.dispose = () => {
     rig.dispose();
     sun.shadow.dispose();

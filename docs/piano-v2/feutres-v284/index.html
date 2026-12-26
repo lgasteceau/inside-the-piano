@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Du marteau aux cordes · Comparatif V2.8.4</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="comparison.css">
+    <link rel="stylesheet" href="board.css">
+    <script type="module" src="board.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+          <path fill="currentColor" d="M3 10a8 8 0 0 1 8-8h4c8 0 10 5 10 10 0 6 3 7 9 11a6 6 0 0 1 3 5v9H3z"/>
+          <path stroke="var(--paper)" stroke-width="1.5" d="M7 29V11m4 18V7m4 22V6m4 23V9m4 20V19m4 10v-6m4 6v-3M6 33h28"/>
+        </svg>
+        Inside the Piano
+        <span class="over">Labo · V2.8.4</span>
+      </div>
+      <h1>Du marteau aux cordes</h1>
+      <p>Le feutre du marteau met les cordes en vibration. Celui de l’étouffoir amortit leur mouvement. Pour voir la différence, comparez le <b>témoin A</b> (V2.8.3 C), les <b>matières B</b> et le <b>profil avec duvet C</b> à caméra fixe.</p>
+    </header>
+    <nav aria-label="Aller à un détail"></nav>
+    <main>
+      <noscript>Activez JavaScript pour comparer les rendus. <a href="http://127.0.0.1:5710/">Ouvrir la V2.8.4</a></noscript>
+      <section id="contacts" aria-labelledby="motion">
+        <h2 id="motion"><span class="over">05</span>Qui touche les cordes du Do4&nbsp;?</h2>
+        <p>Ouvrez deux instants pour les comparer au même angle. Les cinq liens montrent le rendu C, pédale relevée. Dans la scène, vous pouvez choisir A, B ou C sans déplacer le piano.</p>
+        <table>
+          <caption>Du repos au retour de l’étouffoir, en 3D</caption>
+          <thead><tr><th scope="col">Instant</th><th scope="col">Marteau</th><th scope="col">Étouffoir</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-phase="repos">Repos</th><td>La tête est sous les cordes.</td><td>Les deux patins reposent sur les trois cordes.</td></tr>
+            <tr><th scope="row" data-phase="echappement">Échappement</th><td>Le bâton se dérobe. La tête continue de monter.</td><td>Les patins sont déjà levés.</td></tr>
+            <tr><th scope="row" data-phase="frappe">Frappe</th><td>Le sommet touche les trois cordes par-dessous.</td><td>Les patins ne touchent plus les cordes.</td></tr>
+            <tr><th scope="row" data-phase="rebond">Rebond</th><td>La tête redescend. L’attrape reçoit sa queue.</td><td>Les patins restent levés.</td></tr>
+            <tr><th scope="row" data-phase="relachement">Relâchement</th><td>Le marteau a retrouvé sa position de repos.</td><td>Les patins ont repris contact pendant le retour.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <footer>
+      <h2>Ce que montre la laine</h2>
+      <p>Le feutre pressé enveloppe la tête du marteau. Sur l’étouffoir, les fibres paraissent plus aérées. Le modèle illustre ce contraste sans mesurer la densité ni calculer l’écrasement. Le contact de frappe est un instant du geste. Sur un piano réel, sa durée dépend notamment de la force du jeu.</p>
+      <p>Le volet superpose les trois rendus deux à deux. D est le nom de notre modèle pédagogique, sans rapport avec le Steinway D de concert. Les photos montrent des pièces et des instruments différents, sous d’autres éclairages. Elles restent sur les sites crédités. Les douze rendus et le volet fonctionnent aussi hors connexion avec le serveur local.</p>
+      <div class="footlinks">
+        <a href="http://127.0.0.1:5710/?mode=comprendre&amp;parcours=geste&amp;plan=detail&amp;detail=strike&amp;phase=frappe">Essayer le Do4</a>
+        <a href="http://127.0.0.1:5708/?mode=comprendre&amp;parcours=geste&amp;plan=detail&amp;detail=strike&amp;phase=frappe">Témoin V2.8.3</a>
+        <a href="https://en.laoureux.com/piano-fel/" target="_blank" rel="noopener noreferrer">Les feutres Laoureux ↗</a>
+        <a href="https://www.speech.kth.se/music/5_lectures/askenflt/stricont.html" target="_blank" rel="noopener noreferrer">Les mesures du contact ↗</a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="heading">
+      <div class="line">
+        <h2 id="heading">Détail du piano</h2>
+        <button id="close" type="button" aria-label="Fermer" autofocus>×</button>
+      </div>
+      <fieldset class="modes" aria-label="Choisir le visuel">
+        <button type="button">Photo</button>
+        <button type="button" aria-label="A · Témoin">A</button>
+        <button type="button" aria-label="B · Matières">B</button>
+        <button type="button" aria-label="C · Duvet">C</button>
+        <button type="button" aria-label="Comparer A et B">A/B</button>
+        <button type="button" aria-label="Comparer B et C">B/C</button>
+        <button type="button" aria-label="Comparer A et C">A/C</button>
+      </fieldset>
+      <div class="viewer">
+        <div class="stack">
+          <img id="front" alt="">
+          <img id="after" alt="" hidden>
+          <div class="handle" hidden aria-hidden="true"></div>
+          <input type="range" min="0" max="100" value="50" hidden aria-label="Part de l’image de gauche">
+        </div>
+      </div>
+      <div class="line detail">
+        <span role="status"></span>
+        <a id="open" href="http://127.0.0.1:5710/" target="_blank" rel="noopener noreferrer">Ouvrir en 3D ↗</a>
+      </div>
+    </dialog>
+  </body>
+</html>

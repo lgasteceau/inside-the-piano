@@ -1,0 +1,101 @@
+/* Keep the fabric and all four reference photos fully within the plate. */
+.grid figure:first-child img {
+  background: #e8dfd1;
+  object-fit: contain;
+}
+#profil .grid figure:first-child img {
+  background: #fff;
+}
+#contacts th:first-child {
+  width: 21%;
+}
+#contacts td {
+  width: 39.5%;
+}
+#contacts th a {
+  display: inline-block;
+  padding-block: 0.45rem;
+  color: var(--red);
+  text-underline-offset: 0.21em;
+}
+#contacts th a::after {
+  content: " ↗";
+}
+@media (max-width: 40rem) {
+  #contacts tr {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #contacts th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  #contacts td {
+    width: auto;
+  }
+  #contacts thead th:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #contacts tbody th:first-child {
+    padding-bottom: 0;
+    border-top: 1px solid var(--line);
+  }
+  #contacts td {
+    border: none;
+    padding-top: 0.35rem;
+  }
+  #contacts tbody th a {
+    min-height: 2.5rem;
+  }
+}
+@media (max-width: 23rem) {
+  .grid .photo:disabled span {
+    font-size: 0.69rem;
+  }
+}
+
+/* On short, wide screens give portrait photographs the full available height.
+   Keep the controls in place when switching back to the wider 3D images. */
+@media (min-width: 36rem) and (max-height: 500px) and (orientation: landscape) {
+  dialog[open] {
+    display: grid;
+    grid-template-columns: clamp(14rem, 30vw, 18rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 0.9rem;
+  }
+  dialog .viewer {
+    grid-area: 1 / 2 / 4 / 3;
+    min-width: 0;
+  }
+  dialog .stack {
+    width: min(100%, calc((96dvh - 1.1rem) * var(--ratio)));
+  }
+  dialog .modes {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    align-self: center;
+    margin: 0.65rem 0;
+  }
+  dialog .modes button {
+    grid-column: span 3;
+    padding: 0 3px;
+    min-height: 42px;
+    margin: 0;
+  }
+  dialog .modes button:first-child {
+    grid-column: span 6;
+  }
+  dialog .modes button:nth-of-type(n + 5) {
+    grid-column: span 5;
+    margin: 0;
+  }
+  dialog .detail {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  dialog .detail a {
+    padding-block: 0.65rem;
+  }
+}

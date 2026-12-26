@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
+import { reviewBoard } from "./board-check.mjs";
 import { views, notes, app } from "../../docs/piano-v2/cordage-v283/views.mjs";
 import {
   camera,
@@ -10,16 +11,14 @@ import {
   identical,
   launchBench,
   navigate,
-  orbitRun,
   pageFor as open,
-  renderer,
   settle,
-  stats,
 } from "./browser.mjs";
 import {
   cyclePrograms,
   difference,
   exerciseLab,
+  measureOrbits,
   motionAt,
   pixels,
   switchTo,
@@ -184,112 +183,13 @@ async function controls() {
   );
 }
 
-// One warmed context. Counterbalance order and re-use exactly the same
-// physical buffer, pose, 0.11 radian orbit and 24 warm frames for A, B and C.
 async function measure() {
-  const layout = process.env.PIANO_LAYOUT || "desktop";
-  const p = await pageFor(browser, devices[layout], errors);
-  const orders = (process.env.PIANO_ORDERS || "ABC,CBA,BCA,ACB,CAB,BAC").split(
-    ",",
-  );
-  const repeats = Number(process.env.PIANO_REPEATS || 1);
-  assert.ok(
-    Number.isInteger(repeats) &&
-      repeats > 0 &&
-      orders.every((o) => o.split("").sort().join("") === "ABC"),
-  );
-  const frames = Number(process.env.PIANO_FRAMES || 90),
-    warm = 24;
-  for (const { id, query } of cases.filter(keep)) {
-    await go(p, query);
-    const pose = await camera(p),
-      { frameData, wireDetail } = await read(p);
-    for (const look of looks) {
-      await switchTo(p, look);
-      await orbitRun(p, 24, 0, frameData);
-      await settle(p);
-      identical(pose, await camera(p), id);
-    }
-    const { memory } = await read(p);
-    console.log(
-      id,
-      layout,
-      (await renderer(p)).renderer,
-      pose.buffer,
-      memory,
-      "detail",
-      wireDetail,
-    );
-    const results = { A: [], B: [], C: [] },
-      blocks = { A: [], B: [], C: [] };
-    for (const order of orders)
-      for (const letter of order) {
-        await switchTo(p, letter);
-        identical(pose, await camera(p), `${id} after switch`);
-        const block = [];
-        for (let i = 0; i < repeats; i++) {
-          const run = await orbitRun(p, frames, warm, frameData);
-          assert.ok(run.ext, "GPU timer required");
-          assert.deepEqual(run.memory, memory, `${id} allocations`);
-          block.push(...run.samples.slice(1));
-          await settle(p);
-          identical(pose, await camera(p), `${id} after orbit`);
-        }
-        const g = stats(block.map((x) => x.gpu));
-        blocks[letter].push(
-          [g.median, g.p95].map((v) => v.toFixed(2)).join("/"),
-        );
-        results[letter].push(...block);
-      }
-    for (let i = 0; i < results.A.length; i++) {
-      const a = results.A[i],
-        b = results.B[i],
-        c = results.C[i];
-      assert.equal(a.draws, b.draws, id);
-      assert.equal(a.triangles, b.triangles, id);
-      assert.ok(c.draws >= a.draws && c.draws <= a.draws + 2, id);
-      assert.ok(c.triangles >= a.triangles, id);
-      if (!["filage", "appui", "tours", "nappes"].includes(id))
-        assert.equal(c.draws, a.draws, id);
-    }
-    const n = (await read(p)).frame;
-    await p.waitForTimeout(1000);
-    assert.equal((await read(p)).frame, n, "no idle frames");
-    for (const [letter, series] of Object.entries(results)) {
-      const metric = (key) => stats(series.map((x) => x[key]));
-      const i = metric("interval"),
-        g = metric("gpu");
-      console.log(
-        "blocks",
-        id,
-        letter,
-        "gpu50/95",
-        blocks[letter].join(" "),
-        "median fps",
-        (1000 / i.median).toFixed(2),
-      );
-      console.log(
-        "perf",
-        id,
-        letter,
-        series.length,
-        "fps i95 cpu50 gpu50 gpu95 >25 draws tris",
-        [
-          1000 / i.mean,
-          i.p95,
-          metric("cpu").median,
-          g.median,
-          g.p95,
-          series.filter((x) => x.interval > 25).length,
-          metric("draws").median,
-          metric("triangles").median,
-        ]
-          .map((v) => +v.toFixed(2))
-          .join(" "),
-      );
-    }
-  }
-  await p.close();
+  await measureOrbits(browser, errors, home, cases.filter(keep), (a, c, id) => {
+    assert.ok(c.draws >= a.draws && c.draws <= a.draws + 2, id);
+    assert.ok(c.triangles >= a.triangles, id);
+    if (!["filage", "appui", "tours", "nappes"].includes(id))
+      assert.equal(c.draws, a.draws, id);
+  });
 }
 
 // Compare live layer changes with the corresponding direct pose. This catches
@@ -649,180 +549,15 @@ async function grazing() {
   await page.close();
 }
 
-// The only check that can contact external hosts. Run explicitly with
-// --review to allow the four credited images in addition to loopback.
-async function review() {
-  const url = "http://127.0.0.1:5709/";
-  const p = await browser.newPage({
-    locale: "fr-FR",
-    hasTouch: true,
-    isMobile: true,
-    viewport: { width: 1440, height: 900 },
-  });
-  p.setDefaultTimeout(7500);
-  p.on("pageerror", (e) => errors.push(e.message));
-  const remote = new Set(views.map((v) => v.photo));
-  let offline = false;
-  await p.route("**/*", (route) => {
-    const src = route.request().url();
-    if (src.startsWith(url)) return route.continue();
-    if (!remote.has(src)) errors.push(src);
-    return !offline && remote.has(src) ? route.continue() : route.abort();
-  });
-  const reply = await p.goto(`${url}#filage`);
-  assert.match(reply.headers()["x-robots-tag"], /noindex/);
-  const sizes = await p.locator("section img").evaluateAll(async (images) =>
-    Promise.all(
-      images.map(async (img) => {
-        await img.decode();
-        return [img.naturalWidth, img.naturalHeight];
-      }),
-    ),
-  );
-  assert.equal(sizes.length, 16);
-  for (const [i, n] of notes.entries()) {
-    const href = await p.locator("#notes tbody a").nth(i).getAttribute("href");
-    assert.equal(href, `${app}?${n.query}&rendu=C`);
-  }
-  console.log("References and renders", JSON.stringify(sizes));
-  const modal = p.locator("dialog");
-  const open = modal.locator("a");
-  for (const [width, height] of [
-    [1440, 900],
-    [1024, 768],
-    [390, 844],
-    [320, 650],
-    [844, 390],
-  ]) {
-    await p.setViewportSize({ width, height });
-    const tap = width < 1200;
-    for (const v of views) {
-      const section = p.locator(`#${v.id}`);
-      const button = section.locator(".compare");
-      if (tap) await button.tap();
-      else await button.press("Enter");
-      assert.ok(await modal.isVisible());
-      const slider = modal.locator("input");
-      assert.equal(await slider.inputValue(), "50");
-      assert.ok(await slider.evaluate((x) => x === document.activeElement));
-      if (tap) {
-        const { x, y, width: w, height: h } = await slider.boundingBox();
-        await p.touchscreen.tap(x + w * 0.72, y + h * 0.5);
-        assert.ok(Number(await slider.inputValue()) > 60);
-      } else {
-        await p.keyboard.press("ArrowRight");
-        assert.equal(await slider.inputValue(), "51");
-      }
-      for (const [key, value] of [
-        ["End", "100"],
-        ["Home", "0"],
-      ]) {
-        await slider.press(key);
-        assert.equal(await slider.inputValue(), value);
-        assert.ok(
-          await modal.evaluate(
-            (d) =>
-              d.scrollWidth <= d.clientWidth + 1 &&
-              document.documentElement.scrollWidth === innerWidth,
-          ),
-        );
-      }
-      for (const [index, pair] of [
-        [4, "A/B"],
-        [5, "B/C"],
-        [6, "A/C"],
-      ]) {
-        const control = modal.locator(".modes button").nth(index);
-        if (tap) await control.tap();
-        else await control.press("Enter");
-        const [left, right] = pair.split("/");
-        for (const [selector, letter] of [
-          ["#front", left],
-          ["#after", right],
-        ]) {
-          const image = modal.locator(selector);
-          assert.equal(
-            await image.getAttribute("src"),
-            `${v.id}-${letter}.webp`,
-          );
-          await image.evaluate((img) => img.decode());
-        }
-        assert.equal(
-          await slider.evaluate((x) => x === document.activeElement),
-          true,
-        );
-        assert.equal(
-          await open.getAttribute("href"),
-          `${app}?${v.query}&rendu=${right}`,
-        );
-      }
-      for (const i of [1, 2, 3, 0]) {
-        const b = modal.locator(".modes button").nth(i);
-        if (tap) await b.tap();
-        else await b.press("Enter");
-        const img = modal.locator("#front");
-        await img.evaluate((im) => im.decode());
-        assert.equal(await b.getAttribute("aria-pressed"), "true");
-        const href = await section
-          .locator("figure")
-          .nth(i)
-          .locator("a")
-          .first()
-          .getAttribute("href");
-        assert.equal(await open.getAttribute("href"), href);
-        if (i === 0) assert.equal(href, v.source);
-        else {
-          const target = new URL(href);
-          assert.equal(target.port, "5708");
-          assert.equal(target.searchParams.get("rendu"), looks[i - 1]);
-          for (const [key, value] of new URLSearchParams(v.query))
-            assert.equal(target.searchParams.get(key), value);
-        }
-        assert.ok(
-          await modal.evaluate(
-            (d) =>
-              d.scrollWidth <= d.clientWidth + 1 &&
-              document.documentElement.scrollWidth === innerWidth &&
-              d.querySelector("#front").clientWidth > 120,
-          ),
-          `width ${width}`,
-        );
-      }
-      if (tap) await modal.locator("#close").tap();
-      else {
-        await p.keyboard.press("ArrowRight");
-        assert.equal(
-          await modal.locator(".modes [aria-pressed=true]").textContent(),
-          "A",
-        );
-        await p.keyboard.press("Escape");
-        assert.ok(await button.evaluate((b) => b === document.activeElement));
-      }
-      assert.equal(await modal.isVisible(), false);
-    }
-    console.log("Comparison", width, height, "OK");
-  }
-  offline = true;
-  await p.reload();
-  assert.equal(await p.locator(".photo:disabled").count(), 4);
-  await p.locator(".compare").first().click();
-  assert.ok(await modal.locator(".modes button").first().isDisabled());
-  await modal
-    .locator("img")
-    .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
-  assert.equal(
-    await modal
-      .locator("img")
-      .evaluateAll(
-        (images) => images.filter((img) => img.naturalWidth > 0).length,
-      ),
-    2,
-  );
-  await p.close();
-  console.log("Offline split OK");
-}
 try {
-  if (process.argv.includes("--review")) await review();
+  if (process.argv.includes("--review"))
+    await reviewBoard(browser, errors, {
+      url: "http://127.0.0.1:5709/",
+      app,
+      views,
+      section: "notes",
+      examples: notes.map((v) => v.query),
+    });
   else if (process.argv.includes("--grazing")) await grazing();
   else if (process.argv.includes("--zoom")) await zoom();
   else if (process.argv.includes("--shortcuts")) await shortcuts();

@@ -115,15 +115,24 @@ export async function calibrate(page, view, phase, orbit = 0) {
 
 // Measure the same orbit for the session comparison and the studio views.
 // An optional anchor sets the origin of the sweep without changing its extent.
-export async function orbitRun(page, frames, warm, anchor) {
+export async function orbitRun(page, frames, warm, anchor, sweep = "orbit") {
   const result = await page.evaluate(
-    async ({ frames, warm, anchor }) => {
+    async ({ frames, warm, anchor, sweep }) => {
       const a = window.pianoVisit?.api ?? window.keyStudy,
         gl = document.querySelector(".stage canvas").getContext("webgl2");
       const raf = () => new Promise(requestAnimationFrame);
       const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
-      const orbit = (i) =>
+      // The gesture option sweeps all eight mechanical stops in order
+      // at a fixed camera, including the exact contact even between samples.
+      const orbit = (i) => {
+        if (sweep === "gesture") {
+          const t = ((i + frames) % frames) / frames;
+          return window.pianoVisit.go(
+            i === Math.round(0.44 * frames) ? 0.44 : t,
+          );
+        }
         a.orbit(0.11 * Math.sin((i * Math.PI * 2) / frames), anchor);
+      };
       for (let i = -warm; i < 0; i++) {
         orbit(i);
         await raf();
@@ -164,25 +173,36 @@ export async function orbitRun(page, frames, warm, anchor) {
         queries.every((q) =>
           gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE),
         );
+      // Ninety uncapped callbacks can elapse in 10 ms. Keep the same
+      // 1.5 s allowance as at 60 Hz and wait only *after* the timed frames.
+      const deadline = performance.now() + 1500;
       for (let i = 0; i < 90 && !ready(); i++) await raf();
-      const invalid = initial || disjoint() || !ready();
+      while (!ready() && performance.now() < deadline)
+        await new Promise((resolve) => setTimeout(resolve, 8));
+      const lost = initial || disjoint();
+      const invalid = lost || !ready();
       for (const [i, q] of queries.entries()) {
         if (!invalid)
           data[i].gpu = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
         gl.deleteQuery(q);
       }
-      a.orbit(0, anchor);
+      orbit(0);
       return {
         samples: data,
         ext: Boolean(ext),
+        lost,
         invalid,
         memory: a.read().memory,
       };
     },
-    { frames, warm, anchor },
+    { frames, warm, anchor, sweep },
   );
   assert.equal(result.samples.length, frames, "One redraw per orbit sample");
-  assert.equal(result.invalid, false, "Disjoint timer");
+  assert.equal(
+    result.invalid,
+    false,
+    result.lost ? "Disjoint timer" : "GPU timer still pending",
+  );
   return result;
 }
 

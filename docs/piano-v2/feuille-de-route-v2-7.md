@@ -44,6 +44,12 @@ Distinguer sur chaque vue observation, donnée publiée, modèle réglé et sch�
 
 **V2.8.3 · Cordage C validé.** [Photos et volet A/B/C](http://127.0.0.1:5709/) · [Gros plan du La0](http://127.0.0.1:5708/?configuration=demonte&piece=strings&macro=1&cadre=-0.3019,0.909,-0.502,-1.934,1.155,28.2) · [Mesures et réserves](../../studies/piano-v2/V283.md). A rappelle le C+ finalisé. B modifie le cuivre, l’acier et la lecture des contacts. C ajoute, en gros plan, le profil hélicoïdal du cuivre et les tours des chevilles d’accord. La géométrie des 212 cordes reste propre au modèle D. Le parcours des registres distingue le double filage du La0 et le Do3 filé de l’Estonia-Minion. C est proposée pour les gros plans et revient au rendu de B quand le pas devient trop fin. Sur le M5 à 1 440 × 900, C atteint 60 images/s avec un p95 GPU de 6,91 ms sur le piano ouvert et de 9,01 ms au maximum sur les quatre détails du cordage. Attendre six pixels de pas projeté avant de dessiner les spires réduit de 27 % les triangles au croisement sur ordinateur. B garde moins de variations lumineuses fortes au bord du cuivre. Comparer les contours en rotation avant de valider la finition. La V2.8.4 étudiera les feutres, marteaux et étouffoirs.
 
+**V2.8.4 · Les feutres du Do4, variante C validée.** La [V2.8.3 C validée](https://github.com/lgasteceau/inside-the-piano/commit/3be2c71901a9612e57373911bd7ae9bd9b67462f) a rejoint [develop](https://github.com/lgasteceau/inside-the-piano/commit/5134950de1c7e544ab39f0f07be87e3a3c0f1095). Sur la [planche comparée aux photos](http://127.0.0.1:5711/), A reprend ce témoin, B isole la matière et C ajoute le profil des marteaux et le duvet. Commencer par le [Do4 à la frappe](http://127.0.0.1:5710/?mode=comprendre&parcours=geste&reperes=0&plan=detail&detail=strike&phase=frappe&cadre=-.03354,.862,.312,1.475,.036,2.31&rendu=C). Le meuble cache la différence en vue d’ensemble. Les [contrôles et références](../../studies/piano-v2/V284.md) couvrent les trois tangentes, les deux patins, la conservation du rouleau et les 1/2/2 impacts en répétition.
+
+**Bilan de revue.** C atteint 60 images/s sur les dix vues du Mac M5 branché. Le p95 GPU est de 6,08 ms sur le piano entier et de 9,39 ms au maximum en détail. Les 230 tests et la compilation V2 avec contrôle logiciel passent. Sur batterie en économie d’énergie, le piano ouvert et certains détails dépassent les cibles, y compris avec la compilation précédente.
+
+**Décision.** Conserver le profil et le duvet de C. Le premier clic sur les feutres reste proche des suivants. Ne pas déduire une dureté ou un timbre de l’apparence de la laine. Les mesures en économie d’énergie restent documentées. Aucune passe spécifique sur batterie n’est prévue.
+
 | Étape | Périmètre | Critère visuel de sortie |
 | --- | --- | --- |
 | V2.8.1 | Éclairage, vernis du meuble, clavier | Reflets continus à l’ouverture et en rotation, noires lisibles et pieds ancrés au sol |
@@ -51,7 +57,7 @@ Distinguer sur chaque vue observation, donnée publiée, modèle réglé et sch�
 | V2.8.3 | Cuivre et acier | Continuité du filage et stabilité en mouvement, du piano entier à la loupe |
 | V2.8.4 | Mécanique, rouleau et feutres | Différencier laine, bois et cuir tout en conservant les contacts et les 1/2/2 impacts |
 
-Conserver des références traçables, les coupes, le contraste des repères et un mode léger. À cadrage identique, contrôler en AB/BA tout recul GPU reproductible supérieur à 10 %, l’inactivité au repos et les ressources après 30 cycles. Sur le poste de référence, viser un p95 GPU ≤ 13 ms et un intervalle p95 ≤ 20 ms. Vérifier ensuite sur appareils physiques.
+Conserver des références traçables, les coupes, le contraste des repères et un mode léger. À cadrage identique, contrôler en AB/BA tout recul GPU reproductible supérieur à 10 %, l’inactivité au repos et les ressources après 30 cycles. Sur le poste de référence, viser un p95 GPU ≤ 10 ms en ensemble et ≤ 13 ms en détail, avec un intervalle p95 ≤ 20 ms. Vérifier ensuite sur appareils physiques.
 
 **Critères.** Les contacts restent identifiables pendant le mouvement et à la loupe sur petit écran. Refuser un gain purement décoratif qui compromet les budgets de V2.7.1 ou suggère une précision de relevé inexistante.
 

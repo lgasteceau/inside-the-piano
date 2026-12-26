@@ -9,6 +9,7 @@ import { encodeFilm } from "../grand-d/film";
 import type { Proximity } from "../grand-key/light";
 import { restAngle, x } from "../grand-key/motion";
 import { contact } from "./contact";
+import { softPad, wrapFinish } from "./felts";
 import { billet, timber } from "./maple";
 import { passage } from "./pilot";
 import { type Seats, seatLight, seatUniforms } from "./seats";
@@ -148,6 +149,7 @@ export function finish(
   wool: DataTexture,
   sky: Proximity,
   bearing: Seats,
+  feltStudy: { value: number },
 ) {
   const tone = shades[kind];
   if (!tone) return;
@@ -179,7 +181,7 @@ export function finish(
   const grain = wood
     ? (kind === "maple" ? board(component) : "") + timber
     : fibre
-      ? fabric(kind, component)
+      ? wrapFinish(kind, component, fabric(kind, component))
       : gloss
         ? polish
         : alloy;
@@ -191,10 +193,15 @@ export function finish(
         : kind === "gold" && component === "key"
           ? passage
           : "") + seatLight(kind, component);
-  mat.customProgramCacheKey = () => `stock25-${grain}-${detail}`;
+  // The pad has its own anisotropic coordinates. Keep A's original
+  // arithmetic as a separate program, including the last 8-bit rounding.
+  const pad = component === "damper" && kind === "wool";
+  const activeGrain = () => (pad && feltStudy.value ? softPad : grain);
+  mat.customProgramCacheKey = () => `stock25-${activeGrain()}-${detail}`;
   mat.onBeforeCompile = (shader) => {
     encodeFilm(shader);
     Object.assign(shader.uniforms, sky, bearing, {
+      feltStudy,
       fibres: { value: sheet },
       carding: { value: wool },
       cutStock: { value: billet(component) },
@@ -217,13 +224,13 @@ export function finish(
       seatUniforms +
       contact +
       materialCoordinates +
-      "uniform float grainScale;\n" +
+      "uniform float grainScale, feltStudy;\n" +
       shader.fragmentShader
         .replace(
           "#include <color_fragment>",
           `#include <color_fragment>
          vec3 p=stockPoint-vec3(${x.toFixed(5)},760.,400.);
-         ${grain}`,
+         ${activeGrain()}`,
         )
         .replace(
           "#include <roughnessmap_fragment>",

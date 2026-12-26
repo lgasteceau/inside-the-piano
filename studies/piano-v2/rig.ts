@@ -2,7 +2,7 @@ import { type Group, Mesh, Shape } from "three";
 import { panel, Workshop } from "../grand-d/workshop";
 import { assembly, type Part } from "../grand-key/assembly";
 import { finishSet } from "../grand-key/finishes";
-import { course } from "../grand-key/motion";
+import { course, tangent } from "../grand-key/motion";
 import { release } from "../grand-key/partition";
 import * as builders from "./linkage";
 import { Mill } from "./maple";
@@ -40,6 +40,7 @@ function damperBlock(group: Group) {
 // Dispose the superseded geometry before it can enter the GPU cache.
 export function action() {
   const rig = assembly();
+  const alternate = new Workshop();
   damperBlock(rig.parts.damper);
   fitPilot(rig.parts.key);
   const palettes = new Map<Part, ReturnType<typeof finishSet>>();
@@ -52,7 +53,8 @@ export function action() {
     const materials = finishSet(part, rig.ao.sky);
     const bone = rig.parts[part];
     palettes.set(part, materials);
-    build(work);
+    if (part === "hammer") builders.hammer(work, alternate);
+    else build(work);
     const geometry = work.group(materials.palette, part);
     release(bone);
     bone.clear();
@@ -67,6 +69,20 @@ export function action() {
   arms.update(sample(0));
   return {
     ...rig,
+    cover() {
+      const set = palettes.get("hammer");
+      if (!set) throw Error("Finition du marteau absente");
+      const wool = alternate
+        .group(set.palette, "cover")
+        .getObjectByName("wool");
+      if (!(wool instanceof Mesh)) throw Error("Garniture du marteau absente");
+      // Extrusion mitres can overshoot the analytic apex by a fraction
+      // of a micron. Trim them to the shared plane of the three wires.
+      const p = wool.geometry.getAttribute("position");
+      for (let i = 0; i < p.count; i++)
+        if (p.getY(i) > tangent) p.setY(i, tangent);
+      return wool.geometry;
+    },
     select(part: string) {
       rig.select(part);
       for (const [name, set] of palettes)

@@ -546,7 +546,7 @@ function Study() {
           Aller à la zone de travail
         </button>
       )}
-      <Header {...desk} enter={enter} />
+      <Header {...desk} enter={enter} landing={landing} />
       {n.full && (
         <div className="shrink">
           <button type="button" onClick={() => v.patch({ full: false })}>
@@ -554,7 +554,7 @@ function Study() {
             Retour
           </button>
           <QuickPlay v={v} />
-          <Rendering v={v} n={n} />
+          {!landing && <Rendering v={v} n={n} />}
         </div>
       )}
       <div className="visually-hidden" role="status" aria-atomic="true">

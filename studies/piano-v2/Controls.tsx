@@ -90,13 +90,21 @@ function useMoment(v: Visit) {
   return v.spot;
 }
 const choices = [
-  ["A", "Témoin", "C+ · V2.8.2, cuivre et acier d’origine"],
-  ["B", "Matières", "Cuivre et acier · Filage et reflets procéduraux"],
-  ["C", "Relief", "Matières et relief des spires au fort grossissement"],
+  ["A", "Témoin", "V2.8.3 · Feutres d’origine"],
+  [
+    "B",
+    "Matières",
+    "Laine pressée du marteau et feutres souples de l’étouffoir",
+  ],
+  ["C", "Duvet", "Matières, profil des têtes et duvet en gros plan"],
 ] as const;
 export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   const look = useStore(v.rendering);
-  if (n.fallback || (n.mode === "comprendre" && !(n.sustain && n.panorama)))
+  if (
+    n.fallback ||
+    (n.mode === "comprendre" &&
+      (n.registers || n.comparative || (!n.repeating && n.reading === "coupe")))
+  )
     return null;
   return (
     <fieldset className="rendering" aria-label="Comparer les rendus">
@@ -110,13 +118,13 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
           onClick={() => v.rendering.setState(id, true)}
           onKeyDown={(event) => {
             // The masthead is outside the workspace shortcut scope. Keep
-            // Escape available for a held Do4 after a lighting comparison.
+            // Escape available for a held Do4 after comparing the felts.
             if (
               event.key === "Escape" &&
               !event.nativeEvent.isComposing &&
               !n.full &&
               n.mode === "comprendre" &&
-              n.sustain
+              !n.repeating
             ) {
               event.preventDefault();
               v.clock.reset();
@@ -131,7 +139,13 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   );
 }
 
-export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
+export function Header({
+  v,
+  n,
+  open,
+  enter,
+  landing,
+}: Desk & { enter: () => void; landing: boolean }) {
   useMoment(v);
   return (
     <header className="mast">
@@ -181,7 +195,7 @@ export function Header({ v, n, open, enter }: Desk & { enter: () => void }) {
         </button>
       </nav>
       <div className="tools">
-        {!n.full && <Rendering v={v} n={n} />}
+        {!landing && !n.full && <Rendering v={v} n={n} />}
         {(n.registers || n.repeating) && n.mode === "comprendre" ? (
           <span className="silent" title="Parcours silencieux">
             <VolumeX /> <span>Sans son</span>
