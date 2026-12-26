@@ -312,9 +312,13 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
       ? "Du geste au son · Inside the Piano"
       : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     document.title = `[Préproduction V${release.version}] ${title}`;
+    const cordDetail =
+      n.mode === "anatomie" &&
+      n.macro &&
+      (n.piece === "strings" || n.piece === "pins");
     const update = () => {
       if (v.clock.live) return;
-      const q = courseQuery(v, landing, initial.has("cadre"));
+      const q = courseQuery(v, landing, initial.has("cadre") || cordDetail);
       if (gallery) q.set("galerie", gallery);
       remember(q);
       if (v.inspect) return;
@@ -326,9 +330,11 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     update();
     const unclock = v.clock.subscribe(update);
     const unlight = v.rendering.subscribe(update);
+    if (cordDetail) v.api.shareFrame = update;
     return () => {
       unclock();
       unlight();
+      v.api.shareFrame = undefined;
     };
   }, [v, n, landing]);
   useEffect(() => {

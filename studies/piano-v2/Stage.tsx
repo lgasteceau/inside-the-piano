@@ -70,6 +70,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const releaseWake = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(releaseWake.current), []);
   const board = boardView(n);
+  const cords = look !== "A" && (n.mode !== "comprendre" || whole || board);
   const started = useRef(0);
   useLayoutEffect(() => {
     started.current = board ? performance.now() : 0;
@@ -206,6 +207,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       deck.current = null;
     };
   }, [camera, rig, gl, c, invalidate, v]);
+  // Subscribe only after attach has installed the moving Do4 material.
+  useLayoutEffect(() => deck.current?.updateStrings(cords), [cords]);
   useEffect(
     () => () => {
       rig.dispose();
@@ -294,6 +297,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       const el = gl.domElement;
       return {
         frame: frames.current,
+        wireDetail: deck.current?.wireDetail,
         mode: n.mode,
         key: frameKey(n),
         phase: c.p,
@@ -448,6 +452,12 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       return;
     const d = director.current;
     camera.updateMatrixWorld();
+    deck.current.wires(
+      camera,
+      gl.domElement.width,
+      gl.domElement.height,
+      cords && look === "C" && d.level <= 0.087,
+    );
     const inside = d.level > 0.087,
       under = inside ? d.level < 0.997 : deck.current.hasUnderlay;
     if (under) {
@@ -532,11 +542,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       <group ref={body}>
         <Cabinet
           active={cabinetActive}
-          look={
-            n.mode !== "comprendre" || whole || (board && look === "interieur")
-              ? look
-              : "A"
-          }
+          look={n.mode !== "comprendre" || whole || board ? "interieur" : "A"}
+          cords={cords}
           interior={interior.parts}
           groundMask={interior.groundMask}
           camera={camera}

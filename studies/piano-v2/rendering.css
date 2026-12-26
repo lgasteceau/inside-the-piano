@@ -31,12 +31,7 @@
   background: var(--accent);
   color: var(--on);
 }
-@media (max-width: 1470px) {
-  .lab .rendering button:nth-child(-n + 2) span {
-    display: none;
-  }
-}
-@media (max-width: 1340px) {
+@media (max-width: 1320px) {
   .lab .rendering button span {
     display: none;
   }
@@ -108,5 +103,38 @@
   }
   & .workspace .stage:not(:has(.pin-list:not(:empty))) {
     height: clamp(280px, 64svh, 890px);
+  }
+}
+
+/* Camera shortcuts replace the rotation hint only inside a cord close-up. */
+.lab .cord-views {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+.lab .guide .cord-views .link {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--rule);
+}
+.lab .cord-views .link:hover {
+  background: #e8dfd1;
+}
+@media (max-width: 600px) {
+  .lab .guide .cord-views .link {
+    padding: 0 4px;
   }
 }

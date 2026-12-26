@@ -496,6 +496,7 @@ export class Director {
     if (action === "reset") {
       this.put(this.base);
       this.visit.frames.delete(this.last);
+      this.visit.api.shareFrame?.();
       this.wake();
       return;
     }

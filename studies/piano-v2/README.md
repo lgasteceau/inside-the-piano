@@ -1,5 +1,11 @@
 # Inside the Piano
 
+## V2.8.3 · Du cuivre à l’acier · variante C validée
+
+[Comparer A, B et C](http://127.0.0.1:5709/) · [Voir le filage du La0 en 3D](http://127.0.0.1:5708/?configuration=demonte&piece=strings&macro=1&cadre=-0.3019,0.909,-0.502,-1.934,1.155,28.2) · [Journal, mesures et reproduction](V283.md)
+
+**A** reprend la V2.8.2 C+ [sauvegardée sur GitHub](https://github.com/lgasteceau/inside-the-piano/commit/e3c479e729bba5a51331088a60bb7f79c374b48c). **B** change les matières des cordes. **C** ajoute les spires en relief dans les gros plans et s’ouvre par défaut pour la revue. Les commandes de cadrage sous la scène permettent de situer les trois registres du modèle D. [Le parcours scientifique](http://127.0.0.1:5708/?mode=comprendre&parcours=registres) garde les données de l’Estonia-Minion.
+
 ## V2.8.2 · Intérieur du piano à queue · C+ retenue
 
 [Explorer le cadre en 3D](http://127.0.0.1:5706/?configuration=demonte&piece=frame&macro=1&cadre=.024,.886,-.045,0,1.151,.698) · [Comparer photo, C et C+](http://127.0.0.1:5707/) · [Journal, mesures et limites](V282.md)

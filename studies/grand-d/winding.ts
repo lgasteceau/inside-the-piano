@@ -14,6 +14,11 @@ type Course = Scale[number];
 const TAU = Math.PI * 2;
 const up = new Vector3(0, 1, 0);
 
+export const collarTurns = 4;
+export const copperEnd = 327;
+export const copperStart = (midi: number, bz: number) =>
+  bz + 25 + (midi % 3) * 1.5;
+
 // Radius of the string increases by one copper diameter on each side.
 // Finish on an integer turn so the analytic middle meets both physical ends.
 export function winding(radius: number, steel: number, length: number) {
@@ -61,7 +66,7 @@ export function woundWire(
   const orientation = new Quaternion().setFromRotationMatrix(
     new Matrix4().makeBasis(across, along, new Vector3(0, -1, 0)),
   );
-  const n = 4;
+  const n = collarTurns;
   const collar = w.shape(`end${r}`, () =>
     coilGeometry(centre, pitch, strand, n),
   );

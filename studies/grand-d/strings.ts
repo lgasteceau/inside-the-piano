@@ -11,7 +11,7 @@ import {
 } from "./foundry";
 import { carveCap } from "./notching";
 import { span } from "./span";
-import { hitchRail, woundWire } from "./winding";
+import { copperEnd, copperStart, hitchRail, woundWire } from "./winding";
 import {
   hole,
   type Point,
@@ -390,7 +390,7 @@ export function stringing(w: Workshop) {
       const start = pins[0].z;
       const contact: Point = [at(saddle) + dx, dy, saddle];
 
-      const wound = bz + 25 + (midi % 3) * 1.5;
+      const wound = copperStart(midi, bz);
       const end = bass ? wound : guideZ;
       w.place(
         "wire",
@@ -401,13 +401,13 @@ export function stringing(w: Workshop) {
         woundWire(
           w,
           [at(wound) + dx, y, wound],
-          [at(327) + dx, y, 327],
+          [at(copperEnd) + dx, y, copperEnd],
           r,
           core,
         );
         w.rod(
           "wire",
-          [at(327) + dx, y, 327],
+          [at(copperEnd) + dx, y, copperEnd],
           [at(guideZ) + dx, y, guideZ],
           core,
           8,

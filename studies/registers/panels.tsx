@@ -9,7 +9,7 @@ const routes = [
     81,
     180,
     "Grave",
-    "Les cordes graves passent au-dessus des autres et rejoignent leur propre chevalet.",
+    "Une corde passe au-dessus des autres vers le chevalet des graves. La0 a une couche de cuivre sur ce modèle D, deux sur l’Estonia-Minion.",
   ],
   [
     271,
@@ -25,7 +25,7 @@ const routes = [
     174,
     357,
     "Aigu",
-    "Les cordes aiguës rejoignent le chevalet près du clavier. Leur partie vibrante est courte.",
+    "Les trois cordes de La5 sont en acier nu sur les deux pianos. Le chevalet est proche du clavier.",
   ],
 ] as const;
 export function MapView({
