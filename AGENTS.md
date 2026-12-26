@@ -2,6 +2,14 @@
 
 Inside the Piano is an interactive 3D learning lab. It follows the motion of a finger all the way to sound and lets users compare grand and upright pianos directly. Preserve the note and phase when switching instruments. Match the real orientation of strings and hammers so the differences in the actions stay visible.
 
+## Optional shared guidance
+
+Start with the [local README](README.md) and any instructions for the affected directory. Local commands and conventions take precedence. If you already have access to `sourceae-lab`, consult `README.md#référentiel-interne` on its `main` branch in read-only mode. In a worktree, use the known checkout without assuming a sibling directory. Otherwise continue with local documentation alone. No extra clone or data transfer is needed.
+
+- Preserve work in progress, sources and credits. Test affected paths and record decisions, results and gaps. Keep representative screenshots. Skip videos and intermediate sequences by default.
+- Run browser tests headlessly with isolated test profiles. Distinguish simulation from physical device testing. Report unavailable hardware as a coverage gap without blocking delivery.
+- Keep Timeline imports and synchronization paused. Preserve private catalogs and existing captures. Obtain explicit approval before remote writes, publication, deployment, spending or irreversible operations.
+
 ## Stack
 
 - `Next.js`, `TypeScript`, and `Tailwind CSS` for the application and its controls.
