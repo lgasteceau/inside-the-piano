@@ -5,7 +5,7 @@ import {
   type Registers,
 } from "../registers/state";
 import { boardView, scene, trail, type Stop } from "./trail";
-import type { StudioLook } from "../grand-d/lighting";
+import type { CordLook } from "../grand-d/cordage";
 import { createStore } from "zustand/vanilla";
 import type { Part } from "../grand-key/assembly";
 import { clamp } from "../grand-key/motion";
@@ -80,6 +80,7 @@ export type Instrument = {
   read?: () => Record<string, unknown>;
   orbit?: (angle: number, anchor?: Framing) => void;
   settle?: () => void;
+  shareFrame?: () => void;
   before?: () => void;
   after?: (calls: number, faces: number) => void;
   rendered?: (time: number) => void;
@@ -203,7 +204,7 @@ export class Visit {
   readonly store: ReturnType<typeof createStore<Nav, []>>;
   // Kept outside Nav. Changing the light must never prepare the instrument
   // again, interrupt a transition or touch the camera's saved frames.
-  readonly rendering: ReturnType<typeof createStore<StudioLook, []>>;
+  readonly rendering: ReturnType<typeof createStore<CordLook, []>>;
   readonly clock: Playback;
   readonly api: Instrument = { tags: null, lens: null, preview: null };
   readonly frames = new Map<string, Framing>();
@@ -215,8 +216,8 @@ export class Visit {
   constructor(q: URLSearchParams, clock = new Playback()) {
     const init = navFrom(q);
     const look = q.get("rendu");
-    this.rendering = createStore<StudioLook>(() =>
-      look === "A" || look === "B" || look === "C" ? look : "interieur",
+    this.rendering = createStore<CordLook>(() =>
+      look === "A" || look === "interieur" ? "A" : look === "B" ? "B" : "C",
     );
     this.clock = clock;
     if ((init.registers || init.repeating) && init.mode === "comprendre")
@@ -664,7 +665,7 @@ export class Visit {
       c = this.clock,
       q = new URLSearchParams();
     const look = this.rendering.getState();
-    if (look !== "interieur") q.set("rendu", look);
+    if (look !== "C") q.set("rendu", look);
     if (n.mode !== "observer") q.set("mode", n.mode);
     if (n.registers) {
       writeRegisters(q, n.strings);

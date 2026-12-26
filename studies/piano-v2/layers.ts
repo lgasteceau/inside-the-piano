@@ -1,4 +1,5 @@
 import { type Group, type Mesh, type Object3D, Vector3 } from "three";
+import { magnifiedStrings, stringDetails } from "../grand-d/relief";
 import type { Rig } from "../grand-key/assembly";
 import { CasingMotion, movingLid } from "./casing";
 import { atlas, type Item } from "./course";
@@ -104,6 +105,14 @@ export function attach(body: Group, rig: Rig) {
     initial: obj.visible,
     mask: 0,
   }));
+  const course = binding.swaps.find(
+    ({ original }) => original.name === "courses",
+  );
+  if (!course) throw Error("Cordage du piano absent");
+  const plan = stringDetails();
+  const stringViews = [course.original, course.context].map((g) =>
+    magnifiedStrings(g, plan),
+  );
   const motion = new CasingMotion();
   const lid = movingLid(piano as Group);
   let lidMask: Mask = 0,
@@ -292,6 +301,27 @@ export function attach(body: Group, rig: Rig) {
       }
     },
     tick,
+    updateStrings: binding.updateStrings,
+    wires(
+      camera: import("three").OrthographicCamera,
+      width: number,
+      height: number,
+      enabled: boolean,
+    ) {
+      for (const view of stringViews)
+        if (enabled)
+          view.prepare(
+            camera,
+            width,
+            height,
+            masks[atlas.strings.layer] !== 2,
+            masks[atlas.pins.layer] !== 2,
+          );
+        else view.reset();
+    },
+    get wireDetail() {
+      return stringViews[course.original.visible ? 0 : 1].status;
+    },
     get pose() {
       return motion.pose;
     },
@@ -307,6 +337,7 @@ export function attach(body: Group, rig: Rig) {
     dispose() {
       restore();
       lid.dispose();
+      for (const view of stringViews) view.dispose();
       binding.detach();
     },
   };

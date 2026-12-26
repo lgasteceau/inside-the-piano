@@ -185,13 +185,14 @@ describe("États et cadrages indépendants", () => {
     );
     expect(mask("mode=comprendre&calques=022000002")).toBe(mask(""));
   });
-  it("ouvre C+ et conserve les trois témoins par lien explicite", () => {
-    for (const q of ["", "rendu=D", "rendu=constructor", "rendu=interieur"]) {
+  it("ouvre le relief et retrouve le témoin C+ depuis le laboratoire précédent", () => {
+    for (const q of ["", "rendu=C", "rendu=D", "rendu=constructor"]) {
       const { v } = session(q);
-      expect(v.rendering.getState()).toBe("interieur");
+      expect(v.rendering.getState()).toBe("C");
       expect(v.query(true).has("rendu")).toBe(false);
     }
-    for (const id of ["A", "B", "C"]) {
+    expect(session("rendu=interieur").v.rendering.getState()).toBe("A");
+    for (const id of ["A", "B"]) {
       const { v } = session(`rendu=${id}`);
       expect(v.rendering.getState()).toBe(id);
       expect(v.query(true).get("rendu")).toBe(id);
@@ -207,7 +208,7 @@ describe("États et cadrages indépendants", () => {
     const observe = vi.fn();
     const off = v.store.subscribe(observe);
     expect(frame?.zoom).toBe(1.58);
-    for (const look of ["B", "C", "interieur", "A", "interieur"] as const) {
+    for (const look of ["B", "C", "A", "C", "B"] as const) {
       v.rendering.setState(look, true);
       expect(v.nav).toBe(nav);
       expect(v.frames.get(frameKey(nav))).toBe(frame);

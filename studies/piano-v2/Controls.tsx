@@ -1,6 +1,7 @@
 import { useStore } from "zustand";
 import { Compare, PedalPanel, PedalViews, PedalStatus } from "./Sustain";
 import { Picker } from "./Catalogue";
+import { stringViews, tuningViews } from "./cord-views";
 import { SoundNotice, TrailButtons } from "./SoundPath";
 import {
   ArrowLeft,
@@ -34,6 +35,7 @@ import {
   type PointerEvent as Pointer,
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 import { clamp } from "../grand-key/motion";
@@ -88,10 +90,9 @@ function useMoment(v: Visit) {
   return v.spot;
 }
 const choices = [
-  ["A", "Témoin", "V2.7.3"],
-  ["B", "Lumière", "Lumière et ombres de contact"],
-  ["C", "V2.8.1", "Laque et clavier de la V2.8.1"],
-  ["interieur", "Intérieur", "V2.8.2 · Fonte, table, chevalets et chevilles"],
+  ["A", "Témoin", "C+ · V2.8.2, cuivre et acier d’origine"],
+  ["B", "Matières", "Cuivre et acier · Filage et reflets procéduraux"],
+  ["C", "Relief", "Matières et relief des spires au fort grossissement"],
 ] as const;
 export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   const look = useStore(v.rendering);
@@ -103,7 +104,7 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
         <button
           key={id}
           type="button"
-          aria-label={`${id === "interieur" ? "C+" : id} · ${label}`}
+          aria-label={`${id} · ${label}`}
           title={description}
           aria-pressed={look === id}
           onClick={() => v.rendering.setState(id, true)}
@@ -122,7 +123,7 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
             }
           }}
         >
-          {id === "interieur" ? "C+" : id}
+          {id}
           <span>{label}</span>
         </button>
       ))}
@@ -384,7 +385,9 @@ export function Notice({ v, n, open }: Desk) {
               <p>
                 {n.registers && n.piece === "strings"
                   ? "Modèle D · Ces cordes montrent la répartition des registres. Les dimensions du parcours viennent de l’Estonia-Minion."
-                  : piece.text}
+                  : n.piece === "strings" && macro && !n.fallback
+                    ? "Modèle D · La0 a une corde filée de cuivre, Do3 deux cordes d’acier nu et La5 trois. Le chevalet transmet leur vibration à la table."
+                    : piece.text}
               </p>
             </div>
           </div>
@@ -649,6 +652,37 @@ export function CameraBar({ v, n, open }: Desk) {
     </div>
   );
 }
+function CordViews({ n, v }: Pick<Desk, "n" | "v">) {
+  const [detail, announce] = useState("");
+  const points = n.piece === "pins" ? tuningViews : stringViews;
+  return (
+    <div className="guide">
+      <fieldset className="cord-views" aria-label="Gros plans du modèle D">
+        {points.map(({ label, caption, frame }) => (
+          <button
+            type="button"
+            className="link"
+            key={label}
+            title={caption}
+            disabled={!v.api.orbit}
+            aria-label={`Cadrer · ${label}`}
+            onClick={() => {
+              v.api.orbit?.(0, frame);
+              v.api.shareFrame?.();
+              announce(`${label}. ${caption}`);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </fieldset>
+      <span className="sr-timing" aria-live="polite">
+        {detail}
+      </span>
+    </div>
+  );
+}
+
 export function Guide({ n, v, open }: Desk) {
   useMoment(v);
   const obs = n.mode !== "comprendre";
@@ -659,6 +693,17 @@ export function Guide({ n, v, open }: Desk) {
         Son indisponible · Réessayer
       </button>
     );
+  if (
+    obs &&
+    n.macro &&
+    !n.fallback &&
+    !n.isolated &&
+    !n.loupe &&
+    !n.audition &&
+    (n.piece === "strings" || n.piece === "pins") &&
+    n.masks[atlas[n.piece].layer] !== 2
+  )
+    return <CordViews v={v} n={n} key={n.piece} />;
   if (!obs && n.after) {
     const support = n.after === "chevalet" || n.after === "table";
     const diagram = n.fallback || n.reading === "coupe";

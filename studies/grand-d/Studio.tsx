@@ -308,10 +308,12 @@ export function Studio({
   look = "A",
   interior,
   groundMask = "",
+  cords = false,
 }: {
   look?: StudioLook;
   interior?: readonly [number, number, number];
   groundMask?: string;
+  cords?: boolean;
   camera: Lens;
   covered: boolean;
   room: boolean;
@@ -356,9 +358,9 @@ export function Studio({
   const key = useRef<DirectionalLight>(null);
   const relit = look !== "A";
   useLayoutEffect(() => {
-    const changedRig = model.setLook(look, interior);
+    const changedRig = model.setLook(look, interior, cords);
     if (changedRig && key.current) key.current.shadow.needsUpdate = true;
-  }, [model, look, interior]);
+  }, [model, look, interior, cords]);
   const scene = useThree((s) => s.scene);
   const prepared = useRef("");
   const pose = exposed

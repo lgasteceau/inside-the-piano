@@ -6,6 +6,7 @@ import {
   identical,
   pageFor as open,
   settle,
+  stats,
   navigate as visit,
 } from "./browser.mjs";
 
@@ -301,6 +302,8 @@ export async function exerciseLab(
     [1470, 900],
     [1341, 850],
     [1340, 850],
+    [1321, 850],
+    [1320, 850],
     [1024, 768],
     [925, 768],
     [924, 768],
@@ -408,4 +411,84 @@ export async function exerciseLab(
   }
   await regular.close();
   console.log("Keyboard, touch, navigation, focus, camera, masks and links OK");
+}
+
+// Count live handles after warming all programs in a single context.
+export async function cyclePrograms(p, enter, first, choices) {
+  await p.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    const counts = {};
+    for (const kind of [
+      "Program",
+      "Buffer",
+      "VertexArray",
+      "Texture",
+      "Framebuffer",
+      "Renderbuffer",
+    ]) {
+      const inventory = new WeakSet();
+      counts[kind] = 0;
+      const make = `create${kind}`,
+        drop = `delete${kind}`;
+      const create = gl[make],
+        dispose = gl[drop];
+      gl[make] = function (...args) {
+        const id = create.apply(this, args);
+        if (id) {
+          inventory.add(id);
+          counts[kind]++;
+        }
+        return id;
+      };
+      gl[drop] = function (id) {
+        if (inventory.delete(id)) counts[kind]--;
+        return dispose.call(this, id);
+      };
+    }
+    window.liveGL = counts;
+  });
+  assert.ok(choices.includes(first));
+  const order = [...choices.filter((choice) => choice !== first), first];
+  await enter(first);
+  const pose = await camera(p);
+  const initial = await p.evaluate(() => window.liveGL);
+  const result = await p.evaluate(async (order) => {
+    const v = window.pianoVisit;
+    const raf = () => new Promise(requestAnimationFrame);
+    const events = [];
+    for (let turn = 0; turn < 32; turn++) {
+      for (const id of order) {
+        const { frame } = v.api.read();
+        const t = performance.now();
+        v.rendering.setState(id, true);
+        do {
+          await raf();
+          if (performance.now() - t > 10000) throw Error("switch timeout");
+        } while (v.api.read().frame === frame);
+        const ms = performance.now() - t;
+        await raf();
+        await raf();
+        events.push({ turn, id, ms, inventory: { ...window.liveGL } });
+      }
+    }
+    return events;
+  }, order);
+  for (const id of order) {
+    const sequence = result.filter((r) => r.id === id);
+    const stable = sequence.slice(2);
+    for (const row of stable)
+      assert.deepEqual(row.inventory, stable[0].inventory, `${id} ${row.turn}`);
+    assert.equal(stable.length, 30);
+    const times = stats(stable.map((r) => r.ms));
+    console.log(
+      id,
+      "first/median/p95 ms",
+      [sequence[0].ms, times.median, times.p95].map((x) => x.toFixed(1)),
+      stable[0].inventory,
+    );
+  }
+  await settle(p);
+  identical(pose, await camera(p), "30 switches");
+  assert.ok(initial.Program > 0);
+  console.log("initial", first, initial);
 }

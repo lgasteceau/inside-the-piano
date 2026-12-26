@@ -16,6 +16,7 @@ import {
 import { bearingShader, bridgeContact, keyContact } from "../grand/contact";
 import { skyShader, type visibility } from "../grand/visibility";
 import { plateContact, plateShader } from "./contact";
+import { cordShader, isCord } from "./cordage";
 import { encodeFilm } from "./film";
 import {
   anchorFinish,
@@ -295,6 +296,7 @@ function material(
     showroom: { value: boolean };
     study: { value: number };
     interior: boolean;
+    strands: boolean;
     parts: { value: Vector3 };
     print: Texture | null;
     grain: DataTexture;
@@ -345,6 +347,7 @@ function material(
       polish,
       polish && detail.study.value > 0,
       detail.interior && refinable(f) ? f : null,
+      detail.strands && isCord(f) ? f : null,
       mirror || f === "barrel" || f === "lowered" ? f : null,
       f === "ivory" || f === "ivorySide" ? f : null,
       timber,
@@ -364,7 +367,14 @@ function material(
     encodeFilm(shader);
     const inside = detail.interior && refinable(f);
     if (inside) anchorFinish(shader, f);
-    if (refinable(f)) shader.uniforms.interiorParts = detail.parts;
+    if (refinable(f) || f === "wire")
+      shader.uniforms.interiorParts = detail.parts;
+    // Three reuses the most recently bound table across A → C → A.
+    // Keep both distinct samplers bound even in the reference program.
+    if (f === "wire") {
+      shader.uniforms.bassMap = { value: detail.bass };
+      shader.uniforms.trebleMap = { value: detail.treble };
+    }
     Object.assign(shader.uniforms, sky);
     // A constant here keeps the original lacquer program bit-exact on
     // Metal. A dormant uniform branch still changes rounding on bevels.
@@ -633,6 +643,10 @@ function material(
     `,
       );
     }
+    if (detail.strands && isCord(f)) {
+      cordShader(f, shader);
+      return;
+    }
     if (inside && (f === "pinTop" || f === "thread" || f === "steel")) {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
@@ -831,6 +845,7 @@ export function surfaces(
     ...room,
     study: { value: 0 },
     interior: false,
+    strands: false,
     parts: { value: new Vector3(1, 1, 1) },
     print: transfer(),
     bass: bridgeContact(true),
@@ -850,8 +865,14 @@ export function surfaces(
   function setLook(
     look: StudioLook,
     parts: readonly [number, number, number] = [1, 1, 1],
+    strands = false,
   ) {
     detail.parts.value.set(...parts);
+    if (detail.strands !== strands) {
+      detail.strands = strands;
+      for (const f of Object.keys(finishes) as Finish[])
+        if (isCord(f)) finishesByName[f].needsUpdate = true;
+    }
     const interior = look === "interieur";
     if (detail.interior !== interior) {
       detail.interior = interior;

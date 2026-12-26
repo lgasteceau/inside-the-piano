@@ -7,17 +7,17 @@ import { views } from "../../docs/piano-v2/interieur-v282/views.mjs";
 import {
   camera,
   devices,
-  home,
   identical,
   launchBench,
   navigate,
   orbitRun,
-  pageFor,
+  pageFor as open,
   renderer,
   settle,
   stats,
 } from "./browser.mjs";
 import {
+  cyclePrograms,
   difference,
   exerciseLab,
   motionAt,
@@ -25,6 +25,10 @@ import {
   switchTo,
 } from "./surface-check.mjs";
 
+// The archived C+ comparison keeps its own selector and artifact.
+const home = `http://127.0.0.1:${Number(process.env.PIANO_PORT || 5706)}/`;
+const pageFor = (b, size, errors, extra, origin = home) =>
+  open(b, size, errors, extra, origin);
 const witness = "http://127.0.0.1:5704/";
 const errors = [],
   burst = process.env.PIANO_BURST === "1";
@@ -390,83 +394,12 @@ async function masks() {
 // Instrumented separately so none of these wrappers affect orbital timings.
 async function resources() {
   const p = await pageFor(browser, devices.desktop, errors, still);
-  await p.addInitScript(() => {
-    const gl = WebGL2RenderingContext.prototype;
-    const counts = {};
-    for (const kind of [
-      "Program",
-      "Buffer",
-      "VertexArray",
-      "Texture",
-      "Framebuffer",
-      "Renderbuffer",
-    ]) {
-      const inventory = new WeakSet();
-      counts[kind] = 0;
-      const make = `create${kind}`,
-        drop = `delete${kind}`;
-      const create = gl[make],
-        dispose = gl[drop];
-      gl[make] = function (...args) {
-        const id = create.apply(this, args);
-        if (id) {
-          inventory.add(id);
-          counts[kind]++;
-        }
-        return id;
-      };
-      gl[drop] = function (id) {
-        if (inventory.delete(id)) counts[kind]--;
-        return dispose.call(this, id);
-      };
-    }
-    window.liveGL = counts;
-  });
-  const first = process.env.PIANO_FIRST || "C";
-  assert.ok(["C", "interieur"].includes(first));
-  await go(p, `${views[0].query}&rendu=${first}`);
-  const pose = await camera(p);
-  const initial = await p.evaluate(() => window.liveGL);
-  const result = await p.evaluate(async (first) => {
-    const v = window.pianoVisit;
-    const order = first === "C" ? ["interieur", "C"] : ["C", "interieur"];
-    const raf = () => new Promise(requestAnimationFrame);
-    const events = [];
-    for (let turn = 0; turn < 32; turn++) {
-      for (const id of order) {
-        const { frame } = v.api.read();
-        const t = performance.now();
-        v.rendering.setState(id, true);
-        do {
-          await raf();
-          if (performance.now() - t > 10000) throw Error("switch timeout");
-        } while (v.api.read().frame === frame);
-        const ms = performance.now() - t;
-        await raf();
-        await raf();
-        events.push({ turn, id, ms, inventory: { ...window.liveGL } });
-      }
-    }
-    return events;
-  }, first);
-  for (const id of ["interieur", "C"]) {
-    const sequence = result.filter((r) => r.id === id);
-    const stable = sequence.slice(2);
-    for (const row of stable)
-      assert.deepEqual(row.inventory, stable[0].inventory, `${id} ${row.turn}`);
-    assert.equal(stable.length, 30);
-    const times = stats(stable.map((r) => r.ms));
-    console.log(
-      id,
-      "first/median/p95 ms",
-      [sequence[0].ms, times.median, times.p95].map((x) => x.toFixed(1)),
-      stable[0].inventory,
-    );
-  }
-  await settle(p);
-  identical(pose, await camera(p), "30 switches");
-  assert.ok(initial.Program > 0);
-  console.log("initial", first, initial);
+  await cyclePrograms(
+    p,
+    (id) => go(p, `${views[0].query}&rendu=${id}`),
+    process.env.PIANO_FIRST || "C",
+    ["C", "interieur"],
+  );
   await p.close();
 }
 // The only check that can contact external hosts. Run explicitly with

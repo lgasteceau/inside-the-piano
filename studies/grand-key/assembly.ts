@@ -155,9 +155,18 @@ export function assembly() {
         context.visible = !witness;
       }
     };
+    let textured = false;
     return {
       swaps,
       switchModel,
+      // In the assembled view the moving Do4 wires use a clone of D's
+      // material. Refresh that clone when the workshop changes its finish.
+      updateStrings(active: boolean) {
+        if (active === textured) return;
+        textured = active;
+        for (const [, , surface] of shells)
+          if (surface.name === "wire") surface.needsUpdate = true;
+      },
       detach() {
         for (const [m, studio, material] of shells) {
           m.material = studio;
