@@ -63,6 +63,50 @@ Conserver des références traçables, les coupes, le contraste des repères et 
 
 ## V2.9 · Arbitrer l’acoustique et les fonctions V1
 
+Le cycle de photoréalisme se clôt avec les feutres C de la V2.8.4, [intégrés dans develop](https://github.com/lgasteceau/inside-the-piano/commit/4fb005567768e4d47b86f6b9345bf8ae5fd5aa58). La V1 reste en production. Les imports et synchronisations Timeline restent suspendus.
+
+| Étape | Question | Résultat attendu |
+| --- | --- | --- |
+| [V2.9.0 · Audit validé](audit-acoustique-v2-9-0.md) | Que peut-on faire entendre fidèlement avec les ressources disponibles ? | Inventaire V1/V2, provenance, licences, vélocités et hauteurs enregistrées ou transposées. Comparer Tone.js et Web Audio, la synchronisation avec les contacts et le chargement à la demande. Décider pour chaque registre avant de coder. |
+| [V2.9.0.1 · Étude des banques sonores, en revue](etude-banques-v2-9-0-1.md) | Quelle source couvre les trois registres et pourra servir tout le clavier ? | Comparer d’abord La0, Do3, Do4 et La5, puis la couverture des 88 touches, les nuances, la polyphonie, les droits et le coût de chargement. |
+| V2.9.1 · Trois registres | Que change le passage de La0 à Do3 puis La5 ? | Proposer une écoute reliée aux cordes visibles, seulement pour les notes justifiées par l’audit. |
+| V2.9.2 · Pédale forte | Que reste-t-il après le relâchement ? | Comparer à attaque égale et montrer la levée collective. Documenter séparément la résonance sympathique. |
+| V2.9.3 · Pédale douce | Où le marteau frappe-t-il ? | Montrer le décalage de la mécanique et le contact avec le feutre selon le registre. |
+| V2.9.4 · Rayonnement | Comment la vibration atteint-elle l’air ? | Suivre le trajet du chevalet à la table et distinguer schéma amplifié et mesure publiée. |
+
+Les étapes après l’étude des banques restent à valider individuellement. Accordage, inharmonicité, contrôle manuel de la vélocité et clavier MIDI externe restent en réserve. La comparaison des instruments reste prévue en V3.
+
+### À terme · Du clavier complet au piano qui joue seul
+
+1. **Explorer les 88 touches, du La0 au Do8.** Relier chaque touche à ses marteaux, cordes et éventuels étouffoirs. Distinguer les notes jouables des hauteurs réellement enregistrées.
+2. **Valider le jeu polyphonique.** Un même calendrier de frappes, relâchements, nuances et pédale pilote la mécanique et le son. Vérifier les accords, les répétitions et la reprise après une pause avec un exercice original court.
+3. **Choisir une œuvre et suivre son interprétation.** Proposer plusieurs morceaux, dont une piste Chopin. Pouvoir ralentir, boucler un passage et observer la mécanique en coupe. Documenter la partition et les droits des données de jeu indépendamment de la banque sonore. Pour Chopin, partir d’une édition du domaine public identifiée et vieille d’au moins 95 ans, ou de matériel fourni par Loïc.
+
+Ce cap guide le choix de la banque. Le premier essai reste limité aux quatre notes repères.
+
+### V2.9.0.1 · Choix soumis à revue
+
+L’[audit V2.9.0](audit-acoustique-v2-9-0.md) est validé par Loïc. L’[étude des banques](etude-banques-v2-9-0-1.md) distingue les prises documentées des touches obtenues par transposition. Le périmètre actuel de la visite reste inchangé.
+
+- **Quatre repères.** Si un essai est autorisé, évaluer ensemble La0, Do3, Do4 et La5 du Yamaha C5 Salamander à la couche 8. Les [quatre MP3](etude-banques-v2-9-0-1.md#du-fichier-à-la-mémoire) totalisent 885 185 octets. Vérifier les droits du dérivé, le début de La5 et la cohérence des nuances. Garder le Do4 actuel pour ses leçons.
+- **Clavier.** Séparer écoute pédagogique à hauteur enregistrée et jeu avec transposition signalée. Salamander couvre 30 racines sur 88. Pour 88 hauteurs captées sur un piano à queue, instruire la [redistribution du Steinway B de l’Iowa](etude-banques-v2-9-0-1.md#ce-que-le-site-et-le-dépôt-peuvent-redistribuer), complet seulement en fortissimo.
+- **Lecture autonome.** Le [calendrier commun](../../studies/piano-v2/V2901-evenements.md) relie chaque voix à un impact et distingue appui, relâchement et étouffement. Appliquer à toutes les œuvres les [conditions d’admission et de traçabilité](etude-banques-v2-9-0-1.md#une-œuvre-à-observer), y compris pour Chopin.
+
+### Conclusions de l’audit sur les ressources actuelles
+
+[Rapport V2.9.0, inventaire et décisions par note](audit-acoustique-v2-9-0.md) · [Sources expérimentales](../../studies/piano-v2/V290-sources.md)
+
+La V1 contient neuf prises. La V2.8.4 conserve uniquement Do4. La série La0, Do3, La5 du parcours suit le plan Estonia-Minion. Les repères dans le piano illustrent le modèle D. La source enregistrée est un Yamaha C5. Distinguer ces trois instruments à chaque écoute.
+
+- **V2.9.1 avec les seuls fichiers actuels** · Garder les trois registres illustrés. Proposer le Do3 de Salamander à sa hauteur nominale, uniquement sur demande, avec attribution et indication du piano enregistré. La0 et La5 restent visuels. Si l’objectif exige trois timbres, attendre trois prises comparables. Écarter la transposition automatique. Conserver un seul moteur et préparer chaque prise séparément. Vérifier la stabilité du gain après réactivation, les crédits, l’annulation des lectures et l’absence de coût supplémentaire pour le Do4 seul.
+- **V2.9.2** · Comparer la même attaque de Do4, les quatre états et les deux ordres de relâchement. Distinguer levée collective, durée de lecture, réverbération du mixage et résonance des autres cordes. Réserver cette dernière à une démonstration isolable.
+- **V2.9.3** · Vérifier, selon le registre, le point de contact et les cordes atteintes. Attendre des prises appariées pour l’écoute comparée. Le filtre de V1 reste un effet de coloration.
+- **V2.9.4** · Indiquer l’instrument, l’excitation, la position du couvercle et le point d’écoute sur la mesure publiée. Le MP3 seul ne permet pas de retrouver une carte de rayonnement.
+
+Aucune de ces propositions ne lance l’étape suivante. [Critères de sortie et recette à prévoir sur secteur](audit-acoustique-v2-9-0.md#décisions-à-prendre-avant-de-développer).
+
+### Critères d’arbitrage
+
 Choisir selon le bénéfice pédagogique observé. Chaque ligne est une décision indépendante, sans restitution automatique de toute la V1.
 
 | Question | Première expérience envisageable | Condition de validation |
