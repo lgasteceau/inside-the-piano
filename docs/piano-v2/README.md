@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.8.4 · Les feutres du Do4 · C validée
+
+[Comparer les photos et les trois rendus](http://127.0.0.1:5711/) · [Voir la frappe](http://127.0.0.1:5710/?mode=comprendre&parcours=geste&reperes=0&plan=detail&detail=strike&phase=frappe&cadre=-.03354,.862,.312,1.475,.036,2.31&rendu=C) · [Journal, références et mesures](../../studies/piano-v2/V284.md)
+
+**A** reprend la V2.8.3 C validée. **B** distingue la laine pressée du marteau des fibres plus ouvertes des patins. **C** ajoute le profil des têtes et le duvet à la loupe. Essayez la [séquence du geste](http://127.0.0.1:5711/#contacts) à cadrage fixe. La variante C est présélectionnée pour la revue, sans changement du geste ni du son.
+
 ## V2.8.3 · Du cuivre à l’acier · variante C validée
 
 [Comparer A, B et C](http://127.0.0.1:5709/) · [Voir le filage du La0 en 3D](http://127.0.0.1:5708/?configuration=demonte&piece=strings&macro=1&cadre=-0.3019,0.909,-0.502,-1.934,1.155,28.2) · [Journal, mesures et reproduction](../../studies/piano-v2/V283.md)

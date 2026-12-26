@@ -3,6 +3,7 @@ import { magnifiedStrings, stringDetails } from "../grand-d/relief";
 import type { Rig } from "../grand-key/assembly";
 import { CasingMotion, movingLid } from "./casing";
 import { atlas, type Item } from "./course";
+import { hammerBank } from "./hammer-bank";
 import type { Mask, Nav } from "./visit";
 
 // Include the effective masks of an isolated assembly. Only the housing
@@ -109,6 +110,7 @@ export function attach(body: Group, rig: Rig) {
     ({ original }) => original.name === "courses",
   );
   if (!course) throw Error("Cordage du piano absent");
+  const bank = hammerBank([course.original, course.context]);
   const plan = stringDetails();
   const stringViews = [course.original, course.context].map((g) =>
     magnifiedStrings(g, plan),
@@ -302,6 +304,7 @@ export function attach(body: Group, rig: Rig) {
     },
     tick,
     updateStrings: binding.updateStrings,
+    felts: bank.set,
     wires(
       camera: import("three").OrthographicCamera,
       width: number,
@@ -338,6 +341,7 @@ export function attach(body: Group, rig: Rig) {
       restore();
       lid.dispose();
       for (const view of stringViews) view.dispose();
+      bank.dispose();
       binding.detach();
     },
   };

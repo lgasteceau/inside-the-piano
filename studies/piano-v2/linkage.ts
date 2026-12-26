@@ -221,7 +221,7 @@ export function lift(w: Workshop) {
     sideStud(w, [wireX + d * 5.49, 751, damperFoot[0]], d, 1.58, -0.38);
 }
 
-export function hammer(w: Workshop) {
+export function hammer(w: Workshop, alternate?: Workshop) {
   // At impact the crown tangent is shared by the three strings. The lower
   // tail contour is the checked V2.0 bearing surface on the backcheck.
   function wrap(
@@ -229,11 +229,50 @@ export function hammer(w: Workshop) {
     inner: number,
     width: number,
     finish: "wool" | "felt",
+    batch = w,
   ) {
     const s = new Shape();
     const base = 837.6,
       y = tangent - 15.35;
     function arch(r: number, sign: number) {
+      // Redraw the *outer* profile before triangulating its concave cut.
+      // Keep the seat of the underfelt, the fasteners and the tangent.
+      if (batch !== w && sign === 1) {
+        const shoulder = r * 0.964;
+        s.bezierCurveTo(
+          312 + r * 0.64,
+          846,
+          312 + shoulder,
+          860,
+          312 + shoulder,
+          y - 1.6,
+        );
+        s.bezierCurveTo(
+          312 + shoulder,
+          y + r * 0.48,
+          312 + r * 0.45,
+          y + r,
+          312,
+          y + r,
+        );
+        s.bezierCurveTo(
+          312 - r * 0.45,
+          y + r,
+          312 - shoulder,
+          y + r * 0.48,
+          312 - shoulder,
+          y - 1.6,
+        );
+        s.bezierCurveTo(
+          312 - shoulder,
+          860,
+          312 - r * 0.64,
+          846,
+          312 - r * 0.48,
+          base,
+        );
+        return;
+      }
       const offset = sign * r;
       s.bezierCurveTo(
         312 + offset * 0.67,
@@ -273,9 +312,10 @@ export function hammer(w: Workshop) {
     s.lineTo(312 - inner * 0.46, base);
     arch(inner, -1);
     s.closePath();
-    cheek(w, finish, s, width, 0.25);
+    cheek(batch, finish, s, width, 0.25);
   }
   wrap(15.1, 8.35, 10.36, "wool");
+  if (alternate) wrap(15.1, 8.35, 10.36, "wool", alternate);
   wrap(8.61, 6.53, 10.14, "felt");
   const s = new Shape();
   s.moveTo(309.43, 810);
@@ -347,6 +387,8 @@ export function hammer(w: Workshop) {
       return [-v, b, u];
     });
     w.place(material, strip, at(roll), [0, 0, -Math.PI / 2]);
+    if (material === "wool")
+      alternate?.place(material, strip, at(roll), [0, 0, -Math.PI / 2]);
   };
   sleeve(rollerRadius, 5.2, 0.26, "bassCut");
   sleeve(4.05, 5.263, 0.207, "wool");

@@ -70,7 +70,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   const releaseWake = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(releaseWake.current), []);
   const board = boardView(n);
-  const cords = look !== "A" && (n.mode !== "comprendre" || whole || board);
+  // Every felt variant keeps V2.8.3 C, right down to the near coils.
+  const cords = n.mode !== "comprendre" || whole || board;
   const started = useRef(0);
   useLayoutEffect(() => {
     started.current = board ? performance.now() : 0;
@@ -209,6 +210,15 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
   }, [camera, rig, gl, c, invalidate, v]);
   // Subscribe only after attach has installed the moving Do4 material.
   useLayoutEffect(() => deck.current?.updateStrings(cords), [cords]);
+  useLayoutEffect(() => {
+    rig.felts(look);
+    if (deck.current?.felts(look)) {
+      if (lamp.current) lamp.current.shadow.needsUpdate = true;
+      if (sun.current) sun.current.shadow.needsUpdate = true;
+    }
+    glaze.invalidate();
+    invalidate();
+  }, [look, rig, glaze, invalidate]);
   useEffect(
     () => () => {
       rig.dispose();
@@ -283,21 +293,14 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     invalidate();
     return () => deck.current?.restore();
   }, [n, layout, board, width, height, invalidate, glaze, cabinetActive, v]);
-  // Refresh the static underlay on a studio switch, even with no orbit.
-  useLayoutEffect(
-    () =>
-      v.rendering.subscribe(() => {
-        glaze.invalidate();
-        invalidate();
-      }),
-    [v, glaze, invalidate],
-  );
+
   useLayoutEffect(() => {
     v.api.read = () => {
       const el = gl.domElement;
       return {
         frame: frames.current,
         wireDetail: deck.current?.wireDetail,
+        feltLook: v.rendering.getState(),
         mode: n.mode,
         key: frameKey(n),
         phase: c.p,
@@ -456,7 +459,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       camera,
       gl.domElement.width,
       gl.domElement.height,
-      cords && look === "C" && d.level <= 0.087,
+      cords && d.level <= 0.087,
     );
     const inside = d.level > 0.087,
       under = inside ? d.level < 0.997 : deck.current.hasUnderlay;

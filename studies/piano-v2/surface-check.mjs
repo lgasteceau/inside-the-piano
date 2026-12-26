@@ -3,6 +3,9 @@ import sharp from "sharp";
 import { meters } from "../grand-key/sound-probe.mjs";
 import {
   camera,
+  devices,
+  orbitRun,
+  renderer,
   identical,
   pageFor as open,
   settle,
@@ -154,6 +157,7 @@ export async function exerciseLab(
   views,
   choices,
   initial,
+  actions = false,
 ) {
   const still = { reducedMotion: "reduce" };
   const pageFor = (b, size, issues, extra) =>
@@ -220,6 +224,9 @@ export async function exerciseLab(
   await page.mouse.up();
   await page.mouse.wheel(0, -65);
   await settle(page);
+  // The felt comparison also changes the mounted head. Upload each
+  // geometry once before asserting that all subsequent orbits are stable.
+  if (actions) await check(page);
   const rotated = await state();
   assert.notDeepEqual(homePose.orientation, (await camera(page)).orientation);
   assert.notEqual(homePose.zoom, (await camera(page)).zoom);
@@ -264,6 +271,7 @@ export async function exerciseLab(
     page,
     "mode=anatomie&configuration=demonte&calques=101000020&piece=keys&macro=1&reperes=1&phase=tenue",
   );
+  if (actions) await check(page);
   const detail = await state();
   await check(page);
   identical(detail, await state(), "detail and masks");
@@ -287,7 +295,8 @@ export async function exerciseLab(
   console.log("Do4 held across finishes, one attack, release OK");
   for (const id of ["geste", "apres", "pedale"]) {
     await navigate(page, `mode=comprendre&parcours=${id}&rendu=C`);
-    assert.equal(await page.locator(".rendering").count(), 0);
+    if (actions && (await state()).nav.reading !== "coupe") await check(page);
+    else assert.equal(await page.locator(".rendering").count(), 0);
     await page.getByRole("button", { name: "Observer", exact: true }).click();
     await settle(page);
     assert.equal(await control(page, "C").getAttribute("aria-pressed"), "true");
@@ -491,4 +500,111 @@ export async function cyclePrograms(p, enter, first, choices) {
   identical(pose, await camera(p), "30 switches");
   assert.ok(initial.Program > 0);
   console.log("initial", first, initial);
+}
+
+// One warmed context. Counterbalance order and re-use exactly the same
+// physical buffer, pose, 0.11 radian orbit and 24 warm frames for A, B and C.
+export async function measureOrbits(browser, errors, home, cases, checkDetail) {
+  const read = (page) => page.evaluate(() => window.pianoVisit.api.read());
+  const looks = ["A", "B", "C"];
+  const layout = process.env.PIANO_LAYOUT || "desktop";
+  const p = await open(browser, devices[layout], errors, {}, home);
+  const orders = (process.env.PIANO_ORDERS || "ABC,CBA,BCA,ACB,CAB,BAC").split(
+    ",",
+  );
+  const repeats = Number(process.env.PIANO_REPEATS || 1);
+  assert.ok(
+    Number.isInteger(repeats) &&
+      repeats > 0 &&
+      orders.every((o) => o.split("").sort().join("") === "ABC"),
+  );
+  const frames = Number(process.env.PIANO_FRAMES || 90),
+    warm = 24;
+  for (const { id, query, sweep } of cases) {
+    await visit(p, query, false, home);
+    const pose = await camera(p),
+      { frameData, wireDetail } = await read(p);
+    for (const look of looks) {
+      await switchTo(p, look);
+      await orbitRun(p, 24, 0, frameData, sweep);
+      await settle(p);
+      identical(pose, await camera(p), id);
+    }
+    const { memory } = await read(p);
+    console.log(
+      id,
+      layout,
+      (await renderer(p)).renderer,
+      pose.buffer,
+      memory,
+      "detail",
+      wireDetail,
+    );
+    const results = { A: [], B: [], C: [] },
+      blocks = { A: [], B: [], C: [] };
+    for (const order of orders)
+      for (const letter of order) {
+        await switchTo(p, letter);
+        identical(pose, await camera(p), `${id} after switch`);
+        const block = [];
+        for (let i = 0; i < repeats; i++) {
+          const run = await orbitRun(p, frames, warm, frameData, sweep);
+          assert.ok(run.ext, "GPU timer required");
+          assert.deepEqual(run.memory, memory, `${id} allocations`);
+          block.push(...run.samples.slice(1));
+          await settle(p);
+          identical(pose, await camera(p), `${id} after orbit`);
+        }
+        const g = stats(block.map((x) => x.gpu));
+        blocks[letter].push(
+          [g.median, g.p95].map((v) => v.toFixed(2)).join("/"),
+        );
+        results[letter].push(...block);
+      }
+    for (let i = 0; i < results.A.length; i++) {
+      const a = results.A[i],
+        b = results.B[i],
+        c = results.C[i];
+      assert.equal(a.draws, b.draws, id);
+      assert.equal(a.triangles, b.triangles, id);
+      checkDetail(a, c, id);
+    }
+    const n = (await read(p)).frame;
+    await p.waitForTimeout(1000);
+    assert.equal((await read(p)).frame, n, "no idle frames");
+    for (const [letter, series] of Object.entries(results)) {
+      const metric = (key) => stats(series.map((x) => x[key]));
+      const i = metric("interval"),
+        g = metric("gpu");
+      console.log(
+        "blocks",
+        id,
+        letter,
+        "gpu50/95",
+        blocks[letter].join(" "),
+        "median fps",
+        (1000 / i.median).toFixed(2),
+      );
+      console.log(
+        "perf",
+        id,
+        letter,
+        series.length,
+        "fps i95 cpu50 gpu50 gpu95 >25 draws tris",
+        [
+          1000 / i.mean,
+          i.p95,
+          metric("cpu").median,
+          g.median,
+          g.p95,
+          series.filter((x) => x.interval > 25).length,
+          metric("draws").median,
+          metric("triangles").median,
+        ]
+          .map((v) => +v.toFixed(2))
+          .join(" "),
+      );
+    }
+  }
+  await p.close();
 }

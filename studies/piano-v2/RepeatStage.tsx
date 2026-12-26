@@ -118,8 +118,12 @@ export default function RepeatStage({
           v.patch({ preparation });
       },
     });
+    const update = () => controls.current?.felts(v.rendering.getState());
+    update();
+    const unsubscribe = v.rendering.subscribe(update);
     ready();
     return () => {
+      unsubscribe();
       controls.current?.dispose();
       controls.current = null;
       root.replaceChildren(document.createElement("slot"));

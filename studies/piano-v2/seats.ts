@@ -26,12 +26,12 @@ export function seats() {
     rollInFork: { value: new Vector4() },
     headAndLift: { value: new Vector4() },
   };
-  let last = -1;
+
   return {
     uniforms,
     update(p: Pose) {
-      if (p.phase === last) return;
-      last = p.phase;
+      // The repeat rig freezes string phase even as the head and fork move.
+      // Pedal-only lift also changes the seats without changing key phase.
       const cap = turn(turn(capstan, balance, p.key), wippen, -p.wippen);
       const tip = turn(p.tip, centre, -p.hammer);
       const roller = shift(

@@ -6,6 +6,7 @@ import {
   OneMinusSrcAlphaFactor,
   SrcAlphaFactor,
 } from "three";
+import { type FeltLook, feltIndex } from "./felts";
 import { nap } from "./nap";
 import type { Pose } from "./regulation";
 import { action } from "./rig";
@@ -18,6 +19,8 @@ export function mechanism() {
     contacts = seats();
   const sheet = microsurface(),
     wool = carded();
+  const feltStudy = { value: 0 };
+  let pad: MeshStandardMaterial | undefined;
   const changed = new Set<MeshStandardMaterial>();
   for (const part of [model.root, model.anchorsOnly, model.guides]) {
     part.traverse((child) => {
@@ -29,6 +32,7 @@ export function mechanism() {
         return;
       changed.add(child.material);
       const mat = child.material;
+      if (child.name === "wool" && child.parent?.name === "damper") pad = mat;
       finish(
         mat,
         child.name,
@@ -37,6 +41,7 @@ export function mechanism() {
         wool,
         model.ao.sky,
         contacts.uniforms,
+        feltStudy,
       );
       // Share the same programs for the mounts and moving parts. Keep depth
       // writes and the opaque draw order when the supports are fully in place.
@@ -66,16 +71,25 @@ export function mechanism() {
       }
     });
   }
-  const pile = nap([
-    model.parts.hammer,
-    model.parts.fork,
-    model.parts.jack,
-    model.parts.lever,
-    model.parts.damper,
-  ]);
+  const pile = nap(
+    [
+      model.parts.hammer,
+      model.parts.fork,
+      model.parts.jack,
+      model.parts.lever,
+      model.parts.damper,
+    ],
+    model.cover(),
+  );
   return {
     ...model,
     fibres: pile.display,
+    felts(look: FeltLook) {
+      if (pad && (look === "A") !== (feltStudy.value === 0))
+        pad.needsUpdate = true;
+      feltStudy.value = feltIndex[look];
+      pile.profile(look === "C");
+    },
     move(pose: Pose, seconds: number) {
       model.move(pose, seconds);
       contacts.update(pose);

@@ -5,7 +5,7 @@ import {
   type Registers,
 } from "../registers/state";
 import { boardView, scene, trail, type Stop } from "./trail";
-import type { CordLook } from "../grand-d/cordage";
+import type { FeltLook } from "./felts";
 import { createStore } from "zustand/vanilla";
 import type { Part } from "../grand-key/assembly";
 import { clamp } from "../grand-key/motion";
@@ -204,7 +204,7 @@ export class Visit {
   readonly store: ReturnType<typeof createStore<Nav, []>>;
   // Kept outside Nav. Changing the light must never prepare the instrument
   // again, interrupt a transition or touch the camera's saved frames.
-  readonly rendering: ReturnType<typeof createStore<CordLook, []>>;
+  readonly rendering: ReturnType<typeof createStore<FeltLook, []>>;
   readonly clock: Playback;
   readonly api: Instrument = { tags: null, lens: null, preview: null };
   readonly frames = new Map<string, Framing>();
@@ -216,7 +216,7 @@ export class Visit {
   constructor(q: URLSearchParams, clock = new Playback()) {
     const init = navFrom(q);
     const look = q.get("rendu");
-    this.rendering = createStore<CordLook>(() =>
+    this.rendering = createStore<FeltLook>(() =>
       look === "A" || look === "interieur" ? "A" : look === "B" ? "B" : "C",
     );
     this.clock = clock;
