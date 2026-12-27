@@ -1,12 +1,20 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.9.2 · Pédale forte · prototype en revue
+## V2.9.3 · Pédale douce · prototype en revue
+
+[Essai, hypothèses et contrôles](../../studies/piano-v2/V293.md) · [Pédale douce](http://127.0.0.1:5714/?mode=comprendre&parcours=pedale&cote=gauche) · [Pédale forte](http://127.0.0.1:5714/?mode=comprendre&parcours=pedale) · [Les cinq parcours](http://127.0.0.1:5714/?mode=comprendre&visite=premiere)
+
+Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Dans **Les pédales**, choisir **Douce**, puis relever et enfoncer la pédale gauche à la frappe. Comparer les traces sur le feutre et les contacts pour La0, Do3, Do4 et La5. La coupe reste silencieuse. **Forte** retrouve le Do4 et ses étouffoirs. Ctrl+C ferme l’aperçu.
+
+Les ports des versions antérieures désignent leurs témoins.
+
+## V2.9.2 · Pédale forte · validée en [`1812950`](https://github.com/lgasteceau/inside-the-piano/commit/1812950ff3a5254bd90e4bf977d1b8a1002bd268)
 
 [Essai, mesures et limites](../../studies/piano-v2/V292.md) · [Pédale forte](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale) · [Sans WebGL et sans son](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&diagramme=1&son=0) · [Feuille de route](feuille-de-route-v2-7.md)
 
 Comparez la même attaque de Do4. Maintenez la touche et la pédale, puis inversez l’ordre de relâchement. Suivez le feutre du Do4 et la rangée du modèle D. Une seule prise de Yamaha C5 est jouée. Sa durée de lecture change. Le couplage des cordes n’est pas simulé.
 
-## V2.9.1 · Trois registres · prototype en revue
+## V2.9.1 · Trois registres · validée en [`653f517`](https://github.com/lgasteceau/inside-the-piano/commit/653f517def6eebde6c32f05827b667260a74e50b)
 
 [Mode d’essai, résultats et limites](../../studies/piano-v2/V291.md) · [Audit acoustique validé](audit-acoustique-v2-9-0.md) · [Choix de la banque à examiner](etude-banques-v2-9-0-1.md) · [Feuille de route](feuille-de-route-v2-7.md)
 

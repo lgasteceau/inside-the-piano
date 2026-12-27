@@ -32,6 +32,7 @@ function atOneSecond(curve: number[]) {
 
 const labels: Record<Panel, string> = {
   aide: "Inside the Piano",
+  raccourcis: "Raccourcis clavier",
   sources: "Sources et crédits",
   cadrages: "Orienter la caméra",
   plan: "Détails du mécanisme",
@@ -47,10 +48,10 @@ export function Sheet({
   open,
   panel,
   landing,
-  registerSources,
+  courseSources,
   close,
 }: Desk & {
-  registerSources: ReactNode;
+  courseSources: ReactNode;
   landing: boolean;
   panel: Panel | null;
   close: () => void;
@@ -82,8 +83,9 @@ export function Sheet({
   const obs = n.mode !== "comprendre";
   const strings = n.registers && !obs;
   const repeat = n.repeating && !obs;
+  const soft = n.soft && !obs;
   const list: Panel[] =
-    strings || repeat
+    strings || repeat || soft
       ? ["sources"]
       : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
   const modes = {
@@ -130,7 +132,11 @@ export function Sheet({
               {n.fallback ? "Réessayer la 3D" : "Utiliser le schéma sans 3D"}
             </button>
           )}
-          <h3>Raccourcis</h3>
+        </>
+      )}
+      {(panel === "raccourcis" || panel === "aide") && (
+        <>
+          {panel === "aide" && <h3>Raccourcis</h3>}
           <label className="shortcut-option">
             <input
               type="checkbox"
@@ -149,7 +155,24 @@ export function Sheet({
             champs et menus. Tab, Entrée et les flèches des curseurs restent
             disponibles.
           </p>
-          {repeat && (n.fallback || n.comparative) ? (
+          {landing ? (
+            <p>
+              Flèches pour choisir une carte, Entrée pour ouvrir le parcours.
+            </p>
+          ) : soft ? (
+            <dl className="bindings">
+              <dt>P</dt>
+              <dd>Enfoncer ou relever la pédale douce</dd>
+              <dt>K</dt>
+              <dd>Passer du repos à la frappe, puis au rebond et au repos</dd>
+              <dt>1 à 4</dt>
+              <dd>Choisir La0, Do3, Do4 ou La5</dd>
+              <dt>Échap</dt>
+              <dd>Relever la pédale et revenir au repos</dd>
+              <dt>O · N · C</dt>
+              <dd>Observer, Anatomie ou Comprendre</dd>
+            </dl>
+          ) : repeat && (n.fallback || n.comparative) ? (
             <p>
               Choisissez une remontée puis appuyez de nouveau pour comparer les
               frappes.
@@ -221,6 +244,16 @@ export function Sheet({
               </p>
             </>
           )}
+          {!landing && n.shortcuts && (
+            <p>
+              Dans la zone de travail, la touche <kbd>?</kbd> affiche ces
+              raccourcis.
+            </p>
+          )}
+        </>
+      )}
+      {panel === "aide" && (
+        <>
           <button type="button" className="link" onClick={share}>
             {done ? <Check /> : <Copy />}
             {done ? "Lien copié" : "Copier le lien de cette vue"}
@@ -505,7 +538,7 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "sources" && strings && registerSources}
+      {panel === "sources" && (strings || soft) && courseSources}
       {panel === "sources" && repeat && (
         <>
           <h3>Double échappement · modèle qualitatif</h3>
@@ -533,7 +566,7 @@ export function Sheet({
           </p>
         </>
       )}
-      {panel === "sources" && !strings && !repeat && (
+      {panel === "sources" && !strings && !repeat && !soft && (
         <>
           {!obs && !landing && !n.sustain && (
             <>

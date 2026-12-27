@@ -26,6 +26,10 @@ function damp() {
   runtime?.damp();
 }
 
+export function quietRoom() {
+  runtime?.quietRoom();
+}
+
 export const audio: Engine = {
   async initializeAudio() {
     const sound = await openAudio();

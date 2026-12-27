@@ -103,7 +103,7 @@ src/
 
 </details>
 
-The separate V2 preview has its own [local build and pedal checks](studies/piano-v2/V292.md), [register listening guide](studies/piano-v2/V291.md) and [roadmap](docs/piano-v2/feuille-de-route-v2-7.md). The commands above run V1.
+The separate V2 preview has its own [local build and silent soft pedal study](studies/piano-v2/V293.md), [sustain pedal checks](studies/piano-v2/V292.md), [register listening guide](studies/piano-v2/V291.md) and [roadmap](docs/piano-v2/feuille-de-route-v2-7.md). The commands above run V1.
 
 ## 📱 Install on your phone
 

@@ -66,6 +66,7 @@ import {
 
 export type Panel =
   | "aide"
+  | "raccourcis"
   | "sources"
   | "cadrages"
   | "plan"
@@ -103,7 +104,10 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   if (
     n.fallback ||
     (n.mode === "comprendre" &&
-      (n.registers || n.comparative || (!n.repeating && n.reading === "coupe")))
+      (n.soft ||
+        n.registers ||
+        n.comparative ||
+        (!n.repeating && n.reading === "coupe")))
   )
     return null;
   return (
@@ -198,7 +202,7 @@ export function Header({
       <div className="tools">
         {!landing && !n.full && <Rendering v={v} n={n} />}
         {(strings && n.strings.view > 1) ||
-        (n.repeating && n.mode === "comprendre") ? (
+        ((n.repeating || n.soft) && n.mode === "comprendre") ? (
           <span className="silent" title="Vue silencieuse">
             <VolumeX /> <span>Sans son</span>
           </span>
@@ -232,6 +236,7 @@ export function Header({
           type="button"
           onClick={() => open("aide")}
           aria-label="Menu et aide"
+          title="Menu, aide et raccourcis"
           aria-haspopup="dialog"
         >
           <Menu />
@@ -246,6 +251,8 @@ export function Title(desk: Desk) {
       <h1>
         {desk.n.repeating ? (
           "Rejouer Do4"
+        ) : desk.n.soft ? (
+          "Où frappe le marteau ?"
         ) : desk.n.sustain ? (
           "Pourquoi le son persiste-t-il ?"
         ) : desk.n.after ? (
@@ -287,6 +294,26 @@ export function Title(desk: Desk) {
         </fieldset>
       )}
       <Picker {...desk} />
+      {desk.n.sustain && (
+        <fieldset className="pedal-choice" aria-label="Choisir la pédale">
+          <button
+            type="button"
+            aria-pressed={desk.n.soft}
+            aria-label="Pédale douce, à gauche"
+            onClick={() => desk.v.choosePedal(true)}
+          >
+            Douce
+          </button>
+          <button
+            type="button"
+            aria-pressed={!desk.n.soft}
+            aria-label="Pédale forte, à droite"
+            onClick={() => desk.v.choosePedal(false)}
+          >
+            Forte
+          </button>
+        </fieldset>
+      )}
     </section>
   );
 }
@@ -297,6 +324,15 @@ export function Notice({ v, n, open }: Desk) {
   const macro = n.isolated || n.macro;
   const drawing = n.fallback || n.reading === "coupe";
   const final = v.clock.p === 1;
+  function openPedal(soft: boolean) {
+    v.choosePedal(soft);
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>(".pedal-choice [aria-pressed=true]")
+        ?.focus({ preventScroll: true }),
+    );
+  }
   if (n.mode === "comprendre" && n.sustain)
     return <PedalPanel v={v} n={n} open={open} />;
   if (n.mode === "comprendre" && n.after)
@@ -460,10 +496,33 @@ export function Notice({ v, n, open }: Desk) {
               </div>
             </>
           )}
-          <button type="button" className="cta" onClick={() => v.openLesson()}>
-            {v.lessonLink.label}
-            <ArrowRight />
-          </button>
+          {n.piece === "lyre" ? (
+            <div className="pedal-links">
+              <button
+                type="button"
+                className="cta"
+                onClick={() => openPedal(true)}
+              >
+                Pédale douce <ArrowRight />
+              </button>
+              <button
+                type="button"
+                className="cta"
+                onClick={() => openPedal(false)}
+              >
+                Pédale forte <ArrowRight />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="cta"
+              onClick={() => v.openLesson()}
+            >
+              {v.lessonLink.label}
+              <ArrowRight />
+            </button>
+          )}
         </>
       ) : (
         <>

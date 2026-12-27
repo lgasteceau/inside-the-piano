@@ -119,9 +119,14 @@ function List({ active, choose, pictures }: ListProps) {
               {/* biome-ignore lint/performance/noImgElement: Local thumbnails in the Vite study. */}
               <img src={images[course.id]} alt="" width="800" height="400" />
               {course.id === "pedale" && (
-                <span className="pedal-mark" aria-hidden="true">
-                  <ArrowDown />
-                </span>
+                <>
+                  <span className="pedal-mark left-pedal" aria-hidden="true">
+                    <ArrowDown />
+                  </span>
+                  <span className="pedal-mark" aria-hidden="true">
+                    <ArrowDown />
+                  </span>
+                </>
               )}
             </span>
           )}

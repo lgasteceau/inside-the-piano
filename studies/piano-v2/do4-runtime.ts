@@ -45,16 +45,21 @@ function buffer(root: Root) {
 
 // Retain the measured Do4 path, including its original release and reverb.
 let sampler: Sampler | undefined;
+let tail: Gain | undefined;
+let closed = false;
 let preparing: Promise<void> | undefined;
 async function makeGesture() {
-  const lowpass = new Filter(18000, "lowpass").connect(output);
+  const post = new Gain(1).connect(output);
+  const lowpass = new Filter(18000, "lowpass").connect(post);
   const reverb = new Reverb({ decay: 1.8, wet: 0.18 }).connect(lowpass);
   try {
     const [C4] = await Promise.all([buffer("C4"), reverb.ready]);
     sampler = new Sampler({ urls: { C4 }, release: 0.32, volume: -9 }).connect(
       reverb,
     );
+    tail = post;
   } catch (error) {
+    post.dispose();
     reverb.dispose();
     lowpass.dispose();
     throw error;
@@ -69,7 +74,20 @@ export function prepareGesture() {
 }
 export function strike(velocity: number) {
   if (!sampler) throw Error("Frappe sans prise exacte");
-  sampler.triggerAttack("C4", sampler.context.immediate(), velocity);
+  const now = sampler.context.immediate();
+  if (closed) {
+    tail?.gain.rampTo(1, 0.005, now);
+    closed = false;
+  }
+  sampler.triggerAttack("C4", now, velocity);
+}
+// Silence the previous room tail on entry into the una corda diagram.
+// Reopen only on an explicit new Do4 attack. Neither the global sound
+// preference nor the dry Do3 reference passes through this gain.
+export function quietRoom() {
+  if (!tail || closed) return;
+  tail.gain.rampTo(0, 0.04, tail.context.immediate());
+  closed = true;
 }
 export function damp() {
   sampler?.triggerRelease("C4", sampler.context.immediate());

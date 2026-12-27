@@ -341,6 +341,10 @@
   display: grid;
   place-items: center;
 }
+.catalogue .pedal-mark.left-pedal {
+  left: auto;
+  right: 68%;
+}
 .catalogue [data-lesson] .pedal-mark svg {
   color: var(--on);
   width: 72%;
@@ -352,6 +356,9 @@
     width: 15%;
     left: 68%;
     top: 19%;
+  }
+  .catalogue .pedal-mark.left-pedal {
+    right: 65%;
   }
 }
 @media (max-width: 740px) and (max-height: 680px) {

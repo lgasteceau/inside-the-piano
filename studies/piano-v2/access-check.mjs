@@ -7,6 +7,7 @@ const routes = [
   "mode=observer",
   "mode=anatomie",
   "visite=premiere",
+  "parcours=pedale&cote=gauche",
   ...["geste", "apres", "pedale", "registres", "repetition"].map(
     (id) => `parcours=${id}`,
   ),

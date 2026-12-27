@@ -10,7 +10,9 @@ import {
   resume,
 } from "./discovery";
 import { Support } from "./SoundPath";
-import { ArrowLeft, Info } from "lucide-react";
+import { quietRoom } from "./audio";
+import { examples } from "./soft-state";
+import { ArrowLeft, Info, Keyboard } from "lucide-react";
 import {
   Component,
   type ReactNode,
@@ -45,6 +47,7 @@ import "./pedal.css";
 import "./access.css";
 import "./rendering.css";
 
+const loadSoft = () => import("./SoftPedal");
 const loadPaper = () => import("./RepeatPaper");
 const loadScene = () => import("./PianoScene");
 const loadRegisters = () => import("../registers/app");
@@ -117,7 +120,12 @@ const commands: Record<string, Controls> = {
   Minus: "out",
   NumpadSubtract: "out",
 };
-function useKeys(v: Visit, blocking: boolean, enter: () => void) {
+function useKeys(
+  v: Visit,
+  blocking: boolean,
+  enter: () => void,
+  open: (k: Panel) => void,
+) {
   useEffect(() => {
     let held = false;
     const down = (e: KeyboardEvent) => {
@@ -134,6 +142,31 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
       const n = v.nav,
         c = v.clock;
       const obs = n.mode !== "comprendre";
+      if (e.key === "?" && n.shortcuts && !e.repeat) {
+        e.preventDefault();
+        open("raccourcis");
+        return;
+      }
+      // The left pedal compares silent poses. Never send these commands
+      // to the Do4 transport, even while the illustration is loading.
+      if (!obs && n.soft && !["KeyO", "KeyN", "KeyC"].includes(e.code)) {
+        if (e.repeat) return;
+        if (e.code === "KeyP") v.editShift({ down: !n.shift.down });
+        else if (e.code === "KeyK") {
+          const next = {
+            repos: "frappe",
+            frappe: "rebond",
+            rebond: "repos",
+          } as const;
+          v.editShift({ instant: next[n.shift.instant] });
+        } else if (e.code === "Escape")
+          v.editShift({ down: false, instant: "repos" });
+        else if (/^Digit[1-4]$/.test(e.code))
+          v.editShift({ key: examples[Number(e.code.at(-1)) - 1].id });
+        else return;
+        e.preventDefault();
+        return;
+      }
       if (
         !obs &&
         (n.registers || n.repeating) &&
@@ -289,7 +322,7 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
       window.removeEventListener("blur", leave);
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [v, blocking, enter]);
+  }, [v, blocking, enter, open]);
 }
 function useVisit(v: Visit, n: Nav, landing: boolean) {
   useEffect(() => {
@@ -310,7 +343,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     if (v.inspect) window.pianoVisit = v;
     const title = landing
       ? "Du geste au son · Inside the Piano"
-      : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
+      : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.soft ? "Pédale douce" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
     document.title = `[Préproduction V${release.version}] ${title}`;
     const cordDetail =
       n.mode === "anatomie" &&
@@ -442,13 +475,18 @@ function Study() {
   const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
   const strings = n.registers && n.mode === "comprendre";
   const landing = intro && n.mode === "comprendre";
+  const soft = n.soft && n.mode === "comprendre" && !landing;
+  const illustration = useModule(soft, loadSoft);
+  useEffect(() => {
+    if (soft) quietRoom();
+  }, [soft]);
   const comparing =
     !landing &&
     n.mode === "comprendre" &&
     n.repeating &&
     (n.comparative || n.fallback);
   const scene = useModule(
-    !landing && !strings && !n.fallback && !comparing,
+    !landing && !strings && !n.fallback && !comparing && !soft,
     loadScene,
   );
   const registers = useModule(!landing && strings, loadRegisters);
@@ -467,10 +505,10 @@ function Study() {
   }, [strings, landing, registers]);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
-    if (landing || strings || comparing) setLoaded(false);
+    if (landing || strings || comparing || soft) setLoaded(false);
     if (n.mode !== "comprendre") setIntro(false);
     else if (!landing) first.current = false;
-  }, [landing, n.mode, strings, comparing]);
+  }, [landing, n.mode, strings, comparing, soft]);
   const enter = useCallback(() => {
     if (v.nav.mode === "observer" && first.current && !direct) {
       if (welcome) setIntro(true);
@@ -482,7 +520,7 @@ function Study() {
     v.toggle("comprendre");
   }, [v]);
   useVisit(v, n, landing);
-  useKeys(v, panel !== null || landing, enter);
+  useKeys(v, panel !== null || landing, enter, open);
   useEffect(() => {
     let active = 0;
     v.onMessage = (text) => {
@@ -521,7 +559,8 @@ function Study() {
       data-welcome={landing}
       data-motion={n.setup !== "still" && !v.capture}
       data-mode={n.mode}
-      data-sustain={!obs && n.sustain}
+      data-sustain={!obs && n.sustain && !soft}
+      data-soft={soft}
       data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
@@ -529,7 +568,12 @@ function Study() {
       data-capture={v.capture}
       data-calibrated={!!v.path}
       data-ready={
-        !landing && (comparing ? !!paper : strings || loaded || n.fallback)
+        !landing &&
+        (soft
+          ? !!illustration
+          : comparing
+            ? !!paper
+            : strings || loaded || n.fallback)
       }
     >
       <span className="text-measure" aria-hidden="true" ref={measure}>
@@ -579,6 +623,22 @@ function Study() {
             });
           }}
         />
+      ) : soft ? (
+        <main
+          data-workspace=""
+          tabIndex={-1}
+          aria-label="Pédale douce"
+          className="soft-lesson"
+        >
+          <Title {...desk} />
+          {illustration ? (
+            <illustration.SoftPedal {...desk} />
+          ) : illustration === false ? (
+            <Reload />
+          ) : (
+            <p role="status">Préparation de la coupe…</p>
+          )}
+        </main>
       ) : strings ? (
         <main
           data-workspace=""
@@ -742,15 +802,40 @@ function Study() {
       <footer>
         {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
         <span className="build-label">Préprod · V{release.version}</span>
-        <button type="button" onClick={() => open("sources")}>
+        {!landing && (
+          <button
+            className="shortcut-link"
+            type="button"
+            onClick={() => open("raccourcis")}
+            aria-haspopup="dialog"
+            aria-label="Raccourcis clavier"
+            title="Raccourcis clavier"
+          >
+            <Keyboard aria-hidden="true" />
+            Raccourcis{n.shortcuts && <kbd>?</kbd>}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => open("sources")}
+          aria-haspopup="dialog"
+        >
           <Info />
           Sources
         </button>
       </footer>
       <Sheet
         landing={landing}
-        registerSources={
-          registers ? (
+        courseSources={
+          soft ? (
+            illustration ? (
+              <illustration.SoftSources />
+            ) : illustration === false ? (
+              <Reload />
+            ) : (
+              <p role="status">Préparation des sources…</p>
+            )
+          ) : registers ? (
             <registers.Sources />
           ) : registers === false ? (
             <Reload />

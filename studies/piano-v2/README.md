@@ -1,16 +1,24 @@
 # Inside the Piano
 
-## V2.9.2 · Pédale forte · prototype en revue
+## V2.9.3 · Pédale douce · prototype en revue
+
+[Essai, hypothèses et contrôles](V293.md) · [Pédale douce](http://127.0.0.1:5714/?mode=comprendre&parcours=pedale&cote=gauche) · [Pédale forte](http://127.0.0.1:5714/?mode=comprendre&parcours=pedale) · [Les cinq parcours](http://127.0.0.1:5714/?mode=comprendre&visite=premiere)
+
+Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Dans **Les pédales**, choisir **Douce**, puis relever et enfoncer la pédale gauche à la frappe. Comparer les traces sur le feutre et les contacts pour La0, Do3, Do4 et La5. La coupe reste silencieuse. **Forte** retrouve le Do4 et ses étouffoirs. Ctrl+C ferme l’aperçu.
+
+Les ports des versions antérieures désignent leurs témoins.
+
+## V2.9.2 · Pédale forte · validée en [`1812950`](https://github.com/lgasteceau/inside-the-piano/commit/1812950ff3a5254bd90e4bf977d1b8a1002bd268)
 
 [Essai, résultats et limites](V292.md) · [Étouffoir du Do4](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale) · [Piano entier](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&plan=piano) · [Coupe en silence](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&diagramme=1&son=0)
 
 Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Les étouffoirs du modèle D suivent le doigt et le pied. La comparaison utilise une seule prise de Do4, avec ou sans prolongation de la lecture. La fiche de mesure distingue la réverbération du mixage et la résonance sympathique, non simulée. Arrêter l’aperçu avec Ctrl+C.
 
-## V2.9.1 · Trois registres · prototype en revue
+## V2.9.1 · Trois registres · validée en [`653f517`](https://github.com/lgasteceau/inside-the-piano/commit/653f517def6eebde6c32f05827b667260a74e50b)
 
 [Mode d’essai, journal et limites](V291.md) · [Do3 à la demande](http://127.0.0.1:5712/?mode=comprendre&parcours=registres&note=C3) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md)
 
-Dans la version courante, ouvrir [les registres sur le port 5713](http://127.0.0.1:5713/?mode=comprendre&parcours=registres&note=C3). Le lien sur 5712 correspond au témoin. La sélection et le mouvement restent silencieux. Seule la commande « Écouter » de la ligne Do3 lit la prise locale dans ce parcours. Échap l’arrête. Le choix de la banque pour les autres hauteurs reste ouvert.
+Dans la version courante, ouvrir [les registres sur le port 5714](http://127.0.0.1:5714/?mode=comprendre&parcours=registres&note=C3). Le lien sur 5712 correspond au témoin. La sélection et le mouvement restent silencieux. Seule la commande « Écouter » de la ligne Do3 lit la prise locale dans ce parcours. Échap l’arrête. Le choix de la banque pour les autres hauteurs reste ouvert.
 
 ## V2.8.4 · Les feutres du Do4 · C validée
 

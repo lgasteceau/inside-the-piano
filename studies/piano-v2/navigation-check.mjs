@@ -147,8 +147,11 @@ try {
     await choose("Pédales");
     await button("Translucide");
     const back = await state();
-    const link = p.locator(".notice .cta");
-    assert.match(await link.textContent(), /pédale forte/);
+    const links = p.locator(".notice .pedal-links");
+    assert.ok(
+      await links.getByRole("button", { name: "Pédale douce" }).isVisible(),
+    );
+    const link = links.getByRole("button", { name: "Pédale forte" });
     if (devices[kind].touch) await link.tap();
     else await link.press("Enter");
     await settle(p);

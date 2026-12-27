@@ -1,3 +1,4 @@
+import { softFrom, writeSoft, type SoftPose } from "./soft-state";
 import { phases } from "./regulation";
 import {
   registersFrom,
@@ -49,7 +50,11 @@ export type Nav = {
   registers: boolean;
   strings: Registers;
   after: Stop | null;
+  // The original "pedale" route keeps the right pedal as its default.
+  // The left pedal is a silent subview. Its pose never drives Playback.
   sustain: boolean;
+  soft: boolean;
+  shift: SoftPose;
   panorama: boolean;
   setting: Setting;
   audition: boolean;
@@ -127,6 +132,8 @@ export function navFrom(q: URLSearchParams): Nav {
     registers: q.get("parcours") === "registres",
     strings: registersFrom(q),
     sustain: q.get("parcours") === "pedale",
+    soft: q.get("parcours") === "pedale" && q.get("cote") === "gauche",
+    shift: softFrom(q),
     panorama: q.get("plan") === "piano",
     after:
       q.get("parcours") === "apres"
@@ -220,7 +227,10 @@ export class Visit {
       look === "A" || look === "interieur" ? "A" : look === "B" ? "B" : "C",
     );
     this.clock = clock;
-    if ((init.registers || init.repeating) && init.mode === "comprendre")
+    if (
+      (init.registers || init.repeating || init.soft) &&
+      init.mode === "comprendre"
+    )
       init.full = false;
     const theta = Number(q.get("tour"));
     this.openingRotation = Number.isFinite(theta)
@@ -393,7 +403,7 @@ export class Visit {
     this.patch({
       mode: next,
       ...previous,
-      ...(next === "comprendre" && (n.registers || n.repeating)
+      ...(next === "comprendre" && (n.registers || n.repeating || n.soft)
         ? { full: false }
         : {}),
       loupe: false,
@@ -454,11 +464,20 @@ export class Visit {
   editStrings(update: Partial<Registers>) {
     this.patch({ strings: { ...this.nav.strings, ...update } });
   }
-  choosePedal() {
+  editShift(change: Partial<SoftPose>) {
+    if (this.nav.soft && this.nav.mode === "comprendre")
+      this.patch({ shift: { ...this.nav.shift, ...change } });
+  }
+  choosePedal(soft = false) {
     this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
-    if (this.nav.sustain) return;
+    if (this.nav.sustain) {
+      if (soft === this.nav.soft) return;
+      this.clock.reset();
+      this.patch({ soft, full: false, loupe: false });
+      return;
+    }
     const { after, reading, detail } = this.nav;
     this.prior = { after, reading, detail, phase: this.clock.p };
     this.lessonRate = this.clock.rate;
@@ -466,6 +485,8 @@ export class Visit {
     this.clock.setRate("real");
     this.patch({
       sustain: true,
+      soft,
+      full: false,
       after: null,
       selected: null,
       reading: this.nav.fallback ? "coupe" : "detail",
@@ -483,7 +504,7 @@ export class Visit {
     };
     this.clock.reset();
     this.clock.setRate(this.lessonRate);
-    this.patch({ sustain: false, ...view });
+    this.patch({ sustain: false, soft: false, ...view });
     if (phase) void this.clock.seek(phase);
   }
   private lastStop: Stop = "marteau";
@@ -679,7 +700,16 @@ export class Visit {
       if (n.comparative) q.set("comparatif", "1");
       if (n.preparation !== null) q.set("remontee", String(n.preparation));
     }
-    if (n.sustain) q.set("parcours", "pedale");
+    if (n.sustain) {
+      q.set("parcours", "pedale");
+      if (n.soft) {
+        writeSoft(q, n.shift);
+        if (n.mode === "comprendre") {
+          if (c.muted) q.set("son", "0");
+          return q;
+        }
+      }
+    }
     if (n.after) {
       q.set("parcours", "apres");
       q.set("etape", n.after);

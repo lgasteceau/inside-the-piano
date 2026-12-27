@@ -354,3 +354,128 @@
   transform: none;
   margin: auto;
 }
+
+/* Left and right keep their position on the lyre, including on mobile. */
+.lab .heading .pedal-choice {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  padding: 3px;
+  margin: 0;
+  gap: 2px;
+  background: #e9dfd0;
+  border: 0;
+  border-radius: 9px;
+}
+.lab .pedal-choice button {
+  flex: 1;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.lab .pedal-choice button[aria-pressed="true"] {
+  background: var(--on);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #37190326;
+  font-weight: 650;
+}
+.lab .heading:has(.pedal-choice) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.lab .heading:has(.pedal-choice) h1 {
+  grid-column: 1/-1;
+}
+.lab .heading:has(.pedal-choice) .switcher .opener > span {
+  display: none;
+}
+.lab .heading:has(.pedal-choice) .courses {
+  margin: 0;
+}
+.lab .heading:has(.pedal-choice) .opener {
+  padding: 0;
+  gap: 6px;
+}
+.lab .pedal-links {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  order: 3;
+}
+.lab .pedal-links button.cta {
+  flex: 1;
+  white-space: normal;
+  min-height: 44px;
+  gap: 5px;
+  padding-inline: 4px;
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  .lab .pedal-links .lucide {
+    display: none;
+  }
+  .lab .pedal-choice button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .lab .heading:has(.pedal-choice) .opener strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 880px), (max-height: 599px) {
+  .lab .heading:has(.pedal-choice) {
+    margin: 8px 0 2px;
+    gap: 2px;
+  }
+  .lab .heading:has(.pedal-choice) h1 {
+    font-size: clamp(22px, 6.1vw, 30px);
+    line-height: 1.12;
+  }
+  .lab .pedal-choice button {
+    min-height: 38px;
+    min-width: 68px;
+  }
+}
+.lab[data-large-text="true"] .heading:has(.pedal-choice),
+.lab[data-large-text="true"] :is(.pedal-links, .pedal-choice) {
+  display: flex;
+  flex-wrap: wrap;
+}
+@media (max-width: 430px) {
+  .lab footer .shortcut-link svg {
+    display: none;
+  }
+  .lab footer button {
+    gap: 3px;
+  }
+}
+@media (max-width: 369px) {
+  .lab footer {
+    flex-wrap: wrap;
+  }
+  .lab footer .build-label {
+    order: 1;
+    width: 100%;
+    text-align: center;
+    padding-bottom: 6px;
+  }
+}
+
+.shortcut-link kbd {
+  padding: 0 6px;
+  font: 500 12px/1.5 var(--mono);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+@media (max-width: 685px) {
+  .shortcut-link kbd {
+    display: none;
+  }
+}
+.lab[data-large-text="true"] footer .shortcut-link kbd {
+  display: none;
+}

@@ -1,12 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { Info, Piano, RotateCcw, VolumeX } from "lucide-react";
 import type { Desk } from "./Controls";
-import {
-  type Playback,
-  comparisonMs,
-  contactAfterStrike,
-  returnAfterStrike,
-} from "./clock";
+import { type Playback, comparisonMs, returnAfterStrike } from "./clock";
 import { noteHasDamper } from "../../src/types/piano";
 import levels from "./envelope.json";
 import { note, phases } from "./regulation";
@@ -267,15 +262,12 @@ export function Compare({ v, open }: Desk) {
             >
               <span>{title}</span>
               <small id={i ? "fade-held" : "fade-dry"}>
-                Fondu à +
-                {i
-                  ? `${(comparisonMs / 1000).toLocaleString("fr-FR")} s`
-                  : `${contactAfterStrike} ms`}
+                {i ? "Le pied prolonge le son" : "Le feutre revient tôt"}
               </small>
             </button>
           ))}
         </div>
-        <p>Début du relâchement à +{returnAfterStrike} ms dans les deux cas.</p>
+        <p>Le doigt se relève au même instant dans les deux essais.</p>
       </div>
       <div className="decay">
         <svg
@@ -332,9 +324,8 @@ export function Compare({ v, open }: Desk) {
           Mesure · 0 à −60 dB relatifs <Info aria-hidden="true" size={15} />
         </button>
         <p>
-          La pédale prolonge la lecture du Do4. La réverbération reste
-          identique. La résonance sympathique des autres cordes n’est pas
-          simulée.
+          La pédale prolonge la lecture du Do4. Même réverbération, sans
+          résonance sympathique simulée.
         </p>
       </div>
     </section>

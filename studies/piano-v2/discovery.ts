@@ -1,3 +1,4 @@
+import { softFields, softFrom } from "./soft-state";
 import { registerFields, registersFrom } from "../registers/state";
 import { phaseFrom } from "./course";
 import { stops } from "./trail";
@@ -21,10 +22,10 @@ export const courses = [
   },
   {
     id: "pedale",
-    name: "Pédale forte",
-    question: "Pourquoi le son dure-t-il quand on relève le doigt ?",
+    name: "Les pédales",
+    question: "Que changent la pédale forte et la pédale douce ?",
     active: (v: Visit) => v.nav.sustain,
-    open: (v: Visit) => v.choosePedal(),
+    open: (v: Visit) => v.choosePedal(v.nav.soft),
   },
   {
     id: "registres",
@@ -56,6 +57,7 @@ const fields = [
   "phase",
   "vitesse",
   ...registerFields,
+  ...softFields,
 ];
 function recall() {
   try {
@@ -107,13 +109,16 @@ export function resume(v: Visit, q = recall()) {
     v.toggle("comprendre");
     return;
   }
+  if (course.id === "pedale") {
+    const soft = q.get("cote") === "gauche";
+    v.choosePedal(soft);
+    if (soft) v.editShift(softFrom(q));
+    else v.patch({ panorama: q.get("plan") === "piano" });
+    return;
+  }
   course.open(v);
   if (v.nav.registers) {
     v.editStrings(registersFrom(q));
-    return;
-  }
-  if (v.nav.sustain) {
-    v.patch({ panorama: q.get("plan") === "piano" });
     return;
   }
   if (v.nav.repeating) {
