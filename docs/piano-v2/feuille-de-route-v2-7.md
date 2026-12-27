@@ -86,7 +86,7 @@ Loïc a validé [Trois registres](../../studies/piano-v2/V291.md) en [`653f517`]
 2. **Valider le jeu polyphonique.** Un même calendrier de frappes, relâchements, nuances et pédale pilote la mécanique et le son. Vérifier les accords, les répétitions et la reprise après une pause avec un exercice original court.
 3. **Choisir une œuvre et suivre son interprétation.** Proposer plusieurs morceaux, dont une piste Chopin. Pouvoir ralentir, boucler un passage et observer la mécanique en coupe. Documenter la partition et les droits des données de jeu indépendamment de la banque sonore. Pour chaque œuvre, partir d’une édition du domaine public identifiée, vérifiée et vieille d’au moins 95 ans, ou de matériel fourni par Loïc.
 
-Ce cap guide le choix de la banque. Le premier essai reste limité aux quatre notes repères.
+Ce cap guide le choix de la banque. Les quatre notes repères de V2.12 restent les témoins de la couverture étendue en V2.13.
 
 ### V2.9.0.1 · Choix soumis à revue
 
@@ -132,7 +132,17 @@ Reprendre l’[étude des banques](etude-banques-v2-9-0-1.md). Pour chaque touch
 
 Relier les 88 touches à leurs cordes, marteaux et éventuels étouffoirs. Valider les accords, répétitions, arrêts et changements de pédale sur un calendrier commun aux sons et aux contacts. Préserver les gestes guidés et l’usage sans périphérique.
 
-## V2.12 · Suivre une lecture autonome synchronisée
+## V2.12 · Réunir le clavier et quatre prises
+
+[Convergence locale](../../studies/convergence/README.md) validée et sauvegardée en `eb1eee4`. La0, Do3, Do4 et La5 relient la mécanique 3D aux prises privées du Yamaha C5. Le protocole commun compare le signal et la première soumission du contact.
+
+## V2.13 · Jouer les 88 touches avec 30 prises
+
+[Prototype local validé](../../studies/clavier88/README.md) · [Carte des hauteurs](../../studies/clavier88/zones.md). AAC pour le jeu, FLAC témoin, lecture progressive, 16 voix et cache PCM de 64 Mio. Les 58 notes voisines utilisent une transposition. Une correction commune au Si7 et au Do8 rapproche le dernier registre du La7 mesuré. Les leçons et la V2.12 restent intactes.
+
+Pendant l’intégration ou avant diffusion, selon le matériel disponible, écouter les raccords et la dernière zone corrigée sur sortie réelle, tester sous réseau contraint et sur mobile physique, revoir la latence des accords à froid et les fins de notes lors du vol de voix. Les nuances, résonances et états de pédale enregistrés restent ouverts. Aucune diffusion de prise privée.
+
+## Suite à arbitrer · Suivre une lecture autonome synchronisée
 
 Choisir une œuvre admissible et suivre les frappes à vitesse réglable. Vérifier pause, reprise et boucles sans double attaque ni note bloquée. Pour toute œuvre, conserver la preuve de l’édition du domaine public vérifiée d’au moins 95 ans ou l’origine du matériel fourni par Loïc. Documenter séparément les données d’interprétation et la banque sonore.
 
