@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.9.2 · Pédale forte · prototype en revue
+
+[Essai, mesures et limites](../../studies/piano-v2/V292.md) · [Pédale forte](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale) · [Sans WebGL et sans son](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&diagramme=1&son=0) · [Feuille de route](feuille-de-route-v2-7.md)
+
+Comparez la même attaque de Do4. Maintenez la touche et la pédale, puis inversez l’ordre de relâchement. Suivez le feutre du Do4 et la rangée du modèle D. Une seule prise de Yamaha C5 est jouée. Sa durée de lecture change. Le couplage des cordes n’est pas simulé.
+
 ## V2.9.1 · Trois registres · prototype en revue
 
 [Mode d’essai, résultats et limites](../../studies/piano-v2/V291.md) · [Audit acoustique validé](audit-acoustique-v2-9-0.md) · [Choix de la banque à examiner](etude-banques-v2-9-0-1.md) · [Feuille de route](feuille-de-route-v2-7.md)

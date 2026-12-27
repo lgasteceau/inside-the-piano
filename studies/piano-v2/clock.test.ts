@@ -3,8 +3,15 @@ import { audio as instrument, recording } from "./audio";
 import { Visit } from "./visit";
 import { describe, expect, it, vi } from "vitest";
 import { type EventRecord, timeAt, times } from "../grand-key/playback";
-import { type Engine, Playback, releaseAt } from "./clock";
-import { departure, phases } from "./regulation";
+import {
+  type Engine,
+  Playback,
+  comparisonMs,
+  contactAfterStrike,
+  releaseAt,
+  returnAfterStrike,
+} from "./clock";
+import { departure, oscillation, phases } from "./regulation";
 
 function harness() {
   const audio = {
@@ -270,7 +277,11 @@ describe("Do4 et pédale forte", () => {
     c.setPedal(true);
     expect(c.pose.lifter).toBeGreaterThan(0);
     expect(c.pose.travel).toBe(0);
+    expect(c.collectiveLift).toBe(c.pose.lifter);
+    expect(c.firstRelease).toBeNull();
     c.setPedal(false);
+    expect(c.collectiveLift).toBe(0);
+    expect(audio.initializeAudio).not.toHaveBeenCalled();
     expect(c.pose.lifter).toBe(0);
     expect(audio.attackNote).not.toHaveBeenCalled();
     expect(audio.releaseNote).not.toHaveBeenCalled();
@@ -284,7 +295,10 @@ describe("Do4 et pédale forte", () => {
       at(86);
       at(143);
       const height = c.pose.lifter;
+      expect(c.collectiveLift).toBe(0);
       c.setPedal(true);
+      expect(c.firstRelease).toBeNull();
+      expect(c.collectiveLift).toBe(height);
       expect(c.pose.lifter).toBeCloseTo(height);
       if (!keyFirst) {
         c.setPedal(false);
@@ -297,10 +311,15 @@ describe("Do4 et pédale forte", () => {
       expect(c.pose.travel).toBe(0);
       expect(c.pose.lifter > 0).toBe(keyFirst);
       expect(c.sounding).toBe(keyFirst);
+      expect(c.collectiveLift).toBe(keyFirst ? height : 0);
+      expect(c.firstRelease).toBe(keyFirst ? "key" : "pedal");
       c.setPedal(false);
+      expect(c.collectiveLift).toBe(0);
+      expect(c.firstRelease).toBe(keyFirst ? "key" : "pedal");
       expect(c.pose.lifter).toBe(0);
       c.setPedal(true);
       expect(c.ringing).toBe(false);
+      expect(c.firstRelease).toBeNull();
       expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
       expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
     },
@@ -323,6 +342,95 @@ describe("Do4 et pédale forte", () => {
       expect(audio.releaseNote).toHaveBeenCalledTimes(1);
     },
   );
+  it.each([false, true])(
+    "date le retour depuis une frappe retardée, pédale %s",
+    async (down) => {
+      const { c, audio, at, events } = harness();
+      await c.compare(down);
+      const impact = 950;
+      at(impact);
+      expect(c.p).toBe(phases.strike);
+      at(impact + returnAfterStrike);
+      expect(c.p).toBe(phases.held);
+      at(impact + contactAfterStrike - 1);
+      expect(c.pose.lifter).toBeGreaterThan(0);
+      expect(audio.releaseNote).not.toHaveBeenCalled();
+      const seat = impact + contactAfterStrike + 1;
+      at(seat);
+      expect(c.pose.lifter > 0).toBe(down);
+      at(impact + 800);
+      at(impact + comparisonMs - 1);
+      expect(c.sounding).toBe(down);
+      at(impact + comparisonMs);
+      const when = down ? impact + comparisonMs : seat;
+      for (const type of ["seated", "release"])
+        expect(events.filter((e) => e.type === type).map((e) => e.at)).toEqual([
+          when,
+        ]);
+      expect(c.pose.lifter).toBe(0);
+      expect(c.collectiveLift).toBe(0);
+      expect(c.pedal).toBe(false);
+      expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+      expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+      c.setPedal(true);
+      expect(c.comparison).toBeNull();
+      expect(c.ringing).toBe(false);
+    },
+  );
+  it("garde la vibration au retour du doigt si la pédale devance le contact, sans seconde attaque", async () => {
+    const { c, audio, at } = harness();
+    await c.compare(false);
+    at(86);
+    at(602);
+    c.setPedal(true);
+    for (const t of [630, 640, 700, 1100]) {
+      at(t);
+      expect(c.wirePhase).toBe(phases.held);
+      expect(oscillation(c.wirePhase, c.seconds)).toBeGreaterThan(0);
+      expect(c.sounding).toBe(true);
+    }
+    expect(c.comparison).toBeNull();
+    audio.releaseNote.mockImplementation(() => {
+      expect(c.pose.lifter).toBe(0);
+      expect(c.collectiveLift).toBe(0);
+    });
+    c.setPedal(false);
+    expect(oscillation(c.wirePhase, c.seconds)).toBe(0);
+    c.setPedal(true);
+    expect(c.ringing).toBe(false);
+    expect(oscillation(c.wirePhase, c.seconds)).toBe(0);
+    expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+    expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+  });
+  it("rend la main pendant une comparaison et oublie le premier ordre au repos", async () => {
+    const { c, at, audio } = harness();
+    await c.compare(true);
+    at(86);
+    at(200);
+    c.toggleKey();
+    await Promise.resolve();
+    await Promise.resolve();
+    at(300);
+    at(402);
+    expect(c.manual).toBe(true);
+    expect(c.comparison).toBeNull();
+    c.setPedal(false);
+    expect(c.firstRelease).toBe("pedal");
+    c.setPedal(true);
+    expect(c.firstRelease).toBeNull();
+    c.release();
+    at(550);
+    at(700);
+    at(4000);
+    expect(c.firstRelease).toBe("key");
+    expect(c.releaseDelay).toBeNull();
+    expect(c.pedal).toBe(true);
+    c.reset();
+    expect(c.firstRelease).toBeNull();
+    expect(c.collectiveLift).toBe(0);
+    expect(audio.attackNote).toHaveBeenCalledTimes(2);
+    expect(audio.releaseNote).toHaveBeenCalledTimes(2);
+  });
   it("annule une attaque différée en cas de perte de focus", async () => {
     const { c, audio, at } = harness(),
       gate = barrier();

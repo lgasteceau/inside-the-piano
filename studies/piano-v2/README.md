@@ -1,10 +1,16 @@
 # Inside the Piano
 
+## V2.9.2 · Pédale forte · prototype en revue
+
+[Essai, résultats et limites](V292.md) · [Étouffoir du Do4](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale) · [Piano entier](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&plan=piano) · [Coupe en silence](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&diagramme=1&son=0)
+
+Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Les étouffoirs du modèle D suivent le doigt et le pied. La comparaison utilise une seule prise de Do4, avec ou sans prolongation de la lecture. La fiche de mesure distingue la réverbération du mixage et la résonance sympathique, non simulée. Arrêter l’aperçu avec Ctrl+C.
+
 ## V2.9.1 · Trois registres · prototype en revue
 
 [Mode d’essai, journal et limites](V291.md) · [Do3 à la demande](http://127.0.0.1:5712/?mode=comprendre&parcours=registres&note=C3) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md)
 
-Après `npm run build:v2`, lancer `npm run preview:v2`. La sélection et le mouvement restent silencieux. Seule la commande « Écouter » de la ligne Do3 lit la prise locale dans ce parcours. Échap l’arrête. Le choix de la banque pour les autres hauteurs reste ouvert.
+Dans la version courante, ouvrir [les registres sur le port 5713](http://127.0.0.1:5713/?mode=comprendre&parcours=registres&note=C3). Le lien sur 5712 correspond au témoin. La sélection et le mouvement restent silencieux. Seule la commande « Écouter » de la ligne Do3 lit la prise locale dans ce parcours. Échap l’arrête. Le choix de la banque pour les autres hauteurs reste ouvert.
 
 ## V2.8.4 · Les feutres du Do4 · C validée
 
@@ -72,6 +78,8 @@ La branche locale `codex/piano-v2-4-1` part de [V2.4 validée et sauvegardée](h
 
 ### Lire les deux courbes
 
+Les chiffres de cette section décrivent la V2.4.1. La [nouvelle mesure V2.9.2](V292.md#mesure-du-signal) conserve la prise et le protocole.
+
 À l’ouverture, les tracés sont déjà visibles et aucune note ne joue. Choisir « Sans pédale » puis « Avec pédale ». Le trait vertical discontinu indique le début du retour de touche, 464 ms après l’impact. Le feutre rejoint les cordes environ 84 ms plus tard sans pédale. Dans la fenêtre de 1 à 1,05 s, les pointillés atteignent −45,4 dB et le trait plein −22 dB. Les deux courbes ont la même référence. Le plancher à −60 dB signifie que les niveaux inférieurs sont regroupés. Il ne prouve pas le silence.
 
 Les niveaux proviennent du mixage numérique du navigateur avec la réverbération du moteur. Ils décrivent le seul Do4 échantillonné du projet, et ne permettent de déduire ni la pression sonore, ni le mouvement des cordes, ni la décroissance de chaque partiel d’un piano acoustique. La 3D schématise une vibration amplifiée. Le curseur suit le temps écoulé depuis la frappe et disparaît en mouvement réduit. Aucun microphone ni analyse du son en direct dans l’application.
@@ -89,7 +97,7 @@ Pour reproduire le comptage hors chronométrage, lancer `node passes.mjs` avec `
 - À l’angle initial, le piano de la leçon passe de cinq à six groupes de rendu. Le trois quarts rend visible le reflet du couvercle. La mécanique en gros plan reste à trois groupes. On conserve les matériaux, les reflets, les ombres et la définition. La différence de cadrage interdit d’attribuer l’écart de temps en contexte à une seule cause.
 - Sans pédale, la scène dort dès la fin du geste. Avec pédale, en vue entière, deux captures identiques de la scène encadraient encore 87 images inutiles pendant une attente de 1,2 s plus les captures. Après correction, zéro image entre ces captures. Une minuterie réveille le rendu à la fin de la tenue automatique. L’horloge du geste garde la décision de relâcher. La transition vers le gros plan retrouve le temps écoulé et l’animation des cordes. Les mesures d’orbite précèdent cette dernière mise en veille, qui concerne uniquement le maintien après le retour de touche.
 
-## Troisième parcours · Pédale forte
+## Troisième parcours · Pédale forte en V2.4
 
 La branche `codex/piano-v2-4` part de [V2.3.1 validée](https://github.com/lgasteceau/inside-the-piano/commit/df2557d0e84455a7aeb47d9becf489b4180b118b). Le sélecteur natif « Parcours » dessert les trois leçons. On arrive aussi par Anatomie → Pédales, ou par la question finale d’Après la frappe. La galerie comparative reste dans la revue locale. Trois choix tiennent dans un menu sans charger d’illustrations supplémentaires.
 
@@ -106,10 +114,10 @@ Ces états décrivent les positions stabilisées. Le doigt met d’abord la méc
 
 ### Sources et réemploi
 
-- [Yamaha, mécanisme et pédales](https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/) décrit la levée individuelle par touche et la levée collective par la pédale droite. Le modèle anime uniquement le Do4 et la pédale droite. La vignette utilise les maillages de la lyre D avec un éclairage dédié. Le pivot est repris du modèle. La course de la pédale est illustrative, la transmission par tringles et la levée collective du jeu complet restent à construire.
+- [Yamaha, mécanisme et pédales](https://hub.yamaha.com/pianos/p-acoustic/how-does-a-piano-work/) décrit la levée individuelle par touche et la levée collective par la pédale droite. En V2.4, le modèle animait uniquement le Do4 et la pédale droite. La vignette utilise les maillages de la lyre D avec un éclairage dédié. Le pivot est repris du modèle. La [V2.9.2](V292.md) ajoute la levée collective des étouffoirs présents. La course de la pédale reste illustrative, sans calcul de la transmission par tringles.
 - [Lehtonen et coll., 2007](https://pubmed.ncbi.nlm.nih.gov/17927438/) mesurent une décroissance plus longue de certains partiels dans le médium et des vibrations sympathiques. Les courbes V2.4.1 mesurent le mixage du navigateur. Les partiels ne sont pas isolés. La démonstration laisse finir un unique échantillon ou en déclenche le relâchement. Elle ne simule ni demi-pédale ni résonance sympathique.
 - La [cinématique V1](../../src/lib/mechanics/kinematics.ts) combine la levée individuelle et la commande globale. V2.4 conserve le réglage D et remplace seulement la position du levier d’étouffoir, de sa tige et du feutre quand la pédale domine. La première leçon conserve ses huit phases. Le déplacement des cordes en 3D reste une illustration brève et amplifiée.
-- Le [moteur V1](../../src/lib/audio/audioEngine.ts) distingue les touches tenues des voix prolongées. La V2.4 garde le moteur Tone et décale la commande de relâchement jusqu’au contact du feutre via [Playback](clock.ts), pour éviter deux mémoires concurrentes de la pédale. La compilation de cette étude filtre le manifeste sur C4 et copie uniquement son MP3 et les crédits. Aucun changement dans la V1. La réverbération du moteur subsiste après l’amortissement et le fichier dure environ 16 s.
+- Le [moteur V1](../../src/lib/audio/audioEngine.ts) distingue les touches tenues des voix prolongées. La V2.4 garde le moteur Tone et décale la commande de relâchement jusqu’au contact du feutre via [Playback](clock.ts), pour éviter deux mémoires concurrentes de la pédale. La compilation de la V2.4 ne copiait que C4 et ses crédits. Depuis la V2.9.1, le Do3 des registres est disponible séparément. Aucun changement dans la V1. La réverbération du moteur subsiste après l’amortissement et le fichier dure environ 16 s.
 
 ### Pistes V2.5 à arbitrer
 
@@ -166,7 +174,7 @@ Après installation des dépendances à la racine, lancer `node studies/piano-v2
 | Script | Contrôle |
 | --- | --- |
 | `wake-check.mjs` | Mise en veille du piano entier, retour au gros plan, libération après interruption et mouvement réduit. |
-| `pedal-check.mjs` | Quatre états, deux ordres, mesures du signal, focus, clavier, tactile, repli et changement de leçon. |
+| `pedal-check.mjs` | Quatre états, deux ordres, levée collective, mesures du signal, focus, clavier, tactile, repli et changement de leçon. Sans argument, utilise un port temporaire puis le ferme et ne conserve aucune capture. |
 | `trail-check.mjs` | Étapes libres, maintien, attaque unique, relâchement, rejeu, mouvement réduit et repli WebGL. |
 | `navigation-check.mjs`, `verify.mjs` | Sélection, masques, gestes, raccourcis, audio, frise et retour caméra. Utiliser `PIANO_LAYOUT=pc,tablet,mobile` pour la recette principale. |
 | `framing.mjs`, `edge-check.mjs` | Comparaison au serveur V2.4 sur 5685 et recherche de pixels sombres au bord des transitions. |

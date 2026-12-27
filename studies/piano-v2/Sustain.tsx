@@ -1,9 +1,15 @@
 import { useSyncExternalStore } from "react";
-import { Piano, RotateCcw, VolumeX } from "lucide-react";
+import { Info, Piano, RotateCcw, VolumeX } from "lucide-react";
 import type { Desk } from "./Controls";
-import { type Playback, comparisonMs, returnAfterStrike } from "./clock";
+import {
+  type Playback,
+  comparisonMs,
+  contactAfterStrike,
+  returnAfterStrike,
+} from "./clock";
+import { noteHasDamper } from "../../src/types/piano";
 import levels from "./envelope.json";
-import { phases } from "./regulation";
+import { note, phases } from "./regulation";
 
 function usePedal(c: Playback) {
   useSyncExternalStore(c.subscribe, () =>
@@ -15,6 +21,7 @@ function usePedal(c: Playback) {
       !!c.pose.lifter,
       c.state,
       c.comparison,
+      c.firstRelease,
       c.ringing,
       c.muted,
       c.failed,
@@ -22,24 +29,100 @@ function usePedal(c: Playback) {
     ].join("/"),
   );
 }
+// Same scale and cut-off as the illustrated D. One symbol per note, not
+// per string. Only the Do4 symbol also follows the individual action.
+const keys = Array.from({ length: 88 }, (_, i) => i + 21);
+const fitted = keys.filter(noteHasDamper);
+const x = (n: number) => 2 + 4 * (n - keys[0]);
+const neighbours = fitted
+  .filter((n) => n !== note)
+  .map((n) => `M${x(n)} 17v10`)
+  .join("");
+const wires = keys.map((n) => `M${x(n)} 14v17`).join("");
+
+function DamperRow({ lift, pedal }: { lift: boolean; pedal: boolean }) {
+  const count = pedal ? fitted.length : Number(lift);
+  const plural = count > 1 ? "s" : "";
+  return (
+    <figure
+      className="damper-row"
+      aria-label={`Sur ce modèle, ${count} étouffoir${plural} levé${plural} sur ${fitted.length}. Les ${keys.length - fitted.length} notes les plus aiguës n’ont pas d’étouffoir.`}
+    >
+      <svg viewBox="0 0 352 39" preserveAspectRatio="none" aria-hidden="true">
+        <path d={wires} stroke="#b89971" strokeWidth="0.85" />
+        <path d="M0 28H352" stroke="#99734d" />
+        <g transform={pedal ? "translate(0 -14)" : undefined}>
+          <path d={neighbours} stroke="#49382e" strokeWidth="2.85" />
+          <path
+            d={neighbours}
+            stroke="#ab6849"
+            strokeWidth="2.85"
+            strokeDasharray="0 7 3 0"
+          />
+        </g>
+        <g transform={`translate(${x(note)} 0)`} fill="var(--accent)">
+          <rect x="-2.6" y={lift ? 1 : 15} width="5.2" height="13" rx="1" />
+          <path d="M0 30l-4 6h8z" />
+        </g>
+      </svg>
+      <figcaption aria-hidden="true">
+        <b>
+          Levés · {count}/{fitted.length}
+        </b>
+        <span
+          className="damper-pointer"
+          style={{ left: `${(100 * x(note)) / (keys.length * 4)}%` }}
+        >
+          Do4
+        </span>
+        <span>{keys.length - fitted.length} aigus sans étouffoir</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function explanation(c: Playback) {
+  if (c.state === "loading") return "Préparation du Do4…";
+  if (c.comparison !== null) {
+    if (c.keyDown)
+      return c.comparison
+        ? "La pédale lève tous les étouffoirs. L’attaque du Do4 reste identique."
+        : "Sans pédale, seule la touche du Do4 soulève son étouffoir.";
+    if (c.pedal)
+      return "Le doigt est relevé. La pédale retarde le retour des feutres et prolonge la lecture du Do4.";
+    if (!c.pose.lifter)
+      return c.comparison
+        ? "Le pied s’est relevé en dernier. Le fondu du Do4 a commencé au retour du feutre."
+        : "Le feutre a suivi la touche. Le Do4 s’estompe et la réverbération peut persister.";
+  }
+  if (c.pedal && c.keyDown)
+    return "Les deux commandes sont enfoncées. Relâchez d’abord la touche ou la pédale.";
+  if (c.pedal) {
+    if (c.ringing)
+      return "Touche relâchée en premier. La pédale laisse les cordes du Do4 libres de vibrer.";
+    return "La pédale seule lève tous les étouffoirs sans jouer de note. Essayez le Do4.";
+  }
+  if (c.keyDown) {
+    if (c.firstRelease === "pedal")
+      return "Pédale relâchée en premier. La touche retient encore le feutre du Do4. Relâchez-la.";
+    return "La touche ne lève que son étouffoir. Enfoncez la pédale pour lever les autres.";
+  }
+  if (c.pose.lifter > 0)
+    return "La touche remonte. Le feutre se rapproche des cordes.";
+  if (c.firstRelease === "pedal")
+    return "Le pied puis le doigt. Le feutre a retrouvé les cordes au retour de la touche.";
+  if (c.firstRelease === "key")
+    return "Le doigt puis le pied. Le feutre a retrouvé les cordes au retour de la pédale.";
+  if (c.p >= phases.damped)
+    return "Sans pédale, le feutre amortit le Do4 dès son retour sur les cordes.";
+  return "Tenez le Do4, puis enfoncez la pédale. Essayez les deux ordres de relâchement.";
+}
+
 export function PedalPanel({ v, n }: Desk) {
   const c = v.clock;
   usePedal(c);
   const lift = c.pose.lifter > 0;
   const down = c.keyDown;
-  const text = c.failed
-    ? "Son indisponible. Rejouez le Do4 pour réessayer."
-    : !lift
-      ? c.p === 1
-        ? "Le feutre revient sur les cordes et amortit leur vibration."
-        : "Tenez le Do4, enfoncez la pédale de droite puis relâchez la touche."
-      : c.pedal
-        ? down
-          ? "Les deux commandes lèvent le même étouffoir. Relâchez-en une."
-          : c.ringing
-            ? "La touche est remontée. La pédale garde les cordes libres, le son décroît."
-            : "La pédale lève les étouffoirs. Sans frappe, les cordes restent silencieuses."
-        : "La touche seule maintient son étouffoir levé. Levez le doigt pour amortir le son.";
   return (
     <aside className="pedal-panel" aria-label="Expérience avec le Do4">
       <div className="pedal-controls">
@@ -92,9 +175,15 @@ export function PedalPanel({ v, n }: Desk) {
           {n.shortcuts && <kbd>P</kbd>}
         </button>
       </div>
-      <div className="pedal-caption" role="status">
-        <strong>{lift ? "Étouffoir levé" : "Étouffoir posé"}</strong>
-        <p>{text}</p>
+      <div role="status" aria-atomic="true">
+        <DamperRow lift={lift} pedal={c.pedal} />
+        <div className="pedal-caption">
+          <strong>Do4 · {lift ? "étouffoir levé" : "étouffoir posé"}</strong>
+          <p>
+            {explanation(c)}
+            {c.failed && " Son indisponible. Rejouez le Do4 pour réessayer."}
+          </p>
+        </div>
       </div>
     </aside>
   );
@@ -152,7 +241,7 @@ const points = (db: number[]) =>
     .join(" ");
 const dry = points(levels.without),
   held = points(levels.with);
-export function Compare({ v }: Desk) {
+export function Compare({ v, open }: Desk) {
   const c = v.clock;
   usePedal(c);
   const started = useSyncExternalStore(
@@ -165,19 +254,28 @@ export function Compare({ v }: Desk) {
       aria-label="Comparer deux frappes identiques"
     >
       <div className="choices-ab">
-        <b>Même frappe, même relâchement</b>
+        <b>Même Do4, même attaque</b>
         <div>
           {["Sans pédale", "Avec pédale"].map((title, i) => (
             <button
               key={title}
               type="button"
+              aria-label={title}
+              aria-describedby={i ? "fade-held" : "fade-dry"}
               aria-pressed={c.comparison === !!i}
               onClick={() => void c.compare(!!i)}
             >
-              {title}
+              <span>{title}</span>
+              <small id={i ? "fade-held" : "fade-dry"}>
+                Fondu à +
+                {i
+                  ? `${(comparisonMs / 1000).toLocaleString("fr-FR")} s`
+                  : `${contactAfterStrike} ms`}
+              </small>
             </button>
           ))}
         </div>
+        <p>Début du relâchement à +{returnAfterStrike} ms dans les deux cas.</p>
       </div>
       <div className="decay">
         <svg
@@ -216,17 +314,29 @@ export function Compare({ v }: Desk) {
         </svg>
         <div>
           <span>0 s</span>
-          <span>+{returnAfterStrike} ms</span>
+          <span
+            style={{ left: `${(100 * returnAfterStrike) / comparisonMs}%` }}
+          >
+            +{returnAfterStrike} ms
+          </span>
           <span>{(comparisonMs / 1000).toLocaleString("fr-FR")} s</span>
         </div>
       </div>
-      <p>
-        <strong>Do4 · Niveau numérique mesuré</strong>
-        <br />
-        Zéro à l’attaque · trait vertical au début du relâchement. Deux prises
-        par courbe, de 0 à −60 dB relatifs. Seul l’étouffoir du Do4 est animé,
-        sans résonance sympathique.
-      </p>
+      <div className="pedal-reading">
+        <button
+          type="button"
+          className="measure-link"
+          onClick={() => open("sources")}
+          aria-haspopup="dialog"
+        >
+          Mesure · 0 à −60 dB relatifs <Info aria-hidden="true" size={15} />
+        </button>
+        <p>
+          La pédale prolonge la lecture du Do4. La réverbération reste
+          identique. La résonance sympathique des autres cordes n’est pas
+          simulée.
+        </p>
+      </div>
     </section>
   );
 }

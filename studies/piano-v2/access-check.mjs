@@ -159,12 +159,18 @@ try {
   );
   for (const id of ["registres", "geste", "apres", "pedale", "repetition"]) {
     await ready(p, "visite=premiere");
-    await p.locator(`[data-lesson="${id}"]`).press("Enter");
+    const card = p.locator(`[data-lesson="${id}"]`);
+    const name = await card.locator("strong").textContent();
+    await card.press("Enter");
     await p.waitForFunction(
       (id) => document.activeElement?.dataset.course === id,
       id,
     );
-    assert.ok((await p.locator(".visually-hidden").textContent()).trim());
+    // Registers also has an initially empty live region for its recording.
+    // The global status must announce the lesson which actually received focus.
+    const active = await p.locator(".lab > [role=status]").textContent();
+    assert.ok(name.trim());
+    assert.equal(active.trim(), name.trim());
   }
   await ready(p, "parcours=pedale");
   for (const key of ["n", "o", "k", "p", "f"]) await main.press(key);

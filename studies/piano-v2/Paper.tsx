@@ -81,7 +81,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
     grain = useId();
   // The section follows the centre string's two modes, projected from the
   // same bearing as the 3D wire. One line represents the three unisons.
-  const amplitude = oscillation(p.phase, clock.seconds);
+  const amplitude = oscillation(clock.wirePhase, clock.seconds);
   const theta = 2 * Math.PI * 5.2 * clock.seconds;
   const cord = (z: number) => {
     const t =
@@ -276,6 +276,7 @@ export function Paper({ v, small = false }: { v: Visit; small?: boolean }) {
           />
         </g>
         <path
+          className="do4-wire"
           d={stringPath}
           stroke={i === 3 || i === 5 ? accent : "#483d32"}
           strokeWidth="1.16"

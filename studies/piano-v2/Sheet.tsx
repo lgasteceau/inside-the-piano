@@ -1,7 +1,13 @@
 import { saveShortcuts } from "./keyboard";
-import { phases } from "./regulation";
-import { gestureTime, releaseAt, strikeAt, returnAfterStrike } from "./clock";
+import {
+  comparisonMs,
+  contactAfterStrike,
+  releaseAt,
+  strikeAt,
+  returnAfterStrike,
+} from "./clock";
 import { courseQuery } from "./discovery";
+import levels from "./envelope.json";
 import {
   ArrowDown,
   ArrowLeft,
@@ -18,6 +24,11 @@ import type { Desk, Panel } from "./Controls";
 import { angles, lesson, number } from "./course";
 import { Chronology } from "./Timing";
 import { focusViews } from "./visit";
+
+// Read the same 50 ms window as the displayed mix, including the room.
+function atOneSecond(curve: number[]) {
+  return curve[1000 / levels.stepMs].toLocaleString("fr-FR").replace("-", "−");
+}
 
 const labels: Record<Panel, string> = {
   aide: "Inside the Piano",
@@ -228,11 +239,22 @@ export function Sheet({
       {panel === "lecon" && (
         <>
           {n.sustain && (
-            <p>
-              Maintenez K ou activez « Tenir Do4 ». P bascule la pédale forte.
-              Relâchez dans les deux ordres. Échap remet les deux commandes au
-              repos.
-            </p>
+            <>
+              <p>
+                Activez « Tenir Do4 » puis « Pédale forte ». Relâchez d’abord la
+                touche. Tous les étouffoirs restent levés jusqu’à ce que vous
+                releviez le pied.
+              </p>
+              <p>
+                Recommencez en relevant le pied en premier. La touche retient
+                son seul étouffoir. Relâchez-la pour amortir le Do4.
+              </p>
+              <p>
+                Au clavier, maintenez K et basculez la pédale avec P si les
+                raccourcis sont actifs. Échap ramène les deux commandes au
+                repos.
+              </p>
+            </>
           )}
           {n.after && (
             <>
@@ -533,28 +555,51 @@ export function Sheet({
           )}
           {(obs || landing || n.sustain) && (
             <>
-              <h3>Pédale forte · signal mesuré</h3>
+              <h3>Pédale forte · une seule prise de Do4</h3>
               <p>
-                Courbes préenregistrées du Do4. À t = 0, le son démarre, soit la
-                frappe à {strikeAt} ms dans le scénario. Le trait vertical
-                indique le début du relâchement prévu à {releaseAt.real} ms du
-                geste, donc {returnAfterStrike} ms après la frappe. Sans pédale,
-                l’étouffoir retrouve les cordes environ{" "}
-                {Math.round(gestureTime(phases.damped) - strikeAt)} ms après la
-                frappe.
+                <strong>Levée collective.</strong> Le repère rouge situe le Do4
+                sur la frise. Dans ce modèle D, la pédale libère les 68 notes
+                munies d’un étouffoir, de La0 à Mi6. Les 20 notes de Fa6 à Do8
+                n’en ont pas. La limite varie selon les pianos. La frise
+                agrandit la levée et représente chaque note par un trait.
               </p>
               <p>
-                Deux prises par condition à même vélocité. Niveau efficace (RMS)
-                du mixage à 48 kHz par fenêtres de 50 ms, réverbération
-                comprise. Référence commune de 0 dB au maximum des quatre
-                prises, plancher à −60 dB.
+                <strong>Durée de lecture.</strong> Les deux essais jouent le
+                même Do4 du Yamaha C5 à la même vélocité. Le repère t = 0 des
+                courbes correspond au démarrage de la prise. La frappe est
+                prévue à {strikeAt} ms du début du geste. Le trait vertical
+                marque le début de la remontée du doigt, {returnAfterStrike} ms
+                après la frappe. Sans pédale, le feutre revient au contact vers
+                +{contactAfterStrike} ms. Avec pédale, il revient quand le pied
+                se relève vers +{(comparisonMs / 1000).toLocaleString("fr-FR")}{" "}
+                s. Ce retour déclenche un fondu réglé à 0,32 s.
               </p>
               <p>
-                <strong>Schématique.</strong> Le curseur est indicatif, sans
-                mesure en direct. Dans l’essai avec pédale, celle-ci remonte
-                environ 2,8 s après la frappe. Ni demi-pédale ni résonance
-                sympathique. Le tracé ne mesure ni le déplacement des cordes ni
-                la pression sonore dans la pièce.
+                <strong>Réverbération.</strong> Le même effet de salle prolonge
+                le signal dans les deux cas. Il peut rester audible après le
+                retour du feutre. La pédale seule ne démarre aucune lecture.
+              </p>
+              <p>
+                <strong>Résonance sympathique.</strong> Sur un piano acoustique,
+                les vibrations du Do4 peuvent mettre en mouvement d’autres
+                cordes libres. La prise seule ne permet pas d’isoler leur
+                contribution. Ce couplage n’est ni simulé ni mesuré ici.
+              </p>
+              <h3>Lire la mesure</h3>
+              <p>
+                Deux lectures par condition. Niveau efficace du mixage à 48 kHz,
+                réverbération comprise, par fenêtres de 50 ms. Le maximum commun
+                fixe le 0 dB et les valeurs inférieures à −60 dB sont ramenées à
+                ce plancher. Le trait plein correspond à la pédale enfoncée, les
+                pointillés au pied levé.
+              </p>
+              <p>
+                Entre 1,00 et 1,05 s après l’attaque, on lit{" "}
+                <strong>{atOneSecond(levels.without)} dB sans pédale</strong> et{" "}
+                <strong>{atOneSecond(levels.with)} dB avec pédale</strong>. Le
+                curseur suit les essais prédéfinis. Les courbes restent fixes
+                pendant le jeu libre. Elles ne mesurent ni la pression
+                acoustique ni le déplacement des cordes. Pas de demi-pédale.
               </p>
               <p>
                 <a

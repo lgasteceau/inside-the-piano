@@ -303,7 +303,10 @@ function damperPad(offsets: number[], slope: number, r: number) {
   profile.push([4.53, tip - half], [4.53, r + 9.85], [-4.53, r + 9.85]);
   return panel(path(profile), 17.8, fillet, 1);
 }
-export function stringing(w: Workshop) {
+export function stringing(
+  w: Workshop,
+  damperShop: (midi: number) => Workshop = () => w,
+) {
   w.box("walnut", [0, 780, 444], [1300, 30, 61], 3);
   w.box("maple", [0, 794, 458], [1300, 16, 19], 2);
   w.box("felt", [0, 785, 316], [1264, 12, 43], 1);
@@ -458,17 +461,20 @@ export function stringing(w: Workshop) {
     );
     w.place("gold", guide, [at(guideZ), y, guideZ + guideDepth / 2]);
     if (noteHasDamper(midi)) {
+      // Keep head, pads and wire together even when another action
+      // (the individual Do4 key) owns one of the dampers.
+      const d = damperShop(midi);
       const z = 281;
       const rot: Point = [0, Math.atan(slope), 0];
       const pad = damperPad(offsets, slope, r);
       for (const sign of [-1, 1]) {
         const centre = z + (sign * 10.4) / Math.hypot(1, slope);
-        w.place("wool", pad, [at(centre), y, centre], rot);
+        d.place("wool", pad, [at(centre), y, centre], rot);
       }
-      w.box("felt", [at(z), y + r + 11, z], [9.9, 2, 48], 0.55, rot);
-      w.box("damper", [at(z), y + r + 17, z], [10, 10, 54], 1.48, rot);
-      w.box("damperCap", [at(z), y + r + 21.4, z], [9.5, 2, 53], 0.9, rot);
-      w.rod("steel", [at(z) - 5, y + 16, z], [at(z) - 5, 794, z], 0.8, 8);
+      d.box("felt", [at(z), y + r + 11, z], [9.9, 2, 48], 0.55, rot);
+      d.box("damper", [at(z), y + r + 17, z], [10, 10, 54], 1.48, rot);
+      d.box("damperCap", [at(z), y + r + 21.4, z], [9.5, 2, 53], 0.9, rot);
+      d.rod("steel", [at(z) - 5, y + 16, z], [at(z) - 5, 794, z], 0.8, 8);
     }
     w.box("maple", [x, 784, 412], [8, 12, 97], 0, [-0.063, 0, 0]);
     w.rod("steel", [x - 5, 798, 448], [x + 5, 798, 448], 1.3, 8);
