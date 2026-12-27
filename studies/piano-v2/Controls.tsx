@@ -147,6 +147,7 @@ export function Header({
   landing,
 }: Desk & { enter: () => void; landing: boolean }) {
   useMoment(v);
+  const strings = n.registers && n.mode === "comprendre";
   return (
     <header className="mast">
       <button
@@ -196,8 +197,9 @@ export function Header({
       </nav>
       <div className="tools">
         {!landing && !n.full && <Rendering v={v} n={n} />}
-        {(n.registers || n.repeating) && n.mode === "comprendre" ? (
-          <span className="silent" title="Parcours silencieux">
+        {(strings && n.strings.view > 1) ||
+        (n.repeating && n.mode === "comprendre") ? (
+          <span className="silent" title="Vue silencieuse">
             <VolumeX /> <span>Sans son</span>
           </span>
         ) : (
@@ -206,22 +208,24 @@ export function Header({
               type="button"
               aria-label={v.clock.muted ? "Activer le son" : "Couper le son"}
               title={v.clock.muted ? "Activer le son" : "Couper le son"}
-              onClick={() => v.clock.toggleSound()}
+              onClick={() => v.clock.toggleSound(!strings)}
             >
               {v.clock.muted ? <VolumeX /> : <Volume2 />}
             </button>
-            <button
-              type="button"
-              className="fullscreen"
-              aria-pressed={n.full}
-              aria-label={
-                n.full ? "Quitter la grande vue" : "Agrandir la scène"
-              }
-              title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
-              onClick={() => v.patch({ full: !n.full })}
-            >
-              {n.full ? <Minimize /> : <Maximize />}
-            </button>
+            {!strings && (
+              <button
+                type="button"
+                className="fullscreen"
+                aria-pressed={n.full}
+                aria-label={
+                  n.full ? "Quitter la grande vue" : "Agrandir la scène"
+                }
+                title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
+                onClick={() => v.patch({ full: !n.full })}
+              >
+                {n.full ? <Minimize /> : <Maximize />}
+              </button>
+            )}
           </>
         )}
         <button

@@ -1,4 +1,4 @@
-import * as audio from "../../src/lib/audio/audioEngine";
+import { audio, volume } from "./audio";
 import {
   type Engine,
   type EventRecord,
@@ -46,7 +46,7 @@ const equivalent = (t: number, p: number, rate: Rate, next: Rate) =>
     : timeAt(p, next);
 
 // V2.1 needs a frame barrier for reassembly, an earlier release event and a
-// separate view of gesture time. Retain the Do4 transport and V1 sampler.
+// separate view of gesture time. Keep the Do4 transport independent from reference listening.
 export class Playback {
   pose: Pose = sample(0);
   seconds = 0;
@@ -213,11 +213,11 @@ export class Playback {
     this.rate = rate;
     this.paint(this.p, this.seconds);
   }
-  toggleSound() {
+  toggleSound(prepareGesture = true) {
     this.muted = !this.muted;
     if (this.muted) this.silence();
-    this.engine.setAudioPreferences({ muted: this.muted, volume: 82 });
-    if (!this.muted) {
+    this.engine.setAudioPreferences({ muted: this.muted, volume });
+    if (!this.muted && prepareGesture) {
       const n = this.ticket;
       void this.prepare(n).then(() => {
         if (n === this.ticket) this.paint(this.p, this.seconds);

@@ -7,12 +7,14 @@ import release from "./release.json" with { type: "json" };
 import { preview } from "./serve.mjs";
 
 const { server, manifest, origin } = await preview();
-const audio = "/audio/salamander/C4.mp3";
+const gesture = "/audio/salamander/C4.mp3";
+const reference = "/audio/salamander/C3.mp3";
 const credits = [
   "/audio/salamander/credits.txt",
   "/credits/Geist-OFL.txt",
   "/credits/lucide.txt",
   "/credits/sourceserif4-OFL.txt",
+  "/credits/tone.txt",
 ];
 async function request(path, status = 200, options = {}) {
   const response = await fetch(origin + path, options);
@@ -26,7 +28,7 @@ async function verifyFiles() {
   const names = Object.keys(manifest.files);
   assert.deepEqual(
     names.filter((n) => n.endsWith(".mp3")),
-    [audio.slice(1)],
+    [reference.slice(1), gesture.slice(1)],
   );
   for (const view of [
     "closed",
@@ -52,37 +54,53 @@ async function verifyFiles() {
     assert.ok(bytes.length > 0, name);
     assert.equal(digest(bytes), manifest.files[name], name);
   }
-  const source = await readFile(
-    new URL(`../../public${audio}`, import.meta.url),
-  );
-  assert.equal(manifest.files[audio.slice(1)], digest(source));
-  const head = await request(audio, 200, { method: "HEAD" });
-  assert.equal(head.headers.get("content-type"), "audio/mpeg");
-  assert.equal(Number(head.headers.get("content-length")), source.length);
-  const partial = await request(audio, 206, {
-    headers: { Range: "bytes=0-63" },
-  });
-  assert.equal(
-    partial.headers.get("content-range"),
-    `bytes 0-63/${source.length}`,
-  );
-  assert.deepEqual(
-    Buffer.from(await partial.arrayBuffer()),
-    source.subarray(0, 64),
-  );
-  await request(audio, 416, { headers: { Range: `bytes=${source.length}-` } });
+  for (const audio of [reference, gesture]) {
+    const source = await readFile(
+      new URL(`../../public${audio}`, import.meta.url),
+    );
+    assert.equal(manifest.files[audio.slice(1)], digest(source));
+    const head = await request(audio, 200, { method: "HEAD" });
+    assert.equal(head.headers.get("content-type"), "audio/mpeg");
+    assert.equal(Number(head.headers.get("content-length")), source.length);
+    const partial = await request(audio, 206, {
+      headers: { Range: "bytes=0-63" },
+    });
+    assert.equal(
+      partial.headers.get("content-range"),
+      `bytes 0-63/${source.length}`,
+    );
+    assert.deepEqual(
+      Buffer.from(await partial.arrayBuffer()),
+      source.subarray(0, 64),
+    );
+    await request(audio, 416, {
+      headers: { Range: `bytes=${source.length}-` },
+    });
+  }
   for (const path of [
     "/sw.js",
     "/manifest.webmanifest",
     "/review/index.html",
-    "/audio/salamander/C3.mp3",
+    "/audio/salamander/A0.mp3",
+    "/audio/salamander/A5.mp3",
+    "/audio/salamander/C5.mp3",
     "/package.json",
   ])
     await request(path, 404);
   const attribution = await (await request(credits[0])).text();
   assert.match(attribution, /Alexander Holm/);
+  assert.match(attribution, /Yamaha C5/);
+  assert.match(attribution, /C3\.mp3/);
+  assert.doesNotMatch(attribution, /Nine recordings|Seul Do4/);
   assert.match(attribution, /C4\.mp3/);
   for (const name of credits.slice(1)) {
+    if (name === "/credits/tone.txt") {
+      const license = await readFile(
+        new URL("../../node_modules/tone/LICENSE.md", import.meta.url),
+      );
+      assert.equal(manifest.files[name.slice(1)], digest(license));
+      continue;
+    }
     const sourceFile = name.endsWith("lucide.txt")
       ? "assets/lucide.txt"
       : `fonts/${name.split("/").at(-1)}`;
@@ -300,7 +318,7 @@ async function verifyApp() {
     await page.waitForFunction(() =>
       window.mix.samples.some((s) => s.peak > 0.0005),
     );
-    assert.deepEqual([...sounds], [audio]);
+    assert.deepEqual([...sounds], [gesture]);
     assert.ok(
       await page.evaluate(() =>
         window.scripts().some((f) => f.path.includes("/do4-runtime-")),

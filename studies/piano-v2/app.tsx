@@ -749,6 +749,15 @@ function Study() {
       </footer>
       <Sheet
         landing={landing}
+        registerSources={
+          registers ? (
+            <registers.Sources />
+          ) : registers === false ? (
+            <Reload />
+          ) : (
+            <p role="status">Préparation des sources…</p>
+          )
+        }
         {...desk}
         panel={panel}
         close={() => setPanel(null)}

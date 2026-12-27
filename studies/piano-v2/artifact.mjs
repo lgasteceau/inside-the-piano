@@ -23,8 +23,8 @@ export function allowed(name) {
   return (
     name === "index.html" ||
     /^assets\/[\w-]+\.(css|js|woff2|webp)$/.test(name) ||
-    /^audio\/salamander\/(C4\.mp3|credits\.txt)$/.test(name) ||
-    /^credits\/(Geist-OFL|sourceserif4-OFL|lucide)\.txt$/.test(name)
+    /^audio\/salamander\/(C[34]\.mp3|credits\.txt)$/.test(name) ||
+    /^credits\/(Geist-OFL|sourceserif4-OFL|lucide|tone)\.txt$/.test(name)
   );
 }
 

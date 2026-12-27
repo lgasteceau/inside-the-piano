@@ -168,6 +168,7 @@ export function studio(canvas: HTMLCanvasElement) {
   });
   let width = 0,
     height = 0,
+    reserved = 0,
     frames = 0;
   function draw(close: boolean, angle: number, time: number, focus = -1) {
     const w = canvas.clientWidth,
@@ -176,6 +177,12 @@ export function studio(canvas: HTMLCanvasElement) {
     if (width !== w || height !== h) {
       width = w;
       height = h;
+      // Stacked labels and the listening control share the same space in
+      // each row. Limit all three groups equally, only on a real resize.
+      reserved =
+        parseFloat(
+          getComputedStyle(canvas).getPropertyValue("--row-reserved"),
+        ) || 0;
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
       renderer.setSize(w, h, false);
       Object.assign(eye, {
@@ -189,16 +196,17 @@ export function studio(canvas: HTMLCanvasElement) {
     whole.visible = !close;
     macro.visible = close;
     const span = w - 20;
+    const available = h / 3 - reserved;
     const unit =
       focus >= 0
         ? Math.min(span / (focus === 0 ? 20 : 14), h / (focus === 1 ? 7 : 11))
-        : Math.min(span / 40, h / (w <= 560 ? 45 : 36));
+        : Math.min(span / 40, h / (w <= 560 ? 45 : 36), available / 10);
     rows.forEach(({ g, detail, baseline, point, n }, i) => {
       const top = ((1 - i) * h) / 3;
       g.position.set(-span / 2, top, 0);
       g.scale.set(
         span / 1300,
-        Math.min(Math.max(span / 720, 0.62), h / 345),
+        Math.min(Math.max(span / 720, 0.62), h / 345, available / 92),
         span / 1300,
       );
       baseline.visible = point.visible = time > 0;

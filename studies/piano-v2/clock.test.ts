@@ -1,3 +1,5 @@
+import { notes } from "../registers/scale";
+import { audio as instrument, recording } from "./audio";
 import { Visit } from "./visit";
 import { describe, expect, it, vi } from "vitest";
 import { type EventRecord, timeAt, times } from "../grand-key/playback";
@@ -29,6 +31,22 @@ function barrier() {
   });
   return { pending, done };
 }
+describe("Prises à la hauteur enregistrée", () => {
+  it("réserve la prise de Do3 aux cordes correspondantes", () => {
+    expect(notes.map(recording)).toEqual([null, "C3", null]);
+    expect(recording({ id: "C3", midi: 60 })).toBeNull();
+    expect(recording({ id: "C4", midi: 60 })).toBeNull();
+    expect(recording({ id: "A0", midi: 48 })).toBeNull();
+  });
+  it("refuse toute autre hauteur avant d’armer la mécanique du Do4", async () => {
+    for (const n of notes) {
+      await expect(instrument.attackNote(n.midi)).rejects.toThrow(
+        "prise exacte",
+      );
+    }
+  });
+});
+
 describe("Le temps du geste et la lecture", () => {
   for (const rate of ["real", "slow"] as const) {
     it(`rend la frappe puis le contact du feutre même après une image sautée · ${rate}`, async () => {
@@ -171,6 +189,27 @@ describe("Le temps du geste et la lecture", () => {
     expect(audio.releaseNote).toHaveBeenCalledOnce();
     expect(c.sounding).toBe(false);
   });
+  it("conserve le gain et ne prépare pas Do4 dans les registres", async () => {
+    const { c, audio, at } = harness();
+    c.toggleSound(false);
+    c.toggleSound(false);
+    expect(audio.setAudioPreferences.mock.calls).toEqual([
+      [{ muted: true, volume: 85 }],
+      [{ muted: false, volume: 85 }],
+    ]);
+    expect(audio.initializeAudio).not.toHaveBeenCalled();
+    expect(audio.attackNote).not.toHaveBeenCalled();
+    c.setRate("real");
+    await c.play();
+    at(90);
+    expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+    c.toggleSound();
+    expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+    c.toggleSound();
+    at(110);
+    expect(audio.attackNote).toHaveBeenCalledTimes(1);
+  });
+
   it("le silence et un échec du chargement ne bloquent pas le marteau", async () => {
     const { c, audio, at } = harness();
     c.setRate("real");

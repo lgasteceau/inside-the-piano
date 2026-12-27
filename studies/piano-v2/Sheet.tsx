@@ -13,7 +13,7 @@ import {
   ExternalLink,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Desk, Panel } from "./Controls";
 import { angles, lesson, number } from "./course";
 import { Chronology } from "./Timing";
@@ -36,8 +36,14 @@ export function Sheet({
   open,
   panel,
   landing,
+  registerSources,
   close,
-}: Desk & { landing: boolean; panel: Panel | null; close: () => void }) {
+}: Desk & {
+  registerSources: ReactNode;
+  landing: boolean;
+  panel: Panel | null;
+  close: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [copy, setCopy] = useState("");
   const [done, setDone] = useState(false);
@@ -147,8 +153,10 @@ export function Sheet({
           ) : strings ? (
             <p>
               O, N et C changent de mode. Tab parcourt les commandes. Les
-              flèches règlent le temps ou l’angle. Ce parcours est silencieux.
-              Le réglage de mouvement réduit du système active les pas manuels.
+              flèches règlent le temps ou l’angle. En vue Longueurs ou Macro, «
+              Écouter » joue le Do3. Échap arrête la prise. La sélection des
+              cordes et leur animation restent silencieuses. Le réglage de
+              mouvement réduit du système active les pas manuels.
             </p>
           ) : (
             <>
@@ -354,7 +362,7 @@ export function Sheet({
             douce décale la mécanique.
           </p>
           <p>
-            Dans cette étude, seul le Do4 est actif. La pédale forte devient
+            Sur la mécanique, seul le Do4 est actif. La pédale forte devient
             active dans le troisième parcours. La vibration des cordes est
             amplifiée et ralentie pour l’observation.
           </p>
@@ -475,41 +483,7 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "sources" && strings && (
-        <>
-          <h3>Du grave à l’aigu · plan publié</h3>
-          <p>
-            <strong>Calculé.</strong> À t = 0 commence l’animation, indépendante
-            du Do4. Au ralenti ×220, huit secondes montrent un cycle du La0 et
-            32 du La5. Ce rapport théorique ne mesure pas l’accord réel. La
-            corde idéale néglige rigidité et pertes.
-          </p>
-          <p>
-            Les dimensions par corde proviennent du plan proposé pour
-            l’Estonia-Minion par{" "}
-            <a href="https://homes.ioc.ee/stulov/appl08.pdf#page=5">
-              Stulov, 2008, tableau 1, p. 981
-            </a>
-            . La0 a deux fils de cuivre dont les diamètres totalisent 3,70 mm.
-            Leur répartition reste illustrative. Do3 a un fil de 0,20 mm et La5
-            est en acier nu.
-          </p>
-          <p>
-            Les trajets sur le modèle D sont schématiques. Les fréquences
-            théoriques suivent le tempérament égal, La4 à 440 Hz. Seul le mode
-            fondamental est illustré. Les amplitudes et les raccords sont
-            simplifiés.
-          </p>
-          <p>
-            Références visuelles ·{" "}
-            <a href="https://piano-strings.com/gallery">Piano Strings</a> et{" "}
-            <a href="https://jemapianos.com.au/articles/piano-strings/">
-              Jema Pianos
-            </a>
-            .
-          </p>
-        </>
-      )}
+      {panel === "sources" && strings && registerSources}
       {panel === "sources" && repeat && (
         <>
           <h3>Double échappement · modèle qualitatif</h3>
@@ -726,7 +700,8 @@ export function Sheet({
             >
               CC BY 3.0
             </a>
-            . <a href="/credits/lucide.txt">Lucide</a>,{" "}
+            . <a href="/credits/tone.txt">Tone.js</a>,{" "}
+            <a href="/credits/lucide.txt">Lucide</a>,{" "}
             <a href="/credits/Geist-OFL.txt">Geist</a> et{" "}
             <a href="/credits/sourceserif4-OFL.txt">Source Serif 4</a>.
           </p>

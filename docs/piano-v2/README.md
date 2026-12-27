@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.9.1 · Trois registres · prototype en revue
+
+[Mode d’essai, résultats et limites](../../studies/piano-v2/V291.md) · [Audit acoustique validé](audit-acoustique-v2-9-0.md) · [Choix de la banque à examiner](etude-banques-v2-9-0-1.md) · [Feuille de route](feuille-de-route-v2-7.md)
+
+Comparez les cordes de La0, Do3 et La5. Dans Longueurs et Macro, le Do3 propose un extrait du Yamaha C5 enregistré par Alexander Holm. La0 et La5 restent visuels. Les dimensions viennent du plan de l’Estonia-Minion et la vue Piano reprend le modèle D.
+
 ## V2.8.4 · Les feutres du Do4 · C validée
 
 [Comparer les photos et les trois rendus](http://127.0.0.1:5711/) · [Voir la frappe](http://127.0.0.1:5710/?mode=comprendre&parcours=geste&reperes=0&plan=detail&detail=strike&phase=frappe&cadre=-.03354,.862,.312,1.475,.036,2.31&rendu=C) · [Journal, références et mesures](../../studies/piano-v2/V284.md)

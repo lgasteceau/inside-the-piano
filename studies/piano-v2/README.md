@@ -1,5 +1,11 @@
 # Inside the Piano
 
+## V2.9.1 · Trois registres · prototype en revue
+
+[Mode d’essai, journal et limites](V291.md) · [Do3 à la demande](http://127.0.0.1:5712/?mode=comprendre&parcours=registres&note=C3) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md)
+
+Après `npm run build:v2`, lancer `npm run preview:v2`. La sélection et le mouvement restent silencieux. Seule la commande « Écouter » de la ligne Do3 lit la prise locale dans ce parcours. Échap l’arrête. Le choix de la banque pour les autres hauteurs reste ouvert.
+
 ## V2.8.4 · Les feutres du Do4 · C validée
 
 [Comparer les photos et les trois rendus](http://127.0.0.1:5711/) · [Voir la frappe](http://127.0.0.1:5710/?mode=comprendre&parcours=geste&reperes=0&plan=detail&detail=strike&phase=frappe&cadre=-.03354,.862,.312,1.475,.036,2.31&rendu=C) · [Journal, références et mesures](V284.md)
