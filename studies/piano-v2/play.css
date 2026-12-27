@@ -1,0 +1,129 @@
+body {
+  background: #f7f2e7;
+}
+#lab {
+  width: 100%;
+  max-width: none;
+}
+#lab h1 {
+  font-size: 23px;
+}
+#lab #sound {
+  padding: 0 16px;
+  min-height: 42px;
+  font-size: 14px;
+  border: 1px solid #185444;
+  border-radius: 26px;
+  background: #17483d;
+  color: white;
+}
+#lab #sound[aria-pressed="true"] {
+  color: #173f36;
+  background: transparent;
+}
+#audio-state:not(:empty) {
+  position: absolute;
+  top: 78px;
+  left: 12px;
+  z-index: 5;
+  background: #fffdf6;
+  padding: 10px 12px;
+  border-radius: 8px;
+  max-width: 90%;
+  font-size: 14px;
+  box-shadow: 0 2px 6px #0001;
+  pointer-events: none;
+}
+#lab header {
+  padding-block: 12px;
+}
+#lab #stage {
+  height: clamp(280px, calc(100dvh - 211px), 970px);
+}
+.tactile #lab #stage {
+  height: clamp(200px, calc(100dvh - 360px), 850px);
+}
+@media (max-width: 940px) {
+  #lab h1 {
+    font-size: 18px;
+  }
+  #lab #views button {
+    padding-inline: 8px;
+  }
+  .end {
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  #lab header {
+    padding: 6px 0;
+  }
+  #lab #views button {
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  #lab #sound {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .tactile #lab #stage {
+    height: clamp(190px, calc(100dvh - 390px), 530px);
+  }
+  #audio-state:not(:empty) {
+    top: 106px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #lab header {
+    padding-block: 2px;
+  }
+  #lab #sound {
+    min-height: 34px;
+  }
+  .tactile #lab #stage {
+    height: calc(75dvh - 99px);
+    min-height: 100px;
+  }
+  #audio-state:not(:empty) {
+    top: 50px;
+  }
+}
+body.clean #lab #stage {
+  height: 100dvh;
+}
+body {
+  --base: #f7f2e7;
+  --ink: #221c18;
+  --accent: #95332e;
+  --line: #c5b495;
+  background: #fcf9f2;
+}
+#lab #sound,
+#views button[aria-pressed="true"],
+#keyboard[aria-pressed="true"],
+#pedal[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+#lab #sound[aria-pressed="true"] {
+  color: var(--accent);
+  background: #fffaf1;
+}
+#lab #views {
+  background: #eee5d7;
+}
+#pedal[aria-pressed="true"]:before {
+  background: #f4d197;
+}
+#audio-state:empty,
+#audio-state:before {
+  display: none;
+}
+#lab #window {
+  border-color: var(--accent);
+  background: #95332e14;
+}
+#lab #hint {
+  color: var(--ink);
+}

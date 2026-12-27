@@ -1,3 +1,4 @@
+import { playSample } from "./play-private.mjs";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
@@ -29,6 +30,8 @@ export async function preview(port = 0) {
     if (!["GET", "HEAD"].includes(req.method))
       return res.writeHead(405, { Allow: "GET, HEAD" }).end();
     const name = req.url.split("?")[0].slice(1) || "index.html";
+    if (name.startsWith("jouer/"))
+      return void playSample(name, res, req.method === "HEAD");
     const data = files.get(name);
     if (!data) return res.writeHead(404).end();
     let start = 0,

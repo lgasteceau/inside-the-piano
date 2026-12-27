@@ -10,6 +10,7 @@ import {
   readArtifact,
 } from "./artifact.mjs";
 import takes from "./takes.json" with { type: "json" };
+import { buildPlay } from "./play-build.mjs";
 import sharp from "sharp";
 import { build } from "vite";
 
@@ -107,6 +108,7 @@ for (const name of [
     await readFile(resolve(root, "../../docs/piano-v2", name)),
   );
 }
+files.set("jouer.html", await buildPlay());
 const hashes = {};
 for (const name of [...files.keys()].sort()) {
   if (!allowed(name)) throw Error(name);

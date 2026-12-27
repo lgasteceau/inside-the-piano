@@ -40,7 +40,7 @@ import {
   settings,
   stepIndex,
 } from "./course";
-export type Model = "anatomie" | "observer" | "comprendre";
+export type Model = "jouer" | "anatomie" | "observer" | "comprendre";
 export type Controls =
   | "in"
   | "out"
@@ -135,14 +135,16 @@ export function navFrom(q: URLSearchParams): Nav {
     ? legacy + legacy[4] + legacy[4] + legacy[0] + legacy[2]
     : legacy;
   const mode =
-    q.get("mode") === "comprendre"
-      ? "comprendre"
-      : q.get("mode") === "anatomie" ||
-          q.has("isoler") ||
-          q.has("macro") ||
-          q.has("calques")
-        ? "anatomie"
-        : "observer";
+    q.get("mode") === "jouer"
+      ? "jouer"
+      : q.get("mode") === "comprendre"
+        ? "comprendre"
+        : q.get("mode") === "anatomie" ||
+            q.has("isoler") ||
+            q.has("macro") ||
+            q.has("calques")
+          ? "anatomie"
+          : "observer";
   return {
     mode,
     comparative:
@@ -430,6 +432,7 @@ export class Visit {
     if (n.mode === "anatomie") this.anatomyMasks = previous?.masks ?? n.masks;
     this.patch({
       mode: next,
+      ...(next === "jouer" ? { full: false } : {}),
       ...previous,
       ...(next === "comprendre" &&
       (n.registers ||
@@ -742,6 +745,7 @@ export class Visit {
       q = new URLSearchParams();
     const look = this.rendering.getState();
     if (look !== "C") q.set("rendu", look);
+    if (n.mode === "jouer") return new URLSearchParams("mode=jouer");
     if (n.mode !== "observer") q.set("mode", n.mode);
     if (n.registers) {
       writeRegisters(q, n.strings);

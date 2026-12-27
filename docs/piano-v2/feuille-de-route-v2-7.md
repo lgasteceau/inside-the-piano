@@ -142,6 +142,16 @@ Relier les 88 touches à leurs cordes, marteaux et éventuels étouffoirs. Valid
 
 Pendant l’intégration ou avant diffusion, selon le matériel disponible, écouter les raccords et la dernière zone corrigée sur sortie réelle, tester sous réseau contraint et sur mobile physique, revoir la latence des accords à froid et les fins de notes lors du vol de voix. Les nuances, résonances et états de pédale enregistrés restent ouverts. Aucune diffusion de prise privée.
 
+## V2.14 · Jouer dans la visite · validée
+
+[Revue de l’intégration](../../studies/piano-v2/V214.md) · [Essai local](http://127.0.0.1:5718/?mode=jouer). Le quatrième onglet réunit les 88 touches et les trois caméras. Le studio arrive à l’entrée dans Jouer, puis le son à la demande. Les 30 prises AAC sont servies localement depuis la banque privée. Les FLAC restent dans le témoin. En quittant Jouer, arrêter les voix et libérer le contexte.
+
+Avant toute diffusion, confirmer le rendu sur téléphone physique, l’écoute des raccords, les accords à froid et les conditions de distribution des prises. La V1 en production reste inchangée.
+
+## V2.14.1 · Consolidation en attente
+
+À la reprise, harmoniser les repères et le bandeau, clarifier le chargement sonore et vérifier les transitions. Examiner le cadre intégré et la mémoire après plusieurs entrées et sorties. Imports Timeline suspendus.
+
 ## Suite à arbitrer · Suivre une lecture autonome synchronisée
 
 Choisir une œuvre admissible et suivre les frappes à vitesse réglable. Vérifier pause, reprise et boucles sans double attaque ni note bloquée. Pour toute œuvre, conserver la preuve de l’édition du domaine public vérifiée d’au moins 95 ans ou l’origine du matériel fourni par Loïc. Documenter séparément les données d’interprétation et la banque sonore.

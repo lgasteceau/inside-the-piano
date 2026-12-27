@@ -358,6 +358,7 @@ function useKeys(
 }
 function pageTitle(n: Nav, landing: boolean) {
   if (landing) return "Du geste au son";
+  if (n.mode === "jouer") return "Jouer";
   if (n.mode !== "comprendre") return "Piano à queue";
   if (n.repeating) return "La répétition";
   if (n.registers) return "Du grave à l’aigu";
@@ -481,6 +482,11 @@ function Study() {
     return s;
   });
   const n = useStore(v.store);
+  const playing = n.mode === "jouer";
+  const [playReady, setPlayReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!playing) setPlayReady(null);
+  }, [playing]);
   const measure = useRef<HTMLSpanElement>(null);
   const [largeText, reflow] = useState(false);
   useEffect(() => {
@@ -523,8 +529,8 @@ function Study() {
   const left = useModule(soft, loadSoft);
   const middle = useModule(centre, loadSostenuto);
   const pedalModule = soft ? left : middle;
-  const section = !landing && inSection(n);
-  const study = !landing && measuring(n);
+  const section = !playing && !landing && inSection(n);
+  const study = !playing && !landing && measuring(n);
   const path = useModule(section, loadRadiation);
   useEffect(() => {
     if (pedalDiagram || study) quietRoom();
@@ -535,7 +541,8 @@ function Study() {
     n.repeating &&
     (n.comparative || n.fallback);
   const scene = useModule(
-    !landing &&
+    !playing &&
+      !landing &&
       !strings &&
       !n.fallback &&
       !comparing &&
@@ -559,12 +566,17 @@ function Study() {
   }, [strings, landing, registers]);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
-    if (landing || strings || comparing || pedalDiagram) setLoaded(false);
+    if (playing || landing || strings || comparing || pedalDiagram)
+      setLoaded(false);
     if (n.mode !== "comprendre") setIntro(false);
     else if (!landing) first.current = false;
-  }, [landing, n.mode, strings, comparing, pedalDiagram]);
+  }, [playing, landing, n.mode, strings, comparing, pedalDiagram]);
   const enter = useCallback(() => {
-    if (v.nav.mode === "observer" && first.current && !direct) {
+    if (
+      (v.nav.mode === "observer" || v.nav.mode === "jouer") &&
+      first.current &&
+      !direct
+    ) {
       if (welcome) setIntro(true);
       else if (!v.clock.p) {
         resume(v);
@@ -576,7 +588,7 @@ function Study() {
   // A direct link to the paper does not need a WebGL context. On a
   // round trip the existing Stage stays mounted and keeps its clock.
   useVisit(v, n, landing, n.fallback || (section && !scene));
-  useKeys(v, panel !== null || landing, enter, open);
+  useKeys(v, playing || panel !== null || landing, enter, open);
   useEffect(() => {
     let active = 0;
     v.onMessage = (text) => {
@@ -602,6 +614,12 @@ function Study() {
       window.scrollTo(0, 0);
     }
   }, [repeat]);
+  useEffect(() => {
+    if (playing) {
+      quietRoom();
+      window.dispatchEvent(new Event("piano:quiet"));
+    }
+  }, [playing]);
   const scrub = useScrub(v);
   const empty = obs && !n.isolated && n.masks.every((m) => m === 2);
   return (
@@ -620,18 +638,20 @@ function Study() {
       data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
-      data-big={n.full}
+      data-big={!playing && n.full}
       data-capture={v.capture}
       data-calibrated={!!v.path}
       data-ready={
-        !landing &&
-        (section
-          ? !!path
-          : pedalDiagram
-            ? !!pedalModule
-            : comparing
-              ? !!paper
-              : strings || loaded || n.fallback)
+        playing
+          ? playReady === true
+          : !landing &&
+            (section
+              ? !!path
+              : pedalDiagram
+                ? !!pedalModule
+                : comparing
+                  ? !!paper
+                  : strings || loaded || n.fallback)
       }
     >
       <span className="text-measure" aria-hidden="true" ref={measure}>
@@ -649,7 +669,7 @@ function Study() {
         </button>
       )}
       <Header {...desk} enter={enter} landing={landing} />
-      {n.full && (
+      {!playing && n.full && (
         <div className="shrink">
           <button type="button" onClick={() => v.patch({ full: false })}>
             <ArrowLeft />
@@ -660,15 +680,46 @@ function Study() {
         </div>
       )}
       <div className="visually-hidden" role="status" aria-atomic="true">
-        {n.mode === "observer"
-          ? "Observer"
-          : n.mode === "anatomie"
-            ? "Anatomie"
-            : landing
-              ? "Choisir un parcours"
-              : currentCourse(v).name}
+        {playing
+          ? "Jouer"
+          : n.mode === "observer"
+            ? "Observer"
+            : n.mode === "anatomie"
+              ? "Anatomie"
+              : landing
+                ? "Choisir un parcours"
+                : currentCourse(v).name}
       </div>
-      {landing ? (
+      {playing ? (
+        <main
+          className="play-space"
+          data-workspace=""
+          tabIndex={-1}
+          aria-label="Jouer"
+        >
+          {playReady === null && (
+            <p className="loading" role="status">
+              Préparation du clavier…
+            </p>
+          )}
+          {playReady === false ? (
+            <Reload />
+          ) : (
+            <iframe
+              title="Piano à queue · 88 touches"
+              src={n.setup === "still" ? "./jouer.html?fixe" : "./jouer.html"}
+              allowFullScreen
+              onLoad={(event) =>
+                setPlayReady(
+                  !!event.currentTarget.contentDocument?.querySelector(
+                    "#board button",
+                  ),
+                )
+              }
+            />
+          )}
+        </main>
+      ) : landing ? (
         <Welcome
           v={v}
           start={() => {
@@ -827,31 +878,33 @@ function Study() {
           )}
         </main>
       )}
-      <footer>
-        {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span className="build-label">Préprod · V{release.version}</span>
-        {!landing && (
+      {!playing && (
+        <footer>
+          {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
+          <span className="build-label">Préprod · V{release.version}</span>
+          {!landing && (
+            <button
+              className="shortcut-link"
+              type="button"
+              onClick={() => open("raccourcis")}
+              aria-haspopup="dialog"
+              aria-label="Raccourcis clavier"
+              title="Raccourcis clavier"
+            >
+              <Keyboard aria-hidden="true" />
+              Raccourcis{n.shortcuts && <kbd>?</kbd>}
+            </button>
+          )}
           <button
-            className="shortcut-link"
             type="button"
-            onClick={() => open("raccourcis")}
+            onClick={() => open("sources")}
             aria-haspopup="dialog"
-            aria-label="Raccourcis clavier"
-            title="Raccourcis clavier"
           >
-            <Keyboard aria-hidden="true" />
-            Raccourcis{n.shortcuts && <kbd>?</kbd>}
+            <Info />
+            Sources
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() => open("sources")}
-          aria-haspopup="dialog"
-        >
-          <Info />
-          Sources
-        </button>
-      </footer>
+        </footer>
+      )}
       <Sheet
         landing={landing}
         courseSources={

@@ -219,56 +219,72 @@ export function Header({
         >
           Comprendre
         </button>
-      </nav>
-      <div className="tools">
-        {!landing && !n.full && <Rendering v={v} n={n} />}
-        {(strings && n.strings.view > 1) ||
-        ((n.repeating || n.pedalView !== "forte") && n.mode === "comprendre") ||
-        measuring(n) ? (
-          <span
-            className="silent"
-            role="img"
-            aria-label="Vue sans son"
-            title="Vue sans son"
-          >
-            <VolumeX /> <span>Sans son</span>
-          </span>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={v.clock.muted ? "sound-muted" : undefined}
-              aria-label={v.clock.muted ? "Activer le son" : "Couper le son"}
-              title={v.clock.muted ? "Activer le son" : "Couper le son"}
-              onClick={() => v.clock.toggleSound(!strings)}
-            >
-              {v.clock.muted ? <VolumeX /> : <Volume2 />}
-            </button>
-            {!strings && (
-              <button
-                type="button"
-                className="fullscreen"
-                aria-pressed={n.full}
-                aria-label={
-                  n.full ? "Quitter la grande vue" : "Agrandir la scène"
-                }
-                title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
-                onClick={() => v.patch({ full: !n.full })}
-              >
-                {n.full ? <Minimize /> : <Maximize />}
-              </button>
-            )}
-          </>
-        )}
         <button
           type="button"
-          onClick={() => open("aide")}
-          aria-label="Menu et aide"
-          title="Menu, aide et raccourcis"
-          aria-haspopup="dialog"
+          onClick={() => v.toggle("jouer")}
+          aria-pressed={n.mode === "jouer"}
         >
-          <Menu />
+          Jouer
         </button>
+      </nav>
+      <div className="tools">
+        {n.mode === "jouer" ? (
+          <span className="play-title">Piano à queue</span>
+        ) : (
+          <>
+            {!landing && !n.full && <Rendering v={v} n={n} />}
+            {(strings && n.strings.view > 1) ||
+            ((n.repeating || n.pedalView !== "forte") &&
+              n.mode === "comprendre") ||
+            measuring(n) ? (
+              <span
+                className="silent"
+                role="img"
+                aria-label="Vue sans son"
+                title="Vue sans son"
+              >
+                <VolumeX /> <span>Sans son</span>
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={v.clock.muted ? "sound-muted" : undefined}
+                  aria-label={
+                    v.clock.muted ? "Activer le son" : "Couper le son"
+                  }
+                  title={v.clock.muted ? "Activer le son" : "Couper le son"}
+                  onClick={() => v.clock.toggleSound(!strings)}
+                >
+                  {v.clock.muted ? <VolumeX /> : <Volume2 />}
+                </button>
+                {!strings && (
+                  <button
+                    type="button"
+                    className="fullscreen"
+                    aria-pressed={n.full}
+                    aria-label={
+                      n.full ? "Quitter la grande vue" : "Agrandir la scène"
+                    }
+                    title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
+                    onClick={() => v.patch({ full: !n.full })}
+                  >
+                    {n.full ? <Minimize /> : <Maximize />}
+                  </button>
+                )}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => open("aide")}
+              aria-label="Menu et aide"
+              title="Menu, aide et raccourcis"
+              aria-haspopup="dialog"
+            >
+              <Menu />
+            </button>
+          </>
+        )}
       </div>
     </header>
   );
