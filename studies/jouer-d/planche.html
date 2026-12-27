@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jouer · Les cinq points de vue</title>
+    <link rel="stylesheet" href="../../docs/piano-v2/base.css" />
+    <style>
+      :root {
+        --base: #f7f5ef;
+        --ink: #172e29;
+        --accent: #116859;
+        --line: #c9ccc3;
+        --wash: #e0ede6;
+      }
+      main {
+        width: min(1580px, 94%);
+        margin: 24px auto;
+      }
+      h1 {
+        font:
+          500 clamp(31px, 4vw, 48px) / 1.12 Source,
+          serif;
+        letter-spacing: -0.03em;
+      }
+      header,
+      section,
+      .bar,
+      fieldset,
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      small {
+        font:
+          12px Mono,
+          monospace;
+        color: var(--accent);
+      }
+      .bar {
+        margin: 18px 0;
+        border-block: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      fieldset {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        gap: 0;
+        padding: 3px;
+        margin: 0;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: white;
+      }
+      button {
+        min-height: 36px;
+      }
+      p {
+        font-size: 14px;
+      }
+      section {
+        align-items: flex-start;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 22px;
+      }
+      figure {
+        grid-column: span 2;
+      }
+      figure:nth-child(n + 4) {
+        grid-column: span 3;
+      }
+      section.mobile {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+      }
+      section.mobile figure {
+        grid-column: span 1;
+      }
+      figcaption {
+        gap: 4px;
+      }
+      h2 {
+        font:
+          600 16px Geist,
+          sans-serif;
+      }
+      figure > a {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+        display: block;
+      }
+      img {
+        width: 100%;
+      }
+      footer {
+        padding: 18px 0;
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+        margin-top: 24px;
+      }
+      @media (max-width: 980px) {
+        section,
+        section.mobile {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        section figure,
+        section figure:nth-child(n + 4) {
+          grid-column: span 1;
+        }
+      }
+      @media (max-width: 610px) {
+        section,
+        section.mobile {
+          display: block;
+        }
+        figure {
+          margin-bottom: 20px;
+        }
+        button {
+          font-size: 12px;
+          padding: 0 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>INSIDE THE PIANO &nbsp; / &nbsp; V2.11-B</small>
+          <h1>Jouer · Cinq points de vue</h1>
+        </div>
+        <p>Simulations silencieuses · Piano à queue</p>
+      </header>
+      <div class="bar">
+        <fieldset aria-label="Format">
+          <button type="button" id="desktop">Ordinateur</button
+          ><button type="button" id="mobile">Mobile simulé</button>
+        </fieldset>
+        <fieldset aria-label="Geste">
+          <button type="button" id="tenue">Accord tenu</button
+          ><button type="button" id="forte">Relâché sous forte</button>
+        </fieldset>
+        <p id="state" role="status"></p>
+      </div>
+      <section aria-label="Comparaison des cinq prototypes"></section>
+      <footer>
+        Chaque image ouvre la capture complète. Les liens « Essayer » ouvrent
+        les fichiers locaux après compilation. Les vues A et B servent de
+        témoins. Les cadrages C et D suivent le registre sur petit écran. La vue
+        E permet de tourner autour du piano.
+      </footer>
+    </main>
+    <script>
+      const views = [
+        ["c", "Depuis le siège", "jouer-d/c-3d"],
+        ["d", "Mécanique découverte", "jouer-d/d-3d"],
+        ["e", "Piano entier", "jouer-d/e-3d"],
+        ["a", "Coupe SVG", "jouer/svg"],
+        ["b", "Coupe 3D", "jouer/3d"],
+      ];
+      const section = document.querySelector("section");
+      let width = 1440,
+        gesture = "tenue";
+      function paint() {
+        section.classList.toggle("mobile", width === 390);
+        for(const button of document.querySelectorAll("button")){
+          button.setAttribute("aria-pressed",String([width === 390 ? "mobile" : "desktop", gesture].includes(button.id)))
+        }
+        document.getElementById("state").textContent =
+          gesture === "tenue"
+            ? "Do4, Mi4 et Sol4 enfoncées · Forte inactive"
+            : "Trois touches relâchées · 68 étouffoirs levés";
+        section.replaceChildren();
+        for (const [id, title, file] of views) {
+          const figure = document.createElement("figure");
+          const src = `preuves/${width}-${id}-${gesture}.png`;
+          const alt=`${title}, ${gesture === "tenue" ? "accord tenu" : "relâché sous forte"}, largeur ${width} pixels`
+          figure.innerHTML = `<figcaption><h2>${id.toUpperCase()} · ${title}</h2><a href="../../build/${file}.html" aria-label="Essayer ${title}">Essayer ↗</a></figcaption><a href="${src}"><img src="${src}" alt="${alt}"></a>`
+          section.append(figure);
+        }
+      }
+      for (const button of document.querySelectorAll("button"))
+        button.onclick = () => {
+          if (button.id === "mobile" || button.id === "desktop")
+            width = button.id === "mobile" ? 390 : 1440;
+          else gesture = button.id;
+          paint();
+        };
+      paint();
+    </script>
+  </body>
+</html>
