@@ -278,6 +278,12 @@ async function studyControls() {
     const hit = async (locator) =>
       size.touch ? locator.tap() : locator.press("Enter");
     const choose = async (letter) => {
+      const toggle = page.locator(".finish-toggle");
+      if (
+        (await toggle.isVisible()) &&
+        !(await page.locator(".mast .rendering").isVisible())
+      )
+        await hit(toggle);
       const item = page
         .locator(".mast .rendering")
         .getByRole("button", { name: `${letter} ·` });

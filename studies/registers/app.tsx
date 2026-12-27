@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Desk } from "../piano-v2/Controls";
+import { questionFor } from "../piano-v2/discovery";
 import {
   ArrowLeftRight,
   ArrowUpRight,
@@ -294,7 +295,7 @@ function Board({
               {reduced
                 ? stopped
                   ? "Au repos"
-                  : "Vibration figée"
+                  : "Arrêt sur image"
                 : running
                   ? "Pause"
                   : stopped
@@ -607,17 +608,13 @@ export default function Registers({
               <span>Anatomie · </span>Cordes du D<ArrowUpRight />
             </button>
           </div>
-          <h1>
-            {view === 3
-              ? "Où passent les cordes ?"
-              : view === 2
-                ? "Corde idéale"
-                : "Trois registres"}
-          </h1>
+          <h1>{questionFor(v)}</h1>
           <small>
             {view === 3
               ? "Modèle D · Repérage"
-              : "Estonia-Minion · Plan de cordage"}
+              : view === 2
+                ? "Corde idéale · Calcul"
+                : "Estonia-Minion · Plan de cordage"}
           </small>
         </div>
         {view !== 2 && <Keyboard active={active} select={select} />}

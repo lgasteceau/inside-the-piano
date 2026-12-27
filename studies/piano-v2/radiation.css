@@ -202,13 +202,6 @@
 .rad-method b {
   margin-bottom: 4px;
 }
-.lab[data-study="true"] .mast .silent {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  font-size: 14px;
-  color: var(--muted);
-}
 .lab[data-study="true"] .sound-note .route-state {
   color: #155e5b;
 }
@@ -244,9 +237,6 @@
     font-size: clamp(13px, 3.8vw, 19px);
     padding: 4px 8px;
     gap: 4px;
-  }
-  .lab[data-study="true"] .mast .silent span {
-    display: none;
   }
   .rad-observation h2 {
     margin-top: 8px;

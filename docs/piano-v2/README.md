@@ -1,12 +1,18 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.9.5 · Pédale sostenuto · prototype validé
+## V2.9.6 · Les cinq parcours de Comprendre · version validée
+
+[Journal et vérifications](../../studies/piano-v2/V296.md) · [Ce qui reste de la V1](bilan-v1-v296.md) · [Galerie](http://127.0.0.1:5717/?mode=comprendre&visite=premiere) · [Étape de l’étouffoir](http://127.0.0.1:5717/?mode=comprendre&parcours=apres&etape=etouffoir&phase=tenue&son=0) · [Répétition sans 3D](http://127.0.0.1:5717/?mode=comprendre&parcours=repetition&comparatif=1)
+
+À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
+
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5717.
+
+## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
 
 [Journal, sources et contrôles](../../studies/piano-v2/V295.md) · [Essai libre](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre) · [Do4 et Mi4 retenus, Sol4 amorti](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre&centre=1&retenues=C4,E4&revenus=G4) · [Pédale en premier](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre&centre=1&revenus=C4) · [Les cinq parcours](http://127.0.0.1:5716/?mode=comprendre&visite=premiere)
 
-Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Dans **Comprendre → Les pédales → Sostenuto**, appuyer sur Do4 et Mi4, puis sur la pédale centrale. Choisir **Relâcher les touches**. Jouer et relâcher Sol4. La rangée du bas reprend les mêmes gestes avec la forte. Essayer Do7, sans étouffoir, puis **Repos** pour inverser l’ordre. Le schéma est silencieux. Ctrl+C arrête le serveur.
-
-Les ports des versions antérieures désignent leurs témoins.
+Dans **Comprendre → Les pédales → Sostenuto**, appuyer sur Do4 et Mi4, puis sur la pédale centrale. Choisir **Relâcher les touches**. Jouer et relâcher Sol4. La rangée du bas reprend les mêmes gestes avec la forte. Essayer Do7, sans étouffoir, puis **Repos** pour inverser l’ordre. Le schéma est silencieux.
 
 ## V2.9.4 · Rayonnement · validée en [`96af823`](https://github.com/lgasteceau/inside-the-piano/commit/96af82382b7d28de0acdb87c28664b96d055aa1a)
 

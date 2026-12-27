@@ -134,7 +134,7 @@ async function registers(browser) {
   await click(p.locator(".keyboard button").nth(1));
   assert.equal(await listen.isVisible(), true);
   await click(button("Longueurs"));
-  await click(button("Vibration figée"));
+  await click(button("Arrêt sur image"));
   assert.match(await p.locator(".ratio").textContent(), /32 cycles/);
   await p.locator(".time input").press("ArrowRight");
   await click(p.locator(".keyboard button").first());

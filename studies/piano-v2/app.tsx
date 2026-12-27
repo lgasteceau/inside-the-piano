@@ -1,7 +1,7 @@
 import { inWorkspace, shortcutsEnabled } from "./keyboard";
 
 import release from "./release.json";
-import { gallery, Picker, Welcome } from "./Catalogue";
+import { focusLesson, gallery, Picker, Welcome } from "./Catalogue";
 import {
   currentCourse,
   entry,
@@ -46,6 +46,7 @@ import "./trail.css";
 import "./pedal.css";
 import "./access.css";
 import "./rendering.css";
+import "./lessons.css";
 
 const loadRadiation = () => import("./Radiation");
 const loadSoft = () => import("./SoftPedal");
@@ -268,15 +269,12 @@ function useKeys(
           enter();
           break;
         case "KeyK":
-          if (n.sustain && !obs) {
-            if (!c.manual) {
-              held = true;
-              c.toggleKey();
-            }
-            break;
-          }
+          // A key held by a button belongs to that button. K must neither
+          // strike it twice nor release it on the subsequent keyup.
+          if (c.manual) break;
           held = true;
-          v.play(true);
+          if (n.sustain && !obs) c.toggleKey();
+          else v.play(true);
           break;
         case "Space":
           if (obs && !c.live) v.play();
@@ -675,12 +673,7 @@ function Study() {
           v={v}
           start={() => {
             setIntro(false);
-            requestAnimationFrame(() => {
-              window.scrollTo(0, 0);
-              document
-                .querySelector<HTMLButtonElement>(".heading .opener")
-                ?.focus({ preventScroll: true });
-            });
+            focusLesson();
           }}
         />
       ) : pedalDiagram ? (

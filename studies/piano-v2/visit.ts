@@ -504,6 +504,13 @@ export class Visit {
     if (this.nav.mode === "comprendre" && this.nav.pedalView === "sostenuto")
       this.patch({ sostenuto: changePose(this.nav.sostenuto, action) });
   }
+  private lastPedal: PedalView = "forte";
+  get pedalChoice() {
+    return this.nav.sustain ? this.nav.pedalView : this.lastPedal;
+  }
+  get fromDamper() {
+    return this.nav.sustain && this.prior?.after === "etouffoir";
+  }
   choosePedal(pedalView: PedalView = "forte") {
     this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
@@ -532,6 +539,7 @@ export class Visit {
   }
   private exitPedal() {
     if (!this.nav.sustain) return;
+    this.lastPedal = this.nav.pedalView;
     const { phase, ...view } = this.prior ?? {
       phase: 0,
       after: null,

@@ -10,7 +10,7 @@ export const courses = [
   {
     id: "geste",
     name: "Le geste",
-    question: "Comment la touche lance-t-elle le marteau ?",
+    question: "Qu’est-ce qui lance le marteau ?",
     active: (v: Visit) =>
       !v.nav.repeating && !v.nav.registers && !v.nav.sustain && !v.nav.after,
     open: (v: Visit) => v.chooseCourse(false),
@@ -25,22 +25,21 @@ export const courses = [
   {
     id: "pedale",
     name: "Les pédales",
-    question: "Que font les trois pédales de ce piano à queue ?",
+    question: "Que changent les trois pédales de ce piano ?",
     active: (v: Visit) => v.nav.sustain,
-    open: (v: Visit) => v.choosePedal(v.nav.pedalView),
+    open: (v: Visit) => v.choosePedal(v.pedalChoice),
   },
   {
     id: "registres",
     name: "Du grave à l’aigu",
-    question:
-      "Pourquoi les cordes graves sont-elles plus longues et plus lourdes ?",
+    question: "Pourquoi de longues cordes dans le grave ?",
     active: (v: Visit) => v.nav.registers,
     open: (v: Visit) => v.chooseRegisters(),
   },
   {
     id: "repetition",
     name: "La répétition",
-    question: "Comment rejouer sans laisser la touche remonter complètement ?",
+    question: "Jusqu’où relever la touche ?",
     active: (v: Visit) => v.nav.repeating,
     open: (v: Visit) => v.chooseRepetition(),
   },
@@ -48,6 +47,23 @@ export const courses = [
 export type Course = (typeof courses)[number];
 export const currentCourse = (v: Visit) =>
   courses.find((c) => c.active(v)) ?? courses[0];
+// The catalogue asks the broad question. A view can narrow it to the
+// current experiment without losing the name of the parent lesson.
+export function questionFor(v: Visit) {
+  const { sustain, pedalView, registers, strings } = v.nav;
+  if (sustain) {
+    if (pedalView === "sostenuto")
+      return "Peut-on prolonger une note sans prolonger les suivantes ?";
+    if (pedalView === "soft") return "Où frappe le marteau ?";
+    return "Pourquoi le son persiste-t-il ?";
+  }
+  if (registers) {
+    if (strings.view === 3) return "Où passent les cordes ?";
+    if (strings.view === 2) return "De quoi dépend la hauteur du son ?";
+    if (strings.view === 1) return "Que voit-on sous la loupe ?";
+  }
+  return currentCourse(v).question;
+}
 const key = "inside-piano.comprendre.v1";
 const fields = [
   "parcours",

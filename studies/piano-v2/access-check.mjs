@@ -48,7 +48,26 @@ async function layout(page, scale) {
       });
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
+    const visible = (s) => {
+      const el = document.querySelector(s);
+      return (
+        !!el &&
+        el.offsetWidth > 1 &&
+        el.offsetHeight > 1 &&
+        el.checkVisibility({ visibilityProperty: true }) &&
+        getComputedStyle(el).clipPath === "none"
+      );
+    };
     return {
+      question:
+        visible(".heading h1") &&
+        document.querySelector(".heading h1").textContent.trim().endsWith("?"),
+      position:
+        visible(".heading .opener strong") &&
+        visible(".heading .opener .number"),
+      silentLabel:
+        !document.querySelector(".mast .silent") ||
+        visible(".mast .silent span"),
       width: document.documentElement.scrollWidth,
       reflow: document.querySelector(".lab").dataset.largeText,
       clipped: els
@@ -126,6 +145,34 @@ try {
           const label = JSON.stringify({ route, width, fallback, scale });
           assert.equal(result.width, width, label);
           assert.deepEqual(result.clipped, [], label);
+          if (route.startsWith("parcours=")) {
+            assert.ok(result.question, label + " · question");
+            assert.ok(result.position, label + " · parcours");
+            assert.ok(result.silentLabel, label + " · sans son");
+          }
+          if (!fallback && route === "parcours=repetition") {
+            const trigger = p.locator(".finish-toggle");
+            await trigger.press("Enter");
+            const menu = p.locator(".finish-menu:popover-open");
+            await menu.waitFor();
+            const r = await menu.boundingBox(),
+              t = await trigger.boundingBox();
+            assert.ok(
+              r.x >= 0 &&
+                r.x + r.width <= width + 1 &&
+                r.y + r.height <= p.viewportSize().height + 1,
+              label,
+            );
+            assert.ok(
+              t.y + t.height <= r.y,
+              label + " · menu devant le bouton",
+            );
+            assert.ok(
+              await menu.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+              label + " · rendu",
+            );
+            await p.keyboard.press("Escape");
+          }
           if (route.includes("cote=centre")) {
             // A two-line caption must not move Do7's wires above Sol4's.
             const wires = await p

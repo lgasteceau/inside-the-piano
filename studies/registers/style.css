@@ -5,13 +5,6 @@
   margin: auto;
   max-width: 1350px;
 }
-.silent {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 13px;
-}
 .registers {
   --line: var(--rule);
   --track: var(--rule);
@@ -750,13 +743,6 @@
     }
   }
   @media (max-width: 600px) {
-    .heading h1 {
-      position: absolute;
-      clip-path: inset(50%);
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
     .heading .courses {
       margin: 0;
     }
@@ -766,11 +752,6 @@
     .keyboard {
       margin-top: 32px;
     }
-  }
-}
-@media (max-width: 740px) {
-  .silent span {
-    display: none;
   }
 }
 .registers {

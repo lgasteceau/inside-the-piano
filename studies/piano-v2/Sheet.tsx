@@ -329,8 +329,8 @@ export function Sheet({
           {n.after && (
             <>
               <p>
-                Après le rebond, suivez les trois cordes du Do4 jusqu’au
-                chevalet de table. La table d’harmonie met l’air en mouvement.
+                Activez « Tenir Do4 » une fois, puis suivez les cordes jusqu’au
+                chevalet de table. « Relâcher Do4 » fait revenir l’étouffoir.
               </p>
               <p>
                 Les cinq vues changent le point d’observation. Les huit phases
@@ -357,9 +357,10 @@ export function Sheet({
       {panel === "lecon" && !n.after && !n.sustain && (
         <>
           <p>
-            Comment le marteau peut-il quitter les cordes pendant que le doigt
-            tient encore la touche ? Suivez le Do4 au ralenti, puis maintenez la
-            touche K.
+            Suivez le bâton d’échappement au ralenti. Gardez « Maintenir Do4 »
+            enfoncé et observez le marteau revenir avant la touche.
+            {n.shortcuts &&
+              " Vous pouvez aussi maintenir K dans la zone de travail."}
           </p>
           <div className="menu">
             {lesson.map((entry, i) => (

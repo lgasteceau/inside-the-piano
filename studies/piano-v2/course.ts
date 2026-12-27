@@ -11,7 +11,7 @@ export const lesson = [
     title: "Repos",
     part: "key",
     view: "balance",
-    text: "Posez le doigt sur le Do4. Le bâton d’échappement est sous le rouleau du marteau. Le feutre de l’étouffoir repose sur les cordes.",
+    text: "Maintenez Do4 ou choisissez une phase. Le bâton d’échappement est sous le rouleau.",
     next: "Enfoncer la touche",
   },
   {
@@ -41,7 +41,7 @@ export const lesson = [
     title: "Frappe",
     part: "hammer",
     view: "strike",
-    text: "Le feutre du marteau frappe les trois cordes du Do4 par-dessous. La vibration passe au chevalet de la table d’harmonie. Le son commence.",
+    text: "Le feutre du marteau frappe les trois cordes du Do4 par-dessous. Leur vibration se transmet au chevalet de table.",
     next: "Voir le rebond",
   },
   {

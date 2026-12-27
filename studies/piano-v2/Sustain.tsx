@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Info, Piano, RotateCcw, VolumeX } from "lucide-react";
+import { ArrowLeft, Info, Piano, RotateCcw, VolumeX } from "lucide-react";
 import type { Desk } from "./Controls";
 import { type Playback, comparisonMs, returnAfterStrike } from "./clock";
 import { noteHasDamper } from "../../src/types/piano";
@@ -84,7 +84,11 @@ function explanation(c: Playback) {
         ? "La pédale lève tous les étouffoirs. L’attaque du Do4 reste identique."
         : "Sans pédale, seule la touche du Do4 soulève son étouffoir.";
     if (c.pedal)
-      return "Le doigt est relevé. La pédale retarde le retour des feutres et prolonge la lecture du Do4.";
+      return "Le doigt est relevé. La pédale retient les étouffoirs. Les cordes restent libres de vibrer.";
+    if (!c.pose.lifter && (c.muted || c.failed))
+      return c.comparison
+        ? "Le feutre revient sur les cordes quand le pied se relève."
+        : "Le feutre revient sur les cordes dès que le doigt se relève.";
     if (!c.pose.lifter)
       return c.comparison
         ? "Le pied s’est relevé en dernier. Le fondu du Do4 a commencé au retour du feutre."
@@ -180,6 +184,22 @@ export function PedalPanel({ v, n }: Desk) {
           </p>
         </div>
       </div>
+      {v.fromDamper && (
+        <button
+          type="button"
+          className="link back-to-damper"
+          onClick={() => {
+            v.chooseCourse(true);
+            requestAnimationFrame(() =>
+              document
+                .querySelector<HTMLButtonElement>(".sound-note .question")
+                ?.focus(),
+            );
+          }}
+        >
+          <ArrowLeft aria-hidden="true" /> Retour à l’étouffoir
+        </button>
+      )}
     </aside>
   );
 }

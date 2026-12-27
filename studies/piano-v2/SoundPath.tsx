@@ -1,3 +1,4 @@
+import { openPedal } from "./Catalogue";
 import { inSection, measuring } from "./radiation-state";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
@@ -98,7 +99,9 @@ export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
     ? detail[v.nav.survey ?? v.nav.radiation]
     : trail[stop];
   const c = v.clock;
-  const status = useSyncExternalStore(c.subscribe, () => eventAt(c.p));
+  const status = useSyncExternalStore(c.subscribe, () =>
+    c.state === "step" && c.p > 0 ? `Vue fixe · ${eventAt(c.p)}` : eventAt(c.p),
+  );
   const next = stops[i + 1];
   const idle = useSyncExternalStore(c.subscribe, () => !c.live);
   const showRebound =
@@ -130,9 +133,9 @@ export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
             <button
               type="button"
               className="question"
-              onClick={() => v.choosePedal()}
+              onClick={() => openPedal(v, "forte")}
             >
-              Et si la pédale forte restait enfoncée au relâchement ? →
+              Essayer la pédale forte <ArrowRight aria-hidden="true" />
             </button>
           )}
         </div>
