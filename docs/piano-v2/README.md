@@ -1,5 +1,11 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.10.0 · Quel piano faire entendre sur 88 touches ? · étude validée
+
+[Comparatif et choix proposé](etude-88-notes-v2-10-0.md) · [88 touches, prise par prise](../../studies/piano-v2/V2100-hauteurs.md) · [Droits et crédits](../../studies/piano-v2/V2100-droits.md) · [Journal et protocole V2.10.1](../../studies/piano-v2/V2100.md) · [Feuille de route](feuille-de-route-v2-7.md)
+
+L’étude propose un essai à quatre hauteurs. La visite reste celle de la V2.9.6 validée en [`81b1ec08`](https://github.com/lgasteceau/inside-the-piano/commit/81b1ec08f6c200635967308e64d50e8e64168111), avec les prises locales de Do3 et Do4.
+
 ## V2.9.6 · Les cinq parcours de Comprendre · version validée
 
 [Journal et vérifications](../../studies/piano-v2/V296.md) · [Ce qui reste de la V1](bilan-v1-v296.md) · [Galerie](http://127.0.0.1:5717/?mode=comprendre&visite=premiere) · [Étape de l’étouffoir](http://127.0.0.1:5717/?mode=comprendre&parcours=apres&etape=etouffoir&phase=tenue&son=0) · [Répétition sans 3D](http://127.0.0.1:5717/?mode=comprendre&parcours=repetition&comparatif=1)
