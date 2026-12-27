@@ -1,3 +1,4 @@
+import { inSection, measuring } from "./radiation-state";
 import { useStore } from "zustand";
 import { Compare, PedalPanel, PedalViews, PedalStatus } from "./Sustain";
 import { Picker } from "./Catalogue";
@@ -202,7 +203,8 @@ export function Header({
       <div className="tools">
         {!landing && !n.full && <Rendering v={v} n={n} />}
         {(strings && n.strings.view > 1) ||
-        ((n.repeating || n.soft) && n.mode === "comprendre") ? (
+        ((n.repeating || n.soft) && n.mode === "comprendre") ||
+        measuring(n) ? (
           <span className="silent" title="Vue silencieuse">
             <VolumeX /> <span>Sans son</span>
           </span>
@@ -764,7 +766,16 @@ export function Guide({ n, v, open }: Desk) {
   useMoment(v);
   const obs = n.mode !== "comprendre";
   if (!obs && n.sustain) return <PedalStatus v={v} n={n} open={open} />;
-  if (v.clock.failed)
+  if (measuring(n))
+    return (
+      <div className="guide path-guide">
+        <button type="button" className="link" onClick={() => open("sources")}>
+          <Info />
+          Protocole et sources
+        </button>
+      </div>
+    );
+  if (v.clock.failed && (obs || !n.after))
     return (
       <button type="button" className="retry" onClick={() => v.play()}>
         Son indisponible · Réessayer
@@ -787,13 +798,17 @@ export function Guide({ n, v, open }: Desk) {
     return (
       <div className="guide path-guide">
         <span>
-          {diagram
-            ? "Coupe schématique · hors échelle"
-            : support
-              ? n.after === "table"
-                ? "Cadre et cordes translucides"
-                : "Do4 · longueur vibrante"
-              : "Do4 · mouvement illustré"}
+          {v.clock.failed
+            ? "Son indisponible · rejouez le Do4"
+            : diagram
+              ? inSection(n)
+                ? "Hors échelle · au ralenti"
+                : "Coupe schématique · hors échelle"
+              : support
+                ? n.after === "table"
+                  ? "Cadre et cordes translucides"
+                  : "Do4 · longueur vibrante"
+                : "Do4 · mouvement illustré"}
         </span>
         {!n.fallback && (
           <button

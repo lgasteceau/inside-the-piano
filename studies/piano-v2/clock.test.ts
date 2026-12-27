@@ -476,6 +476,42 @@ describe("Do4 et pédale forte", () => {
   });
 });
 
+describe("Passage du modèle à la mesure publiée", () => {
+  const section = "mode=comprendre&parcours=apres&etape=table&vitesse=reel";
+  it("annule une attaque encore en préparation, sans modifier la préférence de son", async () => {
+    const { c, at, audio } = harness();
+    const v = new Visit(new URLSearchParams(section), c);
+    const loading = barrier();
+    audio.initializeAudio.mockReturnValueOnce(loading.pending);
+    const play = c.play(true);
+    v.readSurvey("micros");
+    loading.done();
+    await play;
+    expect(at(900)).toBe(false);
+    expect(c.live || c.sounding || c.muted).toBe(false);
+    expect(audio.attackNote).not.toHaveBeenCalled();
+    expect(c.p).toBe(0);
+  });
+
+  it("coupe la prise une fois et garde la phase entre les deux figures et la coupe", async () => {
+    const { c, at, audio } = harness();
+    const v = new Visit(new URLSearchParams(section), c);
+    await c.play(true);
+    at(90);
+    at(270);
+    expect(c.manual && c.sounding).toBe(true);
+    v.readSurvey("micros");
+    v.readSurvey("frappes");
+    c.release();
+    v.readSurvey(null);
+    expect(at(1000)).toBe(false);
+    expect(c.p).toBe(phases.held);
+    expect(c.sounding || c.live || c.manual).toBe(false);
+    expect(audio.attackNote).toHaveBeenCalledExactlyOnceWith(60, 0.72);
+    expect(audio.releaseNote).toHaveBeenCalledExactlyOnceWith(60);
+  });
+});
+
 describe("Décroissance mesurée", () => {
   it("laisse dormir la scène dès la fin du geste sans pédale", async () => {
     const { c, at, audio } = harness();

@@ -1,3 +1,4 @@
+import { measuring, inSection } from "./radiation-state";
 import { saveShortcuts } from "./keyboard";
 import {
   comparisonMs,
@@ -84,8 +85,10 @@ export function Sheet({
   const strings = n.registers && !obs;
   const repeat = n.repeating && !obs;
   const soft = n.soft && !obs;
+  const section = !landing && inSection(n);
+  const study = section && measuring(n);
   const list: Panel[] =
-    strings || repeat || soft
+    strings || repeat || soft || study
       ? ["sources"]
       : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
   const modes = {
@@ -112,7 +115,7 @@ export function Sheet({
         <>
           <div className="menu">
             {list
-              .filter((k) => !n.fallback || k !== "cadrages")
+              .filter((k) => !(n.fallback || section) || k !== "cadrages")
               .map((k) => (
                 <button type="button" key={k} onClick={() => open(k)}>
                   {labels[k]}
@@ -159,6 +162,12 @@ export function Sheet({
             <p>
               Flèches pour choisir une carte, Entrée pour ouvrir le parcours.
             </p>
+          ) : study ? (
+            <p>
+              L’étude reste silencieuse. Tab atteint les deux comparaisons,
+              Entrée ou Espace les affiche. Échap revient au schéma. O, N et C
+              changent de mode.
+            </p>
           ) : soft ? (
             <dl className="bindings">
               <dt>P</dt>
@@ -194,6 +203,13 @@ export function Sheet({
             </p>
           ) : (
             <>
+              {section && (
+                <p>
+                  Les flèches déplacent le curseur d’un cycle. Le bouton
+                  d’animation montre le mouvement sans jouer le Do4. En
+                  mouvement réduit, avancez par quarts de cycle.
+                </p>
+              )}
               <dl className="bindings">
                 <dt>O · N · C</dt>
                 <dd>Observer, Anatomie ou Comprendre</dd>
@@ -220,13 +236,17 @@ export function Sheet({
                     <dd>Angles du piano ou modes du parcours</dd>
                   </>
                 )}
-                <dt>Flèches</dt>
-                <dd>Faire tourner la scène</dd>
-                <dt>ZQSD</dt>
-                <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
-                <dt>+ · − · R</dt>
-                <dd>Zoom et retour à la vue initiale</dd>
-                {n.sustain && n.mode === "comprendre" ? (
+                {!section && (
+                  <>
+                    <dt>Flèches</dt>
+                    <dd>Faire tourner la scène</dd>
+                    <dt>ZQSD</dt>
+                    <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
+                    <dt>+ · − · R</dt>
+                    <dd>Zoom et retour à la vue initiale</dd>
+                  </>
+                )}
+                {section || (n.sustain && n.mode === "comprendre") ? (
                   <>
                     <dt>F</dt>
                     <dd>Grande vue</dd>
@@ -238,10 +258,12 @@ export function Sheet({
                   </>
                 )}
               </dl>
-              <p>
-                Un doigt fait tourner le piano. Pincez à deux doigts pour zoomer
-                ou glissez avec les deux doigts pour déplacer la scène.
-              </p>
+              {!section && (
+                <p>
+                  Un doigt fait tourner le piano. Pincez à deux doigts pour
+                  zoomer ou glissez avec les deux doigts pour déplacer la scène.
+                </p>
+              )}
             </>
           )}
           {!landing && n.shortcuts && (
@@ -298,8 +320,10 @@ export function Sheet({
               <p>
                 Les cinq vues changent le point d’observation. Les huit phases
                 changent l’instant du geste. La vibration est ralentie et
-                amplifiée. Les traits dans l’air sont symboliques, sans mesure
-                de pression ni de délai de propagation.
+                amplifiée. Dans « Table et air », suivez les quatre repères et
+                déplacez le curseur d’un cycle. Le point cerclé oscille tandis
+                que la zone de compression se déplace. « Mesure publiée » ouvre
+                une expérience distincte, sans son.
               </p>
               <button
                 type="button"
@@ -538,7 +562,7 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "sources" && (strings || soft) && courseSources}
+      {panel === "sources" && (strings || soft || section) && courseSources}
       {panel === "sources" && repeat && (
         <>
           <h3>Double échappement · modèle qualitatif</h3>
@@ -566,7 +590,7 @@ export function Sheet({
           </p>
         </>
       )}
-      {panel === "sources" && !strings && !repeat && !soft && (
+      {panel === "sources" && !strings && !repeat && !soft && !section && (
         <>
           {!obs && !landing && !n.sustain && (
             <>
@@ -670,7 +694,8 @@ export function Sheet({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ege, Boutillon et Rébillat · vibrations de la table
+                  Ege, Boutillon et Rébillat · vibrations de la table d’un piano
+                  droit
                 </a>
               </p>
             </>

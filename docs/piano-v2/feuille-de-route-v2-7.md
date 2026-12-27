@@ -71,16 +71,20 @@ Le cycle de photoréalisme se clôt avec les feutres C de la V2.8.4, [intégrés
 | [V2.9.0.1 · Étude des banques sonores, en revue](etude-banques-v2-9-0-1.md) | Quelle source couvre les trois registres et pourra servir tout le clavier ? | Comparer d’abord La0, Do3, Do4 et La5, puis la couverture des 88 touches, les nuances, la polyphonie, les droits et le coût de chargement. |
 | [V2.9.1 · Trois registres, validée](../../studies/piano-v2/V291.md) | Que change le passage de La0 à Do3 puis La5 ? | Comparer les cordes et les cycles des trois notes. Écouter à la demande le Do3 local du Yamaha C5, sans transposer les deux La. |
 | [V2.9.2 · Pédale forte, validée](../../studies/piano-v2/V292.md) | Que reste-t-il après le relâchement ? | Relier la levée collective du modèle D aux quatre états et aux deux ordres. Comparer le même Do4 à attaque égale, avec deux durées de lecture. |
-| [V2.9.3 · Pédale douce, prototype en revue](../../studies/piano-v2/V293.md) | Où le marteau frappe-t-il ? | Comparer les contacts à position de corde fixe sur La0, Do3, Do4 et La5. Distinguer décalage du clavier et de la mécanique, changement de zone sur le feutre et nombre de cordes atteintes. |
-| V2.9.4 · Rayonnement | Comment la vibration atteint-elle l’air ? | Suivre le trajet du chevalet à la table et distinguer schéma amplifié et mesure publiée. |
+| [V2.9.3 · Pédale douce, validée](../../studies/piano-v2/V293.md) | Où le marteau frappe-t-il ? | Comparer les contacts à position de corde fixe sur La0, Do3, Do4 et La5. Distinguer décalage du clavier et de la mécanique, changement de zone sur le feutre et nombre de cordes atteintes. |
+| [V2.9.4 · Rayonnement, prototype en revue](../../studies/piano-v2/V294.md) | Comment la vibration atteint-elle l’air ? | Suivre la corde, le chevalet de table, la table d’harmonie et l’air. Distinguer un schéma amplifié d’une mesure publiée avec son protocole. |
+| V2.9.5 · Sostenuto | Quelles notes la pédale du milieu retient-elle ? | Sur un instrument documenté, comparer les étouffoirs déjà levés à ceux des notes jouées ensuite. Distinguer la pédale forte et le registre sans étouffoirs. |
+| V2.9.6 · Harmonisation pédagogique | Peut-on passer d’une expérience à l’autre sans perdre ses repères ? | Vérifier les questions, les gestes libres, les retours, la nomenclature et les preuves des cinq parcours avec et sans son, au clavier et sur petit écran. |
 
-Loïc a validé [Trois registres](../../studies/piano-v2/V291.md) en [`653f517`](https://github.com/lgasteceau/inside-the-piano/commit/653f517def6eebde6c32f05827b667260a74e50b) et [Pédale forte](../../studies/piano-v2/V292.md) en [`1812950`](https://github.com/lgasteceau/inside-the-piano/commit/1812950ff3a5254bd90e4bf977d1b8a1002bd268). Le choix d’une nouvelle banque reste ouvert. La V2.9.3 attend la revue du réglage illustré avant toute sonorisation. La V2.9.4 reste à décider séparément. Accordage, inharmonicité, contrôle manuel de la vélocité et clavier MIDI externe restent en réserve. La comparaison des instruments reste prévue en V3.
+Loïc a validé [Trois registres](../../studies/piano-v2/V291.md) en [`653f517`](https://github.com/lgasteceau/inside-the-piano/commit/653f517def6eebde6c32f05827b667260a74e50b), [Pédale forte](../../studies/piano-v2/V292.md) en [`1812950`](https://github.com/lgasteceau/inside-the-piano/commit/1812950ff3a5254bd90e4bf977d1b8a1002bd268) et [Pédale douce](../../studies/piano-v2/V293.md) en [`abacd53`](https://github.com/lgasteceau/inside-the-piano/commit/abacd5354d33c3251b6b2a9cae47703f5f118c02). Les trois sauvegardes GitHub sont vérifiées. L’ordre des prochaines étapes est approuvé. La V2.9.4 attend la revue. La V2.9.5 reste à lancer.
 
-### À terme · Du clavier complet au piano qui joue seul
+**En réserve.** Pour la douce, montrer la translation de toute la mécanique dans le piano et réunir des prises appariées avec et sans décalage. La coupe reste silencieuse. Conserver aussi l’accordage, l’inharmonicité, le contrôle manuel de la vélocité et le clavier MIDI externe.
+
+### Cap approuvé · Du clavier complet au piano qui joue seul
 
 1. **Explorer les 88 touches, du La0 au Do8.** Relier chaque touche à ses marteaux, cordes et éventuels étouffoirs. Distinguer les notes jouables des hauteurs réellement enregistrées.
 2. **Valider le jeu polyphonique.** Un même calendrier de frappes, relâchements, nuances et pédale pilote la mécanique et le son. Vérifier les accords, les répétitions et la reprise après une pause avec un exercice original court.
-3. **Choisir une œuvre et suivre son interprétation.** Proposer plusieurs morceaux, dont une piste Chopin. Pouvoir ralentir, boucler un passage et observer la mécanique en coupe. Documenter la partition et les droits des données de jeu indépendamment de la banque sonore. Pour Chopin, partir d’une édition du domaine public identifiée et vieille d’au moins 95 ans, ou de matériel fourni par Loïc.
+3. **Choisir une œuvre et suivre son interprétation.** Proposer plusieurs morceaux, dont une piste Chopin. Pouvoir ralentir, boucler un passage et observer la mécanique en coupe. Documenter la partition et les droits des données de jeu indépendamment de la banque sonore. Pour chaque œuvre, partir d’une édition du domaine public identifiée, vérifiée et vieille d’au moins 95 ans, ou de matériel fourni par Loïc.
 
 Ce cap guide le choix de la banque. Le premier essai reste limité aux quatre notes repères.
 
@@ -101,7 +105,7 @@ La V1 contient neuf prises. La V2.8.4 conserve uniquement Do4. La série La0, Do
 - **V2.9.1 avec les seuls fichiers actuels** · [Le prototype et sa recette](../../studies/piano-v2/V291.md) relient la prise de Do3 à la rangée correspondante en vues Longueurs et Macro. Le son reste à vitesse normale, indépendamment du ralenti visuel. La0 et La5 restent visuels. Le même moteur prépare les prises Do3 et Do4 séparément. Une comparaison de trois timbres attend trois prises de même provenance et de nuance comparable, avec leurs droits vérifiés. Le choix de banque reste ouvert.
 - **V2.9.2 avec le même Do4** · [L’essai et les mesures](../../studies/piano-v2/V292.md) distinguent la levée individuelle de la levée des 68 étouffoirs de ce modèle. Les 20 notes les plus aiguës restent libres. Selon l’ordre des gestes, le feutre du Do4 revient avec le doigt ou avec le pied. Dans les deux essais prédéfinis, la touche commence à remonter 464 ms après la même attaque. Le contact commande le fondu vers +548 ms ou +2,8 s. Les réglages de réverbération restent identiques. La comparaison porte sur la durée de lecture. La résonance sympathique attend une expérience qui isole la réponse des autres cordes. Les deux gestes se lisent sans son. La fiche de la mesure conserve les durées et les conditions du relevé.
 - **V2.9.3 · Une même mécanique, des contacts différents** · Dans [la coupe de face](../../studies/piano-v2/V293.md), le décalage conserve le contact de La0 et les deux contacts du Do3 illustré. Do4 et La5 passent de trois cordes frappées à deux. Revoir la position du bord de feutre avec un technicien, surtout pour Do3. Vérifier que l’on distingue corde évitée et corde silencieuse et que le changement de zone du feutre se voit même à nombre de contacts égal. L’écoute comparée attend des prises appariées. Le filtre de V1 reste un effet de coloration.
-- **V2.9.4** · Indiquer l’instrument, l’excitation, la position du couvercle et le point d’écoute sur la mesure publiée. Le MP3 seul ne permet pas de retrouver une carte de rayonnement.
+- **V2.9.4 · De la corde à l’air** · Dans [Après la frappe → Table et air](../../studies/piano-v2/V294.md), la coupe amplifiée suit le point d’appui et un petit volume d’air. Le Do4 écouté à la demande provient du C5. En parallèle, la [mesure publiée par Roginska et coll.](https://doi.org/10.1121/1.4800047) porte sur un Yamaha C7 Disklavier sans couvercle, actionné par MIDI. Les micros sont à 5,08 cm au-dessus du haut du piano. Distinguer les écarts entre deux micros de ceux entre deux frappes au même endroit, chaque nuance étant normalisée séparément. La visite ne déduit aucune carte acoustique du MP3. Pour la revue, vérifier que l’on distingue le va-et-vient d’un point de la propagation des variations de pression.
 
 Aucune de ces propositions ne lance l’étape suivante. [Critères de sortie et recette à prévoir sur secteur](audit-acoustique-v2-9-0.md#décisions-à-prendre-avant-de-développer).
 
@@ -118,7 +122,19 @@ Choisir selon le bénéfice pédagogique observé. Chaque ligne est une décisio
 | Faut-il rejouer plusieurs notes ? | Évaluer les notes, vélocités et commandes de V1 face aux trois registres illustrés | Vérifier licences et tessitures. Signaler toute transposition. Garder le Do4 pour la mécanique et le Do3 séparé dans les registres tant que les autres prises ne sont pas justifiées |
 | Faut-il un clavier MIDI ? | Tester un usage en classe, entrée facultative, vélocité, Note Off, CC64 | Accès sans périphérique équivalent, arrêt de toutes les notes sur déconnexion, perte de focus et changement de vue |
 
-## V2.10 · Préparer la diffusion FR/EN
+## V2.10 · Étudier une banque pour 88 notes
+
+Reprendre l’[étude des banques](etude-banques-v2-9-0-1.md). Pour chaque touche du La0 au Do8, documenter la hauteur captée ou transposée, le piano, les nuances, la pédale et les droits de modification et de redistribution. Mesurer le poids à la demande, le coût de décodage et la polyphonie possible avant de retenir une banque. Le choix reste ouvert.
+
+## V2.11 · Explorer tout le clavier
+
+Relier les 88 touches à leurs cordes, marteaux et éventuels étouffoirs. Valider les accords, répétitions, arrêts et changements de pédale sur un calendrier commun aux sons et aux contacts. Préserver les gestes guidés et l’usage sans périphérique.
+
+## V2.12 · Suivre une lecture autonome synchronisée
+
+Choisir une œuvre admissible et suivre les frappes à vitesse réglable. Vérifier pause, reprise et boucles sans double attaque ni note bloquée. Pour toute œuvre, conserver la preuve de l’édition du domaine public vérifiée d’au moins 95 ans ou l’origine du matériel fourni par Loïc. Documenter séparément les données d’interprétation et la banque sonore.
+
+## Diffusion FR/EN, SEO et PWA · Échéance à arbitrer
 
 Décider si la visite autonome reste un module ou rejoint une coque publique pré-rendue. Distinguer URL éditoriales FR/EN, paramètres de manipulation et reprise locale. Préparer traductions relues, titres, canoniques, alternances linguistiques, plan de site et redirections V1. Garder la préproduction protégée et non indexable. Réserver l’ouverture à l’indexation aux pages publiques validées.
 

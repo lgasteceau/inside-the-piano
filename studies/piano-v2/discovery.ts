@@ -1,3 +1,4 @@
+import { radiationFrom } from "./radiation-state";
 import { softFields, softFrom } from "./soft-state";
 import { registerFields, registersFrom } from "../registers/state";
 import { phaseFrom } from "./course";
@@ -16,7 +17,7 @@ export const courses = [
   {
     id: "apres",
     name: "Après la frappe",
-    question: "Comment la vibration arrive-t-elle à l’oreille ?",
+    question: "Comment la vibration atteint-elle l’air ?",
     active: (v: Visit) => !!v.nav.after,
     open: (v: Visit) => v.chooseCourse(true),
   },
@@ -50,6 +51,8 @@ const key = "inside-piano.comprendre.v1";
 const fields = [
   "parcours",
   "etape",
+  "rayonnement",
+  "mesure",
   "remontee",
   "comparatif",
   "plan",
@@ -127,7 +130,16 @@ export function resume(v: Visit, q = recall()) {
   }
   if (v.nav.after) {
     const stop = stops.find((k) => k === q.get("etape")) ?? "marteau";
-    v.follow(stop, q.has("plan") ? q.get("plan") === "coupe" : undefined);
+    const plan = q.get("plan");
+    v.follow(
+      stop,
+      plan === "coupe" ? true : plan === "detail" ? false : undefined,
+    );
+    if (stop === "table") {
+      const { radiation, survey } = radiationFrom(q);
+      v.patch({ radiation });
+      v.readSurvey(survey);
+    }
   }
   v.clock.setRate(q.get("vitesse") === "reel" ? "real" : "slow");
   void v.clock.seek(phaseFrom(q.get("phase")));

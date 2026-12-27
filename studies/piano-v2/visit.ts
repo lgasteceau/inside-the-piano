@@ -1,3 +1,9 @@
+import {
+  inSection,
+  radiationFrom,
+  type Survey,
+  type Site,
+} from "./radiation-state";
 import { softFrom, writeSoft, type SoftPose } from "./soft-state";
 import { phases } from "./regulation";
 import {
@@ -50,6 +56,8 @@ export type Nav = {
   registers: boolean;
   strings: Registers;
   after: Stop | null;
+  radiation: Site;
+  survey: Survey | null;
   // The original "pedale" route keeps the right pedal as its default.
   // The left pedal is a silent subview. Its pose never drives Playback.
   sustain: boolean;
@@ -131,6 +139,7 @@ export function navFrom(q: URLSearchParams): Nav {
         : null,
     registers: q.get("parcours") === "registres",
     strings: registersFrom(q),
+    ...radiationFrom(q),
     sustain: q.get("parcours") === "pedale",
     soft: q.get("parcours") === "pedale" && q.get("cote") === "gauche",
     shift: softFrom(q),
@@ -228,7 +237,7 @@ export class Visit {
     );
     this.clock = clock;
     if (
-      (init.registers || init.repeating || init.soft) &&
+      (init.registers || init.repeating || init.soft || init.survey) &&
       init.mode === "comprendre"
     )
       init.full = false;
@@ -403,7 +412,11 @@ export class Visit {
     this.patch({
       mode: next,
       ...previous,
-      ...(next === "comprendre" && (n.registers || n.repeating || n.soft)
+      ...(next === "comprendre" &&
+      (n.registers ||
+        n.repeating ||
+        n.soft ||
+        (n.after === "table" && n.survey))
         ? { full: false }
         : {}),
       loupe: false,
@@ -507,6 +520,16 @@ export class Visit {
     this.patch({ sustain: false, soft: false, ...view });
     if (phase) void this.clock.seek(phase);
   }
+  // Reading the paper suspends even a pending attack. The gesture stays at
+  // its current phase and is never restarted by switching views.
+  readSurvey(survey: Survey | null) {
+    if (!inSection(this.nav)) return;
+    if (survey && (this.clock.live || this.clock.sounding)) this.clock.pause();
+    this.patch({
+      survey,
+      ...(survey ? { full: false, ...scene("table", true) } : {}),
+    });
+  }
   private lastStop: Stop = "marteau";
   follow(stop: Stop, section?: boolean) {
     this.leaveRepetition();
@@ -517,6 +540,7 @@ export class Visit {
     this.lastStop = stop;
     this.patch({
       after: stop,
+      survey: null,
       ...scene(stop, section),
       selected: null,
       loupe: false,
@@ -713,6 +737,10 @@ export class Visit {
     if (n.after) {
       q.set("parcours", "apres");
       q.set("etape", n.after);
+      if (n.after === "table") {
+        if (n.radiation !== "air") q.set("rayonnement", n.radiation);
+        if (n.survey) q.set("mesure", n.survey);
+      }
     }
     if (n.reading !== "action") q.set("plan", n.reading);
     if (n.detail) q.set("detail", n.detail);

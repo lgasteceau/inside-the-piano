@@ -9,7 +9,8 @@ import {
   courseQuery,
   resume,
 } from "./discovery";
-import { Support } from "./SoundPath";
+import { inSection, measuring } from "./radiation-state";
+import { Support, useScrub } from "./SoundPath";
 import { quietRoom } from "./audio";
 import { examples } from "./soft-state";
 import { ArrowLeft, Info, Keyboard } from "lucide-react";
@@ -24,7 +25,6 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import { useStore } from "zustand";
-import { clamp } from "../grand-key/motion";
 import {
   CameraBar,
   Rendering,
@@ -37,7 +37,6 @@ import {
   Rail,
   Title,
 } from "./Controls";
-import { fromPosition, position } from "./course";
 import { Paper } from "./Paper";
 import { Sheet } from "./Sheet";
 import { clearMasks, type Controls, type Nav, Visit } from "./visit";
@@ -47,6 +46,7 @@ import "./pedal.css";
 import "./access.css";
 import "./rendering.css";
 
+const loadRadiation = () => import("./Radiation");
 const loadSoft = () => import("./SoftPedal");
 const loadPaper = () => import("./RepeatPaper");
 const loadScene = () => import("./PianoScene");
@@ -145,6 +145,16 @@ function useKeys(
       if (e.key === "?" && n.shortcuts && !e.repeat) {
         e.preventDefault();
         open("raccourcis");
+        return;
+      }
+      if (measuring(n) && !["KeyO", "KeyN", "KeyC"].includes(e.code)) {
+        if (e.code === "Escape") {
+          e.preventDefault();
+          v.readSurvey(null);
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLElement>("[data-schematic]")?.focus(),
+          );
+        }
         return;
       }
       // The left pedal compares silent poses. Never send these commands
@@ -324,7 +334,18 @@ function useKeys(
     };
   }, [v, blocking, enter, open]);
 }
-function useVisit(v: Visit, n: Nav, landing: boolean) {
+function pageTitle(n: Nav, landing: boolean) {
+  if (landing) return "Du geste au son";
+  if (n.mode !== "comprendre") return "Piano à queue";
+  if (n.repeating) return "La répétition";
+  if (n.registers) return "Du grave à l’aigu";
+  if (n.soft) return "Pédale douce";
+  if (n.sustain) return "Pourquoi le son persiste-t-il ?";
+  if (measuring(n)) return "Rayonnement · Mesure publiée";
+  if (inSection(n)) return "Rayonnement · Table et air";
+  return n.after ? "Après la frappe" : "De la touche au marteau";
+}
+function useVisit(v: Visit, n: Nav, landing: boolean, paperClock: boolean) {
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
@@ -341,10 +362,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
   }, [v, n.setup]);
   useEffect(() => {
     if (v.inspect) window.pianoVisit = v;
-    const title = landing
-      ? "Du geste au son · Inside the Piano"
-      : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.soft ? "Pédale douce" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
-    document.title = `[Préproduction V${release.version}] ${title}`;
+    document.title = `[Préproduction V${release.version}] ${pageTitle(n, landing)} · Inside the Piano`;
     const cordDetail =
       n.mode === "anatomie" &&
       n.macro &&
@@ -371,7 +389,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     };
   }, [v, n, landing]);
   useEffect(() => {
-    if (!n.fallback) return;
+    if (!paperClock) return;
     let f = 0;
     function tick() {
       f = 0;
@@ -386,7 +404,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
       cancelAnimationFrame(f);
       if (v.clock.wake === wake) v.clock.wake = () => {};
     };
-  }, [v, n.fallback]);
+  }, [v, paperClock]);
 }
 function QuickPlay({ v }: { v: Visit }) {
   const c = v.clock;
@@ -477,16 +495,19 @@ function Study() {
   const landing = intro && n.mode === "comprendre";
   const soft = n.soft && n.mode === "comprendre" && !landing;
   const illustration = useModule(soft, loadSoft);
+  const section = !landing && inSection(n);
+  const study = !landing && measuring(n);
+  const path = useModule(section, loadRadiation);
   useEffect(() => {
-    if (soft) quietRoom();
-  }, [soft]);
+    if (soft || study) quietRoom();
+  }, [soft, study]);
   const comparing =
     !landing &&
     n.mode === "comprendre" &&
     n.repeating &&
     (n.comparative || n.fallback);
   const scene = useModule(
-    !landing && !strings && !n.fallback && !comparing && !soft,
+    !landing && !strings && !n.fallback && !comparing && !soft && !section,
     loadScene,
   );
   const registers = useModule(!landing && strings, loadRegisters);
@@ -519,7 +540,9 @@ function Study() {
     }
     v.toggle("comprendre");
   }, [v]);
-  useVisit(v, n, landing);
+  // A direct link to the paper does not need a WebGL context. On a
+  // round trip the existing Stage stays mounted and keeps its clock.
+  useVisit(v, n, landing, n.fallback || (section && !scene));
   useKeys(v, panel !== null || landing, enter, open);
   useEffect(() => {
     let active = 0;
@@ -546,9 +569,7 @@ function Study() {
       window.scrollTo(0, 0);
     }
   }, [repeat]);
-  const drag = useRef<{ pointer: number; start: number; step: number } | null>(
-    null,
-  );
+  const scrub = useScrub(v);
   const empty = obs && !n.isolated && n.masks.every((m) => m === 2);
   return (
     <div
@@ -561,6 +582,7 @@ function Study() {
       data-mode={n.mode}
       data-sustain={!obs && n.sustain && !soft}
       data-soft={soft}
+      data-study={study}
       data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
@@ -569,11 +591,13 @@ function Study() {
       data-calibrated={!!v.path}
       data-ready={
         !landing &&
-        (soft
-          ? !!illustration
-          : comparing
-            ? !!paper
-            : strings || loaded || n.fallback)
+        (section
+          ? !!path
+          : soft
+            ? !!illustration
+            : comparing
+              ? !!paper
+              : strings || loaded || n.fallback)
       }
     >
       <span className="text-measure" aria-hidden="true" ref={measure}>
@@ -679,6 +703,7 @@ function Study() {
               data-large-text={largeText}
               data-paper={sheet}
               data-table={!obs && n.after === "table"}
+              data-radiation={section}
               data-still={n.setup === "still"}
               data-loupe={n.loupe}
             >
@@ -694,7 +719,15 @@ function Study() {
                   />
                 </Boundary>
               )}
-              {scene === false && !n.fallback && !comparing ? (
+              {section ? (
+                path ? (
+                  <path.Radiation v={v} n={n} />
+                ) : (
+                  <div className="loading" role="status">
+                    {path === false ? <Reload /> : "Préparation de la coupe…"}
+                  </div>
+                )
+              ) : scene === false && !n.fallback && !comparing ? (
                 <div className="loading">
                   <Reload />
                 </div>
@@ -716,42 +749,8 @@ function Study() {
                   style={picture(n.setting === "ferme" ? "closed" : "open")}
                 />
               ) : sheet ? (
-                <div
-                  className="large-paper"
-                  onPointerDown={(e) => {
-                    if (n.sustain || !e.isPrimary || e.button !== 0) return;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    drag.current = {
-                      pointer: e.pointerId,
-                      start: e.clientX,
-                      step: position(v.clock.p),
-                    };
-                    if (v.clock.live) v.clock.pause();
-                  }}
-                  onPointerMove={(e) => {
-                    const s = drag.current;
-                    if (!s || s.pointer !== e.pointerId) return;
-                    void v.go(
-                      fromPosition(
-                        clamp(
-                          s.step +
-                            (7 * (e.clientX - s.start)) /
-                              e.currentTarget.clientWidth,
-                          0,
-                          7,
-                        ),
-                      ),
-                    );
-                  }}
-                  onLostPointerCapture={() => {
-                    drag.current = null;
-                  }}
-                >
-                  {n.after === "chevalet" || n.after === "table" ? (
-                    <Support v={v} stop={n.after} />
-                  ) : (
-                    <Paper v={v} />
-                  )}
+                <div className="large-paper" {...scrub}>
+                  {n.after === "chevalet" ? <Support /> : <Paper v={v} />}
                 </div>
               ) : (
                 <>
@@ -793,8 +792,8 @@ function Study() {
           {!repeat && (
             <>
               {n.mode !== "observer" && <Notice {...desk} />}
-              <Player {...desk} />
-              <Rail {...desk} />
+              {!study && <Player {...desk} />}
+              {!study && <Rail {...desk} />}
             </>
           )}
         </main>
@@ -827,7 +826,15 @@ function Study() {
       <Sheet
         landing={landing}
         courseSources={
-          soft ? (
+          section ? (
+            path ? (
+              <path.RadiationSources />
+            ) : path === false ? (
+              <Reload />
+            ) : (
+              <p role="status">Préparation des sources…</p>
+            )
+          ) : soft ? (
             illustration ? (
               <illustration.SoftSources />
             ) : illustration === false ? (

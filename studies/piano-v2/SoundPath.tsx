@@ -1,8 +1,50 @@
+import { inSection, measuring } from "./radiation-state";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import {
+  type PointerEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { eventAt, stops, trail, type Stop } from "./trail";
 import type { Visit } from "./visit";
-import { phases } from "./regulation";
+import { clamp, phases } from "./regulation";
+import { fromPosition, position } from "./course";
+
+// Keep the gesture scrub available on the drawing. The four markers
+// and the cycle slider have their own semantics, including on touch.
+export function useScrub(v: Visit) {
+  const drag = useRef<{ pointer: number; start: number; step: number } | null>(
+    null,
+  );
+  return {
+    onPointerDown(e: PointerEvent<HTMLDivElement>) {
+      if (
+        v.nav.sustain ||
+        !e.isPrimary ||
+        e.button !== 0 ||
+        (e.target instanceof Element && e.target.closest("button, input"))
+      )
+        return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = {
+        pointer: e.pointerId,
+        start: e.clientX,
+        step: position(v.clock.p),
+      };
+      if (v.clock.live) v.clock.pause();
+    },
+    onPointerMove(e: PointerEvent<HTMLDivElement>) {
+      const s = drag.current;
+      if (!s || s.pointer !== e.pointerId) return;
+      const delta = (7 * (e.clientX - s.start)) / e.currentTarget.clientWidth;
+      void v.go(fromPosition(clamp(s.step + delta, 0, 7)));
+    },
+    onLostPointerCapture() {
+      drag.current = null;
+    },
+  };
+}
 
 export function TrailButtons({ v, stop }: { v: Visit; stop: Stop }) {
   return (
@@ -22,9 +64,39 @@ export function TrailButtons({ v, stop }: { v: Visit; stop: Stop }) {
   );
 }
 
+const detail = {
+  cordes: {
+    title: "Les trois cordes",
+    text: "Après le rebond du marteau, les trois cordes du Do4 oscillent. Elles exercent une force variable sur le chevalet, au point d’appui A.",
+  },
+  chevalet: {
+    title: "Le chevalet de table",
+    text: "Les cordes restent en appui sur le bois. Le chevalet transmet leur effort à la table sur laquelle il est collé.",
+  },
+  table: {
+    title: "La table d’harmonie",
+    text: "La table fléchit autour du chevalet. Sa grande surface met bien plus d’air en mouvement que les cordes seules.",
+  },
+  air: {
+    title: "Du bois à l’air",
+    text: "La table fait vibrer l’air voisin. Le point cerclé oscille sur place. Les rangées se resserrent tour à tour, la variation de pression se propage.",
+  },
+  micros: {
+    title: "Deux micros, un même Do4",
+    text: "Pour un même Do4, deux micros voisins peuvent capter des mélanges de fréquences différents. Ici, les micros sont tout près du piano.",
+  },
+  frappes: {
+    title: "Deux forces de frappe",
+    text: "La couleur du Do4 change avec la frappe. Pour comparer les fréquences qui ressortent, les chercheurs ramènent chaque nuance à son propre maximum.",
+  },
+};
+
 export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
   const i = stops.indexOf(stop);
-  const item = trail[stop];
+  const study = measuring(v.nav);
+  const item = inSection(v.nav)
+    ? detail[v.nav.survey ?? v.nav.radiation]
+    : trail[stop];
   const c = v.clock;
   const status = useSyncExternalStore(c.subscribe, () => eventAt(c.p));
   const next = stops[i + 1];
@@ -36,8 +108,22 @@ export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
   return (
     <aside className="notice sound-note" aria-label="Trajet du Do4">
       <div className="chapter">
-        {stop === "cordes" ? <Unison v={v} /> : <Locator stop={stop} />}
-        <div className="prose" aria-live="polite">
+        {study ? (
+          <div className="rad-method">
+            <b>Do4 · Yamaha C7 Disklavier</b>
+            <span>Couvercle retiré · 32 micros</span>
+            <span>Vélocités MIDI · 15, 60 et 127</span>
+          </div>
+        ) : stop === "cordes" ? (
+          <Unison v={v} />
+        ) : (
+          <Locator stop={stop} />
+        )}
+        <div
+          className="prose"
+          aria-live={study ? "off" : "polite"}
+          aria-atomic="true"
+        >
           <h2>{item.title}</h2>
           <p>{item.text}</p>
           {stop === "etouffoir" && (
@@ -52,7 +138,8 @@ export function SoundNotice({ v, stop }: { v: Visit; stop: Stop }) {
         </div>
       </div>
       <div className="route-state" role="status">
-        <span aria-hidden="true" /> {status}
+        <span aria-hidden="true" />{" "}
+        {study ? "Mesure en studio · sans écoute" : status}
       </div>
       <div className="walk">
         <button
@@ -132,13 +219,7 @@ function Locator({ stop }: { stop: Stop }) {
   );
 }
 
-export function Support({ v, stop }: { v: Visit; stop: Stop }) {
-  const c = v.clock;
-  const free = useSyncExternalStore(
-    c.subscribe,
-    () => c.p > phases.strike && c.p < phases.damped,
-  );
-  const air = stop === "table";
+export function Support() {
   const red = "#982e25",
     ink = "#483328";
   return (
@@ -205,13 +286,13 @@ export function Support({ v, stop }: { v: Visit; stop: Stop }) {
         <path d="M251 155L313 155L375 113H313Z" fill="#f3cc94" />
         <path
           d="M251 155H313L375 113"
-          stroke={air ? ink : red}
+          stroke={red}
           strokeWidth="4"
           fill="none"
         />
         <path
           d="M237 223H329L391 181"
-          stroke={air ? red : ink}
+          stroke={ink}
           strokeWidth="4"
           fill="none"
         />
@@ -242,17 +323,7 @@ export function Support({ v, stop }: { v: Visit; stop: Stop }) {
           />
         </g>
       ))}
-      {air && free && (
-        <g stroke={red} strokeWidth="2.4" fill="none">
-          {[0, 1, 2].map((i) => (
-            <path
-              key={i}
-              d={`M${219 - i * 30} ${276 + i * 13}q${66 + i * 30} ${32 + i * 13} ${132 + i * 60} 0`}
-              opacity={1 - i * 0.22}
-            />
-          ))}
-        </g>
-      )}
+
       <g stroke={ink} strokeWidth="1.4" fill="none">
         <path d="M104 78V101L146 128M339 54V83L307 133M457 298L415 251M144 309L249 192" />
       </g>
@@ -279,17 +350,12 @@ export function Support({ v, stop }: { v: Visit; stop: Stop }) {
         <text x="339" y="43" textAnchor="middle" fill={red}>
           A · Point d’appui
         </text>
-        <text x="14" y="332" fill={air ? ink : red}>
+        <text x="14" y="332" fill={red}>
           Chevalet de table
         </text>
-        <text x="430" y="323" fill={air ? red : ink}>
+        <text x="430" y="323" fill={ink}>
           Table d’harmonie
         </text>
-        {air && (
-          <text x="286" y="355" textAnchor="middle" fill={red}>
-            Air
-          </text>
-        )}
       </g>
     </svg>
   );
