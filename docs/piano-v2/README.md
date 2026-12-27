@@ -1,12 +1,18 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.9.4 · Rayonnement · prototype en revue
+## V2.9.5 · Pédale sostenuto · prototype validé
+
+[Journal, sources et contrôles](../../studies/piano-v2/V295.md) · [Essai libre](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre) · [Do4 et Mi4 retenus, Sol4 amorti](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre&centre=1&retenues=C4,E4&revenus=G4) · [Pédale en premier](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre&centre=1&revenus=C4) · [Les cinq parcours](http://127.0.0.1:5716/?mode=comprendre&visite=premiere)
+
+Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Dans **Comprendre → Les pédales → Sostenuto**, appuyer sur Do4 et Mi4, puis sur la pédale centrale. Choisir **Relâcher les touches**. Jouer et relâcher Sol4. La rangée du bas reprend les mêmes gestes avec la forte. Essayer Do7, sans étouffoir, puis **Repos** pour inverser l’ordre. Le schéma est silencieux. Ctrl+C arrête le serveur.
+
+Les ports des versions antérieures désignent leurs témoins.
+
+## V2.9.4 · Rayonnement · validée en [`96af823`](https://github.com/lgasteceau/inside-the-piano/commit/96af82382b7d28de0acdb87c28664b96d055aa1a)
 
 [Journal et protocole](../../studies/piano-v2/V294.md) · [Coupe du Do4](http://127.0.0.1:5715/?mode=comprendre&parcours=apres&etape=table&phase=tenue&rayonnement=cordes) · [Deux micros](http://127.0.0.1:5715/?mode=comprendre&parcours=apres&etape=table&mesure=micros) · [Deux frappes](http://127.0.0.1:5715/?mode=comprendre&parcours=apres&etape=table&mesure=frappes) · [Les cinq parcours](http://127.0.0.1:5715/?mode=comprendre&visite=premiere)
 
-Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Dans **Après la frappe → Table et air**, choisir **Voir vibrer** et suivre les quatre repères. Avec **Figer**, parcourir le cycle au curseur pour distinguer le mouvement local de l’air et la propagation de la pression. **Mesure publiée** ouvre une lecture silencieuse des résultats sur un Yamaha C7 sans couvercle. **Protocole et sources** précise le montage et les limites. Ctrl+C ferme l’aperçu.
-
-Les ports des versions antérieures désignent leurs témoins.
+Dans **Après la frappe → Table et air**, choisir **Voir vibrer** et suivre les quatre repères. Avec **Figer**, parcourir le cycle au curseur pour distinguer le mouvement local de l’air et la propagation de la pression. **Mesure publiée** ouvre une lecture silencieuse des résultats sur un Yamaha C7 sans couvercle. **Protocole et sources** précise le montage et les limites.
 
 ## V2.9.3 · Pédale douce · validée en [`abacd53`](https://github.com/lgasteceau/inside-the-piano/commit/abacd5354d33c3251b6b2a9cae47703f5f118c02)
 

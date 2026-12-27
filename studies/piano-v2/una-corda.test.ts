@@ -75,7 +75,7 @@ describe("Pédales · partage, reprises et retours", () => {
       "mode=comprendre&parcours=geste&cote=gauche",
       "mode=comprendre&parcours=pedale&cote=x",
     ])
-      expect(new Visit(params(s)).nav.soft).toBe(false);
+      expect(new Visit(params(s)).nav.pedalView).toBe("forte");
     expect(
       softFrom(params("touche=F9&instant=toString&decalage=inconnu")),
     ).toEqual({ key: "C4", instant: "frappe", down: true });
@@ -98,7 +98,7 @@ describe("Pédales · partage, reprises et retours", () => {
             via,
             new Visit(entry(params("mode=comprendre"), q).q),
           ]) {
-            expect(x.nav.soft).toBe(true);
+            expect(x.nav.pedalView).toBe("soft");
             expect(x.nav.shift).toEqual(pose);
             expect(x.clock.p).toBe(0);
             expect(x.clock.sounding || x.clock.pedal || x.clock.live).toBe(
@@ -110,7 +110,7 @@ describe("Pédales · partage, reprises et retours", () => {
   it("retrouve le même plan de la pédale forte, sans pied, sans touche ni note", () => {
     const v = new Visit(params("mode=comprendre&parcours=pedale&plan=piano"));
     v.clock.setPedal(true);
-    v.choosePedal(true);
+    v.choosePedal("soft");
     expect(v.clock.pedal).toBe(false);
     v.editShift({ key: "C3", instant: "rebond" });
     v.toggle("anatomie");
@@ -120,13 +120,13 @@ describe("Pédales · partage, reprises et retours", () => {
     v.choosePedal();
     expect(courseQuery(v, false).get("plan")).toBe("piano");
     expect(courseQuery(v, false).has("cote")).toBe(false);
-    v.choosePedal(true);
+    v.choosePedal("soft");
     expect(v.nav.shift).toMatchObject({ key: "C3", instant: "rebond" });
     for (const c of courses) {
-      v.choosePedal(true);
+      v.choosePedal("soft");
       c.open(v);
       expect(currentCourse(v)).toBe(c);
-      expect(v.nav.soft).toBe(c.id === "pedale");
+      expect(v.nav.pedalView).toBe(c.id === "pedale" ? "soft" : "forte");
       expect(v.clock.pedal || v.clock.sounding || v.clock.live).toBe(false);
     }
   });

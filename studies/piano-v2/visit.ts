@@ -5,6 +5,13 @@ import {
   type Site,
 } from "./radiation-state";
 import { softFrom, writeSoft, type SoftPose } from "./soft-state";
+import {
+  changePose,
+  sostenutoFrom,
+  writeSostenuto,
+  type SostenutoAction,
+  type SostenutoPose,
+} from "./sostenuto-state";
 import { phases } from "./regulation";
 import {
   registersFrom,
@@ -48,6 +55,12 @@ export type Controls =
   | "reset";
 export type Mask = 0 | 1 | 2;
 export const clearMasks = (): Mask[] => Array(9).fill(0);
+export type PedalView = "soft" | "sostenuto" | "forte";
+export function pedalFrom(q: URLSearchParams): PedalView {
+  if (q.get("parcours") !== "pedale") return "forte";
+  const side = q.get("cote");
+  return side === "centre" ? "sostenuto" : side === "gauche" ? "soft" : "forte";
+}
 export type Nav = {
   mode: Model;
   repeating: boolean;
@@ -59,10 +72,12 @@ export type Nav = {
   radiation: Site;
   survey: Survey | null;
   // The original "pedale" route keeps the right pedal as its default.
-  // The left pedal is a silent subview. Its pose never drives Playback.
+  // Only the right pedal controls Playback. The two diagrams keep their
+  // own silent poses, including while another view is active.
   sustain: boolean;
-  soft: boolean;
+  pedalView: PedalView;
   shift: SoftPose;
+  sostenuto: SostenutoPose;
   panorama: boolean;
   setting: Setting;
   audition: boolean;
@@ -141,7 +156,8 @@ export function navFrom(q: URLSearchParams): Nav {
     strings: registersFrom(q),
     ...radiationFrom(q),
     sustain: q.get("parcours") === "pedale",
-    soft: q.get("parcours") === "pedale" && q.get("cote") === "gauche",
+    pedalView: pedalFrom(q),
+    sostenuto: sostenutoFrom(q),
     shift: softFrom(q),
     panorama: q.get("plan") === "piano",
     after:
@@ -237,7 +253,10 @@ export class Visit {
     );
     this.clock = clock;
     if (
-      (init.registers || init.repeating || init.soft || init.survey) &&
+      (init.registers ||
+        init.repeating ||
+        init.pedalView !== "forte" ||
+        init.survey) &&
       init.mode === "comprendre"
     )
       init.full = false;
@@ -415,7 +434,7 @@ export class Visit {
       ...(next === "comprendre" &&
       (n.registers ||
         n.repeating ||
-        n.soft ||
+        n.pedalView !== "forte" ||
         (n.after === "table" && n.survey))
         ? { full: false }
         : {}),
@@ -478,17 +497,21 @@ export class Visit {
     this.patch({ strings: { ...this.nav.strings, ...update } });
   }
   editShift(change: Partial<SoftPose>) {
-    if (this.nav.soft && this.nav.mode === "comprendre")
+    if (this.nav.pedalView === "soft" && this.nav.mode === "comprendre")
       this.patch({ shift: { ...this.nav.shift, ...change } });
   }
-  choosePedal(soft = false) {
+  moveSostenuto(action: SostenutoAction) {
+    if (this.nav.mode === "comprendre" && this.nav.pedalView === "sostenuto")
+      this.patch({ sostenuto: changePose(this.nav.sostenuto, action) });
+  }
+  choosePedal(pedalView: PedalView = "forte") {
     this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
     if (this.nav.sustain) {
-      if (soft === this.nav.soft) return;
+      if (pedalView === this.nav.pedalView) return;
       this.clock.reset();
-      this.patch({ soft, full: false, loupe: false });
+      this.patch({ pedalView, full: false, loupe: false });
       return;
     }
     const { after, reading, detail } = this.nav;
@@ -498,7 +521,7 @@ export class Visit {
     this.clock.setRate("real");
     this.patch({
       sustain: true,
-      soft,
+      pedalView,
       full: false,
       after: null,
       selected: null,
@@ -517,7 +540,7 @@ export class Visit {
     };
     this.clock.reset();
     this.clock.setRate(this.lessonRate);
-    this.patch({ sustain: false, soft: false, ...view });
+    this.patch({ sustain: false, pedalView: "forte", ...view });
     if (phase) void this.clock.seek(phase);
   }
   // Reading the paper suspends even a pending attack. The gesture stays at
@@ -726,8 +749,9 @@ export class Visit {
     }
     if (n.sustain) {
       q.set("parcours", "pedale");
-      if (n.soft) {
-        writeSoft(q, n.shift);
+      if (n.pedalView !== "forte") {
+        if (n.pedalView === "soft") writeSoft(q, n.shift);
+        else writeSostenuto(q, n.sostenuto);
         if (n.mode === "comprendre") {
           if (c.muted) q.set("son", "0");
           return q;

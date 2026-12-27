@@ -1,3 +1,4 @@
+import { Lyre } from "./Lyre";
 import { Info } from "lucide-react";
 import { useId } from "react";
 import { keyLayout, pitch } from "../grand-d/layout";
@@ -117,48 +118,6 @@ function Action({
             </g>
           ))}
       </g>
-    </svg>
-  );
-}
-
-function Lyre({ down }: { down: boolean }) {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 112 58" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x2="1" y2="0">
-          <stop stopColor="#9b6929" />
-          <stop offset=".25" stopColor="#fbe8ab" />
-          <stop offset=".65" stopColor="#c89b51" />
-          <stop offset=".96" stopColor="#86602d" />
-        </linearGradient>
-      </defs>
-      <path d="M7 3H105L108 5V26H4V5Z" fill="#31251f" />
-      <path d="M6 7H106" stroke="#7b7066" />
-      {[25, 56, 87].map((x) => (
-        <g
-          key={x}
-          transform={`translate(${x} ${x === 25 && down ? 6 : 0})`}
-          opacity={x === 25 ? 1 : 0.62}
-        >
-          <rect x="-11" y="12" width="22" height="9" rx="3" fill="#130f0a" />
-          <path
-            d="M-5 16H5L10 37Q10 46 0 46Q-10 46-10 37Z"
-            stroke="#70471d"
-            fill={`url(#${id})`}
-          />
-          <path d="M-7 39Q0 44 7 39" stroke="#f4d184" fill="none" />
-          {x === 25 && (
-            <circle
-              r="4"
-              cy="33"
-              fill="#962720"
-              stroke="#fff9e2"
-              strokeWidth="1.3"
-            />
-          )}
-        </g>
-      ))}
     </svg>
   );
 }
@@ -411,7 +370,7 @@ function caption(map: Contact, { down, instant }: SoftPose) {
   return "Le marteau évite la corde de gauche. Les deux autres touchent le feutre entre les traces habituelles.";
 }
 
-export function SoftPedal({ v, n, open }: Desk) {
+export default function SoftPedal({ v, n, open }: Desk) {
   const pose = n.shift;
   const { instant, down } = pose;
   const map = contactMap(pose);
@@ -476,7 +435,7 @@ export function SoftPedal({ v, n, open }: Desk) {
           aria-pressed={down}
           onClick={() => v.editShift({ down: !down })}
         >
-          <Lyre down={down} />
+          <Lyre pedal="left" down={down} />
           <span>
             Pédale gauche <b>{down ? "Enfoncée" : "Relevée"}</b>
           </span>
@@ -536,7 +495,7 @@ export function SoftPedal({ v, n, open }: Desk) {
   );
 }
 
-export function SoftSources() {
+export function Sources() {
   return (
     <>
       <h3>

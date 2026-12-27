@@ -341,6 +341,10 @@
   display: grid;
   place-items: center;
 }
+.catalogue .pedal-mark.middle-pedal {
+  left: 51.5%;
+  transform: translateX(-50%);
+}
 .catalogue .pedal-mark.left-pedal {
   left: auto;
   right: 68%;

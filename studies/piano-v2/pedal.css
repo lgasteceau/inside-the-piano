@@ -355,7 +355,7 @@
   margin: auto;
 }
 
-/* Left and right keep their position on the lyre, including on mobile. */
+/* Keep the physical order on the lyre, including on narrow screens. */
 .lab .heading .pedal-choice {
   display: flex;
   align-items: center;
@@ -368,9 +368,9 @@
   border-radius: 9px;
 }
 .lab .pedal-choice button {
-  flex: 1;
-  min-height: 36px;
-  padding: 4px 12px;
+  flex: auto;
+  min-height: 38px;
+  padding: 4px 9px;
   font-size: 14px;
   border-radius: 6px;
   color: var(--muted);
@@ -382,13 +382,14 @@
   font-weight: 650;
 }
 .lab .heading:has(.pedal-choice) {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px 4px;
 }
 .lab .heading:has(.pedal-choice) h1 {
-  grid-column: 1/-1;
+  flex: 0 0 100%;
 }
 .lab .heading:has(.pedal-choice) .switcher .opener > span {
   display: none;
@@ -419,7 +420,7 @@
     display: none;
   }
   .lab .pedal-choice button {
-    padding-inline: 10px;
+    padding-inline: 6px;
     font-size: 13px;
   }
   .lab .heading:has(.pedal-choice) .opener strong {
@@ -436,8 +437,9 @@
     line-height: 1.12;
   }
   .lab .pedal-choice button {
-    min-height: 38px;
-    min-width: 68px;
+    min-height: 40px;
+    min-width: 48px;
+    padding-inline: 5px;
   }
 }
 .lab[data-large-text="true"] .heading:has(.pedal-choice),

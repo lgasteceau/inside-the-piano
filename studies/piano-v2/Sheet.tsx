@@ -84,11 +84,12 @@ export function Sheet({
   const obs = n.mode !== "comprendre";
   const strings = n.registers && !obs;
   const repeat = n.repeating && !obs;
-  const soft = n.soft && !obs;
+  const pedalDiagram = !obs && n.pedalView !== "forte";
   const section = !landing && inSection(n);
   const study = section && measuring(n);
+  const localSources = strings || pedalDiagram || section;
   const list: Panel[] =
-    strings || repeat || soft || study
+    strings || repeat || pedalDiagram || study
       ? ["sources"]
       : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
   const modes = {
@@ -168,7 +169,21 @@ export function Sheet({
               Entrée ou Espace les affiche. Échap revient au schéma. O, N et C
               changent de mode.
             </p>
-          ) : soft ? (
+          ) : pedalDiagram && n.pedalView === "sostenuto" ? (
+            <dl className="bindings">
+              <dt>1 à 4</dt>
+              <dd>
+                Enfoncer ou relâcher Do4, Mi4, Sol4 ou Do7. Plusieurs touches
+                peuvent rester enfoncées.
+              </dd>
+              <dt>P</dt>
+              <dd>Enfoncer ou relever la pédale centrale</dd>
+              <dt>Échap</dt>
+              <dd>Relever les doigts et le pied</dd>
+              <dt>O · N · C</dt>
+              <dd>Observer, Anatomie ou Comprendre</dd>
+            </dl>
+          ) : pedalDiagram ? (
             <dl className="bindings">
               <dt>P</dt>
               <dd>Enfoncer ou relever la pédale douce</dd>
@@ -434,15 +449,19 @@ export function Sheet({
               <ArrowRight />
             </button>
           )}
-          <h3>Dans le piano à queue</h3>
+          <h3>Sur ce piano à queue</h3>
           <p>
-            La pédale de droite lève les étouffoirs. La pédale centrale, dite
-            tonale, retient ceux des notes déjà enfoncées. À gauche, la pédale
-            douce décale la mécanique.
+            À droite, la pédale forte lève tous les étouffoirs. Au centre, la
+            sostenuto, ou pédale tonale, retient ceux déjà levés à l’appui. À
+            gauche, la pédale douce décale la mécanique.
           </p>
           <p>
-            Sur la mécanique, seul le Do4 est actif. La pédale forte devient
-            active dans le troisième parcours. La vibration des cordes est
+            La fonction de la pédale centrale varie selon le piano. Dans « Les
+            pédales », essayez la forte sur Do4 et les deux autres pédales sur
+            des schémas silencieux.
+          </p>
+          <p>
+            Sur la mécanique, seul le Do4 est actif. La vibration des cordes est
             amplifiée et ralentie pour l’observation.
           </p>
         </>
@@ -562,7 +581,7 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "sources" && (strings || soft || section) && courseSources}
+      {panel === "sources" && localSources && courseSources}
       {panel === "sources" && repeat && (
         <>
           <h3>Double échappement · modèle qualitatif</h3>
@@ -590,7 +609,7 @@ export function Sheet({
           </p>
         </>
       )}
-      {panel === "sources" && !strings && !repeat && !soft && !section && (
+      {panel === "sources" && !localSources && !repeat && (
         <>
           {!obs && !landing && !n.sustain && (
             <>

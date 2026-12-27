@@ -1,9 +1,10 @@
 import { radiationFrom } from "./radiation-state";
 import { softFields, softFrom } from "./soft-state";
+import { sostenutoFields, sostenutoFrom } from "./sostenuto-state";
 import { registerFields, registersFrom } from "../registers/state";
 import { phaseFrom } from "./course";
 import { stops } from "./trail";
-import { focusViews, navFrom, type Visit } from "./visit";
+import { focusViews, navFrom, pedalFrom, type Visit } from "./visit";
 
 export const courses = [
   {
@@ -24,9 +25,9 @@ export const courses = [
   {
     id: "pedale",
     name: "Les pédales",
-    question: "Que changent la pédale forte et la pédale douce ?",
+    question: "Que font les trois pédales de ce piano à queue ?",
     active: (v: Visit) => v.nav.sustain,
-    open: (v: Visit) => v.choosePedal(v.nav.soft),
+    open: (v: Visit) => v.choosePedal(v.nav.pedalView),
   },
   {
     id: "registres",
@@ -61,6 +62,7 @@ const fields = [
   "vitesse",
   ...registerFields,
   ...softFields,
+  ...sostenutoFields,
 ];
 function recall() {
   try {
@@ -113,9 +115,10 @@ export function resume(v: Visit, q = recall()) {
     return;
   }
   if (course.id === "pedale") {
-    const soft = q.get("cote") === "gauche";
-    v.choosePedal(soft);
-    if (soft) v.editShift(softFrom(q));
+    const view = pedalFrom(q);
+    v.choosePedal(view);
+    if (view === "soft") v.editShift(softFrom(q));
+    else if (view === "sostenuto") v.patch({ sostenuto: sostenutoFrom(q) });
     else v.patch({ panorama: q.get("plan") === "piano" });
     return;
   }

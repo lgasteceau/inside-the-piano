@@ -62,6 +62,7 @@ import {
   type Mask,
   focusViews,
   type Nav,
+  type PedalView,
   type Visit,
 } from "./visit";
 
@@ -105,7 +106,7 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   if (
     n.fallback ||
     (n.mode === "comprendre" &&
-      (n.soft ||
+      (n.pedalView !== "forte" ||
         n.registers ||
         n.comparative ||
         (!n.repeating && n.reading === "coupe")))
@@ -203,7 +204,7 @@ export function Header({
       <div className="tools">
         {!landing && !n.full && <Rendering v={v} n={n} />}
         {(strings && n.strings.view > 1) ||
-        ((n.repeating || n.soft) && n.mode === "comprendre") ||
+        ((n.repeating || n.pedalView !== "forte") && n.mode === "comprendre") ||
         measuring(n) ? (
           <span className="silent" title="Vue silencieuse">
             <VolumeX /> <span>Sans son</span>
@@ -247,13 +248,30 @@ export function Header({
     </header>
   );
 }
+const pedals = [
+  ["soft", "Douce", "à gauche"],
+  ["sostenuto", "Sostenuto", "au centre"],
+  ["forte", "Forte", "à droite"],
+] as const;
+function openPedal(v: Visit, view: PedalView) {
+  v.choosePedal(view);
+  window.scrollTo(0, 0);
+  // Switching between the stage and a diagram can remount the heading.
+  requestAnimationFrame(() =>
+    document
+      .querySelector<HTMLButtonElement>(".pedal-choice [aria-pressed=true]")
+      ?.focus({ preventScroll: true }),
+  );
+}
 export function Title(desk: Desk) {
   return (
     <section className="heading">
       <h1>
         {desk.n.repeating ? (
           "Rejouer Do4"
-        ) : desk.n.soft ? (
+        ) : desk.n.pedalView === "sostenuto" ? (
+          "Peut-on prolonger une note sans prolonger les suivantes ?"
+        ) : desk.n.pedalView === "soft" ? (
           "Où frappe le marteau ?"
         ) : desk.n.sustain ? (
           "Pourquoi le son persiste-t-il ?"
@@ -298,22 +316,18 @@ export function Title(desk: Desk) {
       <Picker {...desk} />
       {desk.n.sustain && (
         <fieldset className="pedal-choice" aria-label="Choisir la pédale">
-          <button
-            type="button"
-            aria-pressed={desk.n.soft}
-            aria-label="Pédale douce, à gauche"
-            onClick={() => desk.v.choosePedal(true)}
-          >
-            Douce
-          </button>
-          <button
-            type="button"
-            aria-pressed={!desk.n.soft}
-            aria-label="Pédale forte, à droite"
-            onClick={() => desk.v.choosePedal(false)}
-          >
-            Forte
-          </button>
+          {pedals.map(([view, label, side]) => (
+            <button
+              type="button"
+              key={view}
+              data-pedal={view}
+              aria-pressed={desk.n.pedalView === view}
+              aria-label={`Pédale ${label.toLowerCase()}, ${side}`}
+              onClick={() => openPedal(desk.v, view)}
+            >
+              {label}
+            </button>
+          ))}
         </fieldset>
       )}
     </section>
@@ -326,15 +340,6 @@ export function Notice({ v, n, open }: Desk) {
   const macro = n.isolated || n.macro;
   const drawing = n.fallback || n.reading === "coupe";
   const final = v.clock.p === 1;
-  function openPedal(soft: boolean) {
-    v.choosePedal(soft);
-    window.scrollTo(0, 0);
-    requestAnimationFrame(() =>
-      document
-        .querySelector<HTMLButtonElement>(".pedal-choice [aria-pressed=true]")
-        ?.focus({ preventScroll: true }),
-    );
-  }
   if (n.mode === "comprendre" && n.sustain)
     return <PedalPanel v={v} n={n} open={open} />;
   if (n.mode === "comprendre" && n.after)
@@ -500,20 +505,17 @@ export function Notice({ v, n, open }: Desk) {
           )}
           {n.piece === "lyre" ? (
             <div className="pedal-links">
-              <button
-                type="button"
-                className="cta"
-                onClick={() => openPedal(true)}
-              >
-                Pédale douce <ArrowRight />
-              </button>
-              <button
-                type="button"
-                className="cta"
-                onClick={() => openPedal(false)}
-              >
-                Pédale forte <ArrowRight />
-              </button>
+              {pedals.map(([view, label]) => (
+                <button
+                  type="button"
+                  className="cta"
+                  key={view}
+                  aria-label={`Pédale ${label.toLowerCase()}`}
+                  onClick={() => openPedal(v, view)}
+                >
+                  {label} <ArrowRight />
+                </button>
+              ))}
             </div>
           ) : (
             <button

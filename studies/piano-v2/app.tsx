@@ -13,6 +13,7 @@ import { inSection, measuring } from "./radiation-state";
 import { Support, useScrub } from "./SoundPath";
 import { quietRoom } from "./audio";
 import { examples } from "./soft-state";
+import { sampleKeys } from "./sostenuto-state";
 import { ArrowLeft, Info, Keyboard } from "lucide-react";
 import {
   Component,
@@ -48,6 +49,7 @@ import "./rendering.css";
 
 const loadRadiation = () => import("./Radiation");
 const loadSoft = () => import("./SoftPedal");
+const loadSostenuto = () => import("./Sostenuto");
 const loadPaper = () => import("./RepeatPaper");
 const loadScene = () => import("./PianoScene");
 const loadRegisters = () => import("../registers/app");
@@ -157,10 +159,32 @@ function useKeys(
         }
         return;
       }
-      // The left pedal compares silent poses. Never send these commands
-      // to the Do4 transport, even while the illustration is loading.
-      if (!obs && n.soft && !["KeyO", "KeyN", "KeyC"].includes(e.code)) {
-        if (e.repeat) return;
+      // Both diagrams are silent. No event reaches the Do4 transport, even
+      // while their modules are loading. Keep native button activation.
+      if (
+        !obs &&
+        n.pedalView !== "forte" &&
+        !["KeyO", "KeyN", "KeyC"].includes(e.code)
+      ) {
+        if (e.repeat) {
+          // A held Enter would otherwise fire native clicks on every repeat.
+          if (n.pedalView === "sostenuto" && e.key === "Enter")
+            e.preventDefault();
+          return;
+        }
+        if (n.pedalView === "sostenuto") {
+          if (e.code === "KeyP") v.moveSostenuto("pedal");
+          else if (e.code === "Escape") v.moveSostenuto("reset");
+          // Keep the number row on AZERTY but leave keypad arrows to the browser.
+          else if (
+            /^Digit[1-4]$/.test(e.code) ||
+            (/^Numpad[1-4]$/.test(e.code) && /^[1-4]$/.test(e.key))
+          )
+            v.moveSostenuto(sampleKeys[Number(e.code.at(-1)) - 1]);
+          else return;
+          e.preventDefault();
+          return;
+        }
         if (e.code === "KeyP") v.editShift({ down: !n.shift.down });
         else if (e.code === "KeyK") {
           const next = {
@@ -339,7 +363,8 @@ function pageTitle(n: Nav, landing: boolean) {
   if (n.mode !== "comprendre") return "Piano à queue";
   if (n.repeating) return "La répétition";
   if (n.registers) return "Du grave à l’aigu";
-  if (n.soft) return "Pédale douce";
+  if (n.pedalView === "sostenuto") return "Pédale sostenuto";
+  if (n.pedalView === "soft") return "Pédale douce";
   if (n.sustain) return "Pourquoi le son persiste-t-il ?";
   if (measuring(n)) return "Rayonnement · Mesure publiée";
   if (inSection(n)) return "Rayonnement · Table et air";
@@ -493,21 +518,31 @@ function Study() {
   const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
   const strings = n.registers && n.mode === "comprendre";
   const landing = intro && n.mode === "comprendre";
-  const soft = n.soft && n.mode === "comprendre" && !landing;
-  const illustration = useModule(soft, loadSoft);
+  const pedalDiagram =
+    !landing && n.mode === "comprendre" && n.pedalView !== "forte";
+  const soft = pedalDiagram && n.pedalView === "soft";
+  const centre = pedalDiagram && n.pedalView === "sostenuto";
+  const left = useModule(soft, loadSoft);
+  const middle = useModule(centre, loadSostenuto);
+  const pedalModule = soft ? left : middle;
   const section = !landing && inSection(n);
   const study = !landing && measuring(n);
   const path = useModule(section, loadRadiation);
   useEffect(() => {
-    if (soft || study) quietRoom();
-  }, [soft, study]);
+    if (pedalDiagram || study) quietRoom();
+  }, [pedalDiagram, study]);
   const comparing =
     !landing &&
     n.mode === "comprendre" &&
     n.repeating &&
     (n.comparative || n.fallback);
   const scene = useModule(
-    !landing && !strings && !n.fallback && !comparing && !soft && !section,
+    !landing &&
+      !strings &&
+      !n.fallback &&
+      !comparing &&
+      !pedalDiagram &&
+      !section,
     loadScene,
   );
   const registers = useModule(!landing && strings, loadRegisters);
@@ -526,10 +561,10 @@ function Study() {
   }, [strings, landing, registers]);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
-    if (landing || strings || comparing || soft) setLoaded(false);
+    if (landing || strings || comparing || pedalDiagram) setLoaded(false);
     if (n.mode !== "comprendre") setIntro(false);
     else if (!landing) first.current = false;
-  }, [landing, n.mode, strings, comparing, soft]);
+  }, [landing, n.mode, strings, comparing, pedalDiagram]);
   const enter = useCallback(() => {
     if (v.nav.mode === "observer" && first.current && !direct) {
       if (welcome) setIntro(true);
@@ -580,8 +615,9 @@ function Study() {
       data-welcome={landing}
       data-motion={n.setup !== "still" && !v.capture}
       data-mode={n.mode}
-      data-sustain={!obs && n.sustain && !soft}
+      data-sustain={!obs && n.sustain && !pedalDiagram}
       data-soft={soft}
+      data-sostenuto={centre}
       data-study={study}
       data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
@@ -593,8 +629,8 @@ function Study() {
         !landing &&
         (section
           ? !!path
-          : soft
-            ? !!illustration
+          : pedalDiagram
+            ? !!pedalModule
             : comparing
               ? !!paper
               : strings || loaded || n.fallback)
@@ -647,17 +683,17 @@ function Study() {
             });
           }}
         />
-      ) : soft ? (
+      ) : pedalDiagram ? (
         <main
           data-workspace=""
           tabIndex={-1}
-          aria-label="Pédale douce"
-          className="soft-lesson"
+          aria-label={soft ? "Pédale douce" : "Pédale sostenuto"}
+          className={soft ? "soft-lesson" : "sos-lesson"}
         >
           <Title {...desk} />
-          {illustration ? (
-            <illustration.SoftPedal {...desk} />
-          ) : illustration === false ? (
+          {pedalModule ? (
+            <pedalModule.default {...desk} />
+          ) : pedalModule === false ? (
             <Reload />
           ) : (
             <p role="status">Préparation de la coupe…</p>
@@ -834,10 +870,10 @@ function Study() {
             ) : (
               <p role="status">Préparation des sources…</p>
             )
-          ) : soft ? (
-            illustration ? (
-              <illustration.SoftSources />
-            ) : illustration === false ? (
+          ) : pedalDiagram ? (
+            pedalModule ? (
+              <pedalModule.Sources />
+            ) : pedalModule === false ? (
               <Reload />
             ) : (
               <p role="status">Préparation des sources…</p>

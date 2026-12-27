@@ -1,0 +1,448 @@
+.lab[data-sostenuto="true"] .mast .silent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab .sos-lesson {
+  --retained: #155e5b;
+  grid-template-areas: "heading board" "play board" "feedback compare" "context context";
+  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+  grid-template-columns: minmax(316px, 33%) minmax(0, 1fr);
+  column-gap: clamp(28px, 5vw, 110px);
+  row-gap: clamp(10px, 2.4vh, 24px);
+  min-height: calc(100svh - var(--mast) - var(--foot));
+  padding-top: clamp(14px, 3.8vh, 52px);
+}
+.lab .sos-lesson .heading {
+  margin: 0;
+  gap: 14px 4px;
+}
+.lab .sos-lesson .heading h1 {
+  font-size: clamp(33px, 3.05vw, 58px);
+  line-height: 1.04;
+}
+.sos-lesson kbd {
+  font: 500 13px var(--mono);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.sos-actions {
+  grid-area: play;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+}
+.lab .sos-foot {
+  min-height: 72px;
+  width: 100%;
+  gap: 20px;
+  border: 1px solid #bdac8f;
+  justify-content: flex-start;
+  padding: 8px 18px;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--on);
+  text-align: left;
+}
+.lab .sos-foot svg {
+  width: 90px;
+}
+.sos-foot kbd {
+  margin-left: auto;
+}
+.sos-foot b {
+  display: block;
+  font: 550 22px/1.2 var(--display);
+  color: var(--accent);
+}
+.lab .sos-foot[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on);
+}
+.sos-foot[aria-pressed="true"] b {
+  color: inherit;
+}
+.sos-actions > div {
+  display: flex;
+  gap: 8px;
+}
+.sos-actions > div button {
+  border: 1px solid var(--rule);
+  padding-inline: 10px;
+}
+.sos-release {
+  flex: 1;
+}
+.lab .sos-release[aria-disabled="true"] {
+  cursor: default;
+  background: #e9dfd04d;
+  color: var(--muted);
+  border-style: dashed;
+}
+.sos-feedback {
+  grid-area: feedback;
+  min-height: 157px;
+}
+.sos-feedback p {
+  font-size: clamp(15px, 1.08vw, 20px);
+  text-wrap: pretty;
+  max-width: 49ch;
+}
+.sos-feedback h2 {
+  margin-block: 14px 6px;
+  color: var(--accent);
+  font-size: clamp(22px, 1.85vw, 34px);
+}
+.sos-feedback .sos-caught {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  border-block: 1px solid var(--rule);
+  color: var(--muted);
+  padding-block: 8px;
+  font-size: clamp(14px, 1.05vw, 20px);
+}
+.sos-caught strong {
+  color: var(--retained);
+}
+.sos-board {
+  grid-area: board;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.sos-scale {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  padding-block: 7px;
+  border-bottom: 1px solid var(--rule);
+}
+.sos-scale h2 {
+  font: 530 clamp(23px, 1.85vw, 36px) / 1.1 var(--display);
+  color: var(--ink);
+}
+.sos-scale span {
+  font: 500 clamp(13px, 1vw, 18px) / 1.2 var(--mono);
+  color: var(--gold);
+}
+.sos-lesson .sos-aligned {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+  margin: 0;
+  gap: clamp(5px, 1vw, 21px);
+}
+.sos-board .sos-aligned {
+  padding-block: 4px 12px;
+}
+.lab .sos-note {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+.sos-head {
+  width: 100%;
+  max-height: clamp(150px, 30vh, 360px);
+  margin-block: auto;
+}
+.sos-state {
+  font: 500 clamp(14px, 1.16vw, 22px) / 1.15 var(--sans);
+  min-height: 1.2em;
+}
+.sos-note[data-damper="caught"] .sos-state {
+  color: var(--retained);
+  font-weight: 680;
+}
+.sos-key {
+  width: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 4px;
+  border: 1px solid #a7987f;
+  background: linear-gradient(180deg, #eee4d3, #fffdf7 22%, #fffaf0);
+  box-shadow:
+    0 6px 0 -1px #e6dac7,
+    0 6px 0 #af9c7e,
+    0 10px 5px -5px #64411f47;
+  height: clamp(50px, 7.5vh, 84px);
+  color: var(--ink);
+}
+.sos-note .sos-key b {
+  font: 560 clamp(24px, 2.1vw, 36px) / 1 var(--display);
+}
+.sos-key kbd {
+  color: var(--muted);
+}
+.sos-note[aria-pressed="true"] .sos-key {
+  background: #f7e6d9;
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(6px);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.sos-note[aria-pressed="true"] kbd {
+  color: inherit;
+}
+.sos-comparison {
+  grid-area: compare;
+  min-width: 0;
+}
+.sos-comparison .sos-scale {
+  border-top: 1px solid var(--rule);
+  border-bottom: 0;
+}
+.sos-comparison :where(.sos-scale) h2 {
+  font-size: clamp(19px, 1.55vw, 31px);
+  color: var(--muted);
+}
+.sos-comparison .sos-aligned > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  font-size: clamp(14px, 1.04vw, 21px);
+  text-align: center;
+  line-height: 1.16;
+  color: var(--muted);
+  gap: 8px;
+}
+.sos-mini {
+  width: 72%;
+  max-height: clamp(50px, 7vh, 103px);
+}
+.sos-context {
+  grid-area: context;
+  display: grid;
+  grid-template-columns: 1.12fr 1fr auto;
+  align-items: center;
+  gap: 5%;
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(12px, 2vh, 26px);
+}
+.sos-context h2 {
+  font-size: clamp(20px, 1.65vw, 32px);
+  margin-bottom: 5px;
+}
+.sos-context p {
+  font-size: clamp(14px, 1.08vw, 20px);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.sos-context .measure-link {
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab[data-motion="true"] :is(.sos-key, .sos-block) {
+    transition: transform 155ms ease-out;
+  }
+}
+@media (min-width: 881px) and (max-height: 820px) {
+  .lab .sos-lesson {
+    padding-top: 16px;
+    row-gap: 12px;
+  }
+  .lab .sos-lesson .heading {
+    gap: 8px 4px;
+  }
+  .lab .sos-lesson .heading h1 {
+    font-size: clamp(33px, 3.05vw, 5.25vh);
+  }
+  .sos-feedback {
+    min-height: 153px;
+  }
+  .sos-context {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 880px), (max-height: 599px) {
+  .lab .sos-lesson {
+    grid-template-areas: "heading" "board" "play" "compare" "feedback" "context";
+    grid-template-columns: 100%;
+    grid-template-rows: repeat(6, auto);
+    max-width: 650px;
+    margin-inline: auto;
+    padding-top: 8px;
+    gap: 10px;
+  }
+  .lab .sos-lesson .heading {
+    gap: 5px 2px;
+  }
+  .lab .sos-lesson .heading h1 {
+    font-size: clamp(22px, 6.1vw, 34px);
+    position: static;
+    clip-path: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    line-height: 1.11;
+  }
+  .sos-actions {
+    gap: 7px;
+  }
+  .lab .sos-foot {
+    min-height: 56px;
+    padding: 4px 14px;
+    gap: 16px;
+  }
+  .lab .sos-foot svg {
+    width: 76px;
+  }
+  .sos-foot b {
+    font-size: 19px;
+  }
+  .sos-scale {
+    padding-block: 4px;
+  }
+  .sos-scale h2,
+  .sos-comparison :where(.sos-scale) h2 {
+    font-size: clamp(18px, 4vw, 25px);
+  }
+  .sos-scale span {
+    font-size: 12px;
+  }
+  .sos-head {
+    max-height: 155px;
+  }
+  .lab .sos-note {
+    gap: 4px;
+  }
+  .sos-key {
+    height: 44px;
+    width: 98%;
+    gap: 7px;
+  }
+  .sos-note .sos-key b {
+    font-size: clamp(20px, 4.7vw, 23px);
+  }
+  .sos-key kbd {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .sos-state,
+  .sos-comparison .sos-aligned > div {
+    font-size: 13px;
+  }
+  .sos-state {
+    min-height: 2.35em;
+    display: flex;
+    align-items: center;
+  }
+  .sos-feedback {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sos-feedback h2 {
+    font-size: 21px;
+    margin-block: 0 4px;
+  }
+  .sos-feedback p {
+    font-size: 15px;
+    max-width: none;
+  }
+  .sos-feedback .sos-caught {
+    order: 1;
+    margin-top: 8px;
+    padding-block: 5px;
+  }
+  .sos-mini {
+    max-height: 48px;
+  }
+  .sos-comparison .sos-aligned {
+    padding-block: 4px;
+  }
+  .sos-comparison .sos-aligned > div {
+    gap: 4px;
+  }
+  .sos-context {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sos-context .measure-link {
+    justify-self: start;
+  }
+  .lab[data-sostenuto="true"] .mast .silent span {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .sos-head text {
+    font-size: 31px;
+  }
+  .sos-key kbd {
+    display: none;
+  }
+  .sos-board .sos-aligned {
+    padding: 0 0 8px;
+  }
+}
+@media (max-width: 360px) {
+  .lab .sos-lesson {
+    gap: 7px;
+  }
+  .sos-scale h2,
+  .sos-comparison :where(.sos-scale) h2 {
+    font-size: 17px;
+  }
+  .sos-state,
+  .sos-comparison .sos-aligned > div {
+    font-size: 12px;
+  }
+  .sos-scale span {
+    font-size: 11px;
+  }
+  .sos-actions > div button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+}
+.lab[data-large-text="true"] .sos-context {
+  display: flex;
+  align-items: start;
+  gap: 14px;
+  flex-direction: column;
+}
+.lab[data-large-text="true"] :is(.sos-actions > div, .sos-foot, .sos-key) {
+  height: auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab[data-large-text="true"] .sos-key {
+  padding: 8px 2px;
+}
+.lab[data-large-text="true"] .sos-state {
+  /* Reserve the same two lines for “Retenu” and “Sans étouffoir”. */
+  min-height: 2.35em;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 650px) {
+  .lab[data-large-text="true"] .sos-aligned {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab[data-large-text="true"] .sos-comparison .visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    clip: auto;
+  }
+}

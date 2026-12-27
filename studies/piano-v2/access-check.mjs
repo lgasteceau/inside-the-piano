@@ -8,6 +8,7 @@ const routes = [
   "mode=anatomie",
   "visite=premiere",
   "parcours=pedale&cote=gauche",
+  "parcours=pedale&cote=centre&centre=1&retenues=C4,E4&revenus=G4",
   "parcours=apres&etape=table&phase=tenue",
   "parcours=apres&etape=table&mesure=micros",
   ...["geste", "apres", "pedale", "registres", "repetition"].map(
@@ -125,6 +126,21 @@ try {
           const label = JSON.stringify({ route, width, fallback, scale });
           assert.equal(result.width, width, label);
           assert.deepEqual(result.clipped, [], label);
+          if (route.includes("cote=centre")) {
+            // A two-line caption must not move Do7's wires above Sol4's.
+            const wires = await p
+              .locator(".sos-note")
+              .evaluateAll((keys) =>
+                keys.map(
+                  (k) =>
+                    k.querySelector(".sos-wire").getBoundingClientRect()
+                      .bottom - k.getBoundingClientRect().top,
+                ),
+              );
+            assert.equal(wires.length, 4, label);
+            for (const i of [0, 2])
+              assert.ok(Math.abs(wires[i] - wires[i + 1]) < 1, label);
+          }
         }
       }
       console.log(width, fallback ? "schémas" : "3D", named, "noms cumulés");

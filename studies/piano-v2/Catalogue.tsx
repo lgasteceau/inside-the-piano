@@ -123,6 +123,9 @@ function List({ active, choose, pictures }: ListProps) {
                   <span className="pedal-mark left-pedal" aria-hidden="true">
                     <ArrowDown />
                   </span>
+                  <span className="pedal-mark middle-pedal" aria-hidden="true">
+                    <ArrowDown />
+                  </span>
                   <span className="pedal-mark" aria-hidden="true">
                     <ArrowDown />
                   </span>
@@ -203,7 +206,9 @@ export function Picker({ v, n, footer = false }: Desk & { footer?: boolean }) {
       id === "repetition" ||
       target.id === "repetition" ||
       id === "registres" ||
-      target.id === "registres"
+      target.id === "registres" ||
+      id === "pedale" ||
+      target.id === "pedale"
     )
       requestAnimationFrame(() =>
         document.querySelector<HTMLButtonElement>(".heading .opener")?.focus(),
