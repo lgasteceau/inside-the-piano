@@ -1,0 +1,86 @@
+{
+  "instrument": "Yamaha C5",
+  "source": "Salamander Grand Piano V3",
+  "by": "Alexander Holm",
+  "edition": "sfzinstruments, kinwie",
+  "revision": "3382bf9496bba2486f5ab0de55a264d1dfc38404",
+  "license": "https://creativecommons.org/licenses/by/3.0/",
+  "conversion": "macOS 27.0.1 · Apple afconvert 2.0 -f m4af -d aac@48000 -b 112000 -q 127 -s 0 <source.flac> <copie.m4a>",
+  "notes": [
+    {
+      "key": "A0",
+      "midi": 21,
+      "name": "La0",
+      "flac": {
+        "file": "A0v8.flac",
+        "bytes": 2685849,
+        "sha256": "f2745945c5a13a313f6d752f5391e203a4dfbddf4d973ddb009d69043452a1b4",
+        "blob": "b287d339ba5b1935eaa15a52dd0e58a682961385"
+      },
+      "m4a": {
+        "file": "A0v8.m4a",
+        "bytes": 359137,
+        "sha256": "942e1cbe35a9ef77be2acffcbc5ce0c61f90c15bbe20ed52c4a2c9d74a41d30c",
+        "from": "f2745945c5a13a313f6d752f5391e203a4dfbddf4d973ddb009d69043452a1b4"
+      }
+    },
+    {
+      "key": "C3",
+      "midi": 48,
+      "name": "Do3",
+      "flac": {
+        "file": "C3v8.flac",
+        "bytes": 1741485,
+        "sha256": "b9200830cdef54fe0eb92db928dea161cd26d1faf31c7a08a4f51c97549e05bf",
+        "blob": "c2d2a2019e13bf292923667a3db1df8a47ea5cfc"
+      },
+      "m4a": {
+        "file": "C3v8.m4a",
+        "bytes": 233108,
+        "sha256": "eeb545e36732e8c9dde6c80c2df61544f5845952effd007112f58bb093cfcc71",
+        "from": "b9200830cdef54fe0eb92db928dea161cd26d1faf31c7a08a4f51c97549e05bf"
+      }
+    },
+    {
+      "key": "C4",
+      "midi": 60,
+      "name": "Do4",
+      "flac": {
+        "file": "C4v8.flac",
+        "bytes": 1774472,
+        "sha256": "36fb0535a1f21fe1dfc367c361dedda73710144e8c4940b40e97e6e5f8a3c694",
+        "blob": "5d1c81dd7ee1d21cbec2fa1f2f605c098cf19679"
+      },
+      "m4a": {
+        "file": "C4v8.m4a",
+        "bytes": 235480,
+        "sha256": "743820fdce9efca7ab4db7b7360c7f7c69cf667eeca78004fcf95162be3d3d25",
+        "from": "36fb0535a1f21fe1dfc367c361dedda73710144e8c4940b40e97e6e5f8a3c694"
+      },
+      "mp3": {
+        "file": "C4.mp3",
+        "bytes": 78718,
+        "sha256": "689eaa4c2fd7f29a2cc0e386eec462156d523a87d701269e5e2458e66056f4f6",
+        "edition": "Tonejs/audio",
+        "revision": "efd8296360f9526e379bfbe5c1698ff54d6a1d34"
+      }
+    },
+    {
+      "key": "A5",
+      "midi": 81,
+      "name": "La5",
+      "flac": {
+        "file": "A5v8.flac",
+        "bytes": 1109347,
+        "sha256": "c71f80ecee2dfc37519769ab97e2e92732bfce9314f6562ba884a737cfa018a9",
+        "blob": "06c2ab95dda24dfd66c6a29b2add45dca098163d"
+      },
+      "m4a": {
+        "file": "A5v8.m4a",
+        "bytes": 152431,
+        "sha256": "ad9de652501a10d9ece75178e355d031f0b6f1645ef28d8a7c4a07456800ad4b",
+        "from": "c71f80ecee2dfc37519769ab97e2e92732bfce9314f6562ba884a737cfa018a9"
+      }
+    }
+  ]
+}

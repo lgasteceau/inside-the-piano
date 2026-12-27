@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jouer · Comparaison des deux versions</title>
+    <link rel="stylesheet" href="../../docs/piano-v2/base.css" />
+    <style>
+      :root {
+        --base: #f7f5ef;
+        --ink: #1d302d;
+        --accent: #116859;
+        --line: #c9ccc3;
+        --wash: #e0ede6;
+      }
+      main {
+        width: min(95%, 1536px);
+        margin: 22px auto;
+      }
+      header,
+      nav,
+      fieldset,
+      figcaption,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font:
+          500 clamp(26px, 4vw, 42px) / 1.15 Source,
+          serif;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font:
+          600 16px Geist,
+          sans-serif;
+      }
+      header a {
+        background: #173f36;
+        color: white;
+        padding: 0 16px;
+        border-radius: 6px;
+        text-decoration: none;
+      }
+      small {
+        font:
+          12px Mono,
+          monospace;
+        color: var(--accent);
+      }
+      nav {
+        border-block: 1px solid var(--line);
+        margin: 15px 0;
+        padding: 10px 0;
+      }
+      fieldset {
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 3px;
+      }
+      button {
+        min-height: 36px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: white;
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      figure > a {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      img {
+        width: 100%;
+      }
+      .mobile section {
+        max-width: 740px;
+        margin: auto;
+      }
+      footer,
+      p {
+        font-size: 14px;
+        color: #425650;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 15px;
+      }
+      @media (max-width: 720px) {
+        section {
+          display: block;
+        }
+        button {
+          padding: 0 7px;
+          font-size: 12px;
+        }
+        figcaption {
+          gap: 3px;
+        }
+        figure {
+          margin-bottom: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>INSIDE THE PIANO · V2.11-C</small>
+          <h1>Jouer sur le même piano</h1>
+        </div>
+        <a href="../../build/jouer-studio/jouer.html">Ouvrir le prototype ↗</a>
+      </header>
+      <nav aria-label="Comparer les vues">
+        <fieldset aria-label="Vue">
+          <button type="button" id="c">Au clavier</button
+          ><button type="button" id="d">Mécanique</button
+          ><button type="button" id="e">Piano entier</button>
+        </fieldset>
+        <fieldset aria-label="Format">
+          <button type="button" id="desktop">Ordinateur</button
+          ><button type="button" id="mobile">Mobile simulé</button>
+        </fieldset>
+        <p>Do4, Mi4 et Sol4 tenues · Forte inactive</p>
+      </nav>
+      <section aria-label="Versions">
+        <figure>
+          <figcaption>
+            <h2>V2.11-B · Témoin</h2>
+            <a id="old" href="../../build/jouer-d/c-3d.html">Essayer ↗</a>
+          </figcaption>
+          <a id="before" href="../jouer-d/preuves/1440-c-tenue.png"
+            ><img
+              alt="Témoin depuis le siège"
+              src="../jouer-d/preuves/1440-c-tenue.png"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>
+            <h2>V2.11-C · Prototype unique</h2>
+            <a href="../../build/jouer-studio/jouer.html">Essayer ↗</a>
+          </figcaption>
+          <a id="after" href="preuves/1440-c.jpg"
+            ><img alt="Prototype depuis le siège" src="preuves/1440-c.jpg"
+          /></a>
+        </figure>
+      </section>
+      <footer>
+        <span id="caption" role="status"></span
+        ><a id="landscape" href="preuves/paysage-c.jpg"
+          >Voir en paysage · 844 × 390</a
+        ><a href="preuves/noms.jpg">Noms des notes</a>
+      </footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      let view = "c",
+        mode = "desktop";
+      function update() {
+        const w = mode === "desktop" ? 1440 : 390;
+        document.body.classList.toggle("mobile", w === 390);
+        for (const b of document.querySelectorAll("button"))
+          b.setAttribute(
+            "aria-pressed",
+            String(b.id === view || b.id === mode),
+          );
+        el("old").href = `../../build/jouer-d/${view}-3d.html`;
+        el("landscape").href = `preuves/paysage-${view}.jpg`;
+        el("caption").textContent = {
+          c: "Le clavier tactile est facultatif sur ordinateur et reste disponible sur mobile.",
+          d: "La ligne relie la dernière touche à son marteau et à son étouffoir.",
+          e: "La vue de trois quarts s’agrandit et les commandes peuvent être masquées.",
+        }[view];
+        for (const id of ["before", "after"]) {
+          const a = el(id);
+          a.href =
+            id === "before"
+              ? `../jouer-d/preuves/${w}-${view}-tenue.png`
+              : `preuves/${w}-${view}.jpg`;
+          a.firstElementChild.src = a.href;
+          a.firstElementChild.alt = `${id === "before" ? "Témoin" : "Prototype"} · ${el(view).textContent} · ${w} pixels`;
+        }
+      }
+      for (const button of document.querySelectorAll("button"))
+        button.onclick = () => {
+          if (button.id === "desktop" || button.id === "mobile")
+            mode = button.id;
+          else view = button.id;
+          update();
+        };
+      update();
+    </script>
+  </body>
+</html>

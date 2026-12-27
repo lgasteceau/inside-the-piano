@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#f7f2e7">
+  <title>Du grave à l’aigu · Comparateur acoustique · Inside the Piano</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+      <path fill="currentColor" d="M3 10a8 8 0 0 1 8-8h4c8 0 10 5 10 10 0 6 3 8 7 9 4 1 5 4 5 7v9H3z"/>
+      <path stroke="#f7f2e7" stroke-width="1.5" d="M7 29V11m4 18V7m4 22V6m4 23V9m4 20V19m4 10v-6m4 6v-3M6 33h28"/>
+    </svg>Inside the Piano</div>
+    <span class="lab">Atelier d’écoute</span>
+    <nav aria-label="Détails de l’essai"><a href="#mesures">Mesures</a><a href="#sources">Sources</a></nav>
+  </header>
+  <noscript>Activez JavaScript pour écouter et comparer les prises locales.</noscript>
+  <p id="startup" role="status">Ouverture des courbes…</p>
+  <main hidden>
+    <div class="intro">
+      <div>
+        <h1>Du grave <em>à l’aigu</em></h1>
+        <p>Yamaha C5 · Quatre notes à leur hauteur d’origine, une même nuance.</p>
+      </div>
+      <div>
+        <fieldset class="versions" aria-label="Version à écouter">
+          <button type="button" data-kind="flac" aria-pressed="true"><b>A</b> FLAC</button>
+          <button type="button" data-kind="m4a" aria-pressed="false"><b>B</b> AAC</button>
+          <button type="button" data-kind="mp3" aria-pressed="false">Témoin Do4</button>
+        </fieldset>
+        <p id="version"></p>
+      </div>
+    </div>
+    <div class="workbench">
+      <section class="keyboard" aria-label="Écouter les prises">
+        <div class="tools">
+          <div class="pitch">
+            <h2>Écouter</h2>
+            <small>Hauteurs théoriques · La4 = 440 Hz</small>
+          </div>
+          <button type="button" id="stop" aria-keyshortcuts="Escape">
+            <svg width="15" height="15" aria-hidden="true"><rect x="2" y="2" width="11" height="11" rx="1" fill="currentColor"/></svg>
+            Arrêter
+          </button>
+        </div>
+        <div id="notes"></div>
+        <div class="listen">
+          <button type="button" id="all">
+            <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h18v12H1zM5.5 3v12M10 3v12m4.5-12v12"/><path stroke-width="3" d="M5.5 3v7m9-7v7"/></svg>
+            Jouer les quatre
+          </button>
+          <button type="button" id="prepare">Préparer sans jouer</button>
+        </div>
+        <div class="volume">
+          <label for="level">Volume</label>
+          <input id="level" type="range" min="0" max="100" step="1" value="55">
+          <span id="levelValue">55 %</span>
+        </div>
+        <div class="progress"><div id="advance"></div></div>
+        <p role="status" id="status"></p>
+      </section>
+      <section class="chart" aria-label="Comparer les signaux">
+        <div class="tools">
+          <fieldset class="views" aria-label="Dimension du signal">
+            <button type="button" data-view="attaque" aria-pressed="false">Attaque</button>
+            <button type="button" data-view="decroissance" aria-pressed="true">Décroissance</button>
+            <button type="button" data-view="timbre" aria-pressed="false">Timbre</button>
+          </fieldset>
+        </div>
+        <div class="legend">
+          <button id="solo" type="button" class="listenTo"><span id="active"></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke="currentColor" fill="none"/><path fill="currentColor" d="M10 7.5 17 12l-7 4.5Z"/></svg></button>
+          <label for="other">Comparer avec</label>
+          <span class="reference"><select id="other"></select><button id="second" type="button" class="listenTo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke="currentColor" fill="none"/><path fill="currentColor" d="M10 7.5 17 12l-7 4.5Z"/></svg></button></span>
+        </div>
+        <div class="plot">
+          <svg id="figure" role="img" aria-labelledby="insight explanation"><title>Comparaison des signaux</title></svg>
+          <input type="range" id="probe" min="0" step="1" aria-label="Explorer la courbe" aria-describedby="probeValues">
+        </div>
+        <div id="probeValues"></div>
+        <h2 id="insight">Comparer les signaux</h2>
+        <p id="explanation"></p>
+      </section>
+    </div>
+    <div class="info">
+      <details id="mesures">
+        <summary>Mesures et mémoire <span id="usage"></span></summary>
+        <p id="timing"></p>
+        <p id="resident"></p>
+        <button type="button" id="release">Libérer les prises</button>
+        <div class="tables" id="tables"></div>
+        <p id="method"></p>
+        <p>Les courbes viennent d’un décodage préalable, hors ligne. Les délais affichés pendant l’essai concernent ce navigateur. « Prêt » inclut la reprise éventuelle du contexte et le décodage. La sortie estimée relie l’horodatage du périphérique au premier franchissement à −45 dB relatifs. Ce calcul ne mesure pas le délai jusqu’à l’oreille.</p>
+      </details>
+      <details id="sources">
+        <summary>Prises, méthode et limites</summary>
+        <p><b>Salamander Grand Piano V3</b> · <a href="https://rytmenpinne.wordpress.com/sounds-and-such/salamander-grandpiano/">Alexander Holm</a>, Yamaha C5. Édition FLAC de kinwie chez <a href="https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404">sfzinstruments</a>, sous <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Deux microphones AKG C414 placés à environ 12 cm des cordes. Quatre frappes de la couche v8, en stéréo à 48 kHz, 24 bits.</p>
+        <p>Le classement v8 permet de comparer un même niveau de la banque. La vitesse réelle du marteau reste inconnue. Le curseur modifie uniquement le gain. Il n’existe ici ni autre nuance, ni paire avec et sans pédale, ni résonance sympathique isolée.</p>
+        <p><b>A</b> reprend les FLAC intacts. <b>B</b> est leur conversion locale AAC-LC à 112 kbit/s, sans coupe, normalisation ou transposition. Les deux versions sont lues sans effet. Le <a href="https://github.com/Tonejs/audio/blob/efd8296360f9526e379bfbe5c1698ff54d6a1d34/salamander/README">Do4 témoin de Tonejs/audio</a>, également crédité à Alexander Holm sous CC BY 3.0, est le MP3 de la visite lu à sec. Sa couche reste inconnue. Les leçons conservent leurs effets et leur mécanique.</p>
+        <p>La hauteur affichée sous chaque note est théorique, en tempérament égal à La4 = 440 Hz. Le son provient du Yamaha C5. La maquette du modèle D et les longueurs de l’Estonia-Minion ne décrivent pas cet enregistrement.</p>
+        <p>Les petits tracés montrent les crêtes des deux premières secondes, par tranches de 1 000 trames. Les courbes principales sont mesurées avant le réglage de volume. Sur la décroissance, le point mobile suit la sortie estimée quand le mouvement est autorisé. Le trait vertical sert à lire les valeurs avec le doigt, la souris ou les flèches. À zéro seconde commence le fichier décodé. Les valeurs sous −96 dBFS sont ramenées à ce plancher graphique.</p>
+        <p>Pour comparer les encodages, choisir une note et sélectionner sa version B dans la légende. Les deux boutons de lecture de la légende permettent d’alterner sans changer le gain. Un second appui sur le bouton actif arrête le son. Échap interrompt aussi une préparation. Chaque pression sur « Jouer les quatre » lance les quatre prises au même instant.</p>
+        <a href="/mesures.json">Consulter les crédits, empreintes et données numériques</a>
+      </details>
+    </div>
+  </main>
+  <footer><span>Salamander Grand Piano · Alexander Holm</span><span>Essai local · V2.10.1</span></footer>
+</body>
+</html>
