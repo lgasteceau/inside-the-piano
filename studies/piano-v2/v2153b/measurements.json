@@ -1,0 +1,85 @@
+{
+  "chrome": "154.0.8037.99",
+  "rounds": [
+    {
+      "speed": "1",
+      "hz": 48000,
+      "load": {
+        "ms": 538.2999999523163,
+        "reads": 4,
+        "bytes": 23167872
+      },
+      "scheduledMs": 0,
+      "signalMs": 3.542,
+      "contactMinusSignalMs": [
+        4.406,
+        2.781,
+        2.051,
+        5.593
+      ]
+    },
+    {
+      "speed": "1",
+      "hz": 48000,
+      "load": {
+        "ms": 0,
+        "reads": 0,
+        "bytes": 23167872
+      },
+      "scheduledMs": 0,
+      "signalMs": 3.542,
+      "contactMinusSignalMs": [
+        -1.766,
+        -3.391,
+        -4.12,
+        -0.578
+      ]
+    },
+    {
+      "speed": "0.75",
+      "hz": 48000,
+      "load": {
+        "ms": 0.10000014305114746,
+        "reads": 0,
+        "bytes": 23167872
+      },
+      "scheduledMs": 0,
+      "signalMs": 3.542,
+      "contactMinusSignalMs": [
+        9.055,
+        7.43,
+        6.701,
+        10.242
+      ]
+    },
+    {
+      "speed": "0.5",
+      "hz": 48000,
+      "load": {
+        "ms": 0.09999990463256836,
+        "reads": 0,
+        "bytes": 23167872
+      },
+      "scheduledMs": 0,
+      "signalMs": 3.542,
+      "contactMinusSignalMs": [
+        14.762,
+        13.137,
+        12.408,
+        15.95
+      ]
+    }
+  ],
+  "loop": [
+    13.503,
+    15.503,
+    17.503
+  ],
+  "repetitions": {
+    "total": 108,
+    "matched": 108,
+    "p95": 13.201,
+    "max": 14.092
+  },
+  "fallback": 0
+}

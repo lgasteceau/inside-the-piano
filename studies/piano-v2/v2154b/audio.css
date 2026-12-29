@@ -1,0 +1,33 @@
+#lab #mute {
+  border: 1px solid var(--line);
+  min-height: 40px;
+  padding: 0 10px;
+}
+#lab #mute[aria-pressed="true"] {
+  color: var(--accent);
+}
+body:not(.reading) #mute,
+.reading #lab #audio-state {
+  display: none;
+}
+#lab .end {
+  gap: 4px;
+}
+#lab #sound[hidden] {
+  display: none !important;
+}
+#lab #audio-state:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  #lab #mute {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+}
+#lab #mute {
+  white-space: nowrap;
+}
+#lab #lab-credit {
+  font-size: 12px;
+}
