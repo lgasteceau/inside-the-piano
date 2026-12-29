@@ -1,0 +1,88 @@
+Passe A · Lecture horizontale, CHOP112.7, systèmes 3 à 6
+University of Chicago Library, Hanna Holborn Gray Special Collections Research Center.
+
+Deux relevés successifs, du début à la fin. Numéros des mesures à gauche.
+Chaque bloc séparé par une espace vaut un événement. Virgule dans un accord.
+Après / figure le nombre de douzièmes de noire. Après * figure le nombre
+de croches de durée 6. R = silence. Les ornements sont consignés à part.
+Le point d'interrogation porte sur le groupe à contrôler, sans modifier la durée.
+
+D
+0 B3/9 B4/3
+1 B4/36 C5/12
+2 B4/36 C5/12
+3 B4/36 C5/12
+4 B4/36 Bb4/12
+5 A4/36 B4/12
+6 A4/36 B4/12
+7 A4/36 B4/9 A4/3
+8 A4/36 G#4/12
+9 G#4/12 A4/6 B4/6 D5/6 C5/6 E4/6 A4/6
+10 F#4/36 A4/12
+11 F#4/36 A4/12
+12 G4/6 F#4/6 C4/6 B3/6 D#4/6 F#4/6 D5/4 C5/4 B4/4
+13 B4/36 C5/12
+14 B4/36 C5/12
+15 B4/36 C5/12
+16 B4/9 A#4/3 A#4/12 G5/12 F#5/9 E5/3
+17 E5/6 D#5/6 C6/6 D#5/6 D#5/6 E5/6 G5/6 B4/6
+18 D5/6 C5/6 E5/4 E4/4 A4/4 F#4/18 A4/6
+19 F#4/36 A4/12
+20 F#4/36 F#4/9 E4/3
+21 E4/36 F#4/12
+22 E4/36 F#4/12
+23 E4/24 R/24
+24 E4/24 D#4/24
+25 E4/48
+
+G
+0 R/12
+1 G3,B3,E4*8
+2 F#3,A3,E4*4 F#3,A3,Eb4*4
+3 F3,A3,Eb4*4 F3,A3,D4*2 F3,G#3,D4*2
+4 E3,G#3,D4*4 E3,G3,D4*2 E3,G3,C#4*2
+5 E3,G3,C4*4 E3,F#3,C4*4
+6 E3,F#3,C4*4 D#3,F#3,C4*4
+7 D3,F#3,C4*4 D3,F#3,C4*4
+8 D3,F3,C4*4 D3,F3,B3*4
+9 C3,E3,B3*2 C3,E3,A3*2 C3,E3,A3*4
+10 B2,E3,A3*2 B2,D#3,A3*2 C3,E3,A3*4
+11 B2,D#3,A3*4 B2,D#3,A3*4
+12 B2,D#3,A3/12 R/12 R/24
+13 G3,B3,E4*4 G3,B3,E4*4
+14 F#3,A3,E4*4 F3,A3,Eb4*4
+15 F3,Ab3,Eb4*2 F3,Ab3,D4*2 E3,G#3,D4*4
+16 E3,G3,D4*2 E3,G3,C#4*2 C#3,E3,G#3*2 C3,E3,G3*2
+17 B1,B2*1 A3,C4,F#4,A4*3 G3,B3,D#4,F#4*1 G3,B3,E4*3
+18 A3,C4,E4*2 A2*1 E3,F#3,C4*1 B2,E3,B3*2 C3,E3,A3*2
+19 B2,E3,B3*4 B2,E3,A3*4
+20 B2,E3,B3*4 B2,D#3,B3*2 B2,D#3,A3*2
+21 C3,G3*4 C3,Bb3*2 C3,E3,A3*2
+22 B2,E3,A3*2 B2,E3,G#3*2 B2,E3,G3*4
+23 Bb2,C3,G3/24 R/24
+24 B1,B2,E3,F#3,B3?/24 B1,F#2,B2,D#3,F#3,B3?/24
+25 E1,E2,E3,G3,B3/48
+
+Signes
+Levée avec espress. et Largo. Un dièse à la clef, C barré.
+8–9 arc court sur sol dièse, accent en 8, soufflets opposés en 9.
+10–11 arc entre hauteurs différentes. Petite note avant le dernier la en 11.
+12 accent, ouverture du soufflet et triolet final. Arc vers 13 à vérifier.
+16 stretto et signe de gruppetto entre la dièse et sol. Deux soufflets.
+17 f, fermeture du soufflet, Ped. au début, étoile entre croches 4 et 5.
+18 triolet interne, dim., Ped. près de la troisième croche, étoile avant la cinquième.
+19 p et petite note avant le dernier la. 20 arc court entre les fa dièse.
+20–21 soufflet, smorz. vers la fin de 21. 23 arrêt sur silence, 24 pp.
+25 accord sans hampes, point d'orgue commun. Arcs longs de phrasé distincts.
+
+Contrôle à la loupe sur la même vue avant consultation de la passe B
+La première lecture ci-dessus conservait deux erreurs de repérage de la saisie
+antérieure. En 16 G, la tête supérieure des quatre dernières croches est sur
+la ligne supérieure de la portée de fa. Lire A#3 deux fois puis A3 deux fois.
+En 19 G, la basse du second groupe monte dans l'interligne au-dessus de B2.
+Lire C3 quatre fois. En 17 D, la deuxième ligne supplémentaire traverse C6.
+En 24 G, les deux têtes voisines du premier accord sont décalées de part
+et d'autre de la hampe. Le second présente une tête sous la portée avant
+la ligne supplémentaire. Les deux groupes proposés sont conservés pour
+confrontation. En 12 D, l'arc inférieur se ferme avant la barre. Aucun
+raccord de tenue vers 13 n'est retenu.

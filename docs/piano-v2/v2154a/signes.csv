@@ -1,0 +1,29 @@
+id,mesure,repere,lecture,decision
+tempo-0,0,début,Largo,bpm non fixé
+expression-0,0,levée,espress.,articulation ouverte
+accent-8,8,dernière noire,accent,intensité ouverte
+tenue-8,8,3,arc G#4 vers 9 position 0,prolongation proposée
+soufflet-9,9,après première noire,ouverture puis fermeture,limites et amplitude ouvertes
+arc-10,10,fin,A4 vers F#4 en 11,phrasé sans fusion
+petite-11,11,avant position 3,petit B4 barré,prise de temps ouverte
+accent-12,12,au-dessus du premier groupe,accent,ancrage fin à contrôler
+soufflet-12,12,sous la figure,ouverture,limites et amplitude ouvertes
+stretto-16,16,vers deuxième noire,stretto avec tirets jusque 18,profil de tempo ouvert
+tour-16,16,entre positions 1 et 2,signe de gruppetto,réalisation ouverte
+soufflet-16,16,deux moitiés,ouverture puis fermeture,amplitude ouverte
+nuance-17,17,début,f,gain non fixé
+ped-17-on,17,au début de la basse,Ped.,voisinage de 0
+ped-17-off,17,entre croches 4 et 5,étoile,instant non fixé
+soufflet-17,17,seconde moitié,fermeture et signe en début de 18,continuité à contrôler
+ped-18-on,18,vers troisième croche basse,Ped.,voisinage de 1
+ped-18-off,18,entre croches 4 et 5,étoile,instant non fixé
+dim-18,18,seconde moitié,dim.,amplitude ouverte
+nuance-19,19,début,p,gain non fixé
+petite-19,19,avant position 3,petit B4 barré,prise de temps ouverte
+tenue-20,20,0,arc inférieur F#4 vers position 3,prolongation proposée
+soufflet-20,20,fin vers 21,ouverture,limites et amplitude ouvertes
+smorz-21,21,vers barre 21–22,smorz.,évolution du son et du temps ouverte
+attente-23,23,2,point d’orgue sur silence des deux portées,une attente non chiffrée
+nuance-24,24,début,pp,gain non fixé
+arc-24,24,vers 25,arcs de phrasé extérieurs,aucune fusion automatique
+attente-25,25,0,point d’orgue sur accord des deux portées,une prolongation non chiffrée
