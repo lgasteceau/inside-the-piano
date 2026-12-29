@@ -1,0 +1,135 @@
+import { composition, icon } from "../v216a/parts.mjs";
+
+// A is an entrance, never a third playback mode. B and C retain their controls.
+export function installNavigation(lab) {
+  lab.querySelector(".lenses").insertAdjacentHTML(
+    "beforebegin",
+    `
+    <button id="programme" title="Retour au programme">${icon("left")}Programme</button>
+    <div id="bookmark"></div>
+  `,
+  );
+  const approach = lab.querySelector("#approach");
+  approach.add(new Option("Programme", "programme"));
+  approach.setAttribute(
+    "aria-label",
+    "Mode d’observation ou retour au programme",
+  );
+  const cover = lab.querySelector("#record");
+  cover.querySelector("h3:last-of-type + p").textContent =
+    "Dans cette étude silencieuse, le repère parcourt des mesures simulées à intervalles réguliers. La vitesse règle ce défilement. Les trois poses du do central illustrent la mécanique indépendamment de la pièce.";
+}
+
+const entrances = `
+  <div class="entrances" role="group" aria-label="Explorer le prélude">
+    <button data-enter="contemplation">
+      ${icon("eye")}<span>Contemplation<small>Observer le piano entier</small></span>${icon("right")}
+    </button>
+    <button data-enter="analyse">
+      ${icon("grid")}<span>Analyse<small>Examiner la mécanique</small></span>${icon("right")}
+    </button>
+  </div>`;
+
+export function layout(page, state) {
+  page.innerHTML = composition(state.variant);
+  if (state.landing) {
+    page.querySelector(".transport").remove();
+    page.querySelector(".study").remove();
+    page.querySelector(".cameras").remove();
+    page.insertAdjacentHTML("beforeend", entrances);
+  } else if (state.analysis) {
+    page.querySelector(".reference span:last-child").textContent =
+      "Repères simulés";
+    bindIndex(page.querySelector(".index"));
+  }
+  page.setAttribute(
+    "aria-label",
+    `Répertoire · ${state.landing ? "Programme" : state.analysis ? "Analyse" : "Contemplation"}`,
+  );
+}
+
+// One Tab stop for the whole index. Arrows inspect, Enter or Space selects.
+function bindIndex(index) {
+  const cells = Array.from(index.querySelectorAll("[data-measure]"));
+  const strip = index.querySelector(".numbers");
+  index.setAttribute(
+    "aria-description",
+    "Se déplacer avec les flèches. Début rejoint la levée, Fin la dernière mesure. Entrée ou Espace sélectionne la mesure.",
+  );
+  index.addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey ||
+      !event.target.matches("[data-measure]")
+    )
+      return;
+    const n = Number(event.target.dataset.measure);
+    const stride = getComputedStyle(strip).display === "grid" ? 5 : 1;
+    const moves = {
+      ArrowLeft: n - 1,
+      ArrowRight: n + 1,
+      ArrowUp: n - stride,
+      ArrowDown: n + stride,
+      Home: 0,
+      End: cells.length - 1,
+    };
+    if (!Object.hasOwn(moves, event.key)) return;
+    event.preventDefault();
+    const next =
+      cells[Math.max(0, Math.min(moves[event.key], cells.length - 1))];
+    event.target.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  });
+  index.addEventListener("focusout", (event) => {
+    if (index.contains(event.relatedTarget)) return;
+    for (const cell of cells)
+      cell.tabIndex = cell.hasAttribute("aria-current") ? 0 : -1;
+  });
+}
+
+export function updateIndex(cursor, title) {
+  const index = document.querySelector(".index");
+  const focus = index.contains(document.activeElement)
+    ? document.activeElement
+    : null;
+  for (const cell of index.querySelectorAll("[data-measure]")) {
+    const n = Number(cell.dataset.measure);
+    cell.toggleAttribute(
+      "data-range",
+      !cursor.whole && n >= cursor.first && n <= cursor.last,
+    );
+    const active = n === cursor.at;
+    if (active) cell.setAttribute("aria-current", "step");
+    else cell.removeAttribute("aria-current");
+    cell.tabIndex = (focus ? cell === focus : active) ? 0 : -1;
+    const strip = cell.parentElement;
+    if (
+      active &&
+      (!focus || cell === focus) &&
+      strip.classList.contains("numbers") &&
+      strip.scrollWidth > strip.clientWidth
+    ) {
+      strip.scrollLeft =
+        cell.offsetLeft - (strip.clientWidth - cell.offsetWidth) / 2;
+    }
+  }
+  index.querySelector("#mark").textContent = title;
+}
+
+export function marker(cursor) {
+  const pos = cursor.at ? `Mesure ${cursor.at}` : "Levée";
+  const parts = [pos];
+  if (!cursor.whole || cursor.loop) {
+    const first = cursor.first || "L";
+    const end = cursor.last || "L";
+    const range = first === end ? first : `${first}–${end}`;
+    parts.push(`${cursor.loop ? "Boucle" : "Passage"} ${range}`);
+  }
+  if (cursor.rate !== 1)
+    parts.push(`${String(cursor.rate).replace(".", ",")}×`);
+  return parts.length === 1 && !cursor.at
+    ? "Levée et 25 mesures"
+    : parts.join(" · ");
+}

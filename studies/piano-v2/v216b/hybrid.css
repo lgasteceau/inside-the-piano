@@ -1,0 +1,323 @@
+/* This layer follows the approved papers, lenses and 3D surfaces of V2.16-A.
+   The programme is an entrance. The two working modes keep the same controls. */
+#lab #programme,
+#lab #bookmark {
+  display: none;
+}
+#lab #programme {
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--faint);
+  font-size: 14px;
+  padding-inline: 8px 12px;
+}
+#lab #programme:hover {
+  color: var(--accent);
+}
+#lab #bookmark {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-wrap: balance;
+}
+body.reading[data-variant="programme"] #lab #bookmark {
+  display: block;
+}
+body.reading[data-variant="programme"]
+  #lab
+  #subnav
+  :is(.compact-camera, .lenses, #plain),
+body.reading[data-variant="programme"]:not(.wide) #lab #subnav .actions {
+  display: none;
+}
+@media (min-width: 701px) and (min-height: 501px) {
+  body.reading:not([data-variant="programme"]) #lab #programme {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  body.reading #lab .lenses {
+    margin-left: 0;
+  }
+}
+#lab .entrances {
+  grid-column: 1 / -1;
+  grid-row: -2 / -1;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: clamp(12px, 2vh, 28px) 0;
+}
+#lab .entrances button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 0;
+  color: var(--ink);
+  gap: clamp(14px, 1.4vw, 27px);
+  padding: 12px clamp(14px, 2.4vw, 48px);
+  text-align: left;
+  min-width: 0;
+  min-height: 52px;
+  white-space: normal;
+}
+#lab .entrances button + button {
+  border-left: 1px solid var(--rule);
+}
+#lab .entrances button span {
+  font:
+    530 clamp(23px, 2.1vw, 36px) / 1.07 Source,
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+#lab .entrances small {
+  display: block;
+  font:
+    450 14px / 1.35 Geist,
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--faint);
+  margin-top: 5px;
+}
+#lab .entrances button svg {
+  color: var(--accent);
+  height: 25px;
+  width: 25px;
+}
+#lab .entrances button svg:last-child {
+  width: 20px;
+  margin-left: auto;
+}
+#lab #programme svg {
+  height: 16px;
+  width: 16px;
+}
+#lab .entrances button:is(:hover, :focus-visible) {
+  background: #efe4d2;
+  color: var(--accent);
+}
+#lab .entrances button:active {
+  background: #e8d9bf;
+}
+#lab .entrances button:focus-visible {
+  outline-offset: -3px;
+}
+#lab .programme {
+  padding-bottom: 8px;
+}
+#lab .programme .work [data-record] {
+  margin-left: 0;
+}
+#lab .programme .work [data-record]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#lab .plate {
+  padding: 0 0 4px;
+  grid-template-rows: minmax(0, 1fr);
+}
+#lab #measure .of {
+  display: inline;
+}
+#lab #approach:focus-visible {
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #lab .entrances button svg:last-child {
+    transition: transform 150ms ease-out;
+  }
+  #lab .entrances button:hover svg:last-child {
+    transform: translateX(4px);
+  }
+}
+@media (max-width: 860px) {
+  #lab #subnav {
+    gap: 6px;
+  }
+  #lab #programme {
+    padding: 0 5px 0 1px;
+    font-size: 13px;
+  }
+  #lab .entrances small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  #lab #bookmark {
+    max-width: 49%;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  body.reading.wide[data-variant="programme"] #lab #shrink {
+    position: static;
+    background: transparent;
+  }
+  body.reading.wide[data-variant="programme"] #lab #bookmark {
+    max-width: 38%;
+  }
+  body.reading[data-variant="programme"] #lab #repertoire {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 0;
+  }
+  #lab #repertoire .programme .work {
+    padding: clamp(10px, 3vh, 36px) 0 0;
+    align-items: flex-start;
+  }
+  #lab #repertoire .programme .work h1 {
+    font-size: clamp(26px, 8vw, 42px);
+    line-height: 1.1;
+  }
+  #lab #repertoire .programme .work :is(.author, .opus) {
+    margin-top: 7px;
+  }
+  #lab #repertoire .programme .work [data-record] {
+    margin: 0;
+    padding: 0;
+  }
+  #lab .entrances {
+    padding: 13px 0 max(env(safe-area-inset-bottom), 13px);
+  }
+  #lab .entrances button {
+    padding: 10px 12px;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  #lab .entrances button:first-child {
+    padding-left: 0;
+  }
+  #lab .entrances button:last-child {
+    padding-right: 0;
+  }
+  #lab .entrances button span {
+    font-size: clamp(19px, 5.6vw, 27px);
+  }
+  #lab .entrances button svg:first-child {
+    display: none;
+  }
+  #lab .entrances button svg:last-child {
+    width: 16px;
+  }
+  #lab .entrances small {
+    font-size: 12px;
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 360px) {
+  #lab .entrances button {
+    padding-inline: 7px;
+  }
+  #lab .entrances button span {
+    font-size: 18px;
+  }
+  #lab .entrances small {
+    font-size: 11.5px;
+  }
+  #lab .entrances button svg:last-child {
+    width: 12px;
+  }
+  #lab #repertoire .programme .work h1 {
+    font-size: 24px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #lab #bookmark {
+    font-size: 12px;
+    max-width: none;
+  }
+  body.reading[data-variant="programme"] #lab #repertoire {
+    grid-template-columns: clamp(200px, 35%, 350px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0;
+  }
+  #lab #repertoire .programme .work {
+    padding: 0;
+    align-items: center;
+  }
+  #lab #repertoire .programme .work h1 {
+    font-size: clamp(17px, 3.05vw, 27px);
+  }
+  #lab #repertoire .programme .work h1 em {
+    display: block;
+  }
+  #lab #repertoire .programme .work :is(.author, .opus) {
+    margin-top: 4px;
+  }
+  #lab .plate .stage-slot {
+    flex: 1;
+  }
+  #lab .entrances {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding: 2px 0 0;
+  }
+  #lab .entrances button {
+    padding: 0 16px;
+    min-height: 44px;
+    gap: 10px;
+  }
+  #lab .entrances button span {
+    font-size: 20px;
+  }
+  #lab .entrances button svg:first-child {
+    display: block;
+    width: 18px;
+  }
+  #lab .entrances small {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (max-width: 850px) and (orientation: landscape) {
+  #lab .book #measure .of {
+    display: none;
+  }
+  #lab .book .transport .current output {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #lab .book .transport #round {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  #lab #repertoire .programme .work .author {
+    display: block;
+  }
+  #lab #repertoire .programme .work .opus {
+    display: flex;
+  }
+  #lab #repertoire .programme .work .opus::before {
+    content: none;
+  }
+}
+
+/* Keep the book icon easy to hit when the written caption folds away. */
+@media (max-width: 1050px) {
+  #lab #repertoire .work [data-record] {
+    min-width: 44px;
+  }
+}
+/* Short desktop windows still have space for five rows of full-size targets. */
+@media (min-width: 701px) and (min-height: 501px) and (max-height: 620px) {
+  body.reading #lab #subnav {
+    min-height: 50px;
+  }
+  body[data-variant="table"] #lab #repertoire {
+    padding-block: 4px 8px;
+  }
+  #lab .book .index-heading {
+    margin-bottom: 5px;
+  }
+  #lab .book .reference {
+    padding-top: 5px;
+  }
+  #lab #repertoire .book .transport {
+    margin-top: 8px;
+    min-height: 0;
+    padding: 6px 0 0;
+    row-gap: 2px;
+  }
+}
