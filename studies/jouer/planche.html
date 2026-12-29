@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jouer · Comparaison des coupes</title>
+    <link rel="stylesheet" href="../../docs/piano-v2/base.css" />
+    <style>
+      :root {
+        --base: #f7f5ef;
+        --ink: #1d302d;
+        --accent: #116859;
+      }
+      main {
+        width: min(1500px, 94%);
+        margin: 24px auto;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 18px;
+        border-bottom: 1px solid #bec7bd;
+      }
+      h1 {
+        font:
+          500 42px/1.1 Source,
+          serif;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font:
+          600 19px Geist,
+          sans-serif;
+        margin: 0 0 8px;
+      }
+      small {
+        font:
+          13px Mono,
+          monospace;
+        color: var(--accent);
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 18px;
+      }
+      figure a {
+        display: block;
+        border: 1px solid #c9cec4;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      img {
+        width: 100%;
+      }
+      footer {
+        padding-top: 10px;
+        font-size: 14px;
+      }
+      nav a {
+        margin-left: 18px;
+      }
+      .mobile {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      @media (max-width: 850px) {
+        section {
+          grid-template-columns: 1fr;
+        }
+        .mobile {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        h1 {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>INSIDE THE PIANO &nbsp; / &nbsp; V2.11-A</small>
+          <h1>Jouer · Deux coupes du même geste</h1>
+        </div>
+        <nav>
+          <a href="../../build/jouer/svg.html">Essayer A · SVG</a
+          ><a href="../../build/jouer/3d.html">Essayer B · 3D</a>
+        </nav>
+      </header>
+      <section>
+        <figure>
+          <h2>A · SVG</h2>
+          <a href="preuves/1440-svg.png"
+            ><img
+              alt="Coupe SVG, Do4 Mi4 Sol4 maintenus, trois feutres levés"
+              src="preuves/1440-svg.png"
+          /></a>
+        </figure>
+        <figure>
+          <h2>B · 3D</h2>
+          <a href="preuves/1440-3d.png"
+            ><img
+              alt="Coupe 3D, même accord et même fenêtre"
+              src="preuves/1440-3d.png"
+          /></a>
+        </figure>
+      </section>
+      <footer>
+        <span
+          ><b>Do4, Mi4, Sol4 tenus.</b> Après le rebond, seuls trois étouffoirs
+          restent levés.</span
+        ><small>1440 × 900</small>
+      </footer>
+      <section>
+        <figure>
+          <a href="preuves/1440-svg-forte.png"
+            ><img
+              alt="SVG après relâchement, les étouffoirs restent levés sous forte"
+              src="preuves/1440-svg-forte.png"
+          /></a>
+        </figure>
+        <figure>
+          <a href="preuves/1440-3d-forte.png"
+            ><img
+              alt="3D après relâchement sous forte"
+              src="preuves/1440-3d-forte.png"
+          /></a>
+        </figure>
+      </section>
+      <footer>
+        <span
+          ><b>Doigts levés sous forte.</b> Les touches reviennent et les 68
+          étouffoirs restent levés. Les 20 aigus libres restent sans
+          feutre.</span
+        ><small>1440 × 900</small>
+      </footer>
+      <section class="mobile">
+        <figure>
+          <h2>A · Tenue</h2>
+          <a href="preuves/390-svg.png"
+            ><img alt="SVG mobile en tenue" src="preuves/390-svg.png"
+          /></a>
+        </figure>
+        <figure>
+          <h2>B · Tenue</h2>
+          <a href="preuves/390-3d.png"
+            ><img alt="3D mobile en tenue" src="preuves/390-3d.png"
+          /></a>
+        </figure>
+        <figure>
+          <h2>A · Forte</h2>
+          <a href="preuves/390-svg-forte.png"
+            ><img alt="SVG mobile sous forte" src="preuves/390-svg-forte.png"
+          /></a>
+        </figure>
+        <figure>
+          <h2>B · Forte</h2>
+          <a href="preuves/390-3d-forte.png"
+            ><img alt="3D mobile sous forte" src="preuves/390-3d-forte.png"
+          /></a>
+        </figure>
+      </section>
+      <footer>
+        <span
+          >Simulation tactile · Chrome sans interface · Captures
+          agrandissables</span
+        ><small>390 × 844</small>
+      </footer>
+    </main>
+  </body>
+</html>

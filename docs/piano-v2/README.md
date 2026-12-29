@@ -1,5 +1,49 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.14.2 · Commandes de jeu · en revue locale
+
+[Visite](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Bilan et comparatifs](../../studies/piano-v2/V2142.md) · [Simulation vers develop](consolidation-v2142.md) · [Feuille de route](feuille-de-route-v2-7.md).
+
+Lancer `npm run preview:v2` à la racine du dépôt. Le [témoin V2.14.1](http://127.0.0.1:5719/?mode=jouer) validé en `07ebc674` reste accessible avec `npm run preview:v2 -- --v2141` si le paquet d’origine est présent.
+
+## V2.9.6 · Les cinq parcours de Comprendre · version validée
+
+[Journal et vérifications](../../studies/piano-v2/V296.md) · [Ce qui reste de la V1](bilan-v1-v296.md) · [Galerie](http://127.0.0.1:5717/?mode=comprendre&visite=premiere) · [Étape de l’étouffoir](http://127.0.0.1:5717/?mode=comprendre&parcours=apres&etape=etouffoir&phase=tenue&son=0) · [Répétition sans 3D](http://127.0.0.1:5717/?mode=comprendre&parcours=repetition&comparatif=1)
+
+À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
+
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5720.
+
+## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
+
+[Journal, sources et contrôles](../../studies/piano-v2/V295.md) · [Essai libre](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre) · [Do4 et Mi4 retenus, Sol4 amorti](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre&centre=1&retenues=C4,E4&revenus=G4) · [Pédale en premier](http://127.0.0.1:5716/?mode=comprendre&parcours=pedale&cote=centre&centre=1&revenus=C4) · [Les cinq parcours](http://127.0.0.1:5716/?mode=comprendre&visite=premiere)
+
+Dans **Comprendre → Les pédales → Sostenuto**, appuyer sur Do4 et Mi4, puis sur la pédale centrale. Choisir **Relâcher les touches**. Jouer et relâcher Sol4. La rangée du bas reprend les mêmes gestes avec la forte. Essayer Do7, sans étouffoir, puis **Repos** pour inverser l’ordre. Le schéma est silencieux.
+
+## V2.9.4 · Rayonnement · validée en [`96af823`](https://github.com/lgasteceau/inside-the-piano/commit/96af82382b7d28de0acdb87c28664b96d055aa1a)
+
+[Journal et protocole](../../studies/piano-v2/V294.md) · [Coupe du Do4](http://127.0.0.1:5715/?mode=comprendre&parcours=apres&etape=table&phase=tenue&rayonnement=cordes) · [Deux micros](http://127.0.0.1:5715/?mode=comprendre&parcours=apres&etape=table&mesure=micros) · [Deux frappes](http://127.0.0.1:5715/?mode=comprendre&parcours=apres&etape=table&mesure=frappes) · [Les cinq parcours](http://127.0.0.1:5715/?mode=comprendre&visite=premiere)
+
+Dans **Après la frappe → Table et air**, choisir **Voir vibrer** et suivre les quatre repères. Avec **Figer**, parcourir le cycle au curseur pour distinguer le mouvement local de l’air et la propagation de la pression. **Mesure publiée** ouvre une lecture silencieuse des résultats sur un Yamaha C7 sans couvercle. **Protocole et sources** précise le montage et les limites.
+
+## V2.9.3 · Pédale douce · validée en [`abacd53`](https://github.com/lgasteceau/inside-the-piano/commit/abacd5354d33c3251b6b2a9cae47703f5f118c02)
+
+[Essai, hypothèses et contrôles](../../studies/piano-v2/V293.md) · [Pédale douce](http://127.0.0.1:5714/?mode=comprendre&parcours=pedale&cote=gauche) · [Pédale forte](http://127.0.0.1:5714/?mode=comprendre&parcours=pedale) · [Les cinq parcours](http://127.0.0.1:5714/?mode=comprendre&visite=premiere)
+
+Dans **Les pédales**, choisir **Douce**, puis relever et enfoncer la pédale gauche à la frappe. Comparer les traces sur le feutre et les contacts pour La0, Do3, Do4 et La5. La coupe reste silencieuse. **Forte** retrouve le Do4 et ses étouffoirs.
+
+## V2.9.2 · Pédale forte · validée en [`1812950`](https://github.com/lgasteceau/inside-the-piano/commit/1812950ff3a5254bd90e4bf977d1b8a1002bd268)
+
+[Essai, mesures et limites](../../studies/piano-v2/V292.md) · [Pédale forte](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale) · [Sans WebGL et sans son](http://127.0.0.1:5713/?mode=comprendre&parcours=pedale&diagramme=1&son=0) · [Feuille de route](feuille-de-route-v2-7.md)
+
+Comparez la même attaque de Do4. Maintenez la touche et la pédale, puis inversez l’ordre de relâchement. Suivez le feutre du Do4 et la rangée du modèle D. Une seule prise de Yamaha C5 est jouée. Sa durée de lecture change. Le couplage des cordes n’est pas simulé.
+
+## V2.9.1 · Trois registres · validée en [`653f517`](https://github.com/lgasteceau/inside-the-piano/commit/653f517def6eebde6c32f05827b667260a74e50b)
+
+[Mode d’essai, résultats et limites](../../studies/piano-v2/V291.md) · [Audit acoustique validé](audit-acoustique-v2-9-0.md) · [Choix de la banque à examiner](etude-banques-v2-9-0-1.md) · [Feuille de route](feuille-de-route-v2-7.md)
+
+Comparez les cordes de La0, Do3 et La5. Dans Longueurs et Macro, le Do3 propose un extrait du Yamaha C5 enregistré par Alexander Holm. La0 et La5 restent visuels. Les dimensions viennent du plan de l’Estonia-Minion et la vue Piano reprend le modèle D.
+
 ## V2.8.4 · Les feutres du Do4 · C validée
 
 [Comparer les photos et les trois rendus](http://127.0.0.1:5711/) · [Voir la frappe](http://127.0.0.1:5710/?mode=comprendre&parcours=geste&reperes=0&plan=detail&detail=strike&phase=frappe&cadre=-.03354,.862,.312,1.475,.036,2.31&rendu=C) · [Journal, références et mesures](../../studies/piano-v2/V284.md)

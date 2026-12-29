@@ -9,6 +9,8 @@ import {
   metadata,
   readArtifact,
 } from "./artifact.mjs";
+import takes from "./takes.json" with { type: "json" };
+import { buildPlay } from "./play-build.mjs";
 import sharp from "sharp";
 import { build } from "vite";
 
@@ -39,29 +41,7 @@ const bundle = await build({
   define: { "import.meta.env.VITE_REVIEW": JSON.stringify("0") },
   resolve: { dedupe: ["react", "three"] },
   configFile: false,
-  plugins: [
-    thumbnails,
-    {
-      // Only the standalone piano needs this subset of the Tone namespace.
-      name: "do4-runtime",
-      enforce: "pre",
-      resolveId(source, importer) {
-        if (
-          source === "tone" &&
-          importer?.endsWith("/src/lib/audio/audioEngine.ts")
-        )
-          return resolve(root, "do4-runtime.ts");
-      },
-    },
-    {
-      name: "do4-only",
-      async load(id) {
-        if (!id.endsWith("/public/piano-samples.json")) return null;
-        const { baseUrl, urls } = JSON.parse(await readFile(id, "utf8"));
-        return JSON.stringify({ baseUrl, urls: { C4: urls.C4 } });
-      },
-    },
-  ],
+  plugins: [thumbnails],
   root,
   publicDir: false,
   build: {
@@ -95,17 +75,28 @@ for (const output of bundle.output) {
 const samples = JSON.parse(
   await readFile(resolve(root, "../../public/piano-samples.json"), "utf8"),
 );
-if (samples.baseUrl !== "/audio/salamander/" || samples.urls.C4 !== "C4.mp3")
-  throw Error("Source Do4 inattendue");
 const audio = resolve(root, "../../public/audio/salamander");
-files.set(
-  "audio/salamander/C4.mp3",
-  await readFile(resolve(audio, samples.urls.C4)),
-);
+for (const [name, { sha256 }] of Object.entries(takes)) {
+  const file = `${name}.mp3`;
+  if (samples.baseUrl !== "/audio/salamander/" || samples.urls[name] !== file)
+    throw Error(`Source inattendue pour ${name}`);
+  const bytes = await readFile(resolve(audio, file));
+  if (digest(bytes) !== sha256) throw Error(`Prise à revérifier pour ${name}`);
+  files.set(`audio/salamander/${file}`, bytes);
+}
 const credit = await readFile(resolve(audio, "credits.txt"), "utf8");
+if (!credit.includes("Alexander Holm") || !credit.includes("licenses/by/3.0/"))
+  throw Error("Crédits Salamander à revérifier");
 files.set(
   "audio/salamander/credits.txt",
-  `V2 · Seul Do4 (C4.mp3) est inclus, sans modification.\n\n${credit}`,
+  credit.replace(
+    "Nine recordings distributed as MP3s by Tone.js, copied without modification.",
+    "Yamaha C5 · Do3 (C3.mp3) et Do4 (C4.mp3)\nFichiers MP3 distribués par Tone.js et copiés sans modification.",
+  ),
+);
+files.set(
+  "credits/tone.txt",
+  await readFile(resolve(root, "../../node_modules/tone/LICENSE.md")),
 );
 for (const name of [
   "fonts/Geist-OFL.txt",
@@ -117,6 +108,7 @@ for (const name of [
     await readFile(resolve(root, "../../docs/piano-v2", name)),
   );
 }
+files.set("jouer.html", await buildPlay());
 const hashes = {};
 for (const name of [...files.keys()].sort()) {
   if (!allowed(name)) throw Error(name);

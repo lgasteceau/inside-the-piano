@@ -161,8 +161,8 @@ export function mount(
         );
     } else if (state === "start")
       explain(
-        "Comment rejouer la note ?",
-        "Appuyez sur Do4 dans la vue 3D. Touchez le nom d’une pièce pour découvrir son rôle.",
+        "Jouez le Do4",
+        "Appuyez sur la touche ou sur « Frapper et tenir ». Les repères expliquent chaque pièce.",
       );
     else if (done) {
       if (hits === 2)

@@ -15,6 +15,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import type { Desk } from "./Controls";
+import type { PedalView } from "./visit";
 import { currentCourse, courses, type Course } from "./discovery";
 import geste from "./geste.webp";
 import apres from "./apres.webp";
@@ -119,9 +120,17 @@ function List({ active, choose, pictures }: ListProps) {
               {/* biome-ignore lint/performance/noImgElement: Local thumbnails in the Vite study. */}
               <img src={images[course.id]} alt="" width="800" height="400" />
               {course.id === "pedale" && (
-                <span className="pedal-mark" aria-hidden="true">
-                  <ArrowDown />
-                </span>
+                <>
+                  <span className="pedal-mark left-pedal" aria-hidden="true">
+                    <ArrowDown />
+                  </span>
+                  <span className="pedal-mark middle-pedal" aria-hidden="true">
+                    <ArrowDown />
+                  </span>
+                  <span className="pedal-mark" aria-hidden="true">
+                    <ArrowDown />
+                  </span>
+                </>
               )}
             </span>
           )}
@@ -139,6 +148,20 @@ function quiet(v: Desk["v"]) {
     window.dispatchEvent(new Event("piano:quiet"));
   if (v.nav.sustain) v.clock.reset();
   else if (v.clock.live || v.clock.sounding) v.clock.stop();
+}
+// The heading can be replaced when a lesson or a diagram loads.
+// Restore the focus after that change, even if the old opener survived.
+export function focusLesson(target = ".heading .opener") {
+  requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    document
+      .querySelector<HTMLButtonElement>(target)
+      ?.focus({ preventScroll: true });
+  });
+}
+export function openPedal(v: Desk["v"], view: PedalView) {
+  v.choosePedal(view);
+  focusLesson(".pedal-choice [aria-pressed=true]");
 }
 function select(v: Desk["v"], course: Course) {
   quiet(v);
@@ -193,16 +216,7 @@ export function Picker({ v, n, footer = false }: Desk & { footer?: boolean }) {
   function choose(target: Course) {
     close();
     select(v, target);
-    if (
-      footer ||
-      id === "repetition" ||
-      target.id === "repetition" ||
-      id === "registres" ||
-      target.id === "registres"
-    )
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLButtonElement>(".heading .opener")?.focus(),
-      );
+    focusLesson();
   }
   useLayoutEffect(() => {
     const box = pop.current,
@@ -251,6 +265,12 @@ export function Picker({ v, n, footer = false }: Desk & { footer?: boolean }) {
     <button
       type="button"
       className={footer ? "catalogue-link" : "opener"}
+      aria-label={
+        footer
+          ? "Tous les parcours"
+          : `${folio(i)} ${courses[i].name} · Changer de parcours · ${i + 1} sur ${courses.length}`
+      }
+      title={footer ? "Tous les parcours" : "Changer de parcours"}
       aria-expanded={menu || album}
       aria-haspopup={footer ? "dialog" : undefined}
       data-course={id}
@@ -278,9 +298,8 @@ export function Picker({ v, n, footer = false }: Desk & { footer?: boolean }) {
         </>
       ) : (
         <>
-          <span>
-            Parcours <span className="number">{folio(i)}</span>
-          </span>
+          <Grid2x2 aria-hidden="true" />
+          <span className="number">{folio(i)}</span>
           <strong>{courses[i].name}</strong>
           <ChevronDown />
         </>

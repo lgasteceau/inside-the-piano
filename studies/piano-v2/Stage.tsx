@@ -311,6 +311,7 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         sound: c.sounding,
         seconds: c.seconds,
         lifter: c.pose.lifter,
+        collectiveLift: deck.current?.collectiveLift,
         pedal: c.pedal,
         ringing: c.ringing,
         clearance: c.pose.clearance,
@@ -402,6 +403,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
         invalidate();
       }
     }
+    // Foot-only input also moves shadow casters, even at a held pose.
+    const movedRow = deck.current.liftOthers(pedal ? c.collectiveLift : 0);
     const inside = d.level > 0.087;
     const goal = inside ? (n.selected ?? "") : "";
     if (goal !== previous.current.selection) {
@@ -409,7 +412,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
       previous.current.selection = goal;
     }
     if (
-      (c.p !== previous.current.phase ||
+      (movedRow ||
+        c.p !== previous.current.phase ||
         inside !== previous.current.enclosed) &&
       lamp.current
     )
@@ -419,7 +423,8 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     // and changes to the cutaway or its support, independently of orbit.
     if (
       sun.current &&
-      (d.level !== previous.current.level ||
+      (movedRow ||
+        d.level !== previous.current.level ||
         c.p !== previous.current.phase ||
         c.seconds !== previous.current.seconds)
     )
@@ -430,7 +435,10 @@ export const Stage = memo(function Stage({ v, n, ready }: StageProps) {
     previous.current.enclosed = inside;
     if (pedal && !foot.current) foot.current = footCamera(body.current);
     foot.current?.move(pedal && c.pedal);
-    rig.move(c.vibrates ? { ...c.pose, phase: 0.65 } : c.pose, c.seconds);
+    rig.move(
+      c.wirePhase === c.p ? c.pose : { ...c.pose, phase: c.wirePhase },
+      c.seconds,
+    );
     const under = inside ? d.level < 0.997 : deck.current.hasUnderlay;
     // Drei rebuilds its contact map once on re-entry. Before the final
     // composite that pass needs to see the case, even at full isolation.

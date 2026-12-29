@@ -134,10 +134,14 @@ export function assembly() {
         shells.push([m, m.material, finish]);
       }
     }
+    // Each batch already uses local millimetres. Retain the flat finish
+    // list expected by layers, picking and the felt shader.
+    const row = [...bins.courses.row.group(palette, "dampers").children];
     const swaps = Object.entries(bins).map(([name, work]) => {
       const original = piano.getObjectByName(name);
       if (!original) throw Error(name);
       const context = work.group(palette, `key-${name}`);
+      if (name === "courses") context.add(...row);
       for (const node of context.children) {
         const reference = original.children.find((o) => o.name === node.name);
         if (!reference || !palette[node.name as Finish])
@@ -159,6 +163,14 @@ export function assembly() {
     return {
       swaps,
       switchModel,
+      get collectiveLift() {
+        return row[0].position.y;
+      },
+      liftOthers(mm: number) {
+        if (row[0].position.y === mm) return false;
+        for (const batch of row) batch.position.y = mm;
+        return true;
+      },
       // In the assembled view the moving Do4 wires use a clone of D's
       // material. Refresh that clone when the workshop changes its finish.
       updateStrings(active: boolean) {

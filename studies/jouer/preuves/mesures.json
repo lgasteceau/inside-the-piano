@@ -1,0 +1,311 @@
+{
+  "browser": "154.0.8037.99",
+  "results": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "delay": 12,
+      "mode": "svg",
+      "start": 16,
+      "count": 21,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.5,
+        "poses": 0.1,
+        "draw": 0.2,
+        "response": 15.9,
+        "impact": 15.5,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.8,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "delay": 12,
+      "mode": "3d",
+      "start": 16,
+      "count": 21,
+      "calls": 1,
+      "triangles": 49200,
+      "geometries": 1,
+      "textures": 1,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.4,
+        "poses": 0.1,
+        "draw": 0.3,
+        "response": 15.9,
+        "impact": 15.6,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.8,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "delay": 0,
+      "mode": "3d",
+      "start": 16,
+      "count": 21,
+      "calls": 1,
+      "triangles": 49200,
+      "geometries": 1,
+      "textures": 1,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 16.8,
+        "poses": 0.1,
+        "draw": 0.2,
+        "response": 16.4,
+        "impact": 16.4,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "delay": 0,
+      "mode": "svg",
+      "start": 16,
+      "count": 21,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.5,
+        "poses": 0.1,
+        "draw": 0.1,
+        "response": 16.4,
+        "impact": 16.4,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 2.4,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "delay": 24,
+      "mode": "svg",
+      "start": 16,
+      "count": 21,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.4,
+        "poses": 0.1,
+        "draw": 0.1,
+        "response": 15.7,
+        "impact": 15.3,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "delay": 24,
+      "mode": "3d",
+      "start": 16,
+      "count": 21,
+      "calls": 1,
+      "triangles": 49200,
+      "geometries": 1,
+      "textures": 1,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.1,
+        "poses": 0.1,
+        "draw": 0.3,
+        "response": 16.4,
+        "impact": 15.2,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.2,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 12,
+      "mode": "svg",
+      "start": 23,
+      "count": 8,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.1,
+        "poses": 0.1,
+        "draw": 0.2,
+        "response": 16,
+        "impact": 15.5,
+        "event": 0.1,
+        "missed": 2
+      },
+      "drift": 0.4,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 12,
+      "mode": "3d",
+      "start": 23,
+      "count": 8,
+      "calls": 1,
+      "triangles": 49200,
+      "geometries": 1,
+      "textures": 1,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.5,
+        "poses": 0.1,
+        "draw": 0.3,
+        "response": 16.5,
+        "impact": 14.9,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.5,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 0,
+      "mode": "3d",
+      "start": 23,
+      "count": 8,
+      "calls": 1,
+      "triangles": 49200,
+      "geometries": 1,
+      "textures": 1,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.4,
+        "poses": 0.1,
+        "draw": 0.3,
+        "response": 16.4,
+        "impact": 16.4,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.7,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 0,
+      "mode": "svg",
+      "start": 23,
+      "count": 8,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.5,
+        "poses": 0.1,
+        "draw": 0.2,
+        "response": 16.1,
+        "impact": 16.1,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.1,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 24,
+      "mode": "svg",
+      "start": 23,
+      "count": 8,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.5,
+        "poses": 0.1,
+        "draw": 0.1,
+        "response": 16.1,
+        "impact": 14.9,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.8,
+      "impacts": 250,
+      "attacks": 250
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 24,
+      "mode": "3d",
+      "start": 23,
+      "count": 8,
+      "calls": 1,
+      "triangles": 49200,
+      "geometries": 1,
+      "textures": 1,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17.4,
+        "poses": 0.1,
+        "draw": 0.2,
+        "response": 16.9,
+        "impact": 15.4,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 0.2,
+      "impacts": 250,
+      "attacks": 250
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "C3": {
+    "midi": 48,
+    "use": "register",
+    "sha256": "bb70dd921d81b3dda561c19b5c029292ae5a6fba1947e364bf274218ce19a9d1"
+  },
+  "C4": {
+    "midi": 60,
+    "use": "gesture",
+    "sha256": "689eaa4c2fd7f29a2cc0e386eec462156d523a87d701269e5e2458e66056f4f6"
+  }
+}

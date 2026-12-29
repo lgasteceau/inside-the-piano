@@ -1,13 +1,16 @@
+import { radiationFrom } from "./radiation-state";
+import { softFields, softFrom } from "./soft-state";
+import { sostenutoFields, sostenutoFrom } from "./sostenuto-state";
 import { registerFields, registersFrom } from "../registers/state";
 import { phaseFrom } from "./course";
 import { stops } from "./trail";
-import { focusViews, navFrom, type Visit } from "./visit";
+import { focusViews, navFrom, pedalFrom, type Visit } from "./visit";
 
 export const courses = [
   {
     id: "geste",
     name: "Le geste",
-    question: "Comment la touche lance-t-elle le marteau ?",
+    question: "Qu’est-ce qui lance le marteau ?",
     active: (v: Visit) =>
       !v.nav.repeating && !v.nav.registers && !v.nav.sustain && !v.nav.after,
     open: (v: Visit) => v.chooseCourse(false),
@@ -15,29 +18,28 @@ export const courses = [
   {
     id: "apres",
     name: "Après la frappe",
-    question: "Comment la vibration arrive-t-elle à l’oreille ?",
+    question: "Comment la vibration atteint-elle l’air ?",
     active: (v: Visit) => !!v.nav.after,
     open: (v: Visit) => v.chooseCourse(true),
   },
   {
     id: "pedale",
-    name: "Pédale forte",
-    question: "Pourquoi le son dure-t-il quand on relève le doigt ?",
+    name: "Les pédales",
+    question: "Que changent les trois pédales de ce piano ?",
     active: (v: Visit) => v.nav.sustain,
-    open: (v: Visit) => v.choosePedal(),
+    open: (v: Visit) => v.choosePedal(v.pedalChoice),
   },
   {
     id: "registres",
     name: "Du grave à l’aigu",
-    question:
-      "Pourquoi les cordes graves sont-elles plus longues et plus lourdes ?",
+    question: "Pourquoi de longues cordes dans le grave ?",
     active: (v: Visit) => v.nav.registers,
     open: (v: Visit) => v.chooseRegisters(),
   },
   {
     id: "repetition",
     name: "La répétition",
-    question: "Comment rejouer sans laisser la touche remonter complètement ?",
+    question: "Jusqu’où relever la touche ?",
     active: (v: Visit) => v.nav.repeating,
     open: (v: Visit) => v.chooseRepetition(),
   },
@@ -45,10 +47,29 @@ export const courses = [
 export type Course = (typeof courses)[number];
 export const currentCourse = (v: Visit) =>
   courses.find((c) => c.active(v)) ?? courses[0];
+// The catalogue asks the broad question. A view can narrow it to the
+// current experiment without losing the name of the parent lesson.
+export function questionFor(v: Visit) {
+  const { sustain, pedalView, registers, strings } = v.nav;
+  if (sustain) {
+    if (pedalView === "sostenuto")
+      return "Peut-on prolonger une note sans prolonger les suivantes ?";
+    if (pedalView === "soft") return "Où frappe le marteau ?";
+    return "Pourquoi le son persiste-t-il ?";
+  }
+  if (registers) {
+    if (strings.view === 3) return "Où passent les cordes ?";
+    if (strings.view === 2) return "De quoi dépend la hauteur du son ?";
+    if (strings.view === 1) return "Que voit-on sous la loupe ?";
+  }
+  return currentCourse(v).question;
+}
 const key = "inside-piano.comprendre.v1";
 const fields = [
   "parcours",
   "etape",
+  "rayonnement",
+  "mesure",
   "remontee",
   "comparatif",
   "plan",
@@ -56,6 +77,8 @@ const fields = [
   "phase",
   "vitesse",
   ...registerFields,
+  ...softFields,
+  ...sostenutoFields,
 ];
 function recall() {
   try {
@@ -65,6 +88,23 @@ function recall() {
     /* Private browsing may disable storage. */
   }
   return null;
+}
+// Ordinary links always start with the approved C finish. The experiment
+// and earlier A/B review links are available on the local preview only.
+export function previewQuery(params: URLSearchParams, hostname: string) {
+  const q = new URLSearchParams(params);
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(hostname);
+  if (
+    local &&
+    (q.get("etude") === "feutres" ||
+      ["A", "B", "interieur"].includes(q.get("rendu") ?? ""))
+  ) {
+    q.set("etude", "feutres");
+  } else {
+    q.delete("etude");
+    q.delete("rendu");
+  }
+  return q;
 }
 export function entry(params: URLSearchParams, saved = recall()) {
   const q = new URLSearchParams(params);
@@ -107,13 +147,17 @@ export function resume(v: Visit, q = recall()) {
     v.toggle("comprendre");
     return;
   }
+  if (course.id === "pedale") {
+    const view = pedalFrom(q);
+    v.choosePedal(view);
+    if (view === "soft") v.editShift(softFrom(q));
+    else if (view === "sostenuto") v.patch({ sostenuto: sostenutoFrom(q) });
+    else v.patch({ panorama: q.get("plan") === "piano" });
+    return;
+  }
   course.open(v);
   if (v.nav.registers) {
     v.editStrings(registersFrom(q));
-    return;
-  }
-  if (v.nav.sustain) {
-    v.patch({ panorama: q.get("plan") === "piano" });
     return;
   }
   if (v.nav.repeating) {
@@ -122,7 +166,16 @@ export function resume(v: Visit, q = recall()) {
   }
   if (v.nav.after) {
     const stop = stops.find((k) => k === q.get("etape")) ?? "marteau";
-    v.follow(stop, q.has("plan") ? q.get("plan") === "coupe" : undefined);
+    const plan = q.get("plan");
+    v.follow(
+      stop,
+      plan === "coupe" ? true : plan === "detail" ? false : undefined,
+    );
+    if (stop === "table") {
+      const { radiation, survey } = radiationFrom(q);
+      v.patch({ radiation });
+      v.readSurvey(survey);
+    }
   }
   v.clock.setRate(q.get("vitesse") === "reel" ? "real" : "slow");
   void v.clock.seek(phaseFrom(q.get("phase")));

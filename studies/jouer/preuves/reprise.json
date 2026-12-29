@@ -1,0 +1,29 @@
+{
+  "browser": "154.0.8037.99",
+  "results": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "delay": 12,
+      "mode": "svg",
+      "start": 23,
+      "count": 8,
+      "rects": 820,
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "metrics": {
+        "frames": 17,
+        "poses": 0.1,
+        "draw": 0.2,
+        "response": 16.1,
+        "impact": 15,
+        "event": 0.1,
+        "missed": 0
+      },
+      "drift": 1.2,
+      "impacts": 250,
+      "attacks": 250
+    }
+  ]
+}

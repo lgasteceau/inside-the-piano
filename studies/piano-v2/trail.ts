@@ -5,7 +5,7 @@ export const trail = {
     name: "Marteau",
     title: "Le rebond",
     view: "strike",
-    text: "Après la frappe, le marteau s’écarte des cordes. Qu’est-ce qui vibre encore quand vous gardez la touche enfoncée ?",
+    text: "Tenez Do4. Le marteau s’écarte des cordes. Suivez leur vibration jusqu’à l’air.",
   },
   cordes: {
     name: "Cordes",
@@ -17,7 +17,7 @@ export const trail = {
     name: "Chevalet",
     title: "Le chevalet de table",
     view: "length",
-    text: "Les cordes appuient sur le chevalet collé à la table et lui transmettent leur vibration. Le chevalet de mécanique, lui, entraîne le marteau.",
+    text: "Le chevalet de table transmet la vibration au bois. Le chevalet de mécanique porte le bâton qui lance le marteau.",
   },
   table: {
     name: "Table et air",

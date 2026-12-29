@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Desk } from "../piano-v2/Controls";
+import { questionFor } from "../piano-v2/discovery";
 import {
   ArrowLeftRight,
   ArrowUpRight,
@@ -11,9 +12,14 @@ import {
   PinOff,
   RotateCcw,
   ScanSearch,
+  Square,
+  Volume2,
+  VolumeX,
   Pause,
   Play,
 } from "lucide-react";
+import { recording } from "../piano-v2/audio";
+import { useListening } from "./listening";
 import { MapView, StringView } from "./panels";
 import { cycles, type Note, fmt, hz, ideal, notes, pair } from "./scale";
 import type { studio } from "./scene";
@@ -67,6 +73,18 @@ function Board({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     context = useRef<ReturnType<typeof studio> | null>(null);
+  const sound = useListening(v.clock, active, close);
+  const { state, muted } = sound;
+  const busy = state === "loading" || state === "playing";
+  const action = muted
+    ? "Activer"
+    : state === "loading"
+      ? "Annuler"
+      : state === "playing"
+        ? "Arrêter"
+        : state === "error"
+          ? "Réessayer"
+          : "Écouter";
   const [stopped, freeze] = useState(false);
   const [failed, fail] = useState(v.nav.fallback),
     [running, run] = useState(false),
@@ -78,6 +96,7 @@ function Board({
   const [complete, finish] = useState(false);
   const redraw = useRef(() => {});
   const focus = zoom && close && !failed ? notes.indexOf(active) : -1;
+  const visualOnly = focus >= 0 && !recording(active);
   const slider = useRef<HTMLInputElement>(null),
     clock = useRef<HTMLSpanElement>(null);
   const seconds = useRef(0);
@@ -211,6 +230,7 @@ function Board({
     };
   }, [running, close, angle, failed, reduced, stopped, focus]);
   function reset() {
+    sound.stop();
     finish(false);
     seconds.current = 0;
     freeze(false);
@@ -275,7 +295,7 @@ function Board({
               {reduced
                 ? stopped
                   ? "Au repos"
-                  : "Vibration figée"
+                  : "Arrêt sur image"
                 : running
                   ? "Pause"
                   : stopped
@@ -329,40 +349,68 @@ function Board({
           )}
         </div>
         {notes.map((n, i) => (
-          <button
-            type="button"
+          <div
+            className="register-row"
             key={n.id}
             hidden={focus >= 0 && focus !== i}
-            className="row"
-            aria-pressed={n === active}
-            onClick={() => select(n)}
+            data-listening={n === active && state === "playing"}
           >
-            <span className="label">
-              <strong>{n.name}</strong>
-              <small>{fmt(hz(n.midi), 2)} Hz</small>
-            </span>
-            <span className="value">
-              {close ? n.kind : fmt(n.length) + " mm"}
-              <small>
-                {!close && (running || stopped) ? (
-                  <span className="cycles" />
-                ) : (
-                  n.count + " corde" + (n.count > 1 ? "s" : "")
-                )}
-              </small>
-            </span>
-            {failed && (
-              <span className="flat">
-                <span className="bars" style={{ width: n.length / 13 + "%" }}>
-                  {["gauche", "centre", "droite"]
-                    .slice(0, n.count)
-                    .map((side) => (
-                      <i key={side} className={i === 2 ? "plain" : ""} />
-                    ))}
-                </span>
+            <button
+              type="button"
+              className="row"
+              aria-pressed={n === active}
+              onClick={() => select(n)}
+            >
+              <span className="label">
+                <strong>{n.name}</strong>
+                <small>{fmt(hz(n.midi), 2)} Hz</small>
               </span>
+              <span className="value">
+                {close ? n.kind : fmt(n.length) + " mm"}
+                <small>
+                  {!close && (running || stopped) ? (
+                    <span className="cycles" />
+                  ) : (
+                    n.count + " corde" + (n.count > 1 ? "s" : "")
+                  )}
+                </small>
+              </span>
+              {!recording(n) && <span className="unrecorded">Visuel seul</span>}
+              {failed && (
+                <span className="flat">
+                  <span className="bars" style={{ width: n.length / 13 + "%" }}>
+                    {["gauche", "centre", "droite"]
+                      .slice(0, n.count)
+                      .map((side) => (
+                        <i key={side} className={i === 2 ? "plain" : ""} />
+                      ))}
+                  </span>
+                </span>
+              )}
+            </button>
+            {recording(n) && (
+              <button
+                type="button"
+                className="listen"
+                aria-label={
+                  muted
+                    ? `Activer le son pour ${n.name}`
+                    : `${action} ${n.name}`
+                }
+                aria-describedby="recording"
+                onClick={() => {
+                  if (!muted && !busy) select(n);
+                  void sound.listen(n);
+                }}
+              >
+                {muted ? <VolumeX /> : busy ? <Square /> : <Volume2 />}
+                <span>
+                  {action}
+                  <small>Yamaha C5</small>
+                </span>
+              </button>
             )}
-          </button>
+          </div>
         ))}
         <div className="drawing">
           <canvas
@@ -378,6 +426,46 @@ function Board({
         </div>
       </div>
       <div className="caption">
+        <div className="recording" id="recording">
+          {visualOnly ? (
+            <span>
+              <strong>{active.name}</strong> · Nous n’avons pas de prise à cette
+              hauteur. Sélectionnez Do3 au clavier pour accéder à l’écoute.
+            </span>
+          ) : (
+            <span>
+              <strong>Do3</strong> enregistré sur un autre piano, un Yamaha C5.{" "}
+              <a
+                href="/audio/salamander/credits.txt"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Salamander · Alexander Holm
+              </a>{" "}
+              · 4 s à vitesse normale.
+            </span>
+          )}
+          {!visualOnly && state === "idle" && !muted && (
+            <span>Aucune prise disponible pour La0 et La5.</span>
+          )}
+          <span
+            role="status"
+            aria-atomic="true"
+            className={
+              state === "idle" && !muted ? "visually-hidden" : undefined
+            }
+          >
+            {state === "loading"
+              ? "Chargement du Do3…"
+              : state === "playing"
+                ? "Écoute du Do3 en cours."
+                : state === "error"
+                  ? "Do3 indisponible. Réessayez."
+                  : muted
+                    ? "Son coupé."
+                    : ""}
+          </span>
+        </div>
         {!close && !failed && (complete || stopped || reduced) && (
           <div className="ratio" role="status">
             <i>En 8 s à l’écran</i>
@@ -520,17 +608,13 @@ export default function Registers({
               <span>Anatomie · </span>Cordes du D<ArrowUpRight />
             </button>
           </div>
-          <h1>
-            {view === 3
-              ? "Où passent les cordes ?"
-              : view === 2
-                ? "Corde idéale"
-                : "Trois registres"}
-          </h1>
+          <h1>{questionFor(v)}</h1>
           <small>
             {view === 3
               ? "Modèle D · Repérage"
-              : "Estonia-Minion · Plan de cordage"}
+              : view === 2
+                ? "Corde idéale · Calcul"
+                : "Estonia-Minion · Plan de cordage"}
           </small>
         </div>
         {view !== 2 && <Keyboard active={active} select={select} />}
@@ -623,5 +707,50 @@ export default function Registers({
         </section>
       )}
     </div>
+  );
+}
+
+// Keep the evidence for this lesson in its on-demand module.
+export function Sources() {
+  return (
+    <>
+      <h3>Du grave à l’aigu · plan publié</h3>
+      <p>
+        <strong>Calculé.</strong> À t = 0 commence l’animation, indépendante de
+        l’écoute. Au ralenti ×220, huit secondes montrent un cycle du La0 et 32
+        du La5. Ce rapport théorique ne mesure pas l’accord réel. La corde
+        idéale néglige rigidité et pertes.
+      </p>
+      <p>
+        <strong>Enregistré.</strong> Le Do3 vient d’un autre piano, un Yamaha
+        C5. L’extrait de quatre secondes est lu à sa vitesse d’origine, sans
+        transposition. Les deux cordes dessinées suivent le plan de
+        l’Estonia-Minion. Leur mouvement ne reproduit pas la prise. La fréquence
+        affichée est théorique. Nous n’avons pas de prise du La0 ni du La5.
+      </p>
+      <p>
+        Les dimensions par corde proviennent du plan proposé pour
+        l’Estonia-Minion par{" "}
+        <a href="https://homes.ioc.ee/stulov/appl08.pdf#page=5">
+          Stulov, 2008, tableau 1, p. 981
+        </a>
+        . La0 a deux fils de cuivre dont les diamètres totalisent 3,70 mm. Leur
+        répartition reste illustrative. Do3 a un fil de 0,20 mm et La5 est en
+        acier nu.
+      </p>
+      <p>
+        Les trajets sur le modèle D sont schématiques. Les fréquences théoriques
+        suivent le tempérament égal, La4 à 440 Hz. Seul le mode fondamental est
+        illustré. Les amplitudes et les raccords sont simplifiés.
+      </p>
+      <p>
+        Références visuelles ·{" "}
+        <a href="https://piano-strings.com/gallery">Piano Strings</a> et{" "}
+        <a href="https://jemapianos.com.au/articles/piano-strings/">
+          Jema Pianos
+        </a>
+        .
+      </p>
+    </>
   );
 }

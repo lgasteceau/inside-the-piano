@@ -1,7 +1,14 @@
+import { measuring, inSection } from "./radiation-state";
 import { saveShortcuts } from "./keyboard";
-import { phases } from "./regulation";
-import { gestureTime, releaseAt, strikeAt, returnAfterStrike } from "./clock";
+import {
+  comparisonMs,
+  contactAfterStrike,
+  releaseAt,
+  strikeAt,
+  returnAfterStrike,
+} from "./clock";
 import { courseQuery } from "./discovery";
+import levels from "./envelope.json";
 import {
   ArrowDown,
   ArrowLeft,
@@ -13,14 +20,20 @@ import {
   ExternalLink,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Desk, Panel } from "./Controls";
 import { angles, lesson, number } from "./course";
 import { Chronology } from "./Timing";
 import { focusViews } from "./visit";
 
+// Read the same 50 ms window as the displayed mix, including the room.
+function atOneSecond(curve: number[]) {
+  return curve[1000 / levels.stepMs].toLocaleString("fr-FR").replace("-", "−");
+}
+
 const labels: Record<Panel, string> = {
   aide: "Inside the Piano",
+  raccourcis: "Raccourcis clavier",
   sources: "Sources et crédits",
   cadrages: "Orienter la caméra",
   plan: "Détails du mécanisme",
@@ -36,8 +49,14 @@ export function Sheet({
   open,
   panel,
   landing,
+  courseSources,
   close,
-}: Desk & { landing: boolean; panel: Panel | null; close: () => void }) {
+}: Desk & {
+  courseSources: ReactNode;
+  landing: boolean;
+  panel: Panel | null;
+  close: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [copy, setCopy] = useState("");
   const [done, setDone] = useState(false);
@@ -65,8 +84,12 @@ export function Sheet({
   const obs = n.mode !== "comprendre";
   const strings = n.registers && !obs;
   const repeat = n.repeating && !obs;
+  const pedalDiagram = !obs && n.pedalView !== "forte";
+  const section = !landing && inSection(n);
+  const study = section && measuring(n);
+  const localSources = strings || pedalDiagram || section;
   const list: Panel[] =
-    strings || repeat
+    strings || repeat || pedalDiagram || study
       ? ["sources"]
       : ["lecon", "notes", "cadrages", "mesures", "reglages", "sources"];
   const modes = {
@@ -93,7 +116,7 @@ export function Sheet({
         <>
           <div className="menu">
             {list
-              .filter((k) => !n.fallback || k !== "cadrages")
+              .filter((k) => !(n.fallback || section) || k !== "cadrages")
               .map((k) => (
                 <button type="button" key={k} onClick={() => open(k)}>
                   {labels[k]}
@@ -113,7 +136,11 @@ export function Sheet({
               {n.fallback ? "Réessayer la 3D" : "Utiliser le schéma sans 3D"}
             </button>
           )}
-          <h3>Raccourcis</h3>
+        </>
+      )}
+      {(panel === "raccourcis" || panel === "aide") && (
+        <>
+          {panel === "aide" && <h3>Raccourcis</h3>}
           <label className="shortcut-option">
             <input
               type="checkbox"
@@ -132,7 +159,44 @@ export function Sheet({
             champs et menus. Tab, Entrée et les flèches des curseurs restent
             disponibles.
           </p>
-          {repeat && (n.fallback || n.comparative) ? (
+          {landing ? (
+            <p>
+              Flèches pour choisir une carte, Entrée pour ouvrir le parcours.
+            </p>
+          ) : study ? (
+            <p>
+              L’étude reste silencieuse. Tab atteint les deux comparaisons,
+              Entrée ou Espace les affiche. Échap revient au schéma. O, N et C
+              changent de mode.
+            </p>
+          ) : pedalDiagram && n.pedalView === "sostenuto" ? (
+            <dl className="bindings">
+              <dt>1 à 4</dt>
+              <dd>
+                Enfoncer ou relâcher Do4, Mi4, Sol4 ou Do7. Plusieurs touches
+                peuvent rester enfoncées.
+              </dd>
+              <dt>P</dt>
+              <dd>Enfoncer ou relever la pédale centrale</dd>
+              <dt>Échap</dt>
+              <dd>Relever les doigts et le pied</dd>
+              <dt>O · N · C</dt>
+              <dd>Observer, Anatomie ou Comprendre</dd>
+            </dl>
+          ) : pedalDiagram ? (
+            <dl className="bindings">
+              <dt>P</dt>
+              <dd>Enfoncer ou relever la pédale douce</dd>
+              <dt>K</dt>
+              <dd>Passer du repos à la frappe, puis au rebond et au repos</dd>
+              <dt>1 à 4</dt>
+              <dd>Choisir La0, Do3, Do4 ou La5</dd>
+              <dt>Échap</dt>
+              <dd>Relever la pédale et revenir au repos</dd>
+              <dt>O · N · C</dt>
+              <dd>Observer, Anatomie ou Comprendre</dd>
+            </dl>
+          ) : repeat && (n.fallback || n.comparative) ? (
             <p>
               Choisissez une remontée puis appuyez de nouveau pour comparer les
               frappes.
@@ -147,11 +211,20 @@ export function Sheet({
           ) : strings ? (
             <p>
               O, N et C changent de mode. Tab parcourt les commandes. Les
-              flèches règlent le temps ou l’angle. Ce parcours est silencieux.
-              Le réglage de mouvement réduit du système active les pas manuels.
+              flèches règlent le temps ou l’angle. En vue Longueurs ou Macro, «
+              Écouter » joue le Do3. Échap arrête la prise. La sélection des
+              cordes et leur animation restent silencieuses. Le réglage de
+              mouvement réduit du système active les pas manuels.
             </p>
           ) : (
             <>
+              {section && (
+                <p>
+                  Les flèches déplacent le curseur d’un cycle. Le bouton
+                  d’animation montre le mouvement sans jouer le Do4. En
+                  mouvement réduit, avancez par quarts de cycle.
+                </p>
+              )}
               <dl className="bindings">
                 <dt>O · N · C</dt>
                 <dd>Observer, Anatomie ou Comprendre</dd>
@@ -178,13 +251,17 @@ export function Sheet({
                     <dd>Angles du piano ou modes du parcours</dd>
                   </>
                 )}
-                <dt>Flèches</dt>
-                <dd>Faire tourner la scène</dd>
-                <dt>ZQSD</dt>
-                <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
-                <dt>+ · − · R</dt>
-                <dd>Zoom et retour à la vue initiale</dd>
-                {n.sustain && n.mode === "comprendre" ? (
+                {!section && (
+                  <>
+                    <dt>Flèches</dt>
+                    <dd>Faire tourner la scène</dd>
+                    <dt>ZQSD</dt>
+                    <dd>Déplacer le cadrage sur un clavier AZERTY</dd>
+                    <dt>+ · − · R</dt>
+                    <dd>Zoom et retour à la vue initiale</dd>
+                  </>
+                )}
+                {section || (n.sustain && n.mode === "comprendre") ? (
                   <>
                     <dt>F</dt>
                     <dd>Grande vue</dd>
@@ -196,12 +273,24 @@ export function Sheet({
                   </>
                 )}
               </dl>
-              <p>
-                Un doigt fait tourner le piano. Pincez à deux doigts pour zoomer
-                ou glissez avec les deux doigts pour déplacer la scène.
-              </p>
+              {!section && (
+                <p>
+                  Un doigt fait tourner le piano. Pincez à deux doigts pour
+                  zoomer ou glissez avec les deux doigts pour déplacer la scène.
+                </p>
+              )}
             </>
           )}
+          {!landing && n.shortcuts && (
+            <p>
+              Dans la zone de travail, la touche <kbd>?</kbd> affiche ces
+              raccourcis.
+            </p>
+          )}
+        </>
+      )}
+      {panel === "aide" && (
+        <>
           <button type="button" className="link" onClick={share}>
             {done ? <Check /> : <Copy />}
             {done ? "Lien copié" : "Copier le lien de cette vue"}
@@ -220,23 +309,36 @@ export function Sheet({
       {panel === "lecon" && (
         <>
           {n.sustain && (
-            <p>
-              Maintenez K ou activez « Tenir Do4 ». P bascule la pédale forte.
-              Relâchez dans les deux ordres. Échap remet les deux commandes au
-              repos.
-            </p>
+            <>
+              <p>
+                Activez « Tenir Do4 » puis « Pédale forte ». Relâchez d’abord la
+                touche. Tous les étouffoirs restent levés jusqu’à ce que vous
+                releviez le pied.
+              </p>
+              <p>
+                Recommencez en relevant le pied en premier. La touche retient
+                son seul étouffoir. Relâchez-la pour amortir le Do4.
+              </p>
+              <p>
+                Au clavier, maintenez K et basculez la pédale avec P si les
+                raccourcis sont actifs. Échap ramène les deux commandes au
+                repos.
+              </p>
+            </>
           )}
           {n.after && (
             <>
               <p>
-                Après le rebond, suivez les trois cordes du Do4 jusqu’au
-                chevalet de table. La table d’harmonie met l’air en mouvement.
+                Activez « Tenir Do4 » une fois, puis suivez les cordes jusqu’au
+                chevalet de table. « Relâcher Do4 » fait revenir l’étouffoir.
               </p>
               <p>
                 Les cinq vues changent le point d’observation. Les huit phases
                 changent l’instant du geste. La vibration est ralentie et
-                amplifiée. Les traits dans l’air sont symboliques, sans mesure
-                de pression ni de délai de propagation.
+                amplifiée. Dans « Table et air », suivez les quatre repères et
+                déplacez le curseur d’un cycle. Le point cerclé oscille tandis
+                que la zone de compression se déplace. « Mesure publiée » ouvre
+                une expérience distincte, sans son.
               </p>
               <button
                 type="button"
@@ -255,9 +357,10 @@ export function Sheet({
       {panel === "lecon" && !n.after && !n.sustain && (
         <>
           <p>
-            Comment le marteau peut-il quitter les cordes pendant que le doigt
-            tient encore la touche ? Suivez le Do4 au ralenti, puis maintenez la
-            touche K.
+            Suivez le bâton d’échappement au ralenti. Gardez « Maintenir Do4 »
+            enfoncé et observez le marteau revenir avant la touche.
+            {n.shortcuts &&
+              " Vous pouvez aussi maintenir K dans la zone de travail."}
           </p>
           <div className="menu">
             {lesson.map((entry, i) => (
@@ -347,15 +450,19 @@ export function Sheet({
               <ArrowRight />
             </button>
           )}
-          <h3>Dans le piano à queue</h3>
+          <h3>Sur ce piano à queue</h3>
           <p>
-            La pédale de droite lève les étouffoirs. La pédale centrale, dite
-            tonale, retient ceux des notes déjà enfoncées. À gauche, la pédale
-            douce décale la mécanique.
+            À droite, la pédale forte lève tous les étouffoirs. Au centre, la
+            sostenuto, ou pédale tonale, retient ceux déjà levés à l’appui. À
+            gauche, la pédale douce décale la mécanique.
           </p>
           <p>
-            Dans cette étude, seul le Do4 est actif. La pédale forte devient
-            active dans le troisième parcours. La vibration des cordes est
+            La fonction de la pédale centrale varie selon le piano. Dans « Les
+            pédales », essayez la forte sur Do4 et les deux autres pédales sur
+            des schémas silencieux.
+          </p>
+          <p>
+            Sur la mécanique, seul le Do4 est actif. La vibration des cordes est
             amplifiée et ralentie pour l’observation.
           </p>
         </>
@@ -475,41 +582,7 @@ export function Sheet({
           </button>
         </>
       )}
-      {panel === "sources" && strings && (
-        <>
-          <h3>Du grave à l’aigu · plan publié</h3>
-          <p>
-            <strong>Calculé.</strong> À t = 0 commence l’animation, indépendante
-            du Do4. Au ralenti ×220, huit secondes montrent un cycle du La0 et
-            32 du La5. Ce rapport théorique ne mesure pas l’accord réel. La
-            corde idéale néglige rigidité et pertes.
-          </p>
-          <p>
-            Les dimensions par corde proviennent du plan proposé pour
-            l’Estonia-Minion par{" "}
-            <a href="https://homes.ioc.ee/stulov/appl08.pdf#page=5">
-              Stulov, 2008, tableau 1, p. 981
-            </a>
-            . La0 a deux fils de cuivre dont les diamètres totalisent 3,70 mm.
-            Leur répartition reste illustrative. Do3 a un fil de 0,20 mm et La5
-            est en acier nu.
-          </p>
-          <p>
-            Les trajets sur le modèle D sont schématiques. Les fréquences
-            théoriques suivent le tempérament égal, La4 à 440 Hz. Seul le mode
-            fondamental est illustré. Les amplitudes et les raccords sont
-            simplifiés.
-          </p>
-          <p>
-            Références visuelles ·{" "}
-            <a href="https://piano-strings.com/gallery">Piano Strings</a> et{" "}
-            <a href="https://jemapianos.com.au/articles/piano-strings/">
-              Jema Pianos
-            </a>
-            .
-          </p>
-        </>
-      )}
+      {panel === "sources" && localSources && courseSources}
       {panel === "sources" && repeat && (
         <>
           <h3>Double échappement · modèle qualitatif</h3>
@@ -537,7 +610,7 @@ export function Sheet({
           </p>
         </>
       )}
-      {panel === "sources" && !strings && !repeat && (
+      {panel === "sources" && !localSources && !repeat && (
         <>
           {!obs && !landing && !n.sustain && (
             <>
@@ -559,28 +632,51 @@ export function Sheet({
           )}
           {(obs || landing || n.sustain) && (
             <>
-              <h3>Pédale forte · signal mesuré</h3>
+              <h3>Pédale forte · une seule prise de Do4</h3>
               <p>
-                Courbes préenregistrées du Do4. À t = 0, le son démarre, soit la
-                frappe à {strikeAt} ms dans le scénario. Le trait vertical
-                indique le début du relâchement prévu à {releaseAt.real} ms du
-                geste, donc {returnAfterStrike} ms après la frappe. Sans pédale,
-                l’étouffoir retrouve les cordes environ{" "}
-                {Math.round(gestureTime(phases.damped) - strikeAt)} ms après la
-                frappe.
+                <strong>Levée collective.</strong> Le repère rouge situe le Do4
+                sur la frise. Dans ce modèle D, la pédale libère les 68 notes
+                munies d’un étouffoir, de La0 à Mi6. Les 20 notes de Fa6 à Do8
+                n’en ont pas. La limite varie selon les pianos. La frise
+                agrandit la levée et représente chaque note par un trait.
               </p>
               <p>
-                Deux prises par condition à même vélocité. Niveau efficace (RMS)
-                du mixage à 48 kHz par fenêtres de 50 ms, réverbération
-                comprise. Référence commune de 0 dB au maximum des quatre
-                prises, plancher à −60 dB.
+                <strong>Durée de lecture.</strong> Les deux essais jouent le
+                même Do4 du Yamaha C5 à la même vélocité. Le repère t = 0 des
+                courbes correspond au démarrage de la prise. La frappe est
+                prévue à {strikeAt} ms du début du geste. Le trait vertical
+                marque le début de la remontée du doigt, {returnAfterStrike} ms
+                après la frappe. Sans pédale, le feutre revient au contact vers
+                +{contactAfterStrike} ms. Avec pédale, il revient quand le pied
+                se relève vers +{(comparisonMs / 1000).toLocaleString("fr-FR")}{" "}
+                s. Ce retour déclenche un fondu réglé à 0,32 s.
               </p>
               <p>
-                <strong>Schématique.</strong> Le curseur est indicatif, sans
-                mesure en direct. Dans l’essai avec pédale, celle-ci remonte
-                environ 2,8 s après la frappe. Ni demi-pédale ni résonance
-                sympathique. Le tracé ne mesure ni le déplacement des cordes ni
-                la pression sonore dans la pièce.
+                <strong>Réverbération.</strong> Le même effet de salle prolonge
+                le signal dans les deux cas. Il peut rester audible après le
+                retour du feutre. La pédale seule ne démarre aucune lecture.
+              </p>
+              <p>
+                <strong>Résonance sympathique.</strong> Sur un piano acoustique,
+                les vibrations du Do4 peuvent mettre en mouvement d’autres
+                cordes libres. La prise seule ne permet pas d’isoler leur
+                contribution. Ce couplage n’est ni simulé ni mesuré ici.
+              </p>
+              <h3>Lire la mesure</h3>
+              <p>
+                Deux lectures par condition. Niveau efficace du mixage à 48 kHz,
+                réverbération comprise, par fenêtres de 50 ms. Le maximum commun
+                fixe le 0 dB et les valeurs inférieures à −60 dB sont ramenées à
+                ce plancher. Le trait plein correspond à la pédale enfoncée, les
+                pointillés au pied levé.
+              </p>
+              <p>
+                Entre 1,00 et 1,05 s après l’attaque, on lit{" "}
+                <strong>{atOneSecond(levels.without)} dB sans pédale</strong> et{" "}
+                <strong>{atOneSecond(levels.with)} dB avec pédale</strong>. Le
+                curseur suit les essais prédéfinis. Les courbes restent fixes
+                pendant le jeu libre. Elles ne mesurent ni la pression
+                acoustique ni le déplacement des cordes. Pas de demi-pédale.
               </p>
               <p>
                 <a
@@ -618,7 +714,8 @@ export function Sheet({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ege, Boutillon et Rébillat · vibrations de la table
+                  Ege, Boutillon et Rébillat · vibrations de la table d’un piano
+                  droit
                 </a>
               </p>
             </>
@@ -726,7 +823,8 @@ export function Sheet({
             >
               CC BY 3.0
             </a>
-            . <a href="/credits/lucide.txt">Lucide</a>,{" "}
+            . <a href="/credits/tone.txt">Tone.js</a>,{" "}
+            <a href="/credits/lucide.txt">Lucide</a>,{" "}
             <a href="/credits/Geist-OFL.txt">Geist</a> et{" "}
             <a href="/credits/sourceserif4-OFL.txt">Source Serif 4</a>.
           </p>

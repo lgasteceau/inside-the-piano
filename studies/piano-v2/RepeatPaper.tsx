@@ -83,7 +83,7 @@ export function RepeatPaper({ v }: { v: Visit }) {
   const item = cases[selected];
   return (
     <section className="repeat-paper" aria-labelledby="paper-title">
-      <h2 id="paper-title">Faut-il laisser la touche remonter entièrement ?</h2>
+      <h2 id="paper-title">Comparer trois remontées</h2>
       <p>
         Le Do4 a déjà sonné une fois. Choisissez une remontée puis appuyez à
         nouveau. Le trait bordeaux représente le bâton, le cercle le rouleau et

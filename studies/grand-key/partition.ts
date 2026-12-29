@@ -204,13 +204,24 @@ export class Divider extends Workshop {
     super.box(f, at, size, r, rot);
   }
 }
+// Split before batching, so the pedal can move all fitted neighbours
+// without picking by material (hammer felt, pins) or editing instance data.
+// Both shops retain the bent C♯4 wire and Do4 clearance rules above.
+export class Courses extends Divider {
+  readonly row = new Divider("courses");
+
+  constructor() {
+    super("courses");
+    stringing(this, (midi) => (midi === course.midi ? this : this.row));
+  }
+}
+
 export function split() {
   const keyboard = new Divider("keyboard"),
-    courses = new Divider("courses"),
+    courses = new Courses(),
     bed = new Divider("cabinet"),
     harp = new Divider("plate");
   keys(keyboard);
-  stringing(courses);
   shell(bed);
   plate(harp);
   const { wires, hammer, damper } = courses.counts;

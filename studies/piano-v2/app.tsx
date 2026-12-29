@@ -1,28 +1,34 @@
 import { inWorkspace, shortcutsEnabled } from "./keyboard";
 
+import { PlayTools } from "./PlayTools";
 import release from "./release.json";
-import { gallery, Picker, Welcome } from "./Catalogue";
+import { focusLesson, gallery, Picker, Welcome } from "./Catalogue";
 import {
   currentCourse,
   entry,
   remember,
   courseQuery,
+  previewQuery,
   resume,
 } from "./discovery";
-import { Support } from "./SoundPath";
-import { ArrowLeft, Info } from "lucide-react";
+import { inSection, measuring } from "./radiation-state";
+import { Support, useScrub } from "./SoundPath";
+import { quietRoom } from "./audio";
+import { examples } from "./soft-state";
+import { sampleKeys } from "./sostenuto-state";
+import { ArrowLeft, Info, Keyboard } from "lucide-react";
 import {
   Component,
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { createRoot } from "react-dom/client";
 import { useStore } from "zustand";
-import { clamp } from "../grand-key/motion";
 import {
   CameraBar,
   Rendering,
@@ -35,7 +41,6 @@ import {
   Rail,
   Title,
 } from "./Controls";
-import { fromPosition, position } from "./course";
 import { Paper } from "./Paper";
 import { Sheet } from "./Sheet";
 import { clearMasks, type Controls, type Nav, Visit } from "./visit";
@@ -44,7 +49,11 @@ import "./trail.css";
 import "./pedal.css";
 import "./access.css";
 import "./rendering.css";
+import "./lessons.css";
 
+const loadRadiation = () => import("./Radiation");
+const loadSoft = () => import("./SoftPedal");
+const loadSostenuto = () => import("./Sostenuto");
 const loadPaper = () => import("./RepeatPaper");
 const loadScene = () => import("./PianoScene");
 const loadRegisters = () => import("../registers/app");
@@ -84,7 +93,9 @@ const {
   q: initial,
   welcome,
   direct,
-} = entry(new URLSearchParams(location.search));
+} = entry(
+  previewQuery(new URLSearchParams(location.search), location.hostname),
+);
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
   state = { broken: false };
   static getDerivedStateFromError() {
@@ -117,7 +128,12 @@ const commands: Record<string, Controls> = {
   Minus: "out",
   NumpadSubtract: "out",
 };
-function useKeys(v: Visit, blocking: boolean, enter: () => void) {
+function useKeys(
+  v: Visit,
+  blocking: boolean,
+  enter: () => void,
+  open: (k: Panel) => void,
+) {
   useEffect(() => {
     let held = false;
     const down = (e: KeyboardEvent) => {
@@ -134,6 +150,63 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
       const n = v.nav,
         c = v.clock;
       const obs = n.mode !== "comprendre";
+      if (e.key === "?" && n.shortcuts && !e.repeat) {
+        e.preventDefault();
+        open("raccourcis");
+        return;
+      }
+      if (measuring(n) && !["KeyO", "KeyN", "KeyC"].includes(e.code)) {
+        if (e.code === "Escape") {
+          e.preventDefault();
+          v.readSurvey(null);
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLElement>("[data-schematic]")?.focus(),
+          );
+        }
+        return;
+      }
+      // Both diagrams are silent. No event reaches the Do4 transport, even
+      // while their modules are loading. Keep native button activation.
+      if (
+        !obs &&
+        n.pedalView !== "forte" &&
+        !["KeyO", "KeyN", "KeyC"].includes(e.code)
+      ) {
+        if (e.repeat) {
+          // A held Enter would otherwise fire native clicks on every repeat.
+          if (n.pedalView === "sostenuto" && e.key === "Enter")
+            e.preventDefault();
+          return;
+        }
+        if (n.pedalView === "sostenuto") {
+          if (e.code === "KeyP") v.moveSostenuto("pedal");
+          else if (e.code === "Escape") v.moveSostenuto("reset");
+          // Keep the number row on AZERTY but leave keypad arrows to the browser.
+          else if (
+            /^Digit[1-4]$/.test(e.code) ||
+            (/^Numpad[1-4]$/.test(e.code) && /^[1-4]$/.test(e.key))
+          )
+            v.moveSostenuto(sampleKeys[Number(e.code.at(-1)) - 1]);
+          else return;
+          e.preventDefault();
+          return;
+        }
+        if (e.code === "KeyP") v.editShift({ down: !n.shift.down });
+        else if (e.code === "KeyK") {
+          const next = {
+            repos: "frappe",
+            frappe: "rebond",
+            rebond: "repos",
+          } as const;
+          v.editShift({ instant: next[n.shift.instant] });
+        } else if (e.code === "Escape")
+          v.editShift({ down: false, instant: "repos" });
+        else if (/^Digit[1-4]$/.test(e.code))
+          v.editShift({ key: examples[Number(e.code.at(-1)) - 1].id });
+        else return;
+        e.preventDefault();
+        return;
+      }
       if (
         !obs &&
         (n.registers || n.repeating) &&
@@ -201,15 +274,12 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
           enter();
           break;
         case "KeyK":
-          if (n.sustain && !obs) {
-            if (!c.manual) {
-              held = true;
-              c.toggleKey();
-            }
-            break;
-          }
+          // A key held by a button belongs to that button. K must neither
+          // strike it twice nor release it on the subsequent keyup.
+          if (c.manual) break;
           held = true;
-          v.play(true);
+          if (n.sustain && !obs) c.toggleKey();
+          else v.play(true);
           break;
         case "Space":
           if (obs && !c.live) v.play();
@@ -289,9 +359,22 @@ function useKeys(v: Visit, blocking: boolean, enter: () => void) {
       window.removeEventListener("blur", leave);
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [v, blocking, enter]);
+  }, [v, blocking, enter, open]);
 }
-function useVisit(v: Visit, n: Nav, landing: boolean) {
+function pageTitle(n: Nav, landing: boolean) {
+  if (landing) return "Du geste au son";
+  if (n.mode === "jouer") return "Jouer";
+  if (n.mode !== "comprendre") return "Piano à queue";
+  if (n.repeating) return "La répétition";
+  if (n.registers) return "Du grave à l’aigu";
+  if (n.pedalView === "sostenuto") return "Pédale sostenuto";
+  if (n.pedalView === "soft") return "Pédale douce";
+  if (n.sustain) return "Pourquoi le son persiste-t-il ?";
+  if (measuring(n)) return "Rayonnement · Mesure publiée";
+  if (inSection(n)) return "Rayonnement · Table et air";
+  return n.after ? "Après la frappe" : "De la touche au marteau";
+}
+function useVisit(v: Visit, n: Nav, landing: boolean, paperClock: boolean) {
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
@@ -308,10 +391,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
   }, [v, n.setup]);
   useEffect(() => {
     if (v.inspect) window.pianoVisit = v;
-    const title = landing
-      ? "Du geste au son · Inside the Piano"
-      : `${n.mode === "comprendre" ? (n.repeating ? "La répétition" : n.registers ? "Du grave à l’aigu" : n.sustain ? "Pourquoi le son persiste-t-il ?" : n.after ? "Après la frappe" : "De la touche au marteau") : "Piano à queue"} · Inside the Piano`;
-    document.title = `[Préproduction V${release.version}] ${title}`;
+    document.title = `[Préproduction V${release.version}] ${pageTitle(n, landing)} · Inside the Piano`;
     const cordDetail =
       n.mode === "anatomie" &&
       n.macro &&
@@ -319,6 +399,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     const update = () => {
       if (v.clock.live) return;
       const q = courseQuery(v, landing, initial.has("cadre") || cordDetail);
+      if (v.compareFelts) q.set("etude", "feutres");
       if (gallery) q.set("galerie", gallery);
       remember(q);
       if (v.inspect) return;
@@ -338,7 +419,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
     };
   }, [v, n, landing]);
   useEffect(() => {
-    if (!n.fallback) return;
+    if (!paperClock) return;
     let f = 0;
     function tick() {
       f = 0;
@@ -353,7 +434,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean) {
       cancelAnimationFrame(f);
       if (v.clock.wake === wake) v.clock.wake = () => {};
     };
-  }, [v, n.fallback]);
+  }, [v, paperClock]);
 }
 function QuickPlay({ v }: { v: Visit }) {
   const c = v.clock;
@@ -407,6 +488,13 @@ function Study() {
     return s;
   });
   const n = useStore(v.store);
+  const playing = n.mode === "jouer";
+  const playFrame = useRef<HTMLIFrameElement>(null);
+  const leavingPlay = useRef(false);
+  const [playReady, setPlayReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!playing) setPlayReady(null);
+  }, [playing]);
   const measure = useRef<HTMLSpanElement>(null);
   const [largeText, reflow] = useState(false);
   useEffect(() => {
@@ -442,13 +530,32 @@ function Study() {
   const [intro, setIntro] = useState(welcome && n.mode === "comprendre");
   const strings = n.registers && n.mode === "comprendre";
   const landing = intro && n.mode === "comprendre";
+  const pedalDiagram =
+    !landing && n.mode === "comprendre" && n.pedalView !== "forte";
+  const soft = pedalDiagram && n.pedalView === "soft";
+  const centre = pedalDiagram && n.pedalView === "sostenuto";
+  const left = useModule(soft, loadSoft);
+  const middle = useModule(centre, loadSostenuto);
+  const pedalModule = soft ? left : middle;
+  const section = !playing && !landing && inSection(n);
+  const study = !playing && !landing && measuring(n);
+  const path = useModule(section, loadRadiation);
+  useEffect(() => {
+    if (pedalDiagram || study) quietRoom();
+  }, [pedalDiagram, study]);
   const comparing =
     !landing &&
     n.mode === "comprendre" &&
     n.repeating &&
     (n.comparative || n.fallback);
   const scene = useModule(
-    !landing && !strings && !n.fallback && !comparing,
+    !playing &&
+      !landing &&
+      !strings &&
+      !n.fallback &&
+      !comparing &&
+      !pedalDiagram &&
+      !section,
     loadScene,
   );
   const registers = useModule(!landing && strings, loadRegisters);
@@ -467,12 +574,17 @@ function Study() {
   }, [strings, landing, registers]);
   const first = useRef(n.mode !== "comprendre");
   useEffect(() => {
-    if (landing || strings || comparing) setLoaded(false);
-    if (n.mode !== "comprendre") setIntro(false);
-    else if (!landing) first.current = false;
-  }, [landing, n.mode, strings, comparing]);
+    if (playing || landing || strings || comparing || pedalDiagram)
+      setLoaded(false);
+    if (n.mode !== "comprendre" && !playing) setIntro(false);
+    if (n.mode === "comprendre" && !landing) first.current = false;
+  }, [playing, landing, n.mode, strings, comparing, pedalDiagram]);
   const enter = useCallback(() => {
-    if (v.nav.mode === "observer" && first.current && !direct) {
+    if (
+      (v.nav.mode === "observer" || v.nav.mode === "jouer") &&
+      first.current &&
+      !direct
+    ) {
       if (welcome) setIntro(true);
       else if (!v.clock.p) {
         resume(v);
@@ -481,8 +593,10 @@ function Study() {
     }
     v.toggle("comprendre");
   }, [v]);
-  useVisit(v, n, landing);
-  useKeys(v, panel !== null || landing, enter);
+  // A direct link to the paper does not need a WebGL context. On a
+  // round trip the existing Stage stays mounted and keeps its clock.
+  useVisit(v, n, landing, n.fallback || (section && !scene));
+  useKeys(v, playing || panel !== null || landing, enter, open);
   useEffect(() => {
     let active = 0;
     v.onMessage = (text) => {
@@ -508,9 +622,24 @@ function Study() {
       window.scrollTo(0, 0);
     }
   }, [repeat]);
-  const drag = useRef<{ pointer: number; start: number; step: number } | null>(
-    null,
-  );
+  useEffect(() => {
+    if (playing) {
+      quietRoom();
+      window.dispatchEvent(new Event("piano:quiet"));
+    }
+  }, [playing]);
+  useLayoutEffect(() => {
+    const exit = leavingPlay.current && !playing;
+    leavingPlay.current = playing;
+    if (!exit || v.clock.reduced || v.capture) return;
+    document
+      .querySelector(".lab > main")
+      ?.animate([{ opacity: 0.4 }, { opacity: 1 }], {
+        duration: 180,
+        easing: "ease-out",
+      });
+  }, [playing, v]);
+  const scrub = useScrub(v);
   const empty = obs && !n.isolated && n.masks.every((m) => m === 2);
   return (
     <div
@@ -521,15 +650,27 @@ function Study() {
       data-welcome={landing}
       data-motion={n.setup !== "still" && !v.capture}
       data-mode={n.mode}
-      data-sustain={!obs && n.sustain}
+      data-sustain={!obs && n.sustain && !pedalDiagram}
+      data-soft={soft}
+      data-sostenuto={centre}
+      data-study={study}
       data-after={!obs && !!n.after}
       data-case={n.mode !== "comprendre" && !n.isolated && !n.macro}
       data-plan={n.reading}
-      data-big={n.full}
+      data-big={!playing && n.full}
       data-capture={v.capture}
       data-calibrated={!!v.path}
       data-ready={
-        !landing && (comparing ? !!paper : strings || loaded || n.fallback)
+        playing
+          ? playReady === true
+          : !landing &&
+            (section
+              ? !!path
+              : pedalDiagram
+                ? !!pedalModule
+                : comparing
+                  ? !!paper
+                  : strings || loaded || n.fallback)
       }
     >
       <span className="text-measure" aria-hidden="true" ref={measure}>
@@ -546,8 +687,13 @@ function Study() {
           Aller à la zone de travail
         </button>
       )}
-      <Header {...desk} enter={enter} landing={landing} />
-      {n.full && (
+      <Header
+        {...desk}
+        enter={enter}
+        landing={landing}
+        playTools={<PlayTools frame={playFrame} ready={playReady === true} />}
+      />
+      {!playing && n.full && (
         <div className="shrink">
           <button type="button" onClick={() => v.patch({ full: false })}>
             <ArrowLeft />
@@ -558,27 +704,70 @@ function Study() {
         </div>
       )}
       <div className="visually-hidden" role="status" aria-atomic="true">
-        {n.mode === "observer"
-          ? "Observer"
-          : n.mode === "anatomie"
-            ? "Anatomie"
-            : landing
-              ? "Choisir un parcours"
-              : currentCourse(v).name}
+        {playing
+          ? "Jouer"
+          : n.mode === "observer"
+            ? "Observer"
+            : n.mode === "anatomie"
+              ? "Anatomie"
+              : landing
+                ? "Choisir un parcours"
+                : currentCourse(v).name}
       </div>
-      {landing ? (
+      {playing ? (
+        <main
+          className="play-space"
+          data-workspace=""
+          tabIndex={-1}
+          aria-label="Jouer"
+        >
+          {playReady === null && (
+            <p className="loading" role="status">
+              Préparation du clavier…
+            </p>
+          )}
+          {playReady === false ? (
+            <Reload />
+          ) : (
+            <iframe
+              ref={playFrame}
+              title="Piano à queue · 88 touches"
+              src={n.setup === "still" ? "./jouer.html?fixe" : "./jouer.html"}
+              allowFullScreen
+              onLoad={(event) =>
+                setPlayReady(
+                  !!event.currentTarget.contentDocument?.querySelector(
+                    "#board button",
+                  ),
+                )
+              }
+            />
+          )}
+        </main>
+      ) : landing ? (
         <Welcome
           v={v}
           start={() => {
             setIntro(false);
-            requestAnimationFrame(() => {
-              window.scrollTo(0, 0);
-              document
-                .querySelector<HTMLButtonElement>(".heading .opener")
-                ?.focus({ preventScroll: true });
-            });
+            focusLesson();
           }}
         />
+      ) : pedalDiagram ? (
+        <main
+          data-workspace=""
+          tabIndex={-1}
+          aria-label={soft ? "Pédale douce" : "Pédale sostenuto"}
+          className={soft ? "soft-lesson" : "sos-lesson"}
+        >
+          <Title {...desk} />
+          {pedalModule ? (
+            <pedalModule.default {...desk} />
+          ) : pedalModule === false ? (
+            <Reload />
+          ) : (
+            <p role="status">Préparation de la coupe…</p>
+          )}
+        </main>
       ) : strings ? (
         <main
           data-workspace=""
@@ -619,6 +808,7 @@ function Study() {
               data-large-text={largeText}
               data-paper={sheet}
               data-table={!obs && n.after === "table"}
+              data-radiation={section}
               data-still={n.setup === "still"}
               data-loupe={n.loupe}
             >
@@ -634,7 +824,15 @@ function Study() {
                   />
                 </Boundary>
               )}
-              {scene === false && !n.fallback && !comparing ? (
+              {section ? (
+                path ? (
+                  <path.Radiation v={v} n={n} />
+                ) : (
+                  <div className="loading" role="status">
+                    {path === false ? <Reload /> : "Préparation de la coupe…"}
+                  </div>
+                )
+              ) : scene === false && !n.fallback && !comparing ? (
                 <div className="loading">
                   <Reload />
                 </div>
@@ -656,42 +854,8 @@ function Study() {
                   style={picture(n.setting === "ferme" ? "closed" : "open")}
                 />
               ) : sheet ? (
-                <div
-                  className="large-paper"
-                  onPointerDown={(e) => {
-                    if (n.sustain || !e.isPrimary || e.button !== 0) return;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    drag.current = {
-                      pointer: e.pointerId,
-                      start: e.clientX,
-                      step: position(v.clock.p),
-                    };
-                    if (v.clock.live) v.clock.pause();
-                  }}
-                  onPointerMove={(e) => {
-                    const s = drag.current;
-                    if (!s || s.pointer !== e.pointerId) return;
-                    void v.go(
-                      fromPosition(
-                        clamp(
-                          s.step +
-                            (7 * (e.clientX - s.start)) /
-                              e.currentTarget.clientWidth,
-                          0,
-                          7,
-                        ),
-                      ),
-                    );
-                  }}
-                  onLostPointerCapture={() => {
-                    drag.current = null;
-                  }}
-                >
-                  {n.after === "chevalet" || n.after === "table" ? (
-                    <Support v={v} stop={n.after} />
-                  ) : (
-                    <Paper v={v} />
-                  )}
+                <div className="large-paper" {...scrub}>
+                  {n.after === "chevalet" ? <Support /> : <Paper v={v} />}
                 </div>
               ) : (
                 <>
@@ -733,22 +897,66 @@ function Study() {
           {!repeat && (
             <>
               {n.mode !== "observer" && <Notice {...desk} />}
-              <Player {...desk} />
-              <Rail {...desk} />
+              {!study && <Player {...desk} />}
+              {!study && <Rail {...desk} />}
             </>
           )}
         </main>
       )}
-      <footer>
-        {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
-        <span className="build-label">Préprod · V{release.version}</span>
-        <button type="button" onClick={() => open("sources")}>
-          <Info />
-          Sources
-        </button>
-      </footer>
+      {!playing && (
+        <footer>
+          {landing ? <span>Comprendre</span> : <Picker {...desk} footer />}
+          <span className="build-label">Préprod · V{release.version}</span>
+          {!landing && (
+            <button
+              className="shortcut-link"
+              type="button"
+              onClick={() => open("raccourcis")}
+              aria-haspopup="dialog"
+              aria-label="Raccourcis clavier"
+              title="Raccourcis clavier"
+            >
+              <Keyboard aria-hidden="true" />
+              Raccourcis{n.shortcuts && <kbd>?</kbd>}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => open("sources")}
+            aria-haspopup="dialog"
+          >
+            <Info />
+            Sources
+          </button>
+        </footer>
+      )}
       <Sheet
         landing={landing}
+        courseSources={
+          section ? (
+            path ? (
+              <path.RadiationSources />
+            ) : path === false ? (
+              <Reload />
+            ) : (
+              <p role="status">Préparation des sources…</p>
+            )
+          ) : pedalDiagram ? (
+            pedalModule ? (
+              <pedalModule.Sources />
+            ) : pedalModule === false ? (
+              <Reload />
+            ) : (
+              <p role="status">Préparation des sources…</p>
+            )
+          ) : registers ? (
+            <registers.Sources />
+          ) : registers === false ? (
+            <Reload />
+          ) : (
+            <p role="status">Préparation des sources…</p>
+          )
+        }
         {...desk}
         panel={panel}
         close={() => setPanel(null)}

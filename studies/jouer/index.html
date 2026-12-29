@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jouer · Inside the Piano</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>Inside the Piano</b><span>Simulation silencieuse</span>
+      </header>
+      <section class="head">
+        <h1>Jouer</h1>
+        <fieldset class="switch" aria-label="Rendu de la coupe">
+          <button type="button" id="a">A · Coupe SVG</button
+          ><button type="button" id="b">B · Vue 3D</button>
+        </fieldset>
+      </section>
+      <div class="toolbar">
+        <button type="button" id="pedal" aria-pressed="false">Forte</button
+        ><output id="summary" aria-live="off"></output
+        ><button type="button" id="stop">■ &nbsp; Tout arrêter</button>
+      </div>
+      <div class="instrument">
+        <div class="legend">
+          <span>Étouffoir</span><span>Corde</span><span>Marteau</span>
+        </div>
+        <div id="stage" aria-hidden="true"></div>
+        <fieldset
+          id="board"
+          aria-label="Piano à queue, 88 touches"
+          aria-describedby="help"
+        ></fieldset>
+      </div>
+      <nav aria-label="Registre">
+        <button type="button" id="prev" aria-label="Octave précédente">
+          −<small> Octave</small>
+        </button>
+        <div id="map">
+          <div id="mini" aria-hidden="true"></div>
+          <div id="window"></div>
+          <input
+            id="range"
+            type="range"
+            min="0"
+            aria-label="Début de la fenêtre sur les 88 touches"
+          />
+        </div>
+        <button type="button" id="next" aria-label="Octave suivante">
+          <small>Octave </small>+
+        </button>
+      </nav>
+      <div class="read">
+        <strong id="span"></strong><span id="detail"></span>
+      </div>
+      <footer>
+        <label><input id="latch" type="checkbox" /> Maintien par touche</label
+        ><label
+          >Raccourcis
+          <select id="layout">
+            <option value="">Désactivés</option>
+            <option>AZERTY</option>
+            <option>QWERTY</option>
+          </select></label
+        ><button type="button" id="report">Lire l’état</button>
+      </footer>
+      <p id="help">
+        Appuyez sur plusieurs touches, activez la forte, puis levez les doigts.
+        Observez les étouffoirs.
+      </p>
+      <details>
+        <summary>Commandes et repères</summary>
+        <p>
+          Sur le clavier, utilisez les flèches, Début et Fin pour naviguer,
+          Espace ou Entrée pour jouer. En maintien, appuyez à nouveau pour
+          libérer chaque touche. Les raccourcis indiqués sur les touches
+          fonctionnent lorsque le piano a le focus. Maj gauche tient la forte.
+          Échap arrête tout.
+        </p>
+        <p>
+          La coupe schématique suit la fenêtre du clavier. Les cordes
+          horizontales sont vues de face. Les marteaux frappent par-dessous. De
+          Fa6 à Do8, il n’y a pas d’étouffoir.
+        </p>
+      </details>
+      <p id="notice" role="status"></p>
+    </main>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,152 @@
+body main {
+  padding-top: 12px;
+  width: min(1180px, 94%);
+}
+body .head {
+  padding: 10px 0;
+}
+body h1 {
+  font-size: 42px;
+}
+.modes small {
+  font:
+    12px Mono,
+    monospace;
+}
+body .toolbar {
+  margin-bottom: 7px;
+}
+body .instrument {
+  position: relative;
+  background: #e6e2d9;
+  padding: 0;
+  overflow: hidden;
+}
+body #stage {
+  height: clamp(240px, 38vh, 510px);
+  background: radial-gradient(ellipse at 50% 34%, #fdfbf6, #ddd7cd);
+}
+body #stage canvas {
+  touch-action: none;
+  cursor: pointer;
+}
+body[data-view="e"] #stage canvas {
+  cursor: grab;
+}
+body[data-view="e"] #stage canvas:active {
+  cursor: grabbing;
+}
+body #board {
+  height: clamp(126px, 15vh, 168px);
+}
+body #hint,
+#lens {
+  position: absolute;
+  z-index: 2;
+  background: #fffdf5eb;
+  border-radius: 5px;
+  margin: 0;
+}
+body #hint {
+  top: 10px;
+  left: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  pointer-events: none;
+}
+#lens {
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+}
+#lens button {
+  min-width: 40px;
+  padding: 0 10px;
+}
+body:not(.paper) .legend,
+.paper #lens,
+.paper #hint,
+body:not([data-view="e"]) #lens {
+  display: none;
+}
+body nav {
+  margin: 12px 0 8px;
+}
+body footer {
+  margin: 12px 0 0;
+}
+body.paper .instrument {
+  background: #192928;
+}
+body.paper #stage {
+  height: 20vh;
+  background: #192928;
+}
+@media (max-width: 650px) {
+  body .head {
+    display: block;
+  }
+  body h1 {
+    display: none;
+  }
+  body .modes {
+    justify-content: space-between;
+  }
+  .modes button {
+    padding: 0 4px;
+    gap: 4px;
+    min-height: 40px;
+  }
+  body #stage {
+    height: clamp(210px, 32vh, 310px);
+  }
+  body #hint {
+    font-size: 10px;
+    top: 6px;
+    left: 6px;
+    padding: 3px 6px;
+  }
+  #lens {
+    bottom: 5px;
+    right: 5px;
+  }
+  #lens button {
+    min-height: 38px;
+  }
+  body #board {
+    height: 128px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body main {
+    padding-top: 1px;
+  }
+  body .head {
+    padding: 2px 0;
+  }
+  body h1 {
+    font-size: 27px;
+  }
+  body #stage {
+    height: 154px;
+  }
+  body #board {
+    height: 107px;
+  }
+}
+.display {
+  position: relative;
+}
+body[data-view="e"]:not(.paper) #stage {
+  height: clamp(345px, 44vh, 540px);
+}
+@media (max-width: 650px) {
+  body[data-view="e"]:not(.paper) #stage {
+    height: 330px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body[data-view="e"]:not(.paper) #stage {
+    height: 165px;
+  }
+}

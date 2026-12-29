@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jouer · Inside the Piano</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="lab">
+      <header>
+        <h1>Inside the Piano <em>Jouer</em></h1>
+        <fieldset id="views" aria-label="Point de vue">
+          <button type="button" id="c" aria-pressed="true">Au clavier</button>
+          <button type="button" id="d">Mécanique</button>
+          <button type="button" id="e">Piano entier</button>
+        </fieldset>
+        <div class="end">
+          <span class="quiet">Sans son</span>
+          <button
+            type="button"
+            popovertarget="settings"
+            id="options"
+            aria-label="Options et aide"
+            title="Options et aide"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 7h6m4 0h8M3 17h10m4 0h4" />
+              <circle cx="11" cy="7" r="2" />
+              <circle cx="15" cy="17" r="2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section class="instrument" aria-label="Piano à queue">
+        <div class="display">
+          <div id="stage" aria-hidden="true"></div>
+          <div id="guides" aria-hidden="true"></div>
+          <div class="top">
+            <span id="hint">Jouez directement sur les touches</span>
+            <button id="cut" type="button" popovertarget="parts">
+              Pièces retirées
+            </button>
+            <button
+              type="button"
+              id="hide"
+              aria-pressed="false"
+              title="Masquer les commandes"
+              aria-label="Masquer les commandes"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path class="slash" d="M3 3l18 18" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="full"
+              aria-pressed="false"
+              aria-label="Plein écran"
+              title="Plein écran"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+              </svg>
+            </button>
+          </div>
+          <div id="lens">
+            <button type="button" id="left" aria-label="Tourner à gauche">
+              ←</button
+            ><button type="button" id="right" aria-label="Tourner à droite">
+              →</button
+            ><button type="button" id="out" aria-label="Éloigner">−</button
+            ><button type="button" id="in" aria-label="Rapprocher">+</button
+            ><button type="button" id="home">Recentrer</button>
+          </div>
+        </div>
+        <fieldset
+          id="board"
+          aria-label="Clavier de jeu, 88 touches"
+          aria-describedby="help"
+        ></fieldset>
+      </section>
+      <div class="dock">
+        <button type="button" id="pedal" aria-pressed="false">Forte</button>
+        <label class="hold"><input type="checkbox" id="latch" />Maintien</label>
+        <nav aria-label="Registre de jeu">
+          <button type="button" id="prev" aria-label="Octave précédente">
+            −
+          </button>
+          <div id="map">
+            <div id="mini" aria-hidden="true"></div>
+            <div id="window"></div>
+            <input
+              id="range"
+              type="range"
+              min="0"
+              aria-label="Début de la fenêtre sur les 88 touches"
+            />
+          </div>
+          <button type="button" id="next" aria-label="Octave suivante">
+            +
+          </button>
+        </nav>
+        <button type="button" id="keyboard" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M7 6v7m5-7v7m5-7v7M9 13v6m6-6v6" /></svg
+          >Clavier tactile
+        </button>
+        <button type="button" id="stop" aria-label="Tout arrêter">
+          <i></i><span>Tout arrêter</span>
+        </button>
+      </div>
+      <div class="read">
+        <output id="summary" aria-live="off"></output><span id="detail"></span
+        ><span id="span"></span>
+      </div>
+      <p id="notice" role="status"></p>
+      <div popover id="parts">
+        <h2>Mécanique découverte</h2>
+        <p>
+          Le trait relie la touche repérée à son marteau et à son étouffoir. Il
+          indique leur correspondance, sans représenter une tige. À partir de
+          Fa6, il n’y a plus d’étouffoir.
+        </p>
+        <p>
+          La façade, la traverse arrière, le couvercle, sa béquille, le pupitre,
+          le cadre métallique et les chevilles sont retirés. Les segments de
+          corde vers les chevilles et leurs guides sont masqués.
+        </p>
+        <button type="button" popovertarget="parts" popovertargetaction="hide">
+          Fermer
+        </button>
+      </div>
+      <div popover id="settings">
+        <div class="row">
+          <h2>Options de jeu</h2>
+          <button
+            type="button"
+            popovertarget="settings"
+            popovertargetaction="hide"
+            aria-label="Fermer les options"
+          >
+            ×
+          </button>
+        </div>
+        <label><input type="checkbox" id="names" />Noms des notes</label>
+        <label
+          ><input type="checkbox" id="letters" />Afficher les raccourcis sur le
+          clavier tactile</label
+        >
+        <label
+          >Raccourcis physiques<select id="layout">
+            <option value="">Désactivés</option>
+            <option>AZERTY</option>
+            <option>QWERTY</option>
+          </select></label
+        >
+        <div class="row">
+          <button type="button" id="a">Schéma</button
+          ><button type="button" id="b">Piano 3D</button
+          ><button type="button" id="report">Lire l’état</button>
+        </div>
+        <p id="help">
+          Dans le clavier, utilisez les flèches, Début et Fin pour naviguer,
+          Espace ou Entrée pour jouer. Maintien permet de composer un accord
+          touche par touche. Maj gauche tient la forte. Échap arrête le jeu hors
+          menu.
+        </p>
+        <p id="mapping"></p>
+        <p>
+          Dans Piano entier, glissez pour tourner, pincez ou utilisez la molette
+          pour zoomer. Deux doigts ou le bouton droit déplacent le cadre. Avec
+          le focus sur la scène, utilisez les flèches, Maj et les flèches, +, −
+          ou Début.
+        </p>
+      </div>
+    </main>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,358 @@
+.lab .soft-lesson {
+  grid-template-areas: "heading plate" "notes plate" "play plate" "result plate" "context context";
+  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-columns: minmax(314px, 32%) minmax(0, 1fr);
+  column-gap: clamp(20px, 4vw, 86px);
+  row-gap: clamp(10px, 2.4vh, 24px);
+  min-height: calc(100svh - var(--mast) - var(--foot));
+  padding-top: clamp(15px, 3.8vh, 48px);
+}
+.soft-lesson .heading {
+  margin: 0;
+}
+.lab .soft-lesson .heading h1 {
+  font-size: clamp(38px, 3.7vw, 72px);
+  line-height: 1.04;
+}
+.soft-lesson fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.soft-notes,
+.soft-times {
+  display: flex;
+  align-items: stretch;
+}
+.soft-notes {
+  grid-area: notes;
+  border-block: 1px solid var(--rule);
+}
+.lab .soft-notes button {
+  padding: 7px 3px;
+  flex: 1;
+  align-items: center;
+  min-height: 60px;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+  border-block: 1px solid var(--rule);
+  border-radius: 0;
+}
+.soft-notes b {
+  font: 550 22px/1.1 var(--display);
+  color: var(--ink);
+}
+.soft-notes span {
+  font-size: 13px;
+  font-weight: 450;
+}
+.lab .soft-notes button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--accent);
+  background: #eaddc78c;
+  color: var(--accent);
+}
+.soft-notes [aria-pressed="true"] b {
+  color: inherit;
+}
+.soft-play {
+  grid-area: play;
+  display: grid;
+  gap: 10px;
+}
+.lab .soft-foot {
+  min-height: 72px;
+  width: 100%;
+  gap: 20px;
+  border: 1px solid #bdac8f;
+  justify-content: flex-start;
+  padding: 8px 18px;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--on);
+  text-align: left;
+}
+.lab .soft-foot b {
+  display: block;
+  color: var(--accent);
+  font: 550 21px/1.2 var(--display);
+}
+.soft-foot svg {
+  width: 90px;
+}
+.soft-foot kbd {
+  font: 500 13px var(--mono);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-left: auto;
+}
+.lab .soft-foot[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on);
+  border-color: var(--accent);
+}
+.lab .soft-foot[aria-pressed="true"] b {
+  color: var(--on);
+}
+.soft-times {
+  gap: 6px;
+}
+.lab .soft-times button {
+  flex: 1;
+  border: 1px solid var(--rule);
+  min-height: 44px;
+  padding: 6px;
+  color: var(--muted);
+}
+.lab .soft-times button[aria-pressed="true"] {
+  border-color: #986d42;
+  color: var(--ink);
+  background: #e9dfcf;
+}
+.soft-outcome {
+  grid-area: result;
+  align-self: start;
+  min-height: 128px;
+  padding-bottom: 10px;
+}
+.soft-outcome h2 {
+  color: var(--accent);
+  font-size: clamp(23px, 2vw, 34px);
+  margin-bottom: 8px;
+}
+.soft-outcome p {
+  max-width: 45ch;
+  font-size: clamp(16px, 1.15vw, 21px);
+}
+.contact-plate {
+  grid-area: plate;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+.soft-section {
+  align-self: center;
+  width: 100%;
+  max-height: 48vh;
+  font-family: var(--sans);
+}
+.soft-meta,
+.soft-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.soft-meta {
+  font: 510 14px var(--mono);
+  color: var(--gold);
+  padding-block: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.soft-legend {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+}
+.soft-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.soft-legend span:first-child::before {
+  content: "";
+  width: 6px;
+  height: 20px;
+  border-left: 3px dashed #845533;
+  background: #dbbf9f;
+}
+.soft-legend span:last-child::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+  outline: 1.5px solid var(--accent);
+  border: 2px solid white;
+  border-radius: 50%;
+}
+.soft-context {
+  grid-area: context;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 28% minmax(0, 1fr) 30%;
+  gap: 4%;
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(12px, 2vh, 28px);
+}
+.soft-action {
+  width: 100%;
+  max-width: 410px;
+  justify-self: center;
+}
+.soft-context h2 {
+  font: 520 clamp(21px, 1.72vw, 32px) / 1.15 var(--display);
+  margin-bottom: 6px;
+}
+.soft-context p {
+  font-size: clamp(14px, 1.08vw, 18px);
+  color: var(--muted);
+}
+.soft-context .measure-link {
+  min-height: 40px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab[data-motion="true"] .soft-carriage,
+  .lab[data-motion="true"]
+    .contact-plate:not([data-instant="frappe"])
+    .soft-head {
+    transition: transform 300ms ease-in-out;
+  }
+}
+@media (min-width: 881px) and (max-height: 880px) {
+  .lab .soft-lesson {
+    padding-top: clamp(12px, 2.1vh, 18px);
+    row-gap: clamp(8px, 1.58vh, 14px);
+  }
+  .lab .soft-lesson .heading h1 {
+    font-size: clamp(38px, 3.55vw, 6.1vh);
+  }
+  .soft-context {
+    padding-block: 12px;
+  }
+  .soft-outcome {
+    min-height: 110px;
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 881px) and (max-height: 740px) {
+  .lab .soft-lesson {
+    row-gap: 8px;
+    padding-top: 10px;
+  }
+  .lab .soft-lesson .heading h1 {
+    font-size: 36px;
+  }
+  .lab .soft-notes button {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+  .lab .soft-foot {
+    min-height: 56px;
+    padding-block: 3px;
+  }
+  .soft-context {
+    padding-block: 7px;
+  }
+  .soft-context p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 880px), (max-height: 599px) {
+  .lab .soft-lesson {
+    grid-template-columns: 1fr;
+    grid-template-areas: "heading" "notes" "plate" "play" "result" "context";
+    grid-template-rows: repeat(6, auto);
+    max-width: 650px;
+    margin-inline: auto;
+    padding-top: 0;
+    gap: 10px;
+  }
+  .lab .soft-lesson .heading h1 {
+    font-size: clamp(23px, 6.1vw, 36px);
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    overflow: visible;
+  }
+  .lab .soft-notes button {
+    min-height: 46px;
+    padding: 6px 2px;
+  }
+  .soft-notes b {
+    font-size: 19px;
+  }
+  .soft-notes span {
+    font-size: 12px;
+  }
+  .soft-section {
+    max-height: 33svh;
+  }
+  .contact-plate {
+    padding-bottom: 0;
+  }
+  .soft-meta {
+    padding-block: 0;
+    border: none;
+    font-size: 12px;
+  }
+  .soft-legend {
+    gap: 8px 18px;
+    font-size: 12px;
+  }
+  .soft-legend span:first-child::before {
+    height: 16px;
+  }
+  .lab .soft-foot {
+    min-height: 50px;
+    padding: 3px 14px;
+    gap: 12px;
+  }
+  .lab .soft-foot b {
+    font-size: 18px;
+  }
+  .soft-foot svg {
+    width: 64px;
+  }
+  .soft-outcome {
+    min-height: 104px;
+  }
+  .soft-outcome h2 {
+    font-size: 23px;
+    margin-bottom: 4px;
+  }
+  .soft-outcome p {
+    font-size: 15px;
+  }
+  .soft-context {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .soft-context .measure-link {
+    min-height: 44px;
+  }
+  .soft-context p {
+    font-size: 15px;
+  }
+  .soft-play {
+    gap: 7px;
+  }
+}
+@media (max-width: 500px) {
+  .lab .soft-lesson {
+    gap: 7px;
+  }
+  .soft-section .soft-labels {
+    font-size: 25px;
+  }
+}
+.lab[data-large-text="true"] .soft-lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+}
+.lab[data-large-text="true"]
+  .soft-lesson
+  :is(.soft-times, .soft-notes, .soft-foot, .soft-meta) {
+  flex-wrap: wrap;
+}
+.lab[data-large-text="true"] .soft-context {
+  grid-template-columns: 1fr;
+}

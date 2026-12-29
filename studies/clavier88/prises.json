@@ -1,0 +1,396 @@
+{
+  "revision": "3382bf9496bba2486f5ab0de55a264d1dfc38404",
+  "conversion": "macOS 27.0.1 · Apple afconvert 2.0 -f m4af -d aac@48000 -b 112000 -q 127 -s 0 <source.flac> <copie.m4a>",
+  "roots": [
+    {
+      "midi": 21,
+      "path": "Samples/A0v8.flac",
+      "blob": "b287d339ba5b1935eaa15a52dd0e58a682961385",
+      "flac": {
+        "bytes": 2685849,
+        "sha256": "f2745945c5a13a313f6d752f5391e203a4dfbddf4d973ddb009d69043452a1b4"
+      },
+      "m4a": {
+        "bytes": 359137,
+        "sha256": "942e1cbe35a9ef77be2acffcbc5ce0c61f90c15bbe20ed52c4a2c9d74a41d30c"
+      }
+    },
+    {
+      "midi": 24,
+      "path": "Samples/C1v8.flac",
+      "blob": "0b00306a129aae190d5f67d3711b181693a5572e",
+      "flac": {
+        "bytes": 2514395,
+        "sha256": "67212ec084c1de5e51d2a9b0bc6204fab808ea0e034f71cfbed94a8a8de2fb5a"
+      },
+      "m4a": {
+        "bytes": 339642,
+        "sha256": "50d7e8da983b71ff835e3398cdc800fe78789afe46f4b6e1dee3e338168521f0"
+      }
+    },
+    {
+      "midi": 27,
+      "path": "Samples/D#1v8.flac",
+      "blob": "f1fe37b4781c702ff75cf1b084b137a0ca571ef6",
+      "flac": {
+        "bytes": 2889777,
+        "sha256": "26bd314332181a0093c5a8a07b58f457c4215e19475f26b398e8e0300e60be7b"
+      },
+      "m4a": {
+        "bytes": 348851,
+        "sha256": "02e28f374fea953e83aa70633e655ff271ed7586ffb93b6d84d43895d756bc20"
+      }
+    },
+    {
+      "midi": 30,
+      "path": "Samples/F#1v8.flac",
+      "blob": "3daaccc66c09a7aa3564e30b27a999c9f7fe5b0c",
+      "flac": {
+        "bytes": 2694821,
+        "sha256": "72c390d53bbec6eba14beecc422e2b081ab27b7a377604cd6f4cee5fdb3cf7ae"
+      },
+      "m4a": {
+        "bytes": 335851,
+        "sha256": "ba8fefe23ce994f617811c292e5d98ab149d9e61481491908f8fcd7dded8185c"
+      }
+    },
+    {
+      "midi": 33,
+      "path": "Samples/A1v8.flac",
+      "blob": "529ce51d5a90642ff2fc84a526564c5a971852e7",
+      "flac": {
+        "bytes": 2707617,
+        "sha256": "357b13d2e918e6146c3ead9d016a867bb49133b370e58dcb0bc1f41a56023abf"
+      },
+      "m4a": {
+        "bytes": 335150,
+        "sha256": "ede849674e1d36eb740419d6b35ef8ff6b6b1516066a24a9d453e9f117e577c2"
+      }
+    },
+    {
+      "midi": 36,
+      "path": "Samples/C2v8.flac",
+      "blob": "377ae98aa10f4e1698b1a0492c24a5817a9293ec",
+      "flac": {
+        "bytes": 2561685,
+        "sha256": "2fae21e19a214aeecd527a2235b106f66030df6ff51cfa789a5b4c6feb3d7357"
+      },
+      "m4a": {
+        "bytes": 321490,
+        "sha256": "c6bbb1395e7a7569f1d0fa26564a79362d4cf512800062842ececad2a96d5322"
+      }
+    },
+    {
+      "midi": 39,
+      "path": "Samples/D#2v8.flac",
+      "blob": "378ef8fc0820f605b5645e4fd573bbde11350665",
+      "flac": {
+        "bytes": 2577675,
+        "sha256": "662b21ad6ee7634777fe8b5952c70db1795a23bfc8557ecb35844ce8d12eba70"
+      },
+      "m4a": {
+        "bytes": 318447,
+        "sha256": "9dce95343867dedbc4313162521c3db0a78b130dd82a71de2d89da4980d0454d"
+      }
+    },
+    {
+      "midi": 42,
+      "path": "Samples/F#2v8.flac",
+      "blob": "ffb5fdab4db9271b211c36fa2c2da6567d2ac86a",
+      "flac": {
+        "bytes": 2331259,
+        "sha256": "05c649a7114f0845ee09716831242af9726b2429dad92eb170fc84e92f92a8e1"
+      },
+      "m4a": {
+        "bytes": 295103,
+        "sha256": "a5afc46fefe8b3f39db498831581cdc1d5f71d290dc11e825c6d27ab3a009d4e"
+      }
+    },
+    {
+      "midi": 45,
+      "path": "Samples/A2v8.flac",
+      "blob": "d3859c5c2c2d54ffe7c50989bd38c39a4e0c2f05",
+      "flac": {
+        "bytes": 1901758,
+        "sha256": "31dcdb3c1dea91943c4cccbb9f804dde2953ae1f16cb3990fe7def7acf60f944"
+      },
+      "m4a": {
+        "bytes": 232148,
+        "sha256": "7263c5acc4385998d5cf1946fa7ce656b560924749b03e4e219e7e89e4105285"
+      }
+    },
+    {
+      "midi": 48,
+      "path": "Samples/C3v8.flac",
+      "blob": "c2d2a2019e13bf292923667a3db1df8a47ea5cfc",
+      "flac": {
+        "bytes": 1741485,
+        "sha256": "b9200830cdef54fe0eb92db928dea161cd26d1faf31c7a08a4f51c97549e05bf"
+      },
+      "m4a": {
+        "bytes": 233108,
+        "sha256": "eeb545e36732e8c9dde6c80c2df61544f5845952effd007112f58bb093cfcc71"
+      }
+    },
+    {
+      "midi": 51,
+      "path": "Samples/D#3v8.flac",
+      "blob": "39c4deeac4149cb57627669f9aa7ffe2e7cf96dc",
+      "flac": {
+        "bytes": 1770977,
+        "sha256": "900ad0d774e6cefd44c1081b66d50556b3121bf1d3f255c5329a9117447b9cff"
+      },
+      "m4a": {
+        "bytes": 233966,
+        "sha256": "fcd85b18542e7ca7e63bc6d604e5c94dc15cd0bfbbcc513050569d4d7f5239f8"
+      }
+    },
+    {
+      "midi": 54,
+      "path": "Samples/F#3v8.flac",
+      "blob": "8b928e0affb6f03174588e8d1bce28b8d538f127",
+      "flac": {
+        "bytes": 1805025,
+        "sha256": "116a760f8552491d361cae27ac06f4e46d226f9a50e5ea58f6c385fac7efca68"
+      },
+      "m4a": {
+        "bytes": 234899,
+        "sha256": "02987ae2bee8ce07156299f00e7d349490636ecfde634a7259e7b7e241b45026"
+      }
+    },
+    {
+      "midi": 57,
+      "path": "Samples/A3v8.flac",
+      "blob": "b4620f98c824e392d397866958d2e0b95db3f7ee",
+      "flac": {
+        "bytes": 1787465,
+        "sha256": "b02ed7c37d6b902552274c92d66911751ee52aac20b28618387e1388b1653ed4"
+      },
+      "m4a": {
+        "bytes": 227638,
+        "sha256": "f8ba5d1177c9cf7153ff0fc5ecebb44efc4dbf964bd1d9a91296b9692451db27"
+      }
+    },
+    {
+      "midi": 60,
+      "path": "Samples/C4v8.flac",
+      "blob": "5d1c81dd7ee1d21cbec2fa1f2f605c098cf19679",
+      "flac": {
+        "bytes": 1774472,
+        "sha256": "36fb0535a1f21fe1dfc367c361dedda73710144e8c4940b40e97e6e5f8a3c694"
+      },
+      "m4a": {
+        "bytes": 235480,
+        "sha256": "743820fdce9efca7ab4db7b7360c7f7c69cf667eeca78004fcf95162be3d3d25"
+      }
+    },
+    {
+      "midi": 63,
+      "path": "Samples/D#4v8.flac",
+      "blob": "d29ac26013b03f46ec0c787c05e494437cdd0213",
+      "flac": {
+        "bytes": 1652067,
+        "sha256": "295179461449c598c44ad712977d47b41c0c25d9c782d349094e748dc06c0dfa"
+      },
+      "m4a": {
+        "bytes": 230361,
+        "sha256": "4231b7c80a9be93997b1bc5f08891c3a1856c55b196931fd0f86f5ccf53c4031"
+      }
+    },
+    {
+      "midi": 66,
+      "path": "Samples/F#4v8.flac",
+      "blob": "191f7ee347d4513c8c7f0f41222239cfdbf7f497",
+      "flac": {
+        "bytes": 1495175,
+        "sha256": "be2dc339e8cec5f2f1da4ff583672dbc518bf5319547a08901b094617ac6998e"
+      },
+      "m4a": {
+        "bytes": 214487,
+        "sha256": "f5821dcde9f7851ea06cd56d19e747ee22707b9adbc51f71ae33fe5a2844d80c"
+      }
+    },
+    {
+      "midi": 69,
+      "path": "Samples/A4v8.flac",
+      "blob": "f2d55a0077eca5782b8a70ae42bbe3230dc2cc26",
+      "flac": {
+        "bytes": 1382828,
+        "sha256": "59529694455698d7fd212cde8eec4029eaae8e5e6d454bb48bf36428eaa8009b"
+      },
+      "m4a": {
+        "bytes": 195364,
+        "sha256": "3213169648c9ef8323e0fb0d67d284f86b0c37c49110f9a11467fa4fd36b9007"
+      }
+    },
+    {
+      "midi": 72,
+      "path": "Samples/C5v8.flac",
+      "blob": "8f2a4baab012730693c1b173ce463056c22e42d0",
+      "flac": {
+        "bytes": 1516971,
+        "sha256": "f663242a552aad54113f186a6dd90c907c81d1f6374887a23179814544f78d79"
+      },
+      "m4a": {
+        "bytes": 227146,
+        "sha256": "e720f2741a5dbe68a172ac3911510cc7ff99a98d950fc0fce442fdee8a5614d1"
+      }
+    },
+    {
+      "midi": 75,
+      "path": "Samples/D#5v8.flac",
+      "blob": "2669ad6e47a5d17882db0960d2a05f162b2f0b1a",
+      "flac": {
+        "bytes": 1276573,
+        "sha256": "f841ad0506994313f4202fbe3f07d917e60eeb10fb3461df3eae4fb9cd58432a"
+      },
+      "m4a": {
+        "bytes": 190077,
+        "sha256": "72eeb7f842ee47c75bf726fdf14214b02c1f05b6d2fbfb51b1edc24fcc5eb6a6"
+      }
+    },
+    {
+      "midi": 78,
+      "path": "Samples/F#5v8.flac",
+      "blob": "1128d4579bb3a2d48ae1e53104377fd05d566463",
+      "flac": {
+        "bytes": 1164441,
+        "sha256": "7757ef988e874313432a3b4ed586f0407fd4a9933b7ccc613b8ff96a2f83bc87"
+      },
+      "m4a": {
+        "bytes": 175724,
+        "sha256": "96612f8c9ee75f58480972e3ce13a1098d4bc8c691f0f958a592be5ca4875980"
+      }
+    },
+    {
+      "midi": 81,
+      "path": "Samples/A5v8.flac",
+      "blob": "06c2ab95dda24dfd66c6a29b2add45dca098163d",
+      "flac": {
+        "bytes": 1109347,
+        "sha256": "c71f80ecee2dfc37519769ab97e2e92732bfce9314f6562ba884a737cfa018a9"
+      },
+      "m4a": {
+        "bytes": 152431,
+        "sha256": "ad9de652501a10d9ece75178e355d031f0b6f1645ef28d8a7c4a07456800ad4b"
+      }
+    },
+    {
+      "midi": 84,
+      "path": "Samples/C6v8.flac",
+      "blob": "4728c69c56c82a98e54cf93a289afd282705317d",
+      "flac": {
+        "bytes": 695617,
+        "sha256": "e5d5db275007d4b0e35ce94b00e0b53f6c659707517ee1326bd77eeba119693b"
+      },
+      "m4a": {
+        "bytes": 92146,
+        "sha256": "1cd0b5a0a5601549b676b9cb0eb6cd51e039acb66bbaeb50825decff5667849f"
+      }
+    },
+    {
+      "midi": 87,
+      "path": "Samples/D#6v8.flac",
+      "blob": "5eec895354095719acfa86d88f08488f3939b058",
+      "flac": {
+        "bytes": 778561,
+        "sha256": "ef9d6d285795ea2ed51c0d0261d7d4997d1041dadc53939363a080edc5dcdc4e"
+      },
+      "m4a": {
+        "bytes": 98715,
+        "sha256": "a8c72aa770c6412481f1d2060118e8273ce8c6df801c775e8df4afa2a0f2783f"
+      }
+    },
+    {
+      "midi": 90,
+      "path": "Samples/F#6v8.flac",
+      "blob": "ebf05faa5b7991a848b11e53fc6cebc66e26f1c2",
+      "flac": {
+        "bytes": 655340,
+        "sha256": "8dd12f1be1cad3bb4be36c5609ff8426640d6d37b3ef0b9b3eed3b159ae51088"
+      },
+      "m4a": {
+        "bytes": 86775,
+        "sha256": "c7027f1aadf9ddb518c6482fc61f08236f01df57156e2a84898e81671aa33318"
+      }
+    },
+    {
+      "midi": 93,
+      "path": "Samples/A6v8.flac",
+      "blob": "54c51c1bb786f7d5714d83d912f20727d9906b4c",
+      "flac": {
+        "bytes": 681474,
+        "sha256": "6c49808b96392ddec4fd237a89af11fb70ed31da11a6022905f6eb3ae897c989"
+      },
+      "m4a": {
+        "bytes": 100196,
+        "sha256": "84a5f51402249b496fa9f9f4e2a5add7605a13e9670ce4d81bbd4ce9b5ffeb54"
+      }
+    },
+    {
+      "midi": 96,
+      "path": "Samples/C7v8.flac",
+      "blob": "65a6c3d80ffc3a40a3dffbf183972a10e316018e",
+      "flac": {
+        "bytes": 412115,
+        "sha256": "fbe68e0670fd7edd46923e983da11a97ca7d2b8826585258b81918f97e268b68"
+      },
+      "m4a": {
+        "bytes": 61937,
+        "sha256": "9be79da39264016e69e6d66c50aab813bff99da3066b7a378b433383e2231b66"
+      }
+    },
+    {
+      "midi": 99,
+      "path": "Samples/D#7v8.flac",
+      "blob": "2abc0bba8df135f77a9697b05836ddc926d5b3da",
+      "flac": {
+        "bytes": 485801,
+        "sha256": "848aea2c59fe175ff0d4772d6828a5f71e1869ac0aadb5c4dd1e065e2cd8cc53"
+      },
+      "m4a": {
+        "bytes": 73017,
+        "sha256": "ccc0f904dca78fed20cde402a0dfce517c8ef146eadfd8b45f647b1b6a4008ee"
+      }
+    },
+    {
+      "midi": 102,
+      "path": "Samples/F#7v8.flac",
+      "blob": "e19f9963d3ca10803e7612c4f601d8a42a16ef22",
+      "flac": {
+        "bytes": 582250,
+        "sha256": "4cc707928d34b8d56b23571d75eb8ce13c4161ae2f649a822b0fd407e0aa1131"
+      },
+      "m4a": {
+        "bytes": 72453,
+        "sha256": "d8ccbd79be48a53c694ded5794aa130e6f1b7f240a63bea5054b56ac056e3033"
+      }
+    },
+    {
+      "midi": 105,
+      "path": "Samples/A7v8.flac",
+      "blob": "e6709d06167bea4717bd68e489d267346fcc893c",
+      "flac": {
+        "bytes": 392082,
+        "sha256": "5da612cb53df006ec83101ecdf00f15b8c2a5f7d98a63eceb310ebfd2cb82ea8"
+      },
+      "m4a": {
+        "bytes": 61061,
+        "sha256": "7770fdc4a3b008ab970463664df4101e9e3814acb3906577e0a72c4f976dbaab"
+      }
+    },
+    {
+      "midi": 108,
+      "path": "Samples/C8v8.flac",
+      "blob": "48ebffd513821de09968fb36560d3d0a384b689c",
+      "flac": {
+        "bytes": 428472,
+        "sha256": "85e4b0349c420358a280aa38cee25948e950a5a13af31317018ae66f5b9ef73c"
+      },
+      "m4a": {
+        "bytes": 59393,
+        "sha256": "01cb8c59164384806efef78c65372f17719c555797672f07837883307307d124"
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { playSample } from "./play-private.mjs";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
@@ -15,8 +16,8 @@ const mime = {
   json: "application/json",
 };
 
-export async function preview(port = 0) {
-  const { files, manifest } = await readArtifact();
+export async function preview(port = 0, reference = false) {
+  const { files, manifest } = await readArtifact(reference);
   const host = "127.0.0.1";
   const server = createServer((req, res) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -29,6 +30,8 @@ export async function preview(port = 0) {
     if (!["GET", "HEAD"].includes(req.method))
       return res.writeHead(405, { Allow: "GET, HEAD" }).end();
     const name = req.url.split("?")[0].slice(1) || "index.html";
+    if (name.startsWith("jouer/"))
+      return void playSample(name, res, req.method === "HEAD");
     const data = files.get(name);
     if (!data) return res.writeHead(404).end();
     let start = 0,
@@ -65,8 +68,17 @@ export async function preview(port = 0) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const reference =
+    process.argv[2] === "--v2141"
+      ? "2.14.1"
+      : process.argv[2] === "--reference";
   const { origin, manifest } = await preview(
-    Number(process.argv[2] ?? release.port),
+    reference === "2.14.1"
+      ? 5719
+      : reference
+        ? 5718
+        : Number(process.argv[2] ?? release.port),
+    reference,
   );
   console.log(
     `Préproduction locale V${manifest.version} · ${manifest.id} · ${origin}/`,

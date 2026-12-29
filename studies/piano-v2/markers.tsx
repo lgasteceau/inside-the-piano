@@ -175,8 +175,31 @@ function markers(n: Nav, spot: Part): Mark[] {
     };
   });
 }
+// In the overview these two pins operate the instrument. A selected
+// anatomy part or a phase label cannot tell whether a control is down.
+function pedalPress(v: Visit, id?: string) {
+  const n = v.nav;
+  if (n.mode !== "comprendre" || !n.sustain || !n.panorama) return;
+  if (id === "lyre") return v.clock.pedal;
+  if (id === "key") return v.clock.keyDown;
+}
+
 export function Flags({ v, n, list }: { v: Visit; n: Nav; list: boolean }) {
   const spot = useSyncExternalStore(v.clock.subscribe, () => v.spot.part);
+  const pedal = n.mode === "comprendre" && n.sustain;
+  const foot = useSyncExternalStore(v.clock.subscribe, () =>
+    pedalPress(v, "lyre"),
+  );
+  const key = useSyncExternalStore(v.clock.subscribe, () =>
+    pedalPress(v, "key"),
+  );
+
+  function pressed(id: Mark["id"], view?: View) {
+    if (pedal) return id === "lyre" ? foot : id === "key" ? key : undefined;
+    if (view === "clavier") return;
+    if (n.mode === "comprendre") return n.selected === id;
+    return n.mode === "anatomie" && n.piece === id;
+  }
   // Reproject freshly mounted pins even when a step stops the demand loop.
   useLayoutEffect(() => {
     if (spot && n.labels) v.clock.wake();
@@ -210,21 +233,19 @@ export function Flags({ v, n, list }: { v: Visit; n: Nav; list: boolean }) {
                 className={list ? undefined : "note-line"}
                 title={text}
                 aria-label={
-                  view === "clavier"
-                    ? "Jouer le Do4"
-                    : serial
-                      ? text
-                      : `Examiner · ${text}`
+                  pedal
+                    ? n.panorama
+                      ? `${text} sur le piano`
+                      : `${text} · voir le piano entier`
+                    : view === "clavier"
+                      ? "Jouer le Do4"
+                      : serial
+                        ? text
+                        : `Examiner · ${text}`
                 }
-                aria-pressed={
-                  view === "clavier"
-                    ? undefined
-                    : n.mode !== "comprendre"
-                      ? n.mode === "anatomie" && n.piece === id
-                      : n.selected === id
-                }
+                aria-pressed={pressed(id, view)}
                 onClick={() => {
-                  if (n.sustain && n.mode === "comprendre") {
+                  if (pedal) {
                     if (id === "lyre") v.clock.setPedal(!v.clock.pedal);
                     else if (id === "key") v.clock.toggleKey();
                     else v.patch({ panorama: true });
@@ -309,9 +330,11 @@ export function locate(
     const left = el.dataset.side === "left";
     const x = ((point.x + 1) * w) / 2,
       y = ((1 - point.y) * h) / 2;
-    const emphasis = mechanics
-      ? (v.nav.selected ?? v.spot.part) === id
-      : (v.nav.mode === "anatomie" && v.nav.piece === id) || id === "key";
+    const emphasis =
+      pedalPress(v, id) ??
+      (mechanics
+        ? (v.nav.selected ?? v.spot.part) === id
+        : (v.nav.mode === "anatomie" && v.nav.piece === id) || id === "key");
     const screen = w < 620;
     let side = left;
     if (mechanics && !screen && w < 770 && x < w * 0.36) side = true;

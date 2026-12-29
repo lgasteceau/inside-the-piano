@@ -1,4 +1,4 @@
-import * as audio from "../../src/lib/audio/audioEngine";
+import { audio, volume } from "./audio";
 import {
   type Engine,
   type EventRecord,
@@ -36,6 +36,9 @@ export const gestureTime = (p: number) =>
   p === phases.held ? times.real[5] : timeAt(p, "real");
 export const strikeAt = gestureTime(phases.strike);
 export const returnAfterStrike = releaseAt.real - strikeAt;
+export const contactAfterStrike = Math.round(
+  gestureTime(phases.damped) - strikeAt,
+);
 export const comparisonMs = 2800;
 const progressAtHold = (t: number, rate: Rate) =>
   clamp((t - times[rate][5]) / (releaseAt[rate] - times[rate][5]));
@@ -46,7 +49,7 @@ const equivalent = (t: number, p: number, rate: Rate, next: Rate) =>
     : timeAt(p, next);
 
 // V2.1 needs a frame barrier for reassembly, an earlier release event and a
-// separate view of gesture time. Retain the Do4 transport and V1 sampler.
+// separate view of gesture time. Keep the Do4 transport independent from reference listening.
 export class Playback {
   pose: Pose = sample(0);
   seconds = 0;
@@ -76,6 +79,12 @@ export class Playback {
   pedal = false;
   ringing = false;
   comparison: boolean | null = null;
+  // Remember the first control released from a *pair*. A pedal pressed
+  // on its own must not be reported as a second way to strike the note.
+  firstRelease: "key" | "pedal" | null = null;
+  get collectiveLift() {
+    return this.pedal ? raised.lifter : 0;
+  }
   private impactTime = 0;
   private demo = false;
   get keyDown() {
@@ -84,17 +93,27 @@ export class Playback {
   get vibrates() {
     return this.ringing && this.p >= phases.damped && this.pedal;
   }
+  // A returning key must not damp the unison while the foot is down.
+  // Both the cutaway and the 3D wires use this phase, not the key angle.
+  get wirePhase() {
+    return this.pedal && this.ringing && this.p > phases.held
+      ? phases.held
+      : this.p;
+  }
   setPedal(down: boolean) {
     if (this.pedal === down) return;
+    if (down) this.firstRelease = null;
+    else if (this.manual) this.firstRelease = "pedal";
     this.pedal = down;
-    if (this.demo || this.comparison === false) this.comparison = null;
+    if (down || this.demo || this.comparison === false) this.comparison = null;
     this.demo = false;
-    if (!down && this.p >= phases.damped && this.ringing) {
+    const seat = !down && this.p >= phases.damped && this.ringing;
+    if (seat) this.ringing = false;
+    this.paint(this.p, this.seconds);
+    if (seat) {
       this.mark("seated");
-      this.ringing = false;
       this.silence();
     }
-    this.paint(this.p, this.seconds);
   }
   async compare(down: boolean) {
     this.reset();
@@ -213,11 +232,11 @@ export class Playback {
     this.rate = rate;
     this.paint(this.p, this.seconds);
   }
-  toggleSound() {
+  toggleSound(prepareGesture = true) {
     this.muted = !this.muted;
     if (this.muted) this.silence();
-    this.engine.setAudioPreferences({ muted: this.muted, volume: 82 });
-    if (!this.muted) {
+    this.engine.setAudioPreferences({ muted: this.muted, volume });
+    if (!this.muted && prepareGesture) {
       const n = this.ticket;
       void this.prepare(n).then(() => {
         if (n === this.ticket) this.paint(this.p, this.seconds);
@@ -231,6 +250,7 @@ export class Playback {
     this.running = false;
     this.silence();
     this.ringing = false;
+    this.firstRelease = null;
     this.manualHold = hold;
     this.pressed = hold;
     this.state = "loading";
@@ -258,6 +278,7 @@ export class Playback {
     else void this.play(false, this.state === "paused");
   }
   pause() {
+    this.firstRelease = null;
     this.ringing = this.pedal = this.demo = false;
     this.comparison = null;
     this.ticket++;
@@ -279,6 +300,7 @@ export class Playback {
   }
   release() {
     if (!this.pressed) return;
+    if (this.pedal) this.firstRelease = "key";
     this.pressed = false;
     if (this.state === "holding") {
       this.manualHold = false;
@@ -340,8 +362,12 @@ export class Playback {
       p = phases.strike;
       this.pending = false;
       this.impactTime = now;
+      // Anchor both presets to the actual strike frame. A slow first draw
+      // must not eat into the shared 464 ms before the finger starts back.
+      if (this.comparison !== null) this.origin = now - strikeAt;
     }
     if (this.reduced) p = knots[current(p)];
+    if (this.demo && p > phases.held) this.firstRelease = "key";
     const elapsed =
       p < phases.strike || this.reduced
         ? 0

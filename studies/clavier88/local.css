@@ -1,0 +1,62 @@
+#listen,
+#refs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#listen {
+  margin: 0 0 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #425650;
+}
+#listen select,
+#refs button {
+  border: 1px solid #bac9c1;
+  border-radius: 20px;
+  min-height: 40px;
+  padding: 0 13px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+#refs button[aria-pressed="true"],
+#listen select:has(option:checked:not([value=""])) {
+  background: var(--accent);
+  color: white;
+}
+#refs button:hover {
+  border-color: var(--accent);
+}
+#lab #mini i.take {
+  box-shadow: inset 0 -4px #b16a31;
+}
+body.clean #listen {
+  display: none;
+}
+@media (min-width: 761px) and (min-height: 501px) {
+  body:not(.clean, .wide) #lab #stage {
+    height: clamp(320px, calc(100dvh - 269px), 780px);
+  }
+  body.tactile:not(.clean, .wide) #lab #stage {
+    height: clamp(280px, calc(100dvh - 411px), 740px);
+  }
+}
+@media (max-width: 850px) {
+  #status {
+    order: 3;
+    width: 100%;
+    font-size: 12px;
+  }
+  #refs button,
+  #listen select {
+    padding: 0 7px;
+    min-width: 40px;
+  }
+  #refs {
+    gap: 3px;
+  }
+}

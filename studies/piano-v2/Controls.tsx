@@ -1,6 +1,8 @@
+import { inSection, measuring } from "./radiation-state";
 import { useStore } from "zustand";
 import { Compare, PedalPanel, PedalViews, PedalStatus } from "./Sustain";
-import { Picker } from "./Catalogue";
+import { openPedal, Picker } from "./Catalogue";
+import { questionFor } from "./discovery";
 import { stringViews, tuningViews } from "./cord-views";
 import { SoundNotice, TrailButtons } from "./SoundPath";
 import {
@@ -31,6 +33,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import {
+  type ReactNode,
   type KeyboardEvent as Key,
   type PointerEvent as Pointer,
   useEffect,
@@ -66,6 +69,7 @@ import {
 
 export type Panel =
   | "aide"
+  | "raccourcis"
   | "sources"
   | "cadrages"
   | "plan"
@@ -85,7 +89,7 @@ export const picture = (key: string) => ({
 function useMoment(v: Visit) {
   const c = v.clock;
   useSyncExternalStore(c.subscribe, () =>
-    [v.spot.title, c.state, c.muted, c.rate, c.failed].join(","),
+    [v.spot.title, c.state, c.manual, c.muted, c.rate, c.failed].join(","),
   );
   return v.spot;
 }
@@ -101,12 +105,16 @@ const choices = [
 export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   const look = useStore(v.rendering);
   if (
+    !v.compareFelts ||
     n.fallback ||
     (n.mode === "comprendre" &&
-      (n.registers || n.comparative || (!n.repeating && n.reading === "coupe")))
+      (n.pedalView !== "forte" ||
+        n.registers ||
+        n.comparative ||
+        (!n.repeating && n.reading === "coupe")))
   )
     return null;
-  return (
+  const choices3d = (
     <fieldset className="rendering" aria-label="Comparer les rendus">
       {choices.map(([id, label, description]) => (
         <button
@@ -126,7 +134,7 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
               n.mode === "comprendre" &&
               !n.repeating
             ) {
-              event.preventDefault();
+              // Allow the native popover to close and restore focus.
               v.clock.reset();
             }
           }}
@@ -137,6 +145,25 @@ export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
       ))}
     </fieldset>
   );
+  if (n.mode !== "comprendre" || n.full) return choices3d;
+  return (
+    <>
+      <button
+        type="button"
+        className="finish-toggle"
+        popoverTarget="felt-choices"
+        title="Comparer les rendus des feutres"
+        aria-label="Rendu 3D des feutres"
+      >
+        <Layers aria-hidden="true" />
+        <span>Rendu</span>
+      </button>
+      <div className="finish-menu" popover="auto" id="felt-choices">
+        <strong>Rendu 3D des feutres</strong>
+        {choices3d}
+      </div>
+    </>
+  );
 }
 
 export function Header({
@@ -145,8 +172,10 @@ export function Header({
   open,
   enter,
   landing,
-}: Desk & { enter: () => void; landing: boolean }) {
+  playTools,
+}: Desk & { enter: () => void; landing: boolean; playTools: ReactNode }) {
   useMoment(v);
+  const strings = n.registers && n.mode === "comprendre";
   return (
     <header className="mast">
       <button
@@ -176,6 +205,7 @@ export function Header({
           type="button"
           onClick={() => v.toggle("observer")}
           aria-pressed={n.mode === "observer"}
+          aria-current={n.mode === "observer" ? "page" : undefined}
         >
           Observer
         </button>
@@ -183,6 +213,7 @@ export function Header({
           type="button"
           onClick={() => v.toggle("anatomie")}
           aria-pressed={n.mode === "anatomie"}
+          aria-current={n.mode === "anatomie" ? "page" : undefined}
         >
           Anatomie
         </button>
@@ -190,76 +221,96 @@ export function Header({
           type="button"
           onClick={enter}
           aria-pressed={n.mode === "comprendre"}
+          aria-current={n.mode === "comprendre" ? "page" : undefined}
         >
           Comprendre
         </button>
+        <button
+          type="button"
+          onClick={() => v.toggle("jouer")}
+          aria-pressed={n.mode === "jouer"}
+          aria-current={n.mode === "jouer" ? "page" : undefined}
+        >
+          Jouer
+        </button>
       </nav>
       <div className="tools">
-        {!landing && !n.full && <Rendering v={v} n={n} />}
-        {(n.registers || n.repeating) && n.mode === "comprendre" ? (
-          <span className="silent" title="Parcours silencieux">
-            <VolumeX /> <span>Sans son</span>
-          </span>
+        {n.mode === "jouer" ? (
+          playTools
         ) : (
           <>
+            {!landing && !n.full && <Rendering v={v} n={n} />}
+            {(strings && n.strings.view > 1) ||
+            ((n.repeating || n.pedalView !== "forte") &&
+              n.mode === "comprendre") ||
+            measuring(n) ? (
+              <span
+                className="silent"
+                role="img"
+                aria-label="Vue sans son"
+                title="Vue sans son"
+              >
+                <VolumeX /> <span>Sans son</span>
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={v.clock.muted ? "sound-muted" : undefined}
+                  aria-label={
+                    v.clock.muted ? "Activer le son" : "Couper le son"
+                  }
+                  title={v.clock.muted ? "Activer le son" : "Couper le son"}
+                  onClick={() => v.clock.toggleSound(!strings)}
+                >
+                  {v.clock.muted ? <VolumeX /> : <Volume2 />}
+                </button>
+                {!strings && (
+                  <button
+                    type="button"
+                    className="fullscreen"
+                    aria-pressed={n.full}
+                    aria-label={
+                      n.full ? "Quitter la grande vue" : "Agrandir la scène"
+                    }
+                    title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
+                    onClick={() => v.patch({ full: !n.full })}
+                  >
+                    {n.full ? <Minimize /> : <Maximize />}
+                  </button>
+                )}
+              </>
+            )}
             <button
               type="button"
-              aria-label={v.clock.muted ? "Activer le son" : "Couper le son"}
-              title={v.clock.muted ? "Activer le son" : "Couper le son"}
-              onClick={() => v.clock.toggleSound()}
+              onClick={() => open("aide")}
+              aria-label="Menu et aide"
+              title="Menu, aide et raccourcis"
+              aria-haspopup="dialog"
             >
-              {v.clock.muted ? <VolumeX /> : <Volume2 />}
-            </button>
-            <button
-              type="button"
-              className="fullscreen"
-              aria-pressed={n.full}
-              aria-label={
-                n.full ? "Quitter la grande vue" : "Agrandir la scène"
-              }
-              title={n.shortcuts ? "Grande vue · F" : "Grande vue"}
-              onClick={() => v.patch({ full: !n.full })}
-            >
-              {n.full ? <Minimize /> : <Maximize />}
+              <Menu />
             </button>
           </>
         )}
-        <button
-          type="button"
-          onClick={() => open("aide")}
-          aria-label="Menu et aide"
-          aria-haspopup="dialog"
-        >
-          <Menu />
-        </button>
       </div>
     </header>
   );
 }
+const pedals = [
+  ["soft", "Douce", "à gauche"],
+  ["sostenuto", "Sostenuto", "au centre"],
+  ["forte", "Forte", "à droite"],
+] as const;
 export function Title(desk: Desk) {
   return (
     <section className="heading">
-      <h1>
-        {desk.n.repeating ? (
-          "Rejouer Do4"
-        ) : desk.n.sustain ? (
-          "Pourquoi le son persiste-t-il ?"
-        ) : desk.n.after ? (
-          <>
-            Des cordes
-            <br /> à l’air
-          </>
-        ) : (
-          <>
-            De la touche
-            <br /> au marteau
-          </>
-        )}
-      </h1>
+      <Picker {...desk} />
+      <h1>{questionFor(desk.v)}</h1>
       {desk.n.repeating && (
         <fieldset aria-label="Vue de la répétition" className="repeat-views">
           <button
             type="button"
+            aria-label="Mécanique 3D"
             disabled={typeof WebGL2RenderingContext === "undefined"}
             title={
               typeof WebGL2RenderingContext === "undefined"
@@ -271,18 +322,34 @@ export function Title(desk: Desk) {
               desk.v.patch({ comparative: false, fallback: false })
             }
           >
-            Mécanique 3D
+            <span>Mécanique</span> 3D
           </button>
           <button
             type="button"
+            aria-label="Schéma comparatif"
             aria-pressed={desk.n.comparative || desk.n.fallback}
             onClick={() => desk.v.patch({ comparative: true })}
           >
-            Schéma comparatif
+            Schéma <span>comparatif</span>
           </button>
         </fieldset>
       )}
-      <Picker {...desk} />
+      {desk.n.sustain && (
+        <fieldset className="pedal-choice" aria-label="Choisir la pédale">
+          {pedals.map(([view, label, side]) => (
+            <button
+              type="button"
+              key={view}
+              data-pedal={view}
+              aria-pressed={desk.n.pedalView === view}
+              aria-label={`Pédale ${label.toLowerCase()}, ${side}`}
+              onClick={() => openPedal(desk.v, view)}
+            >
+              {label}
+            </button>
+          ))}
+        </fieldset>
+      )}
     </section>
   );
 }
@@ -456,10 +523,30 @@ export function Notice({ v, n, open }: Desk) {
               </div>
             </>
           )}
-          <button type="button" className="cta" onClick={() => v.openLesson()}>
-            {v.lessonLink.label}
-            <ArrowRight />
-          </button>
+          {n.piece === "lyre" ? (
+            <div className="pedal-links">
+              {pedals.map(([view, label]) => (
+                <button
+                  type="button"
+                  className="cta"
+                  key={view}
+                  aria-label={`Pédale ${label.toLowerCase()}`}
+                  onClick={() => openPedal(v, view)}
+                >
+                  {label} <ArrowRight />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="cta"
+              onClick={() => v.openLesson()}
+            >
+              {v.lessonLink.label}
+              <ArrowRight />
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -701,7 +788,16 @@ export function Guide({ n, v, open }: Desk) {
   useMoment(v);
   const obs = n.mode !== "comprendre";
   if (!obs && n.sustain) return <PedalStatus v={v} n={n} open={open} />;
-  if (v.clock.failed)
+  if (measuring(n))
+    return (
+      <div className="guide path-guide">
+        <button type="button" className="link" onClick={() => open("sources")}>
+          <Info />
+          Protocole et sources
+        </button>
+      </div>
+    );
+  if (v.clock.failed && (obs || !n.after))
     return (
       <button type="button" className="retry" onClick={() => v.play()}>
         Son indisponible · Réessayer
@@ -724,13 +820,17 @@ export function Guide({ n, v, open }: Desk) {
     return (
       <div className="guide path-guide">
         <span>
-          {diagram
-            ? "Coupe schématique · hors échelle"
-            : support
-              ? n.after === "table"
-                ? "Cadre et cordes translucides"
-                : "Do4 · longueur vibrante"
-              : "Do4 · mouvement illustré"}
+          {v.clock.failed
+            ? "Son indisponible · rejouez le Do4"
+            : diagram
+              ? inSection(n)
+                ? "Hors échelle · au ralenti"
+                : "Coupe schématique · hors échelle"
+              : support
+                ? n.after === "table"
+                  ? "Cadre et cordes translucides"
+                  : "Do4 · longueur vibrante"
+                : "Do4 · mouvement illustré"}
         </span>
         {!n.fallback && (
           <button
@@ -822,6 +922,11 @@ export function Player({ n, v, open }: Desk) {
           : c.p > 0
             ? "Reprendre"
             : "Lire le geste";
+  const press = () => {
+    if (hold.current || c.manual) return;
+    hold.current = true;
+    v.play(true);
+  };
   const release = () => {
     if (hold.current) c.release();
     hold.current = false;
@@ -889,30 +994,40 @@ export function Player({ n, v, open }: Desk) {
               onClick={() => (c.manual ? c.release() : v.play(true))}
             >
               <Piano />
-              {c.manual ? "Relâcher" : "Tenir Do4"}
+              {c.manual ? "Relâcher Do4" : "Tenir Do4"}
             </button>
           ) : (
             <button
               type="button"
               className="hold"
-              aria-pressed={c.state === "holding"}
-              title={n.shortcuts ? "Maintenir le Do4 · K" : "Maintenir le Do4"}
+              aria-pressed={c.manual}
+              title={
+                n.shortcuts
+                  ? "Maintenir la touche enfoncée · K"
+                  : "Maintenir la touche enfoncée"
+              }
+              aria-keyshortcuts={n.shortcuts ? "K" : undefined}
               onPointerDown={(e) => {
                 if (e.isPrimary && e.button === 0) {
                   e.currentTarget.setPointerCapture(e.pointerId);
-                  hold.current = true;
-                  v.play(true);
+                  press();
                 }
               }}
               onPointerUp={release}
               onPointerCancel={release}
               onLostPointerCapture={release}
               onBlur={release}
+              onClick={(e) => {
+                // Assistive activation can come without a down/up pair.
+                if (e.detail === 0) {
+                  if (hold.current) release();
+                  else press();
+                }
+              }}
               onKeyDown={(e) => {
-                if (!e.repeat && [" ", "Enter"].includes(e.key)) {
+                if ([" ", "Enter"].includes(e.key)) {
                   e.preventDefault();
-                  hold.current = true;
-                  v.play(true);
+                  if (!e.repeat) press();
                 }
               }}
               onKeyUp={(e) => {
@@ -923,7 +1038,7 @@ export function Player({ n, v, open }: Desk) {
               }}
             >
               <Piano />
-              Tenir Do4
+              Maintenir Do4
             </button>
           )}
           {!after && <Rates v={v} />}

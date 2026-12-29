@@ -5,6 +5,8 @@ import {
   courses,
   resume,
   currentCourse,
+  questionFor,
+  previewQuery,
 } from "./discovery";
 import { Visit } from "./visit";
 const params = (s: string) => new URLSearchParams(s);
@@ -201,4 +203,123 @@ it("partage et reprend le schéma de répétition sans imposer le mode sans WebG
   expect(v.nav.comparative).toBe(true);
   expect(v.nav.preparation).toBe(0.45);
   expect(v.nav.fallback).toBe(false);
+});
+
+describe("Repères entre les cinq expériences", () => {
+  const pedals = courses[2];
+  it.each(courses)("rappelle le parcours $name et sa question", (course) => {
+    const v = new Visit(params("mode=comprendre&son=0"));
+    course.open(v);
+    expect(currentCourse(v)).toBe(course);
+    expect(questionFor(v)).toBe(
+      course === pedals ? "Pourquoi le son persiste-t-il ?" : course.question,
+    );
+    expect(v.clock.live).toBe(false);
+    expect(v.clock.muted).toBe(true);
+  });
+
+  it("retrouve la dernière pédale et sa pose, les liens explicites restent prioritaires", () => {
+    const v = new Visit(
+      params(
+        "mode=comprendre&parcours=pedale&cote=centre&centre=1&retenues=C4,E4",
+      ),
+    );
+    const pose = v.nav.sostenuto;
+    expect(pose.caught).toEqual([60, 64]);
+    v.chooseRegisters();
+    expect(courseQuery(v, false).has("cote")).toBe(false);
+    pedals.open(v);
+    expect(v.nav.pedalView).toBe("sostenuto");
+    expect(v.nav.sostenuto).toEqual(pose);
+    expect(questionFor(v)).toMatch(/prolonger une note/);
+    v.chooseCourse(false);
+    resume(v, params("parcours=pedale&cote=gauche"));
+    expect(questionFor(v)).toBe("Où frappe le marteau ?");
+    v.chooseCourse(true);
+    v.choosePedal();
+    expect(v.nav.pedalView).toBe("forte");
+    expect(v.fromDamper).toBe(false);
+    expect(v.clock.sounding).toBeFalsy();
+  });
+
+  it("revient de la forte à la même étape, sans maintenir la pédale ni attaquer le Do4", () => {
+    const v = new Visit(
+      params(
+        "mode=comprendre&parcours=apres&etape=etouffoir&phase=tenue&son=0",
+      ),
+    );
+    const { reading, detail } = v.nav;
+    const { p, rate } = v.clock;
+    expect(p).toBeGreaterThan(0);
+    v.choosePedal();
+    expect(v.fromDamper).toBe(true);
+    v.clock.setPedal(true);
+    v.chooseCourse(true);
+    expect(v.fromDamper).toBe(false);
+    expect(v.nav).toMatchObject({
+      after: "etouffoir",
+      sustain: false,
+      reading,
+      detail,
+    });
+    expect(v.clock).toMatchObject({
+      p,
+      rate,
+      muted: true,
+      pedal: false,
+      live: false,
+      sounding: false,
+    });
+  });
+
+  it("actualise la question avec la vue des cordes sans perdre la note choisie", () => {
+    const v = new Visit(params("mode=comprendre&parcours=registres&note=C3"));
+    for (const [view, at] of [
+      [1, /loupe/],
+      [2, /hauteur/],
+      [3, /passent les cordes/],
+    ] as const) {
+      v.editStrings({ view });
+      expect(questionFor(v)).toMatch(at);
+      expect(v.nav.strings.active.id).toBe("C3");
+    }
+    v.chooseCourse(false);
+    expect(questionFor(v)).toBe(courses[0].question);
+  });
+});
+
+describe("Étude locale des feutres", () => {
+  const open = (query: string, host = "127.0.0.1") =>
+    new Visit(previewQuery(params(query), host));
+  it("conserve C dans les quatre modes sans ouvrir l’étude", () => {
+    for (const mode of ["observer", "anatomie", "comprendre", "jouer"]) {
+      const v = open(`mode=${mode}&rendu=C`);
+      expect(v.compareFelts).toBe(false);
+      expect(v.rendering.getState()).toBe("C");
+    }
+  });
+  it("préserve les liens locaux du témoin et la comparaison explicite", () => {
+    for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+      for (const [query, look] of [
+        ["etude=feutres", "C"],
+        ["rendu=B", "B"],
+        ["rendu=interieur", "A"],
+        ["rendu=A", "A"],
+      ]) {
+        const v = open(query, host);
+        expect(v.compareFelts).toBe(true);
+        expect(v.rendering.getState()).toBe(look);
+      }
+    }
+  });
+  it("ne transporte ni les choix ni le sélecteur hors de la prévisualisation locale", () => {
+    const v = open(
+      "mode=comprendre&parcours=geste&etude=feutres&rendu=A",
+      "preview.example",
+    );
+    expect(v.nav.mode).toBe("comprendre");
+    expect(v.compareFelts).toBe(false);
+    expect(v.rendering.getState()).toBe("C");
+    expect(v.query().has("rendu")).toBe(false);
+  });
 });

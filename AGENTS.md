@@ -2,6 +2,12 @@
 
 Inside the Piano is an interactive 3D learning lab. It follows the motion of a finger all the way to sound and lets users compare grand and upright pianos directly. Preserve the note and phase when switching instruments. Match the real orientation of strings and hammers so the differences in the actions stay visible.
 
+## Risk-based testing
+
+Use `sourceae-lab/QUALITE.md#quatre-niveaux-de-tests` when available. N1 exploration 15–30 s (minimal proof), N2 iteration 30–90 s (affected paths), N3 integration 2–4 min (broader regression), N4 release (full applicable coverage, no cap). Local budgets are indicative. Preserve mandatory checks and CI.
+
+Show an early preview. Reuse valid evidence under unchanged conditions. Retest failures and dependent paths after fixes. Target affected mechanisms and Vitest files. Expand coverage for shared controls. Report level, results, deferred checks and test time separately from total time.
+
 ## Optional shared guidance
 
 Start with the [local README](README.md) and any instructions for the affected directory. Local commands and conventions take precedence. If you already have access to `sourceae-lab`, consult `README.md#référentiel-interne` on its `main` branch in read-only mode. In a worktree, use the known checkout without assuming a sibling directory. Otherwise continue with local documentation alone. No extra clone or data transfer is needed.

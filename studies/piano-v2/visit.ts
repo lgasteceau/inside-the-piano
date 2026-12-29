@@ -1,3 +1,17 @@
+import {
+  inSection,
+  radiationFrom,
+  type Survey,
+  type Site,
+} from "./radiation-state";
+import { softFrom, writeSoft, type SoftPose } from "./soft-state";
+import {
+  changePose,
+  sostenutoFrom,
+  writeSostenuto,
+  type SostenutoAction,
+  type SostenutoPose,
+} from "./sostenuto-state";
 import { phases } from "./regulation";
 import {
   registersFrom,
@@ -26,7 +40,7 @@ import {
   settings,
   stepIndex,
 } from "./course";
-export type Model = "anatomie" | "observer" | "comprendre";
+export type Model = "jouer" | "anatomie" | "observer" | "comprendre";
 export type Controls =
   | "in"
   | "out"
@@ -41,6 +55,12 @@ export type Controls =
   | "reset";
 export type Mask = 0 | 1 | 2;
 export const clearMasks = (): Mask[] => Array(9).fill(0);
+export type PedalView = "soft" | "sostenuto" | "forte";
+export function pedalFrom(q: URLSearchParams): PedalView {
+  if (q.get("parcours") !== "pedale") return "forte";
+  const side = q.get("cote");
+  return side === "centre" ? "sostenuto" : side === "gauche" ? "soft" : "forte";
+}
 export type Nav = {
   mode: Model;
   repeating: boolean;
@@ -49,7 +69,15 @@ export type Nav = {
   registers: boolean;
   strings: Registers;
   after: Stop | null;
+  radiation: Site;
+  survey: Survey | null;
+  // The original "pedale" route keeps the right pedal as its default.
+  // Only the right pedal controls Playback. The two diagrams keep their
+  // own silent poses, including while another view is active.
   sustain: boolean;
+  pedalView: PedalView;
+  shift: SoftPose;
+  sostenuto: SostenutoPose;
   panorama: boolean;
   setting: Setting;
   audition: boolean;
@@ -107,14 +135,16 @@ export function navFrom(q: URLSearchParams): Nav {
     ? legacy + legacy[4] + legacy[4] + legacy[0] + legacy[2]
     : legacy;
   const mode =
-    q.get("mode") === "comprendre"
-      ? "comprendre"
-      : q.get("mode") === "anatomie" ||
-          q.has("isoler") ||
-          q.has("macro") ||
-          q.has("calques")
-        ? "anatomie"
-        : "observer";
+    q.get("mode") === "jouer"
+      ? "jouer"
+      : q.get("mode") === "comprendre"
+        ? "comprendre"
+        : q.get("mode") === "anatomie" ||
+            q.has("isoler") ||
+            q.has("macro") ||
+            q.has("calques")
+          ? "anatomie"
+          : "observer";
   return {
     mode,
     comparative:
@@ -126,7 +156,11 @@ export function navFrom(q: URLSearchParams): Nav {
         : null,
     registers: q.get("parcours") === "registres",
     strings: registersFrom(q),
+    ...radiationFrom(q),
     sustain: q.get("parcours") === "pedale",
+    pedalView: pedalFrom(q),
+    sostenuto: sostenutoFrom(q),
+    shift: softFrom(q),
     panorama: q.get("plan") === "piano",
     after:
       q.get("parcours") === "apres"
@@ -208,6 +242,7 @@ export class Visit {
   readonly clock: Playback;
   readonly api: Instrument = { tags: null, lens: null, preview: null };
   readonly frames = new Map<string, Framing>();
+  readonly compareFelts: boolean;
   readonly inspect: boolean;
   readonly capture: boolean;
   private reference: View | null = null;
@@ -215,12 +250,19 @@ export class Visit {
   onMessage: (text: string) => void = () => {};
   constructor(q: URLSearchParams, clock = new Playback()) {
     const init = navFrom(q);
+    this.compareFelts = q.get("etude") === "feutres";
     const look = q.get("rendu");
     this.rendering = createStore<FeltLook>(() =>
       look === "A" || look === "interieur" ? "A" : look === "B" ? "B" : "C",
     );
     this.clock = clock;
-    if ((init.registers || init.repeating) && init.mode === "comprendre")
+    if (
+      (init.registers ||
+        init.repeating ||
+        init.pedalView !== "forte" ||
+        init.survey) &&
+      init.mode === "comprendre"
+    )
       init.full = false;
     const theta = Number(q.get("tour"));
     this.openingRotation = Number.isFinite(theta)
@@ -392,8 +434,13 @@ export class Visit {
     if (n.mode === "anatomie") this.anatomyMasks = previous?.masks ?? n.masks;
     this.patch({
       mode: next,
+      ...(next === "jouer" ? { full: false } : {}),
       ...previous,
-      ...(next === "comprendre" && (n.registers || n.repeating)
+      ...(next === "comprendre" &&
+      (n.registers ||
+        n.repeating ||
+        n.pedalView !== "forte" ||
+        (n.after === "table" && n.survey))
         ? { full: false }
         : {}),
       loupe: false,
@@ -454,11 +501,31 @@ export class Visit {
   editStrings(update: Partial<Registers>) {
     this.patch({ strings: { ...this.nav.strings, ...update } });
   }
-  choosePedal() {
+  editShift(change: Partial<SoftPose>) {
+    if (this.nav.pedalView === "soft" && this.nav.mode === "comprendre")
+      this.patch({ shift: { ...this.nav.shift, ...change } });
+  }
+  moveSostenuto(action: SostenutoAction) {
+    if (this.nav.mode === "comprendre" && this.nav.pedalView === "sostenuto")
+      this.patch({ sostenuto: changePose(this.nav.sostenuto, action) });
+  }
+  private lastPedal: PedalView = "forte";
+  get pedalChoice() {
+    return this.nav.sustain ? this.nav.pedalView : this.lastPedal;
+  }
+  get fromDamper() {
+    return this.nav.sustain && this.prior?.after === "etouffoir";
+  }
+  choosePedal(pedalView: PedalView = "forte") {
     this.leaveRepetition();
     if (this.nav.registers) this.patch({ registers: false });
     this.toggle("comprendre");
-    if (this.nav.sustain) return;
+    if (this.nav.sustain) {
+      if (pedalView === this.nav.pedalView) return;
+      this.clock.reset();
+      this.patch({ pedalView, full: false, loupe: false });
+      return;
+    }
     const { after, reading, detail } = this.nav;
     this.prior = { after, reading, detail, phase: this.clock.p };
     this.lessonRate = this.clock.rate;
@@ -466,6 +533,8 @@ export class Visit {
     this.clock.setRate("real");
     this.patch({
       sustain: true,
+      pedalView,
+      full: false,
       after: null,
       selected: null,
       reading: this.nav.fallback ? "coupe" : "detail",
@@ -475,6 +544,7 @@ export class Visit {
   }
   private exitPedal() {
     if (!this.nav.sustain) return;
+    this.lastPedal = this.nav.pedalView;
     const { phase, ...view } = this.prior ?? {
       phase: 0,
       after: null,
@@ -483,8 +553,18 @@ export class Visit {
     };
     this.clock.reset();
     this.clock.setRate(this.lessonRate);
-    this.patch({ sustain: false, ...view });
+    this.patch({ sustain: false, pedalView: "forte", ...view });
     if (phase) void this.clock.seek(phase);
+  }
+  // Reading the paper suspends even a pending attack. The gesture stays at
+  // its current phase and is never restarted by switching views.
+  readSurvey(survey: Survey | null) {
+    if (!inSection(this.nav)) return;
+    if (survey && (this.clock.live || this.clock.sounding)) this.clock.pause();
+    this.patch({
+      survey,
+      ...(survey ? { full: false, ...scene("table", true) } : {}),
+    });
   }
   private lastStop: Stop = "marteau";
   follow(stop: Stop, section?: boolean) {
@@ -496,6 +576,7 @@ export class Visit {
     this.lastStop = stop;
     this.patch({
       after: stop,
+      survey: null,
       ...scene(stop, section),
       selected: null,
       loupe: false,
@@ -666,6 +747,7 @@ export class Visit {
       q = new URLSearchParams();
     const look = this.rendering.getState();
     if (look !== "C") q.set("rendu", look);
+    if (n.mode === "jouer") return new URLSearchParams("mode=jouer");
     if (n.mode !== "observer") q.set("mode", n.mode);
     if (n.registers) {
       writeRegisters(q, n.strings);
@@ -679,10 +761,24 @@ export class Visit {
       if (n.comparative) q.set("comparatif", "1");
       if (n.preparation !== null) q.set("remontee", String(n.preparation));
     }
-    if (n.sustain) q.set("parcours", "pedale");
+    if (n.sustain) {
+      q.set("parcours", "pedale");
+      if (n.pedalView !== "forte") {
+        if (n.pedalView === "soft") writeSoft(q, n.shift);
+        else writeSostenuto(q, n.sostenuto);
+        if (n.mode === "comprendre") {
+          if (c.muted) q.set("son", "0");
+          return q;
+        }
+      }
+    }
     if (n.after) {
       q.set("parcours", "apres");
       q.set("etape", n.after);
+      if (n.after === "table") {
+        if (n.radiation !== "air") q.set("rayonnement", n.radiation);
+        if (n.survey) q.set("mesure", n.survey);
+      }
     }
     if (n.reading !== "action") q.set("plan", n.reading);
     if (n.detail) q.set("detail", n.detail);

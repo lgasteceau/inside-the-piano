@@ -63,6 +63,56 @@ Conserver des références traçables, les coupes, le contraste des repères et 
 
 ## V2.9 · Arbitrer l’acoustique et les fonctions V1
 
+Le cycle de photoréalisme se clôt avec les feutres C de la V2.8.4, [intégrés dans develop](https://github.com/lgasteceau/inside-the-piano/commit/4fb005567768e4d47b86f6b9345bf8ae5fd5aa58). La V1 reste en production. Les imports et synchronisations Timeline restent suspendus.
+
+| Étape | Question | Résultat attendu |
+| --- | --- | --- |
+| [V2.9.0 · Audit validé](audit-acoustique-v2-9-0.md) | Que peut-on faire entendre fidèlement avec les ressources disponibles ? | Inventaire V1/V2, provenance, licences, vélocités et hauteurs enregistrées ou transposées. Comparer Tone.js et Web Audio, la synchronisation avec les contacts et le chargement à la demande. Décider pour chaque registre avant de coder. |
+| [V2.9.0.1 · Étude des banques sonores, en revue](etude-banques-v2-9-0-1.md) | Quelle source couvre les trois registres et pourra servir tout le clavier ? | Comparer d’abord La0, Do3, Do4 et La5, puis la couverture des 88 touches, les nuances, la polyphonie, les droits et le coût de chargement. |
+| [V2.9.1 · Trois registres, validée](../../studies/piano-v2/V291.md) | Que change le passage de La0 à Do3 puis La5 ? | Comparer les cordes et les cycles des trois notes. Écouter à la demande le Do3 local du Yamaha C5, sans transposer les deux La. |
+| [V2.9.2 · Pédale forte, validée](../../studies/piano-v2/V292.md) | Que reste-t-il après le relâchement ? | Relier la levée collective du modèle D aux quatre états et aux deux ordres. Comparer le même Do4 à attaque égale, avec deux durées de lecture. |
+| [V2.9.3 · Pédale douce, validée](../../studies/piano-v2/V293.md) | Où le marteau frappe-t-il ? | Comparer les contacts à position de corde fixe sur La0, Do3, Do4 et La5. Distinguer décalage du clavier et de la mécanique, changement de zone sur le feutre et nombre de cordes atteintes. |
+| [V2.9.4 · Rayonnement, validée](../../studies/piano-v2/V294.md) | Comment la vibration atteint-elle l’air ? | Suivre la corde, le chevalet de table, la table d’harmonie et l’air. Distinguer un schéma amplifié d’une mesure publiée avec son protocole. |
+| [V2.9.5 · Sostenuto, validée](../../studies/piano-v2/V295.md) | Peut-on prolonger une note sans prolonger les suivantes ? | Sur le modèle D, tenir une ou plusieurs touches, enfoncer la pédale centrale puis relâcher les touches. Inverser les gestes, comparer la forte et observer Do7 sans étouffoir. |
+| [V2.9.6 · Harmonisation pédagogique, validée](../../studies/piano-v2/V296.md) | Peut-on passer d’une expérience à l’autre sans perdre ses repères ? | Vérifier les questions, les gestes libres, les retours, la nomenclature et les preuves des cinq parcours avec et sans son, au clavier et sur petit écran. |
+
+Loïc a validé [Trois registres](../../studies/piano-v2/V291.md) en [`653f517`](https://github.com/lgasteceau/inside-the-piano/commit/653f517def6eebde6c32f05827b667260a74e50b), [Pédale forte](../../studies/piano-v2/V292.md) en [`1812950`](https://github.com/lgasteceau/inside-the-piano/commit/1812950ff3a5254bd90e4bf977d1b8a1002bd268), [Pédale douce](../../studies/piano-v2/V293.md) en [`abacd53`](https://github.com/lgasteceau/inside-the-piano/commit/abacd5354d33c3251b6b2a9cae47703f5f118c02), [Rayonnement](../../studies/piano-v2/V294.md) en [`96af823`](https://github.com/lgasteceau/inside-the-piano/commit/96af82382b7d28de0acdb87c28664b96d055aa1a) et [Sostenuto](../../studies/piano-v2/V295.md) en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665). Les cinq sauvegardes GitHub sont vérifiées. Les 264 tests passent sur la V2.9.5. La [V2.9.6](../../studies/piano-v2/V296.md) est validée. Le [bilan des fonctions V1](bilan-v1-v296.md) précise les choix qui restent ouverts.
+
+**En réserve.** Pour la douce, montrer la translation de toute la mécanique dans le piano et réunir des prises appariées avec et sans décalage. La coupe reste silencieuse. Conserver aussi l’accordage, l’inharmonicité, le contrôle manuel de la vélocité et le clavier MIDI externe.
+
+### Cap approuvé · Du clavier complet au piano qui joue seul
+
+1. **Explorer les 88 touches, du La0 au Do8.** Relier chaque touche à ses marteaux, cordes et éventuels étouffoirs. Distinguer les notes jouables des hauteurs réellement enregistrées.
+2. **Valider le jeu polyphonique.** Un même calendrier de frappes, relâchements, nuances et pédale pilote la mécanique et le son. Vérifier les accords, les répétitions et la reprise après une pause avec un exercice original court.
+3. **Choisir une œuvre et suivre son interprétation.** Proposer plusieurs morceaux, dont une piste Chopin. Pouvoir ralentir, boucler un passage et observer la mécanique en coupe. Documenter la partition et les droits des données de jeu indépendamment de la banque sonore. Pour chaque œuvre, partir d’une édition du domaine public identifiée, vérifiée et vieille d’au moins 95 ans, ou de matériel fourni par Loïc.
+
+Ce cap guide le choix de la banque. Les quatre notes repères de V2.12 restent les témoins de la couverture étendue en V2.13.
+
+### V2.9.0.1 · Choix soumis à revue
+
+L’[audit V2.9.0](audit-acoustique-v2-9-0.md) est validé par Loïc. L’[étude des banques](etude-banques-v2-9-0-1.md) distingue les prises documentées des touches obtenues par transposition. Le périmètre actuel de la visite reste inchangé.
+
+- **Quatre repères.** Si un essai est autorisé, évaluer ensemble La0, Do3, Do4 et La5 du Yamaha C5 Salamander à la couche 8. Les [quatre MP3](etude-banques-v2-9-0-1.md#du-fichier-à-la-mémoire) totalisent 885 185 octets. Vérifier les droits du dérivé, le début de La5 et la cohérence des nuances. Garder le Do4 actuel pour ses leçons.
+- **Clavier.** Séparer écoute pédagogique à hauteur enregistrée et jeu avec transposition signalée. Salamander couvre 30 racines sur 88. Pour 88 hauteurs captées sur un piano à queue, instruire la [redistribution du Steinway B de l’Iowa](etude-banques-v2-9-0-1.md#ce-que-le-site-et-le-dépôt-peuvent-redistribuer), complet seulement en fortissimo.
+- **Lecture autonome.** Le [calendrier commun](../../studies/piano-v2/V2901-evenements.md) relie chaque voix à un impact et distingue appui, relâchement et étouffement. Appliquer à toutes les œuvres les [conditions d’admission et de traçabilité](etude-banques-v2-9-0-1.md#une-œuvre-à-observer), y compris pour Chopin.
+
+### Conclusions de l’audit sur les ressources actuelles
+
+[Rapport V2.9.0, inventaire et décisions par note](audit-acoustique-v2-9-0.md) · [Sources expérimentales](../../studies/piano-v2/V290-sources.md)
+
+La V1 contient neuf prises. La V2.8.4 conserve uniquement Do4. La série La0, Do3, La5 du parcours suit le plan Estonia-Minion. Les repères dans le piano illustrent le modèle D. La source enregistrée est un Yamaha C5. Distinguer ces trois instruments à chaque écoute.
+
+- **V2.9.1 avec les seuls fichiers actuels** · [Le prototype et sa recette](../../studies/piano-v2/V291.md) relient la prise de Do3 à la rangée correspondante en vues Longueurs et Macro. Le son reste à vitesse normale, indépendamment du ralenti visuel. La0 et La5 restent visuels. Le même moteur prépare les prises Do3 et Do4 séparément. Une comparaison de trois timbres attend trois prises de même provenance et de nuance comparable, avec leurs droits vérifiés. Le choix de banque reste ouvert.
+- **V2.9.2 avec le même Do4** · [L’essai et les mesures](../../studies/piano-v2/V292.md) distinguent la levée individuelle de la levée des 68 étouffoirs de ce modèle. Les 20 notes les plus aiguës restent libres. Selon l’ordre des gestes, le feutre du Do4 revient avec le doigt ou avec le pied. Dans les deux essais prédéfinis, la touche commence à remonter 464 ms après la même attaque. Le contact commande le fondu vers +548 ms ou +2,8 s. Les réglages de réverbération restent identiques. La comparaison porte sur la durée de lecture. La résonance sympathique attend une expérience qui isole la réponse des autres cordes. Les deux gestes se lisent sans son. La fiche de la mesure conserve les durées et les conditions du relevé.
+- **V2.9.3 · Une même mécanique, des contacts différents** · Dans [la coupe de face](../../studies/piano-v2/V293.md), le décalage conserve le contact de La0 et les deux contacts du Do3 illustré. Do4 et La5 passent de trois cordes frappées à deux. Revoir la position du bord de feutre avec un technicien, surtout pour Do3. Vérifier que l’on distingue corde évitée et corde silencieuse et que le changement de zone du feutre se voit même à nombre de contacts égal. L’écoute comparée attend des prises appariées. Le filtre de V1 reste un effet de coloration.
+- **V2.9.4 · De la corde à l’air** · Dans [Après la frappe → Table et air](../../studies/piano-v2/V294.md), la coupe amplifiée suit le point d’appui et un petit volume d’air. Le Do4 écouté à la demande provient du C5. En parallèle, la [mesure publiée par Roginska et coll.](https://doi.org/10.1121/1.4800047) porte sur un Yamaha C7 Disklavier sans couvercle, actionné par MIDI. Les micros sont à 5,08 cm au-dessus du haut du piano. Distinguer les écarts entre deux micros de ceux entre deux frappes au même endroit, chaque nuance étant normalisée séparément. La visite ne déduit aucune carte acoustique du MP3. Le va-et-vient local se distingue de la propagation des variations de pression.
+- **V2.9.5 · La retenue sélective** · Dans [Les pédales → Sostenuto](../../studies/piano-v2/V295.md), Do4 et Mi4 peuvent rester libres après la levée des doigts tandis que Sol4, joué ensuite, s’amortit. La même séquence avec la forte lève les 68 étouffoirs du modèle. La prise de la pédale centrale est vide si elle précède les doigts. Do7 n’a pas d’étouffoir. Le schéma reste silencieux et la fonction d’une pédale centrale dépend du piano. Pour la revue, essayer les deux ordres, la répétition d’une touche retenue et **Repos**. L’écoute comparée attend des prises appariées.
+- **V2.9.6 · Passer d’une question à l’autre** · À 320 px, les cinq parcours affichent leur numéro, leur nom et leur question. Maintenir une touche, garder la note enfoncée après un appui et choisir une pose restent des gestes distincts. Depuis l’étouffoir, essayer la forte puis retrouver l’instant du geste en silence. Le menu retrouve la dernière pédale explorée pendant la visite. La recette couvre 272 tests et 144 configurations d’affichage. [Essayer les cinq parcours](http://127.0.0.1:5717/?mode=comprendre&visite=premiere). Avant validation, faire expliquer à un lecteur sans son ce que le schéma montre, quelle donnée a été mesurée et quand une prise peut être écoutée.
+
+Aucune de ces propositions ne lance l’étape suivante. [Critères de sortie et recette à prévoir sur secteur](audit-acoustique-v2-9-0.md#décisions-à-prendre-avant-de-développer).
+
+### Critères d’arbitrage
+
 Choisir selon le bénéfice pédagogique observé. Chaque ligne est une décision indépendante, sans restitution automatique de toute la V1.
 
 | Question | Première expérience envisageable | Condition de validation |
@@ -71,10 +121,50 @@ Choisir selon le bénéfice pédagogique observé. Chaque ligne est une décisio
 | Comment la table rayonne-t-elle ? | Suivre chevalet, table et air, comparer un mode schématique et une mesure publiée | Indiquer instrument, fréquence, conditions et amplification. Ne pas déduire une carte vibratoire du seul MP3 |
 | Pourquoi accorder ? | À longueur et masse linéique fixes, varier la tension de la corde idéale puis expliquer rigidité et inharmonicité | Afficher N, m, kg/m et Hz. Distinguer accord réel, tempérament et prédiction, sans consigne de réglage physique |
 | Que change la pédale douce ? | Montrer décalage latéral et zone de feutre sur le queue, nombre de cordes selon le registre | Ne pas réduire l’effet au volume. Réserver au droit la comparaison par rapprochement des marteaux |
-| Faut-il rejouer plusieurs notes ? | Évaluer les notes, vélocités et commandes de V1 face aux trois registres illustrés | Vérifier licences et tessitures. Signaler toute transposition. Conserver Do4 seul tant que les écoutes ne sont pas justifiées |
+| Faut-il rejouer plusieurs notes ? | Évaluer les notes, vélocités et commandes de V1 face aux trois registres illustrés | Vérifier licences et tessitures. Signaler toute transposition. Garder le Do4 pour la mécanique et le Do3 séparé dans les registres tant que les autres prises ne sont pas justifiées |
 | Faut-il un clavier MIDI ? | Tester un usage en classe, entrée facultative, vélocité, Note Off, CC64 | Accès sans périphérique équivalent, arrêt de toutes les notes sur déconnexion, perte de focus et changement de vue |
 
-## V2.10 · Préparer la diffusion FR/EN
+## V2.10 · Étudier une banque pour 88 notes
+
+Reprendre l’[étude des banques](etude-banques-v2-9-0-1.md). Pour chaque touche du La0 au Do8, documenter la hauteur captée ou transposée, le piano, les nuances, la pédale et les droits de modification et de redistribution. Mesurer le poids à la demande, le coût de décodage et la polyphonie possible avant de retenir une banque. Le choix reste ouvert.
+
+## V2.11 · Explorer tout le clavier
+
+Relier les 88 touches à leurs cordes, marteaux et éventuels étouffoirs. Valider les accords, répétitions, arrêts et changements de pédale sur un calendrier commun aux sons et aux contacts. Préserver les gestes guidés et l’usage sans périphérique.
+
+## V2.12 · Réunir le clavier et quatre prises
+
+[Convergence locale](../../studies/convergence/README.md) validée et sauvegardée en `eb1eee4`. La0, Do3, Do4 et La5 relient la mécanique 3D aux prises privées du Yamaha C5. Le protocole commun compare le signal et la première soumission du contact.
+
+## V2.13 · Jouer les 88 touches avec 30 prises
+
+[Prototype local validé](../../studies/clavier88/README.md) · [Carte des hauteurs](../../studies/clavier88/zones.md). AAC pour le jeu, FLAC témoin, lecture progressive, 16 voix et cache PCM de 64 Mio. Les 58 notes voisines utilisent une transposition. Une correction commune au Si7 et au Do8 rapproche le dernier registre du La7 mesuré. Les leçons et la V2.12 restent intactes.
+
+Pendant l’intégration ou avant diffusion, selon le matériel disponible, écouter les raccords et la dernière zone corrigée sur sortie réelle, tester sous réseau contraint et sur mobile physique, revoir la latence des accords à froid et les fins de notes lors du vol de voix. Les nuances, résonances et états de pédale enregistrés restent ouverts. Aucune diffusion de prise privée.
+
+## V2.14 · Jouer dans la visite · validée
+
+[Revue de l’intégration](../../studies/piano-v2/V214.md) · [Essai local](http://127.0.0.1:5718/?mode=jouer). Le quatrième onglet réunit les 88 touches et les trois caméras. Le studio arrive à l’entrée dans Jouer, puis le son à la demande. Les 30 prises AAC sont servies localement depuis la banque privée. Les FLAC restent dans le témoin. En quittant Jouer, arrêter les voix et libérer le contexte.
+
+Avant toute diffusion, confirmer le rendu sur téléphone physique, l’écoute des raccords, les accords à froid et les conditions de distribution des prises. La V1 en production reste inchangée.
+
+## V2.14.1 · Navigation et accords à froid · validée et sauvegardée en `07ebc674`
+
+[Essai local](http://127.0.0.1:5719/?mode=jouer) · [Mesures, accès au témoin et limites](../../studies/piano-v2/V2141.md). Le bandeau conserve les positions des quatre onglets. Jouer y place le son, le plein écran et les options. Les transitions respectent la réduction des mouvements. Le retour depuis Jouer retrouve la galerie ou l’étape en cours. Les touches restent jouables pendant la préparation du son. Les frappes rapprochées attendent les prises manquantes et partagent une date d’attaque. Une sortie coupe les voix, interrompt les transferts et libère les contextes audio et 3D du studio.
+
+Avant diffusion, apprécier au casque ou sur haut-parleurs le délai à chaud et le compromis à froid. À 2 Mbit/s, la cohérence de l’accord est rétablie mais les quatre prises peuvent demander trois secondes. Vérifier également le jeu sur écran tactile physique et Safari. V2.14 reste disponible en `b27a2b2`. La lecture autonome reste à arbitrer. Imports et synchronisations Timeline suspendus.
+
+## V2.14.2 · Commandes de jeu et consolidation Git · en revue locale
+
+[Visite](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Comparatifs, essais et limites](../../studies/piano-v2/V2142.md). La visite garde le rendu C. La comparaison A/B/C reste dans l’[étude locale des feutres](http://127.0.0.1:5720/?etude=feutres). Le bouton du registre réunit clavier miniature, curseur et sauts d’octave. Forte, Maintien et Tout arrêter restent directement accessibles. La scène gagne 20 px de hauteur à 1 366 × 880 et 57 px à 390 × 844.
+
+L’[inventaire et la simulation vers develop](consolidation-v2142.md) distinguent les 15 commits sauvegardés et les fichiers locaux proposés. Aucune intégration effective. Décider après revue du périmètre à conserver et du moment où déclencher les contrôles distants. La V1 et les données privées restent séparées. Les imports et synchronisations Timeline restent suspendus.
+
+## Suite à arbitrer · Suivre une lecture autonome synchronisée
+
+Choisir une œuvre admissible et suivre les frappes à vitesse réglable. Vérifier pause, reprise et boucles sans double attaque ni note bloquée. Pour toute œuvre, conserver la preuve de l’édition du domaine public vérifiée d’au moins 95 ans ou l’origine du matériel fourni par Loïc. Documenter séparément les données d’interprétation et la banque sonore.
+
+## Diffusion FR/EN, SEO et PWA · Échéance à arbitrer
 
 Décider si la visite autonome reste un module ou rejoint une coque publique pré-rendue. Distinguer URL éditoriales FR/EN, paramètres de manipulation et reprise locale. Préparer traductions relues, titres, canoniques, alternances linguistiques, plan de site et redirections V1. Garder la préproduction protégée et non indexable. Réserver l’ouverture à l’indexation aux pages publiques validées.
 

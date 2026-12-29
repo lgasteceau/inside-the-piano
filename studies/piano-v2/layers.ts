@@ -283,6 +283,10 @@ export function attach(body: Group, rig: Rig) {
     }
   }
   return {
+    liftOthers: binding.liftOthers,
+    get collectiveLift() {
+      return binding.collectiveLift;
+    },
     prepare,
     // Compilation traverses the materials bound right now. Use the actual
     // cutaway finishes for the key, strings and damper, then put back both
