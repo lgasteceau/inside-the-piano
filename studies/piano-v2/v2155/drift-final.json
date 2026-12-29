@@ -1,0 +1,1237 @@
+{
+  "chrome": "154.0.8037.99",
+  "fallback": 9,
+  "peak": 6,
+  "pcm": 67032928,
+  "evictions": 80,
+  "reads": 93,
+  "hz": 48000,
+  "roots": 30,
+  "pcmWithIncoming": 75631616,
+  "full": 162250544,
+  "decoded": 93,
+  "extraVoicesAfterWindow": 0,
+  "rounds": 151,
+  "voices": 453,
+  "contacts": 151,
+  "over5": 0,
+  "maxSourceSpread": 8.25,
+  "maxError": 0,
+  "maxSpread": 0,
+  "p95": 12.073,
+  "maxScheduleErrorMs": 0,
+  "scheduleSeconds": 300.06,
+  "signalSeconds": 300.06,
+  "first": 11.589,
+  "last": 12.064,
+  "groups": [
+    {
+      "when": 0.6706666666666667,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 0.6706666666666666,
+      "delta": 11.483
+    },
+    {
+      "when": 2.6706666666666665,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 2.6706666666666665,
+      "delta": 11.785
+    },
+    {
+      "when": 4.6706666666666665,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 4.6706666666666665,
+      "delta": 12.073
+    },
+    {
+      "when": 6.6706666666666665,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 6.6706666666666665,
+      "delta": 12.388
+    },
+    {
+      "when": 8.670666666666667,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 8.670666666666667,
+      "delta": 11.987
+    },
+    {
+      "when": 10.670666666666667,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 10.670666666666667,
+      "delta": 11.337
+    },
+    {
+      "when": 12.670666666666667,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 12.670666666666667,
+      "delta": 11.574
+    },
+    {
+      "when": 14.670666666666667,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 14.670666666666667,
+      "delta": 11.604
+    },
+    {
+      "when": 16.670666666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 16.670666666666666,
+      "delta": 11.457
+    },
+    {
+      "when": 18.670666666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 18.670666666666666,
+      "delta": 11.484
+    },
+    {
+      "when": 20.670666666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 20.670666666666666,
+      "delta": 11.37
+    },
+    {
+      "when": 22.670666666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 22.670666666666666,
+      "delta": 11.674
+    },
+    {
+      "when": 24.670666666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 24.670666666666666,
+      "delta": 11.977
+    },
+    {
+      "when": 26.670666666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 26.670666666666666,
+      "delta": 11.252
+    },
+    {
+      "when": 28.670666666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 28.670666666666666,
+      "delta": 11.256
+    },
+    {
+      "when": 30.670666666666666,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 30.670666666666666,
+      "delta": 11.156
+    },
+    {
+      "when": 32.67066666666666,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 32.67066666666667,
+      "delta": 10.248
+    },
+    {
+      "when": 34.67066666666667,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 34.67066666666667,
+      "delta": 11.146
+    },
+    {
+      "when": 36.67066666666667,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 36.67066666666667,
+      "delta": 10.14
+    },
+    {
+      "when": 38.67066666666667,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 38.67066666666667,
+      "delta": 10.84
+    },
+    {
+      "when": 40.67066666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 40.67066666666667,
+      "delta": 10.147
+    },
+    {
+      "when": 42.67066666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 42.67066666666667,
+      "delta": 10.767
+    },
+    {
+      "when": 44.67066666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 44.67066666666667,
+      "delta": 11.045
+    },
+    {
+      "when": 46.67066666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 46.67066666666667,
+      "delta": 10.598
+    },
+    {
+      "when": 48.67066666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 48.67066666666667,
+      "delta": 10.857
+    },
+    {
+      "when": 50.67066666666667,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 50.67066666666667,
+      "delta": 9.938
+    },
+    {
+      "when": 52.67066666666667,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 52.67066666666667,
+      "delta": 10.642
+    },
+    {
+      "when": 54.67066666666667,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 54.67066666666667,
+      "delta": 9.645
+    },
+    {
+      "when": 56.67066666666667,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 56.67066666666667,
+      "delta": 10.458
+    },
+    {
+      "when": 58.67066666666667,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 58.67066666666667,
+      "delta": 9.936
+    },
+    {
+      "when": 60.67066666666667,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 60.67066666666667,
+      "delta": 9.135
+    },
+    {
+      "when": 62.670666666666676,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 62.67066666666667,
+      "delta": 9.041
+    },
+    {
+      "when": 64.67066666666666,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 64.67066666666666,
+      "delta": 8.837
+    },
+    {
+      "when": 66.67066666666666,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 66.67066666666666,
+      "delta": 9.299
+    },
+    {
+      "when": 68.67066666666666,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 68.67066666666666,
+      "delta": 9.851
+    },
+    {
+      "when": 70.67066666666666,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 70.67066666666666,
+      "delta": 8.948
+    },
+    {
+      "when": 72.67066666666666,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 72.67066666666666,
+      "delta": 9.66
+    },
+    {
+      "when": 74.67066666666666,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 74.67066666666666,
+      "delta": 9.249
+    },
+    {
+      "when": 76.67066666666666,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 76.67066666666666,
+      "delta": 9.752
+    },
+    {
+      "when": 78.67066666666666,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 78.67066666666666,
+      "delta": 9.149
+    },
+    {
+      "when": 80.67066666666666,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 80.67066666666666,
+      "delta": 8.544
+    },
+    {
+      "when": 82.67066666666666,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 82.67066666666666,
+      "delta": 9.045
+    },
+    {
+      "when": 84.67066666666666,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 84.67066666666666,
+      "delta": 8.436
+    },
+    {
+      "when": 86.67066666666666,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 86.67066666666666,
+      "delta": 8.748
+    },
+    {
+      "when": 88.67066666666666,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 88.67066666666666,
+      "delta": 9.151
+    },
+    {
+      "when": 90.67066666666666,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 90.67066666666666,
+      "delta": 8.645
+    },
+    {
+      "when": 92.67066666666666,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 92.67066666666666,
+      "delta": 7.944
+    },
+    {
+      "when": 94.67066666666666,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 94.67066666666666,
+      "delta": 8.449
+    },
+    {
+      "when": 96.67066666666666,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 96.67066666666666,
+      "delta": 7.749
+    },
+    {
+      "when": 98.67066666666666,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 98.67066666666666,
+      "delta": 8.445
+    },
+    {
+      "when": 100.67066666666666,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 100.67066666666666,
+      "delta": 8.536
+    },
+    {
+      "when": 102.67066666666666,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 102.67066666666666,
+      "delta": 8.58
+    },
+    {
+      "when": 104.67066666666666,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 104.67066666666666,
+      "delta": 8.245
+    },
+    {
+      "when": 106.67066666666666,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 106.67066666666666,
+      "delta": 7.948
+    },
+    {
+      "when": 108.67066666666666,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 108.67066666666666,
+      "delta": 7.948
+    },
+    {
+      "when": 110.67066666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 110.67066666666666,
+      "delta": 7.556
+    },
+    {
+      "when": 112.67066666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 112.67066666666666,
+      "delta": 8.445
+    },
+    {
+      "when": 114.67066666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 114.67066666666666,
+      "delta": 7.966
+    },
+    {
+      "when": 116.67066666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 116.67066666666666,
+      "delta": 7.749
+    },
+    {
+      "when": 118.67066666666666,
+      "sourceSpread": 2.813,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 118.67066666666666,
+      "delta": 7.543
+    },
+    {
+      "when": 120.67066666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 120.67066666666666,
+      "delta": 8.348
+    },
+    {
+      "when": 122.67066666666665,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 122.67066666666666,
+      "delta": 7.666
+    },
+    {
+      "when": 124.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 124.67066666666666,
+      "delta": 7.695
+    },
+    {
+      "when": 126.67066666666666,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 126.67066666666666,
+      "delta": 7.552
+    },
+    {
+      "when": 128.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 128.67066666666668,
+      "delta": 7.659
+    },
+    {
+      "when": 130.67066666666665,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 130.67066666666668,
+      "delta": 6.758
+    },
+    {
+      "when": 132.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 132.67066666666668,
+      "delta": 6.236
+    },
+    {
+      "when": 134.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 134.67066666666668,
+      "delta": 7.464
+    },
+    {
+      "when": 136.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 136.67066666666668,
+      "delta": 7.053
+    },
+    {
+      "when": 138.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 138.67066666666668,
+      "delta": 7.138
+    },
+    {
+      "when": 140.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 140.67066666666668,
+      "delta": 6.438
+    },
+    {
+      "when": 142.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 142.67066666666668,
+      "delta": 6.947
+    },
+    {
+      "when": 144.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 144.67066666666668,
+      "delta": 6.737
+    },
+    {
+      "when": 146.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 146.67066666666668,
+      "delta": 5.817
+    },
+    {
+      "when": 148.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 148.67066666666668,
+      "delta": 6.12
+    },
+    {
+      "when": 150.67066666666668,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 150.67066666666668,
+      "delta": 6.637
+    },
+    {
+      "when": 152.67066666666668,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 152.67066666666668,
+      "delta": 6.983
+    },
+    {
+      "when": 154.67066666666668,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 154.67066666666668,
+      "delta": 7.252
+    },
+    {
+      "when": 156.67066666666668,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 156.67066666666668,
+      "delta": 7.077
+    },
+    {
+      "when": 158.67066666666668,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 158.67066666666668,
+      "delta": 6.237
+    },
+    {
+      "when": 160.67066666666668,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 160.67066666666668,
+      "delta": 6.25
+    },
+    {
+      "when": 162.67066666666668,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 162.67066666666668,
+      "delta": 6.742
+    },
+    {
+      "when": 164.67066666666668,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 164.67066666666668,
+      "delta": 6.542
+    },
+    {
+      "when": 166.67066666666668,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 166.67066666666668,
+      "delta": 6.148
+    },
+    {
+      "when": 168.67066666666668,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 168.67066666666668,
+      "delta": 5.313
+    },
+    {
+      "when": 170.67066666666668,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 170.67066666666668,
+      "delta": 6.463
+    },
+    {
+      "when": 172.67066666666668,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 172.67066666666668,
+      "delta": 6.855
+    },
+    {
+      "when": 174.67066666666668,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 174.67066666666668,
+      "delta": 5.01
+    },
+    {
+      "when": 176.67066666666668,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 176.67066666666668,
+      "delta": 6.01
+    },
+    {
+      "when": 178.67066666666668,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 178.67066666666668,
+      "delta": 5.805
+    },
+    {
+      "when": 180.67066666666668,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 180.67066666666668,
+      "delta": 4.807
+    },
+    {
+      "when": 182.67066666666668,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 182.67066666666668,
+      "delta": 5.51
+    },
+    {
+      "when": 184.67066666666668,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 184.67066666666668,
+      "delta": 5.309
+    },
+    {
+      "when": 186.67066666666668,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 186.67066666666668,
+      "delta": 5.512
+    },
+    {
+      "when": 188.67066666666668,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 188.67066666666668,
+      "delta": 4.809
+    },
+    {
+      "when": 190.67066666666668,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 190.67066666666668,
+      "delta": 5.306
+    },
+    {
+      "when": 192.67066666666668,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 192.67066666666668,
+      "delta": 5.814
+    },
+    {
+      "when": 194.67066666666668,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 194.67066666666668,
+      "delta": 4.601
+    },
+    {
+      "when": 196.67066666666668,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 196.67066666666668,
+      "delta": 5.009
+    },
+    {
+      "when": 198.67066666666668,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 198.67066666666668,
+      "delta": 5.41
+    },
+    {
+      "when": 200.67066666666668,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 200.67066666666668,
+      "delta": 4.7
+    },
+    {
+      "when": 202.67066666666668,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 202.67066666666668,
+      "delta": 5.516
+    },
+    {
+      "when": 204.67066666666668,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 204.67066666666668,
+      "delta": 4.403
+    },
+    {
+      "when": 206.67066666666668,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 206.67066666666668,
+      "delta": 3.409
+    },
+    {
+      "when": 208.67066666666668,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 208.67066666666668,
+      "delta": 3.7
+    },
+    {
+      "when": 210.67066666666668,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 210.67066666666668,
+      "delta": 4.006
+    },
+    {
+      "when": 212.67066666666668,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 212.67066666666668,
+      "delta": 3.9
+    },
+    {
+      "when": 214.67066666666668,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 214.67066666666668,
+      "delta": 3.918
+    },
+    {
+      "when": 216.67066666666668,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 216.67066666666668,
+      "delta": 3.903
+    },
+    {
+      "when": 218.67066666666668,
+      "sourceSpread": 2.812,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 218.67066666666668,
+      "delta": 3.601
+    },
+    {
+      "when": 220.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 220.67066666666668,
+      "delta": 3.602
+    },
+    {
+      "when": 222.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 222.67066666666668,
+      "delta": 3.509
+    },
+    {
+      "when": 224.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 224.67066666666668,
+      "delta": 3.4
+    },
+    {
+      "when": 226.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 226.67066666666668,
+      "delta": 2.608
+    },
+    {
+      "when": 228.67066666666668,
+      "sourceSpread": 2.75,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 228.67066666666668,
+      "delta": 2.4
+    },
+    {
+      "when": 230.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 230.67066666666668,
+      "delta": 2.4
+    },
+    {
+      "when": 232.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 232.67066666666668,
+      "delta": 2.502
+    },
+    {
+      "when": 234.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 234.67066666666668,
+      "delta": 2.399
+    },
+    {
+      "when": 236.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 236.67066666666668,
+      "delta": 2.405
+    },
+    {
+      "when": 238.67066666666668,
+      "sourceSpread": 1.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 238.67066666666668,
+      "delta": 2.402
+    },
+    {
+      "when": 240.6706666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 240.67066666666668,
+      "delta": 2.3
+    },
+    {
+      "when": 242.6706666666667,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 242.67066666666668,
+      "delta": 2.504
+    },
+    {
+      "when": 244.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 244.67066666666668,
+      "delta": 2.8
+    },
+    {
+      "when": 246.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 246.67066666666668,
+      "delta": 2.924
+    },
+    {
+      "when": 248.67066666666668,
+      "sourceSpread": 5.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 248.67066666666668,
+      "delta": 2.909
+    },
+    {
+      "when": 250.67066666666668,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 250.67066666666668,
+      "delta": 2.614
+    },
+    {
+      "when": 252.67066666666665,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 252.67066666666668,
+      "delta": 2.603
+    },
+    {
+      "when": 254.67066666666665,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 254.67066666666668,
+      "delta": 2.711
+    },
+    {
+      "when": 256.67066666666665,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 256.67066666666665,
+      "delta": 2.209
+    },
+    {
+      "when": 258.67066666666665,
+      "sourceSpread": 2.667,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 258.67066666666665,
+      "delta": 2.403
+    },
+    {
+      "when": 260.67066666666665,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 260.67066666666665,
+      "delta": 2.611
+    },
+    {
+      "when": 262.67066666666665,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 262.67066666666665,
+      "delta": 2.405
+    },
+    {
+      "when": 264.67066666666665,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 264.67066666666665,
+      "delta": 2.817
+    },
+    {
+      "when": 266.67066666666665,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 266.67066666666665,
+      "delta": 2.114
+    },
+    {
+      "when": 268.67066666666665,
+      "sourceSpread": 6.708,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 268.67066666666665,
+      "delta": 2.406
+    },
+    {
+      "when": 270.67066666666665,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 270.67066666666665,
+      "delta": 2.819
+    },
+    {
+      "when": 272.67066666666665,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 272.67066666666665,
+      "delta": 2.51
+    },
+    {
+      "when": 274.67066666666665,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 274.67066666666665,
+      "delta": 2.01
+    },
+    {
+      "when": 276.67066666666665,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 276.67066666666665,
+      "delta": 1.907
+    },
+    {
+      "when": 278.67066666666665,
+      "sourceSpread": 6.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 278.67066666666665,
+      "delta": 2.002
+    },
+    {
+      "when": 280.67066666666665,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 280.67066666666665,
+      "delta": 18.403
+    },
+    {
+      "when": 282.67066666666665,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 282.67066666666665,
+      "delta": 1.802
+    },
+    {
+      "when": 284.67066666666665,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 284.67066666666665,
+      "delta": 17.508
+    },
+    {
+      "when": 286.67066666666665,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 286.67066666666665,
+      "delta": 17.204
+    },
+    {
+      "when": 288.67066666666665,
+      "sourceSpread": 8.25,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 288.67066666666665,
+      "delta": 0.913
+    },
+    {
+      "when": 290.67066666666665,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 290.67066666666665,
+      "delta": 0.898
+    },
+    {
+      "when": 292.67066666666665,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 292.67066666666665,
+      "delta": 0.909
+    },
+    {
+      "when": 294.67066666666665,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 294.67066666666665,
+      "delta": 17.119
+    },
+    {
+      "when": 296.67066666666665,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 296.67066666666665,
+      "delta": 17.422
+    },
+    {
+      "when": 298.67066666666665,
+      "sourceSpread": 3.604,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 298.67066666666665,
+      "delta": 17.356
+    },
+    {
+      "when": 300.7306666666667,
+      "sourceSpread": 2.125,
+      "maxError": 0,
+      "spread": 0,
+      "signal": 300.73066666666665,
+      "delta": 7.01
+    }
+  ]
+}
