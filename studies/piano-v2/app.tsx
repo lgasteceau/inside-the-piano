@@ -1,5 +1,6 @@
 import { inWorkspace, shortcutsEnabled } from "./keyboard";
 
+import { PlayTools } from "./PlayTools";
 import release from "./release.json";
 import { focusLesson, gallery, Picker, Welcome } from "./Catalogue";
 import {
@@ -20,6 +21,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -483,6 +485,8 @@ function Study() {
   });
   const n = useStore(v.store);
   const playing = n.mode === "jouer";
+  const playFrame = useRef<HTMLIFrameElement>(null);
+  const leavingPlay = useRef(false);
   const [playReady, setPlayReady] = useState<boolean | null>(null);
   useEffect(() => {
     if (!playing) setPlayReady(null);
@@ -568,8 +572,8 @@ function Study() {
   useEffect(() => {
     if (playing || landing || strings || comparing || pedalDiagram)
       setLoaded(false);
-    if (n.mode !== "comprendre") setIntro(false);
-    else if (!landing) first.current = false;
+    if (n.mode !== "comprendre" && !playing) setIntro(false);
+    if (n.mode === "comprendre" && !landing) first.current = false;
   }, [playing, landing, n.mode, strings, comparing, pedalDiagram]);
   const enter = useCallback(() => {
     if (
@@ -620,6 +624,17 @@ function Study() {
       window.dispatchEvent(new Event("piano:quiet"));
     }
   }, [playing]);
+  useLayoutEffect(() => {
+    const exit = leavingPlay.current && !playing;
+    leavingPlay.current = playing;
+    if (!exit || v.clock.reduced || v.capture) return;
+    document
+      .querySelector(".lab > main")
+      ?.animate([{ opacity: 0.4 }, { opacity: 1 }], {
+        duration: 180,
+        easing: "ease-out",
+      });
+  }, [playing, v]);
   const scrub = useScrub(v);
   const empty = obs && !n.isolated && n.masks.every((m) => m === 2);
   return (
@@ -668,7 +683,12 @@ function Study() {
           Aller à la zone de travail
         </button>
       )}
-      <Header {...desk} enter={enter} landing={landing} />
+      <Header
+        {...desk}
+        enter={enter}
+        landing={landing}
+        playTools={<PlayTools frame={playFrame} ready={playReady === true} />}
+      />
       {!playing && n.full && (
         <div className="shrink">
           <button type="button" onClick={() => v.patch({ full: false })}>
@@ -706,6 +726,7 @@ function Study() {
             <Reload />
           ) : (
             <iframe
+              ref={playFrame}
               title="Piano à queue · 88 touches"
               src={n.setup === "still" ? "./jouer.html?fixe" : "./jouer.html"}
               allowFullScreen

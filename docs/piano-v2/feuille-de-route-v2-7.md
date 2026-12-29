@@ -148,9 +148,11 @@ Pendant l’intégration ou avant diffusion, selon le matériel disponible, éco
 
 Avant toute diffusion, confirmer le rendu sur téléphone physique, l’écoute des raccords, les accords à froid et les conditions de distribution des prises. La V1 en production reste inchangée.
 
-## V2.14.1 · Consolidation en attente
+## V2.14.1 · Navigation et accords à froid · en revue locale
 
-À la reprise, harmoniser les repères et le bandeau, clarifier le chargement sonore et vérifier les transitions. Examiner le cadre intégré et la mémoire après plusieurs entrées et sorties. Imports Timeline suspendus.
+[Essai local](http://127.0.0.1:5719/?mode=jouer) · [Mesures, accès au témoin et limites](../../studies/piano-v2/V2141.md). Le bandeau conserve les positions des quatre onglets. Jouer y place le son, le plein écran et les options. Les transitions respectent la réduction des mouvements. Le retour depuis Jouer retrouve la galerie ou l’étape en cours. Les touches restent jouables pendant la préparation du son. Les frappes rapprochées attendent les prises manquantes et partagent une date d’attaque. Une sortie coupe les voix, interrompt les transferts et libère les contextes audio et 3D du studio.
+
+Avant validation, apprécier au casque ou sur haut-parleurs le délai à chaud et le compromis à froid. À 2 Mbit/s, la cohérence de l’accord est rétablie mais les quatre prises peuvent demander trois secondes. Vérifier également le jeu sur écran tactile physique et Safari. V2.14 reste disponible en `b27a2b2`. La lecture autonome reste à arbitrer. Imports et synchronisations Timeline suspendus.
 
 ## Suite à arbitrer · Suivre une lecture autonome synchronisée
 

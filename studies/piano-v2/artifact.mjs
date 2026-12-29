@@ -31,11 +31,13 @@ export function allowed(name) {
 
 // Only serve the verified in-memory build. A rebuild cannot replace a
 // running preview's chunks or expose files left in the output directory.
-export async function readArtifact() {
-  const bytes = await readFile(resolve(folder, manifestName));
+export async function readArtifact(reference = false) {
+  const dist = reference ? resolve(root, "../../build/piano-v2140") : folder;
+  const bytes = await readFile(resolve(dist, manifestName));
   const manifest = JSON.parse(bytes);
   if (
-    manifest.version !== release.version ||
+    manifest.version !== (reference ? "2.14.0" : release.version) ||
+    (reference && manifest.id !== "ef08e8dcfd456ea9") ||
     manifest.environment !== "preproduction" ||
     manifest.id !== metadata(manifest.files).id
   )
@@ -45,7 +47,7 @@ export async function readArtifact() {
   const files = new Map([[manifestName, bytes]]);
   for (const [name, hash] of Object.entries(manifest.files)) {
     if (!allowed(name)) throw Error(`Ressource hors périmètre : ${name}`);
-    const path = resolve(folder, name);
+    const path = resolve(dist, name);
     if (!(await lstat(path)).isFile()) throw Error(name);
     const data = await readFile(path);
     if (digest(data) !== hash) throw Error(`Ressource modifiée : ${name}`);

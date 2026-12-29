@@ -1,8 +1,12 @@
 # Inside the Piano
 
-## V2.14 · Jouer · version validée
+## V2.14.1 · Navigation et accords à froid · en revue locale
 
-[Essayer les 88 touches](http://127.0.0.1:5718/?mode=jouer) · [Bilan, captures et contrôles](V214.md). Depuis la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Le son de Jouer demande les prises privées locales de V2.13 et une activation explicite. La vue reste utilisable sans son.
+[Essayer les 88 touches](http://127.0.0.1:5719/?mode=jouer) · [Bilan, captures et mesures comparées](V2141.md). Depuis la racine, lancer `npm run preview:v2` pour ouvrir le paquet local. Pour le reconstruire, utiliser d’abord `npm run build:v2`. Le son de Jouer demande les prises privées locales de V2.13 et une activation explicite. La vue reste utilisable sans son.
+
+## V2.14 · Jouer · témoin validé en `b27a2b2`
+
+[Ouvrir le témoin](http://127.0.0.1:5718/?mode=jouer) · [Bilan, captures et contrôles](V214.md). Avec le paquet d’origine conservé dans `build/piano-v2140`, lancer `npm run preview:v2 -- --reference` dans un second terminal. La commande vérifie l’empreinte du témoin avant de le servir. Ctrl+C arrête chaque serveur.
 
 ## V2.9.6 · Les cinq parcours de Comprendre · version validée
 
@@ -10,7 +14,7 @@
 
 À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
 
-Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5718.
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5719.
 
 ## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
 

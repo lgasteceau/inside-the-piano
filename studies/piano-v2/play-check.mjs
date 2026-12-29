@@ -36,6 +36,12 @@ try {
       });
       page.setDefaultTimeout(12000);
       await page.addInitScript(() => {
+        window.fades = [];
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function (frames, options) {
+          if (this.matches(".lab > main")) window.fades.push(options.duration);
+          return animate.call(this, frames, options);
+        };
         const orig = AudioBufferSourceNode.prototype.start;
         window.attacks = 0;
         AudioBufferSourceNode.prototype.start = function (...args) {
@@ -65,13 +71,36 @@ try {
         await page.waitForTimeout(500);
         await page.screenshot({
           path: fileURLToPath(
-            new URL(`review/v214/${label}.jpg`, import.meta.url),
+            new URL(`review/v2141/${label}.jpg`, import.meta.url),
           ),
           quality: 79,
         });
       };
       await f.locator("canvas").waitFor();
+      assert.equal(
+        await page
+          .locator("iframe")
+          .evaluate((el) => getComputedStyle(el).transitionDuration),
+        mobile ? "0s" : "0.18s",
+      );
+      if (!mobile) {
+        await nav("Comprendre");
+        await page.locator(".lab[data-welcome=true]").waitFor();
+        assert.equal(await page.locator("[data-lesson]").count(), 5);
+        assert.deepEqual(await page.evaluate(() => window.fades), [180]);
+        await nav("Jouer");
+        await f.locator("canvas").waitFor();
+      }
       await shot(mobile ? "mobile" : "clavier");
+      const menu = page.getByRole("button", { name: "Options et aide" });
+      await menu.click();
+      await f.locator("#settings:popover-open").waitFor();
+      await page.keyboard.press("Escape");
+      await f.locator("#settings").waitFor({ state: "hidden" });
+      await page.locator('.mast [aria-label="Plein écran"]').click();
+      await f.locator("body.wide").waitFor({ state: "attached" });
+      await el("full").click();
+      await f.locator("body:not(.wide)").waitFor();
       assert.equal(audio.length, 0);
       assert.equal(await f.locator("#board button").count(), 88);
       assert.equal(await f.locator("#codec,[data-ref]").count(), 0);
@@ -87,8 +116,8 @@ try {
         });
       }
       const start = performance.now();
-      await el("sound").click();
-      await f.locator("#sound[aria-pressed=true]").waitFor();
+      await page.locator(".play-sound").click();
+      await page.locator(".play-sound[aria-pressed=true]").waitFor();
       console.log(
         "ready",
         mobile,
@@ -124,25 +153,36 @@ try {
         assert.equal(await el("pedal").getAttribute("aria-pressed"), "true");
         assert.equal(await count(), 2);
         if (!mobile && id === "d") await shot("mecanique");
+        if (!mobile && id === "e") await shot("piano");
       }
       await el("stop").click();
       await el("latch").uncheck();
       await key(60).focus();
       await page.keyboard.press("Space");
+      await page.waitForTimeout(35);
       assert.equal(await count(), 3);
       if (!mobile) {
         await press(65);
         await f.getByText(/Note prête/).waitFor();
         assert.equal(await count(), 3);
         await press(65);
+        await page.waitForTimeout(35);
         assert.equal(await count(), 4);
-        await el("options").click();
+        await page.getByRole("button", { name: "Options et aide" }).click();
         await el("layout").selectOption("AZERTY");
         await page.keyboard.press("Escape");
         await page.keyboard.down("a");
         assert.equal(await f.locator("#board [aria-pressed=true]").count(), 1);
         await page.keyboard.up("a");
         assert.equal(await f.locator("#board [aria-pressed=true]").count(), 0);
+        await page.keyboard.down("Shift");
+        await page.keyboard.down("a");
+        assert.equal(await el("pedal").getAttribute("aria-pressed"), "true");
+        await page.locator(".mast [aria-current=page]").focus();
+        await page.keyboard.up("a");
+        await page.keyboard.up("Shift");
+        assert.equal(await f.locator("#board [aria-pressed=true]").count(), 0);
+        assert.equal(await el("pedal").getAttribute("aria-pressed"), "false");
       }
       await el("pedal").click();
       await press(60);
@@ -153,6 +193,10 @@ try {
       await nav("Observer");
       await page.waitForTimeout(300);
       assert.equal(await page.locator("iframe").count(), 0);
+      assert.deepEqual(
+        await page.evaluate(() => window.fades),
+        mobile ? [] : [180, 180],
+      );
       assert.equal(
         await page.evaluate(() => window.testContext?.state),
         "closed",
@@ -163,7 +207,7 @@ try {
       await f.locator("canvas").waitFor();
       assert.equal(await el("sound").getAttribute("aria-pressed"), "false");
       await page.route("**/*.m4a", (r) => r.abort());
-      await el("sound").click();
+      await page.locator(".play-sound").click();
       await f.getByText(/Son indisponible/).waitFor();
       await el("latch").check();
       if (!mobile) await el("keyboard").click();

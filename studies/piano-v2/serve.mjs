@@ -16,8 +16,8 @@ const mime = {
   json: "application/json",
 };
 
-export async function preview(port = 0) {
-  const { files, manifest } = await readArtifact();
+export async function preview(port = 0, reference = false) {
+  const { files, manifest } = await readArtifact(reference);
   const host = "127.0.0.1";
   const server = createServer((req, res) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -68,8 +68,10 @@ export async function preview(port = 0) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const reference = process.argv[2] === "--reference";
   const { origin, manifest } = await preview(
-    Number(process.argv[2] ?? release.port),
+    reference ? 5718 : Number(process.argv[2] ?? release.port),
+    reference,
   );
   console.log(
     `Préproduction locale V${manifest.version} · ${manifest.id} · ${origin}/`,

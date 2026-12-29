@@ -33,6 +33,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import {
+  type ReactNode,
   type KeyboardEvent as Key,
   type PointerEvent as Pointer,
   useEffect,
@@ -170,7 +171,8 @@ export function Header({
   open,
   enter,
   landing,
-}: Desk & { enter: () => void; landing: boolean }) {
+  playTools,
+}: Desk & { enter: () => void; landing: boolean; playTools: ReactNode }) {
   useMoment(v);
   const strings = n.registers && n.mode === "comprendre";
   return (
@@ -202,6 +204,7 @@ export function Header({
           type="button"
           onClick={() => v.toggle("observer")}
           aria-pressed={n.mode === "observer"}
+          aria-current={n.mode === "observer" ? "page" : undefined}
         >
           Observer
         </button>
@@ -209,6 +212,7 @@ export function Header({
           type="button"
           onClick={() => v.toggle("anatomie")}
           aria-pressed={n.mode === "anatomie"}
+          aria-current={n.mode === "anatomie" ? "page" : undefined}
         >
           Anatomie
         </button>
@@ -216,6 +220,7 @@ export function Header({
           type="button"
           onClick={enter}
           aria-pressed={n.mode === "comprendre"}
+          aria-current={n.mode === "comprendre" ? "page" : undefined}
         >
           Comprendre
         </button>
@@ -223,13 +228,14 @@ export function Header({
           type="button"
           onClick={() => v.toggle("jouer")}
           aria-pressed={n.mode === "jouer"}
+          aria-current={n.mode === "jouer" ? "page" : undefined}
         >
           Jouer
         </button>
       </nav>
       <div className="tools">
         {n.mode === "jouer" ? (
-          <span className="play-title">Piano à queue</span>
+          playTools
         ) : (
           <>
             {!landing && !n.full && <Rendering v={v} n={n} />}

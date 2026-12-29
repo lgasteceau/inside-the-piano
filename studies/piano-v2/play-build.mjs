@@ -31,6 +31,7 @@ function transform(source, id) {
       "labels3d.dispose();",
       "transition.cancel();labels3d.dispose();",
     );
+    code = patch(code, "gl.dispose();", "gl.dispose();gl.forceContextLoss();");
     return `import {travel} from "../piano-v2/play-camera";\n${code}`;
   }
   if (id !== `${root}app.ts`) return;
@@ -53,6 +54,20 @@ function transform(source, id) {
     code,
     'select("3d");\nnew ResizeObserver',
     'piano.bind(stop);\nselect("3d");\nnew ResizeObserver',
+  );
+  code = patch(
+    code,
+    "new ResizeObserver(resize).observe(board);",
+    `
+    const sizeObserver=new ResizeObserver(resize);
+    sizeObserver.observe(board);
+    window.addEventListener("pagehide",e=>{
+      if(e.persisted)return;
+      sizeObserver.disconnect();
+      cancelAnimationFrame(frame);
+      view.dispose();
+    });
+  `,
   );
   code = code.replaceAll(
     "reduced.matches",
@@ -94,7 +109,7 @@ export async function buildPlay() {
   html = patch(
     html,
     "</head>",
-    `<meta name="robots" content="noindex,nofollow"><style>${css}</style></head>`,
+    `<script>if(self!==top)document.documentElement.classList.add("embedded")</script><meta name="robots" content="noindex,nofollow"><style>${css}</style></head>`,
   );
   return patch(
     html,

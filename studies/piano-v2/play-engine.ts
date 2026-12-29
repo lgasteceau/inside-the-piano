@@ -1,3 +1,5 @@
+import { Chords } from "./play-chords";
+import { cancelTransfers } from "./play-fetch";
 import { Bank, zone, voices } from "../clavier88/bank";
 import { Piano, key } from "../jouer/piano";
 const button = document.getElementById("sound") as HTMLButtonElement;
@@ -18,7 +20,22 @@ export class PlayEngine extends Piano {
 
   generation = 0;
   enabled = false;
-  epoch = 0;
+  private activation?: Promise<void>;
+  private chords = new Chords(
+    async (n) => {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      // A held key struck during the initial Do4 load must not be lost.
+      await Promise.all([
+        this.activation,
+        this.bank.load(ctx, zone(n).root, "m4a"),
+      ]);
+    },
+    (notes) => this.attack(notes),
+    (message) => {
+      status.textContent = message;
+    },
+  );
   tickets = new Map<number, number>();
 
   bank = new Bank(
@@ -30,6 +47,9 @@ export class PlayEngine extends Piano {
   );
   retire(source: AudioBufferSourceNode) {
     source.stop();
+    source.disconnect();
+    this.active.get(source)?.gain.disconnect();
+    source.onended = null;
     this.active.delete(source);
   }
   active = new Map<
@@ -45,21 +65,25 @@ export class PlayEngine extends Piano {
     button.onclick = () => {
       const active = this.loading || this.enabled;
       stop();
-      if (active) this.mute();
-      else void this.activate();
+      if (!active) this.activation = this.activate();
+      else if (this.enabled) this.mute();
     };
     window.addEventListener("pagehide", () => {
       stop();
       this.mute();
-      void this.ctx?.close();
-      this.ctx = undefined;
-      this.bus = undefined;
     });
   }
   mute() {
     this.generation++;
     this.enabled = this.loading = false;
+    this.activation = undefined;
+    this.chords.clear();
     this.bank.clear();
+    cancelTransfers();
+    this.bus?.disconnect();
+    this.bus = undefined;
+    void this.ctx?.close();
+    this.ctx = undefined;
     button.textContent = "Activer le son";
     button.setAttribute("aria-pressed", "false");
     status.textContent = "";
@@ -89,6 +113,7 @@ export class PlayEngine extends Piano {
       button.textContent = "Couper le son";
       button.setAttribute("aria-pressed", "true");
       status.textContent = "";
+      this.chords.progress();
     } catch {
       if (generation !== this.generation) return;
       this.mute();
@@ -103,69 +128,56 @@ export class PlayEngine extends Piano {
   }
   override down(owner: string, n: number, t: number) {
     const { root } = zone(n);
-    const buffer = this.enabled ? this.bank.get(root) : undefined;
+
     this.delay = 0;
     const hit = super.down(owner, n, t);
-    if (hit === undefined || !this.enabled || !this.ctx) return hit;
+    if (hit === undefined || !(this.enabled || this.loading) || !this.ctx)
+      return hit;
     const ticket = this.strikes;
     this.tickets.set(n, ticket);
-    status.textContent = "";
-    if (buffer) return this.sound(n, buffer);
     this.hits.delete(n);
-    const epoch = this.epoch;
-    status.textContent = "Chargement de la note…";
-    void this.bank
-      .load(this.ctx, root, "m4a")
-      .then((b) => {
-        if (!b || epoch !== this.epoch || this.tickets.get(n) !== ticket)
-          return;
-        if (this.last === n) status.textContent = "";
-        if (
-          !this.pressed(n) &&
-          !this.pedals.size &&
-          performance.now() - t > 180
-        ) {
-          if (this.last === n)
-            status.textContent = "Note prête. Rejouez-la pour l’entendre.";
-          return;
-        }
-        this.sound(n, b);
-        this.releaseFree();
-        this.refresh();
-      })
-      .catch(() => {
-        if (epoch !== this.epoch || this.tickets.get(n) !== ticket) return;
-        if (this.last === n)
-          status.textContent = "Note indisponible. Réessayez.";
-        if (this.pressed(n)) {
-          this.hits.set(n, performance.now());
-          this.refresh();
-        }
-      });
+    this.chords.add(n, t, this.enabled && this.bank.buffers.has(root));
     return;
   }
-  sound(n: number, buffer: AudioBuffer) {
+  private attack(notes: number[]) {
     const ctx = this.ctx;
-    if (!ctx || !this.bus) return;
+    if (!this.enabled || !ctx || !this.bus) return;
     const ready = performance.now();
-    const when = ctx.currentTime;
-    const { rate } = zone(n);
+    // Two 128-frame quanta leave time to enqueue all members of a chord.
+    const when =
+      ctx.currentTime + (notes.length > 1 ? 256 / ctx.sampleRate : 0);
     const estimate = outputAt(ctx, when);
     const delay = Math.max(
       1,
       Math.min(60, (estimate ?? ready + 32) - ready + 4 - 500 / this.rate),
     );
     const impact = ready + delay;
-    this.travel.set(n, delay);
-    this.hits.set(n, impact);
-    const voice = this.voices.find((v) => v.id === this.tickets.get(n));
-    if (voice) voice.impact = impact;
+    for (const n of notes) {
+      this.travel.set(n, delay);
+      this.hits.set(n, impact);
+      const voice = this.voices.find((v) => v.id === this.tickets.get(n));
+      if (voice) voice.impact = impact;
+      const buffer = this.bank.get(zone(n).root);
+      if (buffer) this.sound(ctx, this.bus, n, buffer, when);
+      else status.textContent = "Note indisponible. Réessayez.";
+    }
+    this.releaseFree();
+    this.refresh();
+  }
+  private sound(
+    ctx: AudioContext,
+    bus: GainNode,
+    n: number,
+    buffer: AudioBuffer,
+    when: number,
+  ) {
+    const { rate } = zone(n);
     const source = ctx.createBufferSource(),
       gain = ctx.createGain();
     source.buffer = buffer;
     source.playbackRate.value = rate;
     source.connect(gain);
-    gain.connect(this.bus);
+    gain.connect(bus);
     if (this.active.size >= voices) {
       const list = [...this.active.entries()];
       const [oldest] =
@@ -182,10 +194,9 @@ export class PlayEngine extends Piano {
       gain.disconnect();
     };
     source.start(when);
-
-    return impact;
   }
   releaseFree() {
+    this.chords.release((n) => this.pressed(n) || this.pedals.size > 0);
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     for (const [source, v] of this.active) {
@@ -206,11 +217,15 @@ export class PlayEngine extends Piano {
   }
   override stop() {
     super.stop();
-    this.epoch++;
+    this.chords.clear();
+    // Invalidate queued decodes without discarding already warm samples.
+    this.bank.epoch++;
+    this.bank.pending.clear();
+    cancelTransfers();
     this.tickets.clear();
+    this.travel.clear();
     if (this.loading) this.mute();
-    for (const source of this.active.keys()) source.stop();
-    this.active.clear();
+    for (const source of this.active.keys()) this.retire(source);
     status.textContent = "";
   }
   rate = 60;

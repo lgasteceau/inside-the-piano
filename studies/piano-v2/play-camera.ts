@@ -10,6 +10,7 @@ export function travel(
     eye: camera.position.clone(),
     target: controls.target.clone(),
     fov: camera.fov,
+    aspect: camera.aspect,
   });
   let frame = 0;
   function cancel() {
@@ -28,6 +29,16 @@ export function travel(
       document.body.dataset.moving = "true";
       const start = performance.now();
       function step() {
+        // The optional keyboard changes the viewport after the view switch.
+        // resize() has already reframed the destination for this aspect.
+        if (to.aspect !== camera.aspect) {
+          to.aspect = camera.aspect;
+          to.fov = camera.fov;
+          if (!controls.enabled) {
+            to.eye.copy(camera.position);
+            to.target.copy(controls.target);
+          }
+        }
         const t = reduce.matches
           ? 1
           : Math.min(1, (performance.now() - start) / 360);
