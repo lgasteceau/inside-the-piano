@@ -1,0 +1,165 @@
+html {
+  background: #f7f2e7;
+}
+#lab {
+  padding: 0 2vw 8px;
+}
+.modes,
+.track,
+.data {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modes h1 {
+  margin-right: 12px;
+}
+.modes button {
+  padding: 0 8px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.modes [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.reading #lab :is(.dock, .read, #hide, #hint) {
+  display: none;
+}
+.reading #lab #board {
+  pointer-events: none;
+}
+#reader {
+  flex: none;
+  padding-top: 12px;
+}
+.track select,
+.track button,
+#passage select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 44px;
+  background: #fffaf1;
+  font:
+    550 14px Geist,
+    sans-serif;
+  padding: 0 10px;
+}
+.track #run {
+  background: var(--accent);
+  color: white;
+  min-width: 108px;
+}
+#time {
+  font: 13px Mono;
+  min-width: 70px;
+  text-align: center;
+}
+#lab #seek {
+  flex: 1;
+  min-width: 60px;
+  --track: #c5b495;
+}
+.data {
+  font-size: 13px;
+  gap: 22px;
+  padding: 10px 0 2px;
+}
+#damp {
+  margin-left: auto;
+}
+#foot {
+  color: #766659;
+}
+#foot.on {
+  color: var(--accent);
+}
+#passage {
+  margin: auto;
+  padding: 20px;
+  max-width: 95vw;
+}
+#passage label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px;
+}
+#passage button {
+  color: var(--accent);
+}
+@media (max-width: 1050px) {
+  #lab h1 {
+    display: none;
+  }
+  .modes {
+    gap: 0;
+  }
+}
+@media (max-width: 850px) {
+  .track {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 6px;
+  }
+  #case {
+    grid-column: span 2;
+    min-width: 0;
+    width: 100%;
+  }
+  #time {
+    grid-column: 3;
+  }
+  .track button,
+  .track select {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .track #run {
+    min-width: 74px;
+  }
+  .data {
+    font-size: 11px;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  #damp {
+    margin-left: 0;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #reader {
+    padding-top: 4px;
+  }
+  .track {
+    display: flex;
+    gap: 4px;
+  }
+  #case {
+    width: 23%;
+  }
+  .data {
+    padding: 2px;
+  }
+  #lab .modes button {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  .reading #lab #board {
+    display: none;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .data {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 2px;
+  }
+  #notes,
+  #foot {
+    text-align: right;
+  }
+  #lab .quiet {
+    font-size: 10px;
+  }
+}

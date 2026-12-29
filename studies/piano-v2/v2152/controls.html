@@ -1,0 +1,44 @@
+<section id="reader" aria-label="Lecture technique" hidden>
+  <div class="track">
+    <select id="case" aria-label="Scénario technique"></select>
+    <output id="time" aria-live="off"></output>
+    <input
+      id="seek"
+      type="range"
+      min="0"
+      step="1"
+      aria-label="Position en millisecondes"
+    />
+    <button id="run">Lire</button>
+    <select id="rate" aria-label="Vitesse">
+      <option value="0.5">0,5×</option>
+      <option value="0.75">0,75×</option>
+      <option value="1" selected>1×</option>
+    </select>
+    <button id="pass" popovertarget="passage">Passage</button>
+    <button id="halt">Tout arrêter</button>
+  </div>
+  <div class="data">
+    <span
+      ><span id="state" role="status"></span> · <span id="section"></span></span
+    ><span id="notes"></span><span id="damp"></span><strong id="foot"></strong>
+  </div>
+  <div id="passage" popover>
+    <h2>Passage</h2>
+    <p>Chaque section dure 2 s à vitesse normale.</p>
+    <label
+      >De
+      <select id="first"></select
+    ></label>
+    <label
+      >à
+      <select id="last"></select
+    ></label>
+    <div>
+      <button id="once">Lire une fois</button
+      ><button id="repeat">Répéter</button>
+    </div>
+    <button id="all">Scénario entier</button
+    ><button popovertarget="passage" popovertargetaction="hide">Annuler</button>
+  </div>
+</section>
