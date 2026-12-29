@@ -201,7 +201,7 @@ async function keys() {
 
 async function materials(width, height) {
   const p = await setup(width, height);
-  await p.goto(entry + "parcours=repetition&son=0");
+  await p.goto(entry + "parcours=repetition&son=0&etude=feutres");
   await p.locator("#go").waitFor();
   await frames(p);
   const initial = await p.locator("#go").boundingBox();

@@ -6,6 +6,7 @@ import {
   resume,
   currentCourse,
   questionFor,
+  previewQuery,
 } from "./discovery";
 import { Visit } from "./visit";
 const params = (s: string) => new URLSearchParams(s);
@@ -284,5 +285,41 @@ describe("Repères entre les cinq expériences", () => {
     }
     v.chooseCourse(false);
     expect(questionFor(v)).toBe(courses[0].question);
+  });
+});
+
+describe("Étude locale des feutres", () => {
+  const open = (query: string, host = "127.0.0.1") =>
+    new Visit(previewQuery(params(query), host));
+  it("conserve C dans les quatre modes sans ouvrir l’étude", () => {
+    for (const mode of ["observer", "anatomie", "comprendre", "jouer"]) {
+      const v = open(`mode=${mode}&rendu=C`);
+      expect(v.compareFelts).toBe(false);
+      expect(v.rendering.getState()).toBe("C");
+    }
+  });
+  it("préserve les liens locaux du témoin et la comparaison explicite", () => {
+    for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+      for (const [query, look] of [
+        ["etude=feutres", "C"],
+        ["rendu=B", "B"],
+        ["rendu=interieur", "A"],
+        ["rendu=A", "A"],
+      ]) {
+        const v = open(query, host);
+        expect(v.compareFelts).toBe(true);
+        expect(v.rendering.getState()).toBe(look);
+      }
+    }
+  });
+  it("ne transporte ni les choix ni le sélecteur hors de la prévisualisation locale", () => {
+    const v = open(
+      "mode=comprendre&parcours=geste&etude=feutres&rendu=A",
+      "preview.example",
+    );
+    expect(v.nav.mode).toBe("comprendre");
+    expect(v.compareFelts).toBe(false);
+    expect(v.rendering.getState()).toBe("C");
+    expect(v.query().has("rendu")).toBe(false);
   });
 });

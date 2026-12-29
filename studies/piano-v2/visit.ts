@@ -242,6 +242,7 @@ export class Visit {
   readonly clock: Playback;
   readonly api: Instrument = { tags: null, lens: null, preview: null };
   readonly frames = new Map<string, Framing>();
+  readonly compareFelts: boolean;
   readonly inspect: boolean;
   readonly capture: boolean;
   private reference: View | null = null;
@@ -249,6 +250,7 @@ export class Visit {
   onMessage: (text: string) => void = () => {};
   constructor(q: URLSearchParams, clock = new Playback()) {
     const init = navFrom(q);
+    this.compareFelts = q.get("etude") === "feutres";
     const look = q.get("rendu");
     this.rendering = createStore<FeltLook>(() =>
       look === "A" || look === "interieur" ? "A" : look === "B" ? "B" : "C",

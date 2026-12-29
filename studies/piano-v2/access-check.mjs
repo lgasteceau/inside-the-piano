@@ -103,7 +103,15 @@ try {
     let named = 0;
     for (const fallback of [true, false]) {
       for (const route of routes) {
-        await ready(p, route + (fallback ? "&diagramme=1" : ""));
+        await ready(
+          p,
+          route +
+            (fallback
+              ? "&diagramme=1"
+              : route === "parcours=repetition"
+                ? "&etude=feutres"
+                : ""),
+        );
         const { nodes } = await cdp.send("Accessibility.getFullAXTree");
         const controls = nodes.filter(
           (n) =>

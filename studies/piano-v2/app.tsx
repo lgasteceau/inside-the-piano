@@ -8,6 +8,7 @@ import {
   entry,
   remember,
   courseQuery,
+  previewQuery,
   resume,
 } from "./discovery";
 import { inSection, measuring } from "./radiation-state";
@@ -92,7 +93,9 @@ const {
   q: initial,
   welcome,
   direct,
-} = entry(new URLSearchParams(location.search));
+} = entry(
+  previewQuery(new URLSearchParams(location.search), location.hostname),
+);
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
   state = { broken: false };
   static getDerivedStateFromError() {
@@ -396,6 +399,7 @@ function useVisit(v: Visit, n: Nav, landing: boolean, paperClock: boolean) {
     const update = () => {
       if (v.clock.live) return;
       const q = courseQuery(v, landing, initial.has("cadre") || cordDetail);
+      if (v.compareFelts) q.set("etude", "feutres");
       if (gallery) q.set("galerie", gallery);
       remember(q);
       if (v.inspect) return;

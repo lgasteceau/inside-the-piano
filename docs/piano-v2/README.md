@@ -1,12 +1,18 @@
 # Inside the Piano V2 · Ivoire & Papier
 
+## V2.14.2 · Commandes de jeu · en revue locale
+
+[Visite](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Bilan et comparatifs](../../studies/piano-v2/V2142.md) · [Simulation vers develop](consolidation-v2142.md) · [Feuille de route](feuille-de-route-v2-7.md).
+
+Lancer `npm run preview:v2` à la racine du dépôt. Le [témoin V2.14.1](http://127.0.0.1:5719/?mode=jouer) validé en `07ebc674` reste accessible avec `npm run preview:v2 -- --v2141` si le paquet d’origine est présent.
+
 ## V2.9.6 · Les cinq parcours de Comprendre · version validée
 
 [Journal et vérifications](../../studies/piano-v2/V296.md) · [Ce qui reste de la V1](bilan-v1-v296.md) · [Galerie](http://127.0.0.1:5717/?mode=comprendre&visite=premiere) · [Étape de l’étouffoir](http://127.0.0.1:5717/?mode=comprendre&parcours=apres&etape=etouffoir&phase=tenue&son=0) · [Répétition sans 3D](http://127.0.0.1:5717/?mode=comprendre&parcours=repetition&comparatif=1)
 
 À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
 
-Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5717.
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5720.
 
 ## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
 

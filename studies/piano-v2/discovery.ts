@@ -89,6 +89,23 @@ function recall() {
   }
   return null;
 }
+// Ordinary links always start with the approved C finish. The experiment
+// and earlier A/B review links are available on the local preview only.
+export function previewQuery(params: URLSearchParams, hostname: string) {
+  const q = new URLSearchParams(params);
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(hostname);
+  if (
+    local &&
+    (q.get("etude") === "feutres" ||
+      ["A", "B", "interieur"].includes(q.get("rendu") ?? ""))
+  ) {
+    q.set("etude", "feutres");
+  } else {
+    q.delete("etude");
+    q.delete("rendu");
+  }
+  return q;
+}
 export function entry(params: URLSearchParams, saved = recall()) {
   const q = new URLSearchParams(params);
   const direct = [...fields, "cadre", "grand", "temoin", "capture"].some((k) =>

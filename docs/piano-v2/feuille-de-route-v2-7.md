@@ -148,11 +148,17 @@ Pendant l’intégration ou avant diffusion, selon le matériel disponible, éco
 
 Avant toute diffusion, confirmer le rendu sur téléphone physique, l’écoute des raccords, les accords à froid et les conditions de distribution des prises. La V1 en production reste inchangée.
 
-## V2.14.1 · Navigation et accords à froid · en revue locale
+## V2.14.1 · Navigation et accords à froid · validée et sauvegardée en `07ebc674`
 
 [Essai local](http://127.0.0.1:5719/?mode=jouer) · [Mesures, accès au témoin et limites](../../studies/piano-v2/V2141.md). Le bandeau conserve les positions des quatre onglets. Jouer y place le son, le plein écran et les options. Les transitions respectent la réduction des mouvements. Le retour depuis Jouer retrouve la galerie ou l’étape en cours. Les touches restent jouables pendant la préparation du son. Les frappes rapprochées attendent les prises manquantes et partagent une date d’attaque. Une sortie coupe les voix, interrompt les transferts et libère les contextes audio et 3D du studio.
 
-Avant validation, apprécier au casque ou sur haut-parleurs le délai à chaud et le compromis à froid. À 2 Mbit/s, la cohérence de l’accord est rétablie mais les quatre prises peuvent demander trois secondes. Vérifier également le jeu sur écran tactile physique et Safari. V2.14 reste disponible en `b27a2b2`. La lecture autonome reste à arbitrer. Imports et synchronisations Timeline suspendus.
+Avant diffusion, apprécier au casque ou sur haut-parleurs le délai à chaud et le compromis à froid. À 2 Mbit/s, la cohérence de l’accord est rétablie mais les quatre prises peuvent demander trois secondes. Vérifier également le jeu sur écran tactile physique et Safari. V2.14 reste disponible en `b27a2b2`. La lecture autonome reste à arbitrer. Imports et synchronisations Timeline suspendus.
+
+## V2.14.2 · Commandes de jeu et consolidation Git · en revue locale
+
+[Visite](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Comparatifs, essais et limites](../../studies/piano-v2/V2142.md). La visite garde le rendu C. La comparaison A/B/C reste dans l’[étude locale des feutres](http://127.0.0.1:5720/?etude=feutres). Le bouton du registre réunit clavier miniature, curseur et sauts d’octave. Forte, Maintien et Tout arrêter restent directement accessibles. La scène gagne 20 px de hauteur à 1 366 × 880 et 57 px à 390 × 844.
+
+L’[inventaire et la simulation vers develop](consolidation-v2142.md) distinguent les 15 commits sauvegardés et les fichiers locaux proposés. Aucune intégration effective. Décider après revue du périmètre à conserver et du moment où déclencher les contrôles distants. La V1 et les données privées restent séparées. Les imports et synchronisations Timeline restent suspendus.
 
 ## Suite à arbitrer · Suivre une lecture autonome synchronisée
 

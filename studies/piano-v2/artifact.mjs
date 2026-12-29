@@ -32,12 +32,20 @@ export function allowed(name) {
 // Only serve the verified in-memory build. A rebuild cannot replace a
 // running preview's chunks or expose files left in the output directory.
 export async function readArtifact(reference = false) {
-  const dist = reference ? resolve(root, "../../build/piano-v2140") : folder;
+  const prior =
+    reference === "2.14.1"
+      ? { version: "2.14.1", id: "ffd59ccd18e676b0" }
+      : reference
+        ? { version: "2.14.0", id: "ef08e8dcfd456ea9" }
+        : null;
+  const dist = prior
+    ? resolve(root, `../../build/piano-v${prior.version.replaceAll(".", "")}`)
+    : folder;
   const bytes = await readFile(resolve(dist, manifestName));
   const manifest = JSON.parse(bytes);
   if (
-    manifest.version !== (reference ? "2.14.0" : release.version) ||
-    (reference && manifest.id !== "ef08e8dcfd456ea9") ||
+    manifest.version !== (prior?.version ?? release.version) ||
+    (prior && manifest.id !== prior.id) ||
     manifest.environment !== "preproduction" ||
     manifest.id !== metadata(manifest.files).id
   )

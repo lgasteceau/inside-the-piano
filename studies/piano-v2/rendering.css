@@ -77,9 +77,7 @@
 
 /* Large text reflows the normal header. In expanded view keep a single
    toolbar in the reading order. Its height must follow the actual labels. */
-.lab[data-big="true"][data-capture="false"][data-large-text="true"]:has(
-  .shrink .rendering
-) {
+.lab[data-big="true"][data-capture="false"][data-large-text="true"] {
   & :is(.mast, footer, .heading, .notice, .player, .line-bar) {
     display: none;
   }

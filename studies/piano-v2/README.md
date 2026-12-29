@@ -1,8 +1,14 @@
 # Inside the Piano
 
-## V2.14.1 · Navigation et accords à froid · en revue locale
+## V2.14.2 · Commandes de jeu · en revue locale
 
-[Essayer les 88 touches](http://127.0.0.1:5719/?mode=jouer) · [Bilan, captures et mesures comparées](V2141.md). Depuis la racine, lancer `npm run preview:v2` pour ouvrir le paquet local. Pour le reconstruire, utiliser d’abord `npm run build:v2`. Le son de Jouer demande les prises privées locales de V2.13 et une activation explicite. La vue reste utilisable sans son.
+[Observer](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Étude locale des feutres](http://127.0.0.1:5720/?etude=feutres) · [Comparatifs et contrôles](V2142.md) · [Préparation de la consolidation](../../docs/piano-v2/consolidation-v2142.md).
+
+Depuis la racine, lancer `npm run preview:v2` pour ouvrir le paquet local. Pour le reconstruire, utiliser d’abord `npm run build:v2`. Le rendu C est utilisé dans la visite. Dans Jouer, choisir la plage de notes pour déplier le registre des 88 touches. L’activation du son demande la banque privée de V2.13. La vue reste utilisable en silence.
+
+## V2.14.1 · Navigation et accords à froid · témoin validé en `07ebc674`
+
+[Essayer le témoin](http://127.0.0.1:5719/?mode=jouer) · [Bilan, captures et mesures comparées](V2141.md). Avec le paquet d’origine conservé dans `build/piano-v2141`, lancer `npm run preview:v2 -- --v2141` dans un second terminal.
 
 ## V2.14 · Jouer · témoin validé en `b27a2b2`
 
@@ -14,7 +20,7 @@
 
 À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
 
-Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5719.
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5720.
 
 ## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
 

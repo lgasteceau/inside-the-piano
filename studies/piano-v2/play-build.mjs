@@ -73,7 +73,7 @@ function transform(source, id) {
     "reduced.matches",
     '(reduced.matches||params.has("fixe"))',
   );
-  return `${code}\nimport {PlayEngine} from "../piano-v2/play-engine";import "../piano-v2/play.css";`;
+  return `${code}\nimport {PlayEngine} from "../piano-v2/play-engine";import "../piano-v2/play.css";import {installRegister} from "../piano-v2/play-register";installRegister();`;
 }
 export async function buildPlay() {
   const bundle = await build({

@@ -5,8 +5,11 @@ import { launch } from "../grand/browser.mjs";
 import { preview } from "./serve.mjs";
 
 const reference = process.argv.includes("--reference");
-const { server, origin, manifest } = await preview(0, reference);
-const output = new URL("../../build/revue2141/", import.meta.url);
+const { server, origin, manifest } = await preview(
+  0,
+  reference ? "2.14.1" : false,
+);
+const output = new URL("../../build/revue2142/", import.meta.url);
 await mkdir(output, { recursive: true });
 try {
   const browser = await launch();
@@ -60,7 +63,7 @@ try {
       await p.evaluate(() => document.fonts.ready);
       for (const [width, height] of sizes) {
         await p.setViewportSize({ width, height });
-        const result = await p.evaluate(async () => {
+        const result = await p.evaluate(async (reference) => {
           await new Promise((r) =>
             requestAnimationFrame(() => requestAnimationFrame(r)),
           );
@@ -89,6 +92,28 @@ try {
             return [r.left, r.top, r.width, r.height];
           });
           const frame = document.querySelector("iframe")?.contentDocument;
+          if (!reference && header.querySelector(".rendering,.finish-toggle"))
+            issues.push("Étude de rendu dans le bandeau");
+          if (!reference && frame) {
+            for (const control of frame.querySelectorAll(
+              ".dock button,.dock label",
+            )) {
+              const rect = control.getBoundingClientRect();
+              if (!rect.width) continue;
+              if (
+                rect.height < 44 ||
+                rect.width < 44 ||
+                control.scrollWidth > control.clientWidth + 1 ||
+                !control.contains(
+                  frame.elementFromPoint(
+                    rect.x + rect.width / 2,
+                    rect.y + rect.height / 2,
+                  ),
+                )
+              )
+                issues.push(control.id || control.textContent);
+            }
+          }
           const overflow = frame
             ? [
                 frame.documentElement.scrollWidth -
@@ -98,7 +123,7 @@ try {
               ]
             : [];
           return { nav, issues, overflow };
-        });
+        }, reference);
         const key = `${width}x${height}`;
         if (
           result.issues.length ||

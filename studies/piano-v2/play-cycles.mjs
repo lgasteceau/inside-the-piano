@@ -4,13 +4,16 @@ import { launch } from "../grand/browser.mjs";
 import { preview } from "./serve.mjs";
 
 const reference = process.argv.includes("--reference");
-const folder = new URL("../../build/revue2141/", import.meta.url);
+const folder = new URL("../../build/revue2142/", import.meta.url);
 await mkdir(folder, { recursive: true });
 const meter = await readFile(
   new URL("../clavier88/meter.js", import.meta.url),
   "utf8",
 );
-const { server, origin, manifest } = await preview(0, reference);
+const { server, origin, manifest } = await preview(
+  0,
+  reference ? "2.14.1" : false,
+);
 
 // Do not retain an exited frame or any of its resources in the parent.
 function instrument(meter) {
@@ -188,10 +191,7 @@ async function sample(browser, mobile) {
     const slow = cycle === 0;
     if (slow) await speed(true);
     const activate = performance.now();
-    await (reference
-      ? frame.locator("#sound")
-      : page.locator(".play-sound")
-    ).click();
+    await page.locator(".play-sound").click();
     await frame
       .locator("#sound[aria-pressed=true]")
       .waitFor({ state: "attached" });

@@ -68,9 +68,16 @@ export async function preview(port = 0, reference = false) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const reference = process.argv[2] === "--reference";
+  const reference =
+    process.argv[2] === "--v2141"
+      ? "2.14.1"
+      : process.argv[2] === "--reference";
   const { origin, manifest } = await preview(
-    reference ? 5718 : Number(process.argv[2] ?? release.port),
+    reference === "2.14.1"
+      ? 5719
+      : reference
+        ? 5718
+        : Number(process.argv[2] ?? release.port),
     reference,
   );
   console.log(

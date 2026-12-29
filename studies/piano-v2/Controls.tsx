@@ -105,6 +105,7 @@ const choices = [
 export function Rendering({ v, n }: Pick<Desk, "n" | "v">) {
   const look = useStore(v.rendering);
   if (
+    !v.compareFelts ||
     n.fallback ||
     (n.mode === "comprendre" &&
       (n.pedalView !== "forte" ||

@@ -118,7 +118,7 @@ async function check(browser, mobile) {
   await page.screenshot({
     path: fileURLToPath(
       new URL(
-        `review/v2141/${mobile ? "chargement-mobile" : "chargement"}.jpg`,
+        `../../build/revue2142/${mobile ? "chargement-mobile" : "chargement"}.jpg`,
         import.meta.url,
       ),
     ),
