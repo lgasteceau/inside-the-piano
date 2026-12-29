@@ -1,0 +1,1076 @@
+@import "./controls.css";
+@import "./layouts.css";
+/* Smaller screens */
+@media (max-width: 700px) {
+  #lab .compact-view {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  #lab .compact-view select {
+    min-height: 44px;
+    border-radius: 4px;
+    padding: 0 23px 0 8px;
+    background: #eee3d2;
+    color: #632d21;
+    appearance: none;
+    font:
+      570 13px Geist,
+      sans-serif;
+    border: none;
+    margin: 0;
+  }
+  #lab .compact-view svg {
+    position: absolute;
+    right: 5px;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  #lab .lenses button {
+    display: none;
+  }
+  #lab .branches {
+    gap: 1px;
+  }
+  #lab .branches button {
+    font-size: 13px;
+  }
+  #lab #subnav {
+    min-height: 56px;
+    gap: 4px;
+  }
+  #lab .pose-title h2 span {
+    display: inline;
+  }
+  #lab .work [data-record] span,
+  #lab .flourish {
+    display: none;
+  }
+  #lab .work [data-record] {
+    margin: 0;
+    padding: 0;
+    min-width: 44px;
+  }
+  #lab .work [data-record] svg {
+    width: 20px;
+    height: 20px;
+  }
+  #lab .work,
+  #lab .desk .work {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+  }
+  #lab .work h1 {
+    font-size: clamp(20px, 6.6vw, 32px);
+    line-height: 1.16;
+  }
+  #lab :is(.desk, .theatre) .work h1 {
+    font-size: clamp(20px, 6.6vw, 32px);
+    line-height: 1.16;
+  }
+  #lab .theatre .work h1 {
+    font-size: clamp(19px, 6vw, 30px);
+  }
+  .analysis #lab .programme .work h1 {
+    font-size: clamp(20px, 6.6vw, 32px);
+    line-height: 1.16;
+  }
+  #lab .work h1 em {
+    display: inline;
+  }
+  #lab #repertoire .work :is(.author, .opus) {
+    display: inline-flex;
+    align-items: baseline;
+    margin-top: 3px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  #lab .programme .work .opus:before {
+    content: "·";
+    margin-left: 5px;
+  }
+  #lab .study .pose-title h2 span {
+    font-size: 12px;
+  }
+  #lab .transport #pass span {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+  #lab #repertoire .work .opus span {
+    display: inline;
+  }
+  #lab .work .opus i {
+    font-size: 14px;
+  }
+  body[data-variant="programme"] #repertoire {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(165px, 1fr) auto auto;
+  }
+  body[data-variant="scene"] #repertoire {
+    padding-bottom: 8px;
+  }
+  body[data-variant="table"] #repertoire {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 6px;
+    padding: 6px 0 0;
+  }
+  #lab #repertoire {
+    min-height: 460px;
+  }
+  #lab :is(.cameras, .poses) {
+    gap: 0;
+  }
+  #lab .cameras button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  #lab .transport,
+  #lab .theatre .transport,
+  #lab .book .transport {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "track track track" "step count tools";
+    gap: 0;
+    padding: 3px 0 7px;
+    min-height: 0;
+  }
+  #lab .transport .position {
+    grid-area: track;
+    margin: 0 3px 6px;
+  }
+  #lab .transport .stepping {
+    grid-area: step;
+  }
+  #lab .transport .current,
+  #lab .book .transport .current {
+    grid-area: count;
+    justify-self: center;
+    min-width: 0;
+    text-align: center;
+  }
+  #lab .transport .current output {
+    font-size: 12px;
+  }
+  #lab .transport #round {
+    font-size: 11px;
+  }
+  #lab #run {
+    width: 44px;
+    height: 44px;
+  }
+  #lab .transport .tools-rep,
+  #lab .book .transport .tools-rep {
+    grid-area: tools;
+  }
+  #lab .transport :is(#rewind, #again) {
+    display: none;
+  }
+  #lab .transport .tools-rep #pass {
+    width: 44px;
+    padding: 0;
+  }
+  #lab .transport .speed svg {
+    width: 13px;
+    right: 2px;
+  }
+  #lab .transport #pass svg {
+    height: 20px;
+    width: 20px;
+  }
+  #lab .transport #pass svg:first-child {
+    display: none;
+  }
+  #lab .transport #pass svg:nth-child(2) {
+    display: block;
+  }
+  body[data-loop] #lab .transport #pass {
+    box-shadow: inset 0 -3px currentColor;
+    color: var(--accent);
+  }
+  #lab .transport .speed select {
+    font-size: 13px;
+    padding: 0 18px 0 5px;
+  }
+  #lab .ticks i:empty:nth-child(odd) {
+    visibility: hidden;
+  }
+  #lab dialog h2 {
+    font-size: 23px;
+  }
+  #lab .study h2 {
+    font-size: 16px;
+  }
+  #lab .study .pose-title {
+    gap: 6px;
+  }
+  #lab .study #marks {
+    padding: 0;
+  }
+  #lab .study #explain {
+    font-size: 13px;
+    min-height: 38px;
+    max-width: 100%;
+    grid-column: 1 / -1;
+  }
+  #lab .index-heading button {
+    min-width: 48px;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  #lab .numbers button {
+    flex: 0 0 44px;
+    scroll-snap-align: center;
+    font-size: 14px;
+  }
+  #lab .study .poses button {
+    padding: 0 9px;
+  }
+  #lab .study .poses {
+    justify-content: flex-end;
+  }
+  #lab .programme .study {
+    grid-row: 3;
+  }
+  .analysis #lab #repertoire .study {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 5px 0;
+    gap: 2px 6px;
+    margin: 0;
+  }
+  #lab .programme {
+    display: contents;
+  }
+  #lab .programme .work {
+    padding: 8px 0 6px;
+  }
+  #lab .plate {
+    grid-row: 2;
+    padding: 4px 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #lab .plate .cameras {
+    min-height: 50px;
+  }
+  #lab .theatre .stage-slot {
+    inset: 68px 0 145px;
+  }
+  body:not([data-view="e"]) #lab .plate .stage-slot {
+    margin: 0 0 3px;
+  }
+  #lab .theatre .transport {
+    grid-row: 2;
+    padding: 4px 12px 12px;
+    background: none;
+  }
+  #lab .book .transport {
+    grid-template-areas: "step count tools";
+    margin: 4px 0 0;
+    padding-top: 8px;
+  }
+  body[data-variant="programme"] #lab .transport {
+    grid-row: 4;
+  }
+  #lab .theatre {
+    grid-template-rows: 1fr auto;
+    gap: 0;
+  }
+  #lab .theatre .caption {
+    display: contents;
+  }
+  #lab .theatre .work {
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 16px 14px;
+    pointer-events: none;
+  }
+  #lab .theatre .caption .work [data-record] {
+    margin-top: 0;
+  }
+  #lab .theatre .cameras {
+    align-self: end;
+    justify-self: center;
+    background: #20181670;
+  }
+  body[data-variant="scene"]:not([data-view="e"]) #lab .theatre .stage-slot {
+    inset: 70px 0 161px;
+  }
+  body[data-variant="scene"]:not([data-view="e"]) #lab .theatre .work {
+    background: #271f1b;
+  }
+  body[data-variant="scene"]:not([data-view="e"]) #lab .theatre .caption {
+    background: none;
+  }
+  #lab .desk {
+    gap: 6px;
+  }
+  #lab .book {
+    padding: 0;
+    display: block;
+    border: 0;
+  }
+  #lab .index {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  #lab .index-heading {
+    flex-shrink: 0;
+    margin: 0;
+  }
+  #lab .index-heading h2,
+  #lab .reference {
+    display: none;
+  }
+  #lab .numbers {
+    display: flex;
+    overflow: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding-block: 4px;
+  }
+  #lab .desk .study #explain {
+    min-height: 38px;
+  }
+  #lab dialog {
+    padding: 22px;
+  }
+  #lab dialog p {
+    font-size: 14px;
+  }
+  .wide.reading #lab .actions {
+    margin-right: 0;
+  }
+  .wide.reading #lab #shrink {
+    position: absolute;
+    right: 6px;
+    bottom: 68px;
+    z-index: 5;
+    background: #fff9ed;
+    color: #35291d;
+  }
+}
+@media (max-width: 445px) {
+  #lab .study .pose-title h2 {
+    font-size: 15px;
+  }
+  #lab .study .pose-title h2 span {
+    display: block;
+    font-size: 11px;
+  }
+  #lab .study .poses button {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  #lab .branches button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  #lab .cameras button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #lab .theatre .cameras button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #lab .branches button:first-child {
+    padding-left: 0;
+  }
+  #lab .branches [aria-pressed="true"]:after {
+    inset-inline: 5px;
+  }
+  #lab .compact-view select {
+    font-size: 12px;
+    padding-left: 6px;
+    padding-right: 19px;
+  }
+  #lab #repertoire .work .opus :is(span, i) {
+    display: none;
+  }
+  #lab .transport .current output {
+    font-size: 11px;
+  }
+  #lab .transport .current output span {
+    display: none;
+  }
+  #lab .transport .speed select {
+    max-width: 57px;
+    padding-left: 1px;
+    font-size: 12px;
+  }
+  #lab .study .poses button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  #lab .theatre .transport {
+    padding-inline: 5px;
+  }
+  #lab .theatre .work {
+    padding: 12px 9px;
+  }
+  #lab .cameras {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 610px) and (orientation: portrait) {
+  body[data-variant="programme"] #repertoire {
+    grid-template-rows: auto minmax(110px, 1fr) auto auto;
+  }
+  body[data-variant="scene"] #repertoire {
+    padding-bottom: 0;
+  }
+  #lab #repertoire {
+    min-height: 0;
+  }
+  #lab #subnav {
+    min-height: 46px;
+  }
+  #lab :is(.programme, .desk) .work {
+    padding: 0;
+  }
+  #lab .plate {
+    padding: 0;
+  }
+  #lab .plate .cameras {
+    min-height: 44px;
+  }
+  #lab .transport,
+  #lab .theatre .transport {
+    padding-block: 0;
+  }
+  #lab .transport .position {
+    margin-bottom: 0;
+  }
+  #lab .desk {
+    gap: 2px;
+  }
+  #lab .book .transport {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  #lab .theatre .work {
+    padding: 5px 9px;
+  }
+  #lab .theatre .stage-slot {
+    inset: 50px 0 135px;
+  }
+  body[data-variant="scene"]:not([data-view="e"]) #lab .theatre .stage-slot {
+    inset: 54px 0 137px;
+  }
+  #lab .desk .study #explain,
+  #lab #repertoire .study #explain {
+    font-size: 12px;
+    min-height: 35px;
+  }
+  .analysis #lab #repertoire .study {
+    padding: 2px 0;
+  }
+}
+/* Shallow landscape viewports */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.proofing:not(.wide, .calm, .clean) {
+    --proof-space: 0px;
+  }
+  #lab #proof {
+    top: 0;
+    bottom: auto;
+    left: calc(50% - 65px);
+    box-shadow: none;
+  }
+  #lab #proof #design {
+    min-width: 36px;
+    width: 36px;
+    font-size: 0;
+    gap: 0;
+  }
+  #lab .compact-camera,
+  #lab .compact-view {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  #lab .compact-camera {
+    margin-left: auto;
+  }
+  #lab .lenses {
+    margin-left: 0;
+  }
+  #lab :is(.compact-camera, .compact-view) select {
+    min-height: 44px;
+    appearance: none;
+    font:
+      570 13px Geist,
+      sans-serif;
+    color: inherit;
+    border: none;
+    margin: 0;
+    padding: 0 23px 0 8px;
+    border-radius: 4px;
+  }
+  #lab .compact-camera select {
+    background: transparent;
+  }
+  #lab :is(.compact-camera, .compact-view) svg {
+    position: absolute;
+    right: 5px;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  #lab .compact-view select {
+    background: #eee3d2;
+    color: #632d21;
+  }
+  #lab #subnav {
+    min-height: 44px;
+    gap: 4px;
+  }
+  #lab .lenses button,
+  #lab .cameras,
+  body:not(.reading) #lab .compact-camera {
+    display: none;
+  }
+  #lab .actions {
+    margin: 0;
+  }
+  .wide.reading #lab #shrink {
+    position: static;
+    background: transparent;
+  }
+  body.reading #lab #repertoire {
+    height: auto;
+    min-height: 0;
+    padding: 0 0 4px;
+    gap: 0 12px;
+  }
+  #lab .work,
+  #lab .desk .work {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+  }
+  #lab #repertoire .work h1 {
+    display: block;
+    font-size: clamp(18px, 2.4vw, 25px);
+    line-height: 1.04;
+  }
+  #lab #repertoire .work h1 em {
+    display: inline;
+  }
+  #lab #repertoire .work .author,
+  #lab #repertoire .work .opus {
+    display: inline-flex;
+    font-size: 12px;
+    gap: 3px;
+    margin-top: 3px;
+  }
+  #lab #repertoire .work .opus:before {
+    content: "·";
+    margin-left: 4px;
+  }
+  #lab #repertoire .work .opus :is(span, i) {
+    display: none;
+  }
+  #lab #repertoire .work [data-record] {
+    margin: 0;
+    padding: 0;
+    width: 44px;
+    flex-shrink: 0;
+  }
+  #lab .transport .current output span {
+    display: none;
+  }
+  #lab .study .pose-title h2 span {
+    display: inline;
+    font-size: 12px;
+  }
+  #lab #repertoire .work [data-record] span,
+  #lab .flourish {
+    display: none;
+  }
+  body[data-variant="programme"] #lab .transport {
+    grid-row: 2;
+  }
+  #lab #repertoire .transport {
+    display: flex;
+    gap: 6px;
+    min-height: 46px;
+    padding: 1px 0 0;
+    align-items: center;
+  }
+  #lab .transport .stepping,
+  #lab .transport .tools-rep {
+    gap: 0;
+  }
+  #lab .transport .current {
+    min-width: 64px;
+    text-align: center;
+  }
+  #lab #run {
+    height: 44px;
+    width: 44px;
+  }
+  #lab .transport .current output {
+    font-size: 12px;
+  }
+  #lab #repertoire .transport .position {
+    margin: 0 2px;
+  }
+  body[data-loop] #lab .transport #pass {
+    box-shadow: inset 0 -3px currentColor;
+    color: var(--accent);
+  }
+  #lab #repertoire .transport #pass {
+    width: 44px;
+    padding: 0;
+  }
+  #lab #repertoire .transport #pass span {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+  #lab .transport .speed select {
+    font-size: 13px;
+    padding: 0 16px 0 4px;
+  }
+  #lab .transport .speed svg {
+    width: 14px;
+    right: 1px;
+  }
+  #lab .transport :is(#rewind, #again) {
+    display: none;
+  }
+  #lab #repertoire #pass svg:first-child {
+    display: none;
+  }
+  #lab #repertoire #pass svg:nth-child(2) {
+    display: block;
+  }
+  #lab .desk .study {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  body[data-variant].analysis #lab #repertoire .study {
+    display: flex;
+    flex-flow: column;
+    align-items: stretch;
+    margin: 6px 0 0;
+    padding: 2px 0 0;
+    gap: 0;
+    justify-content: center;
+  }
+  body[data-variant].analysis #lab #repertoire .study .pose-title {
+    justify-content: space-between;
+  }
+  #lab #repertoire .study .poses {
+    border: none;
+    gap: 0;
+    justify-content: space-between;
+    padding: 0;
+    width: 100%;
+  }
+  #lab .index-heading button {
+    min-width: 44px;
+    padding: 0 5px;
+    font-size: 13px;
+  }
+  #lab .numbers button {
+    flex: 0 0 44px;
+    scroll-snap-align: center;
+    font-size: 14px;
+  }
+  body:not(.reading) #lab > header #views button {
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+  #lab #repertoire .study .poses button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  #lab #repertoire .study #explain {
+    font-size: 12px;
+    line-height: 1.32;
+    min-height: 32px;
+    margin-top: 4px;
+  }
+  #lab .index-heading h2,
+  #lab .reference {
+    display: none;
+  }
+  #lab .study .pose-title h2 {
+    font-size: 16px;
+  }
+  #lab .study #marks {
+    min-width: 44px;
+    padding: 0;
+  }
+  #lab #repertoire .study #marks span {
+    display: none;
+  }
+  body[data-variant="programme"] #lab #repertoire {
+    grid-template-columns: clamp(208px, 30%, 335px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #lab #repertoire .programme {
+    display: block;
+    padding: 0;
+  }
+  #lab .desk .work {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: end;
+  }
+  body[data-variant="scene"]:not([data-view="e"]) #lab .theatre .work {
+    background: #261d18df;
+    border-bottom-right-radius: 6px;
+  }
+  #lab #repertoire .programme .work {
+    padding: 0;
+  }
+  #lab .plate {
+    grid-row: 1;
+    grid-column: 2;
+    display: flex;
+    padding: 0;
+  }
+  #lab .plate .stage-slot {
+    margin: 0;
+    flex: 1;
+  }
+  #lab .theatre .stage-slot {
+    inset: 0 0 46px;
+  }
+  #lab .desk .stage-slot {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+  body:not([data-view="e"]) #lab .plate .stage-slot {
+    margin: 0;
+    flex: 1;
+  }
+  body[data-variant="scene"] #lab #repertoire {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body[data-variant="table"] #lab #repertoire {
+    grid-template-columns: minmax(0, 1fr) clamp(268px, 36%, 370px);
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire {
+    grid-template-columns: minmax(298px, 1fr) minmax(198px, 27%);
+  }
+  #lab .theatre {
+    grid-template-rows: 1fr auto;
+  }
+  #lab .theatre .caption {
+    display: contents;
+  }
+  #lab #repertoire .theatre .work {
+    position: absolute;
+    inset: 0 auto auto 0;
+    padding: 6px 10px 0 16px;
+    align-items: flex-start;
+  }
+  #lab #repertoire .theatre .work h1 {
+    font-size: 19px;
+  }
+  #lab #repertoire .theatre .work [data-record] {
+    pointer-events: auto;
+  }
+  #lab #repertoire .theatre .transport {
+    grid-row: 2;
+    padding: 4px 8px 0;
+    border: none;
+    background: #231b17cd;
+    justify-content: space-between;
+  }
+  body[data-variant="scene"]:not([data-view="e"]) #lab .theatre .stage-slot {
+    inset: 0 0 47px;
+  }
+  #lab .desk {
+    display: contents;
+  }
+  #lab .book {
+    grid-row: 3;
+    grid-column: 2;
+    border: none;
+    padding: 0;
+  }
+  #lab .index {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  #lab .index-heading {
+    flex-shrink: 0;
+    margin: 0;
+  }
+  #lab .numbers {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding-block: 2px;
+    scroll-snap-type: x proximity;
+  }
+  #lab #repertoire .book .transport {
+    margin-top: 2px;
+    display: grid;
+    grid-template-areas: "step count tools";
+    grid-template-columns: auto 1fr auto;
+    gap: 0;
+  }
+  #lab .book .transport .current {
+    grid-area: count;
+    justify-self: center;
+    min-width: 0;
+  }
+  #lab .book .transport .tools-rep {
+    grid-area: tools;
+  }
+  #lab .book .transport .stepping {
+    grid-area: step;
+  }
+  #lab .book .transport .current output {
+    font-size: 11px;
+  }
+  #lab .book .transport .speed select {
+    max-width: 52px;
+    font-size: 12px;
+    padding-left: 1px;
+  }
+  body:not(.reading) #lab #subnav {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  body:not(.reading) #lab > header {
+    justify-content: flex-end;
+    height: 46px;
+    padding: 0;
+  }
+  body:not(.reading) #lab > header #views {
+    flex: 0 1 auto;
+    width: auto;
+  }
+  body:not(.reading) #lab #proof {
+    display: none;
+  }
+}
+@media (max-height: 305px) and (orientation: landscape) {
+  #lab #repertoire .work h1 {
+    font-size: 17px;
+  }
+  #lab #repertoire .work .author,
+  #lab #repertoire .work .opus {
+    display: none;
+  }
+  #lab .branches button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  #lab .compact-camera select,
+  #lab .compact-view select {
+    font-size: 12px;
+    padding: 0 17px 0 4px;
+  }
+  #lab #proof {
+    left: calc(50% - 54px);
+  }
+  #lab #repertoire .study #explain {
+    font-size: 11px;
+    min-height: 29px;
+  }
+  #lab #repertoire .study .poses button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  #lab #repertoire .theatre .work {
+    inset: 0 0 auto;
+    padding: 0 3px 0 10px;
+    align-items: center;
+  }
+  #lab #repertoire .theatre .work h1 {
+    font-size: 16px;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .transport {
+    gap: 0;
+    padding-inline: 3px;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .transport .position {
+    display: none;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .transport .current {
+    min-width: 42px;
+  }
+  body[data-variant="scene"].analysis
+    #lab
+    #repertoire
+    .transport
+    .current
+    output {
+    font-size: 11px;
+  }
+  body[data-variant="scene"].analysis
+    #lab
+    #repertoire
+    .transport
+    .speed
+    select {
+    max-width: 52px;
+    font-size: 12px;
+  }
+  body[data-variant="table"] #lab #repertoire {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  body[data-variant="table"].analysis #lab #repertoire .study {
+    margin-top: 0;
+    padding: 0;
+  }
+  body[data-variant="table"] #lab #repertoire .study #explain {
+    display: none;
+  }
+  body[data-variant="table"] #lab .book {
+    grid-row: 3;
+    justify-content: flex-end;
+  }
+}
+
+/* Keep the selected parts visible, even when the canvas is only 176px high. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body[data-variant="scene"].analysis #lab #repertoire {
+    --accent: #ffdc9b;
+    --faint: #f4dfc8;
+    --wash: #fff2cf19;
+    color: #fff9ed;
+    border-radius: 6px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 38% 60%, #715d48, #2a221c 75%);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0 10px;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .theatre {
+    display: contents;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .theatre .stage-slot {
+    position: relative;
+    grid-area: 1 / 1 / 3 / 2;
+    inset: auto;
+    z-index: auto;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .theatre .work {
+    position: static;
+    grid-area: 1 / 2 / 2 / 3;
+    background: none;
+    padding: 6px 6px 0 0;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .theatre .work h1 {
+    font-size: 18px;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .theatre .transport {
+    grid-area: 3 / 1 / 4 / 2;
+    z-index: 2;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .study {
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: start;
+    padding: 0 8px 0 0;
+  }
+  body[data-variant="scene"].analysis
+    #lab
+    .study
+    .poses
+    button[aria-pressed="true"],
+  body[data-variant="scene"].analysis #lab .study #marks[aria-pressed="true"] {
+    color: #291d14;
+    background: #fff0d3;
+  }
+  body[data-variant="scene"].analysis #lab .study button:focus-visible {
+    outline-color: #ffdc9b;
+  }
+  body[data-variant="scene"].analysis #lab #repertoire .study .poses button {
+    padding: 0 5px;
+  }
+  body[data-variant="scene"].analysis
+    #lab
+    #repertoire
+    .study
+    .pose-title
+    h2
+    span {
+    display: block;
+  }
+}
+
+/* A single way back, even when the host and the proof switcher are hidden. */
+body.calm.reading #lab #reveal {
+  position: absolute;
+  z-index: 10;
+  right: 12px;
+  top: 12px;
+  display: inline-flex;
+  background: #fffcf1d9;
+  color: #3d3227;
+  opacity: 0.78;
+}
+body[data-variant].calm.reading
+  #lab
+  #repertoire
+  :is(
+    .work,
+    .transport,
+    .cameras,
+    .study,
+    .book,
+    .programme,
+    .caption,
+    #guides
+  ) {
+  display: none;
+}
+body[data-variant].calm.reading #lab #repertoire :is(.theatre, .desk, .plate) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+}
+body[data-variant].calm.reading #lab #repertoire .stage-slot {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  flex: 1;
+  border-radius: 0;
+}
+body.calm.reading #lab #repertoire {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+}
+body.calm.reading #lab #subnav {
+  display: none;
+}
+body.calm.reading #lab #reveal:focus-visible,
+body.calm.reading #lab #reveal:hover {
+  opacity: 1;
+}

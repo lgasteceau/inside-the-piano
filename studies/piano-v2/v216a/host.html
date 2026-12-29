@@ -1,0 +1,32 @@
+<script>
+  // Keep the host on the real Jouer tab and leave the study query intact.
+  {
+    const url = new URL(location.href);
+    url.searchParams.set("mode", "jouer");
+    url.searchParams.set("inspect", "");
+    history.replaceState(null, "", url);
+    window.addEventListener("DOMContentLoaded", () => {
+      const root = document.documentElement;
+      const observer = new MutationObserver(() => {
+        if (!document.querySelector(".play-space")) delete root.dataset.calm;
+      });
+      observer.observe(document.getElementById("root"), {childList:true});
+    });
+  }
+</script>
+<style>
+  .lab[data-mode="jouer"] .mast .play-sound { display:none !important }
+  .lab[data-mode="jouer"] .mast .tools::before {
+    content: "Étude sans son";
+    color: #63584d;
+    font: 500 13px Geist, sans-serif;
+    white-space: nowrap;
+    margin-right: 5px;
+  }
+  @media(max-width: 900px) and (min-width: 686px), (max-height: 500px) and (min-width: 560px) {
+    .lab[data-mode="jouer"] .mast .tools::before { content:""; margin:0 }
+  }
+  html[data-calm] .lab[data-mode="jouer"] .mast {display:none!important}
+  html[data-calm] .lab[data-mode="jouer"] {width:100%;max-width:none;margin:0;padding:0}
+  html[data-calm] .lab[data-mode="jouer"] .play-space {height:100dvh!important}
+</style>

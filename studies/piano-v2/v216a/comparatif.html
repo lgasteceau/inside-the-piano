@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Le répertoire · Inside the Piano V2.16-A</title>
+    <link rel="icon" href="data:,">
+    <style>
+      *{box-sizing:border-box}
+      :root {background:#f8f3e8;color:#2b2119;accent-color:#94342e;font:16px/1.5 system-ui,sans-serif}
+      body{margin:0 auto;width:min(94%,1760px);padding:clamp(16px,3vw,54px) 0}
+      h1,h2,p{margin:0}
+      h1{font:500 clamp(31px,3.8vw,60px)/1.07 Georgia,serif;letter-spacing:-.03em}
+      h2{font:520 clamp(21px,1.9vw,29px)/1.12 Georgia,serif;letter-spacing:-.02em}
+      h2 em{color:#8e342b;margin-right:8px}
+      header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px}
+      header a{color:inherit;text-decoration:none}
+      header span{font-size:14px;color:#62513b}
+      p{max-width:76ch;color:#5a493b}
+      header+p{margin:12px 0 24px}
+      nav,fieldset,.title{display:flex;align-items:center;gap:5px}
+      nav,.title{justify-content:space-between;flex-wrap:wrap}
+      nav{border-block:1px solid #c9b795;gap:10px;padding-block:10px}
+      fieldset{margin:0;border:0;padding:0;max-width:100%;flex-wrap:wrap}
+      a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:550 14px/1.3 system-ui,sans-serif;color:#893129;cursor:pointer;text-underline-offset:4px;}
+      button{border:0;background:transparent;border-radius:4px;padding:0 12px;color:#46382c}
+      button[aria-pressed=false]:hover,a:hover{color:#4d241c;background:#e8ddc8}
+      button[aria-pressed=true]{color:white;background:#90332e}
+      button[aria-pressed=true]:hover{color:white;background:#75231f}
+      :focus-visible{outline:3px solid #94342e;outline-offset:3px}
+      main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-block:26px}
+      article{min-width:0}
+      .title{margin-bottom:10px}
+      .shot{display:block;cursor:zoom-in}
+      img{display:block;width:100%;height:auto;border-radius:5px;outline:1px solid #ccbfa9}
+      article p{margin-top:14px;font-size:15px}
+      body[data-device="mobile"] main{max-width:1214px;margin:auto}
+      footer{border-top:1px solid #c9b795;padding:14px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
+      footer p{font-size:14px}
+      code{color:#51331f;font-size:13px;overflow-wrap:anywhere}
+      body[data-device="mobile"] article{max-width:390px}
+      #scene-info{margin-top:12px;font-size:14px}
+      @media(max-width:980px){
+        main{grid-template-columns:1fr}
+        body[data-device="mobile"] main{justify-items:center}
+        nav{gap:4px}
+        button{font-size:13px;padding:0 8px}
+        fieldset{gap:0}
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Le répertoire de <em>Jouer</em></h1>
+      <span>Inside the Piano · V2.16-A</span>
+    </header>
+    <p>Frédéric Chopin, Prélude en mi mineur, op. 28 nº 4. Choisissez un format et un mode pour comparer les trois pistes à cadrage équivalent. Chaque capture s’ouvre en grand.</p>
+    <nav aria-label="Comparer les propositions">
+      <fieldset aria-label="Format">
+        <button data-device="bureau" aria-pressed="true">Ordinateur</button>
+        <button data-device="mobile" aria-pressed="false">Téléphone</button>
+        <button data-device="paysage" aria-pressed="false">Paysage</button>
+      </fieldset>
+      <fieldset aria-label="Mode">
+        <button data-mode="contemplation" aria-pressed="true">Contemplation</button>
+        <button data-mode="analyse" aria-pressed="false">Analyse</button>
+      </fieldset>
+    </nav>
+    <p id="scene-info" role="status"></p>
+    <main></main>
+    <footer>
+      <p>Les images se consultent hors ligne. Pour ouvrir les prototypes sans son, lancer depuis la racine du dépôt <code>node studies/piano-v2/v216a/preview.mjs</code>.</p>
+      <a id="sheet" href="review/ordinateur.jpg">Ouvrir la planche des deux modes</a>
+    </footer>
+    <noscript>
+      <a href="review/ordinateur.jpg">Ordinateur</a> · <a href="review/mobile.jpg">Téléphone</a> · <a href="review/paysage.jpg">Paysage</a>
+    </noscript>
+    <script>
+      const content=[
+        ["programme","Le programme","La fiche introduit l’œuvre et reste à côté du piano. Le geste isolé prend sa place en Analyse."],
+        ["scene","La scène","Le piano occupe tout le fond. Le titre et les commandes se retirent ensemble pour dégager la vue."],
+        ["table","La table de lecture","L’index permet de viser une mesure. Sur téléphone, il se parcourt horizontalement."],
+      ];
+      const url=new URL(location.href);
+      let device=["mobile","paysage"].includes(url.searchParams.get("format"))?url.searchParams.get("format"):"bureau";
+      let mode=url.searchParams.get("vue")==="analyse"?"analyse":"contemplation";
+      function show(){
+        document.body.dataset.device=device;
+        for(const b of document.querySelectorAll("nav button")){
+          b.setAttribute("aria-pressed",String(b.dataset.device===device||b.dataset.mode===mode));
+        }
+        const analyse=mode==="analyse";
+        const sizes={bureau:"1 366 × 880",mobile:"390 × 844",paysage:"844 × 390"};
+        const info=document.getElementById("scene-info");
+        info.textContent=sizes[device]+(analyse?" · Passage 16 à 18, vitesse 0,75×. La frappe du do central illustre le mécanisme indépendamment de la pièce.":" · Piano entier, repère sur la levée, commandes affichées.");
+        const host=location.protocol==="file:"?"http://127.0.0.1:5761":location.origin;
+        document.querySelector("main").innerHTML=content.map(([key,title,description],i)=>{
+          const letter="ABC"[i];
+          const image=`review/${letter.toLowerCase()}-${device}-${mode}.webp`;
+          return `<article>
+            <div class="title">
+              <h2><em>${letter}</em> ${title}</h2>
+              <a href="${host}/?variant=${key}${analyse?"&amp;vue=analyse&amp;mesure=16&amp;debut=16&amp;fin=18&amp;vitesse=0.75&amp;boucle=1&amp;geste=frappe":""}" aria-label="Essayer ${title}">Essayer</a>
+            </div>
+            <a class="shot" href="${image}" aria-label="Agrandir ${title}">
+              <img src="${image}" alt="${title}, ${mode}, ${sizes[device]}">
+            </a>
+            <p>${description}</p>
+          </article>`;
+        }).join("");
+        document.getElementById("sheet").href=`review/${device==="bureau"?"ordinateur":device}.jpg`;
+      }
+      for(const b of document.querySelectorAll("nav button")){
+        b.onclick=()=>{
+          mode=b.dataset.mode||mode;
+          device=b.dataset.device||device;
+          show();
+          if(location.protocol!=="file:"){
+            url.searchParams.set("vue",mode);url.searchParams.set("format",device);
+            history.replaceState(null,"",url);
+          }
+        };
+      }
+      show();
+    </script>
+  </body>
+</html>

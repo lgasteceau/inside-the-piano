@@ -1,0 +1,612 @@
+/* Local extension of the paper, serif and iron-red palette of the V2 tour. */
+body {
+  --wash: #f0e7d8;
+  --on: #fffaf0;
+  --faint: #645749;
+  --rule: #cec1aa;
+  --bronze: #805823;
+  --proof-space: 0px;
+}
+body.proofing:not(.wide, .calm, .clean) {
+  --proof-space: 52px;
+}
+#lab {
+  position: relative;
+  height: calc(100dvh - var(--proof-space));
+}
+#lab :is(button, input, select) {
+  font-variant-numeric: tabular-nums;
+}
+#lab .icon {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+#lab button svg,
+#lab a svg,
+#lab .speed svg {
+  height: 19px;
+  width: 19px;
+  flex-shrink: 0;
+}
+#lab :is(#reveal, #shrink, #proof),
+body:not(.reading) #lab :is(.lenses, #plain),
+.reading #lab > :is(header, .dock, .read, #notice),
+#lab .study,
+.reading #lab .instrument :is(.top, #lens),
+.reading:not(.analysis.marked) #lab #guides {
+  display: none;
+}
+.reading.wide #lab #shrink {
+  display: inline-flex;
+}
+.reading #lab #board {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.reading #lab .instrument,
+.reading #lab .instrument .display {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  background: none;
+  border-radius: 0;
+  flex: 1 1 0;
+}
+.reading:not([data-view="e"]) #stage {
+  pointer-events: none;
+}
+.reading #lab .instrument #stage {
+  background: none;
+}
+.reading:not([data-view="e"]) .stage-slot {
+  background: radial-gradient(ellipse at 48% 32%, #fffdf7, #e0d6c6);
+}
+.reading #lab .stage-slot {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.reading #lab :is(.stage-slot, .plate, .desk, .theatre) {
+  isolation: isolate;
+}
+#lab #subnav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+  min-height: 70px;
+}
+#lab
+  :is(
+    .branches,
+    .lenses,
+    .actions,
+    .cameras,
+    .stepping,
+    .tools-rep,
+    .poses,
+    .pose-title,
+    .index-heading,
+    .resolve,
+    .loop-field
+  ) {
+  display: flex;
+  align-items: center;
+}
+#lab :is(.branches, .lenses) {
+  gap: 6px;
+}
+#lab :is(.branches, .lenses, .cameras, .poses) button {
+  position: relative;
+  border-radius: 0;
+  color: var(--faint);
+  font-weight: 500;
+  white-space: nowrap;
+}
+#lab .branches button {
+  padding: 0 12px;
+  font-size: 16px;
+}
+#lab .lenses button {
+  padding: 0 14px;
+  border-radius: 5px;
+}
+#lab .actions button {
+  color: #42372a;
+}
+#lab .cameras button {
+  padding: 0 12px;
+  color: inherit;
+  min-width: 44px;
+}
+#lab .poses button {
+  padding: 0 10px;
+}
+#lab .branches button:first-child {
+  padding-left: 0;
+}
+#lab .branches button:first-child[aria-pressed="true"]:after {
+  left: 0;
+}
+#lab .branches [aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 650;
+}
+#lab .branches [aria-pressed="true"]::after {
+  content: "";
+  height: 2px;
+  position: absolute;
+  bottom: 1px;
+  inset-inline: 11px;
+  background: currentColor;
+}
+#lab .lenses {
+  margin-left: auto;
+  gap: 1px;
+}
+#lab .lenses button[aria-pressed="true"] {
+  font-weight: 600;
+  background: #ede2ce;
+  color: #58291f;
+}
+#lab .actions {
+  gap: 4px;
+}
+body:not(.reading) #lab #subnav {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+}
+body:not(.reading) #lab > header {
+  height: 70px;
+  justify-content: center;
+  display: flex;
+}
+#lab .work h1 {
+  display: block;
+  color: inherit;
+  font:
+    530 clamp(32px, 3.8vw, 68px) / 1.08 Source,
+    Georgia,
+    serif;
+  letter-spacing: -0.037em;
+  white-space: normal;
+}
+body:not(.reading) #lab > header h1,
+body:not(.reading) #lab #subnav .actions {
+  display: none;
+}
+#lab #repertoire {
+  display: grid;
+  flex: 1 0 0;
+  min-height: 435px;
+  isolation: isolate;
+}
+#lab .work h1 em {
+  display: block;
+  font:
+    435 0.94em / 1.1 Source,
+    Georgia,
+    serif;
+  font-style: italic;
+  color: inherit;
+  margin: 0;
+}
+#lab #repertoire .work h1 {
+  position: static;
+  clip-path: none;
+}
+#lab .work .author {
+  font-size: 18px;
+  font-weight: 550;
+  margin-top: 24px;
+  color: inherit;
+}
+#lab .work .opus {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--faint);
+  font-size: 15px;
+  margin-top: 4px;
+}
+#lab .work i {
+  font:
+    italic 480 1.14em Source,
+    serif;
+}
+#lab .work [data-record] {
+  margin-left: 0;
+  padding: 0 10px 0 0;
+  color: var(--accent);
+}
+#lab .cameras {
+  gap: 6px;
+  justify-content: center;
+}
+#lab :is(.cameras, .poses) button[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 650;
+  background: #eee3d2;
+  border-radius: 4px;
+}
+#lab dialog h2 {
+  font:
+    590 25px / 1.22 Source,
+    Georgia,
+    serif;
+  padding-right: 24px;
+  letter-spacing: -0.02em;
+}
+#lab .study h2 {
+  font:
+    600 19px / 1.2 Source,
+    serif;
+  letter-spacing: -0.02em;
+}
+#lab .study h2 span {
+  font:
+    480 13px Geist,
+    sans-serif;
+  letter-spacing: 0;
+}
+#lab .study #explain {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--faint);
+  max-width: 44ch;
+}
+#lab .poses {
+  gap: 4px;
+}
+#lab #marks {
+  padding: 0 10px;
+  gap: 6px;
+  min-width: 44px;
+}
+#lab .pose-title {
+  justify-content: space-between;
+  gap: 6px;
+}
+.analysis #lab .study {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Manual navigation, progress, speed and repetition. */
+#lab .transport {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.3vw, 24px);
+  border-top: 1px solid var(--rule);
+  min-height: 86px;
+  padding: 14px 0;
+}
+#lab .stepping {
+  gap: 4px;
+}
+#lab .speed svg {
+  pointer-events: none;
+  position: absolute;
+  right: 5px;
+  width: 15px;
+}
+#lab .stepping button svg {
+  width: 17px;
+}
+#lab #run {
+  background: var(--accent);
+  color: #fffaf0;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+}
+#lab #run:hover {
+  background: #70231f;
+}
+#lab #run svg {
+  width: 23px;
+  height: 23px;
+}
+#lab .current {
+  min-width: 98px;
+}
+#lab .current output {
+  display: block;
+  font:
+    550 13px / 1.4 Mono,
+    monospace;
+  white-space: nowrap;
+}
+#lab #round {
+  display: block;
+  font:
+    500 12px / 1.2 Geist,
+    sans-serif;
+  color: var(--accent);
+}
+#lab .tools-rep {
+  gap: 4px;
+}
+#lab .tools-rep button:not(.icon) {
+  padding: 0 9px;
+}
+#lab :is(#again[aria-pressed="true"], #marks[aria-pressed="true"]) {
+  color: var(--accent);
+  background: #eee3d2;
+}
+#lab #again[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#lab #again {
+  position: relative;
+}
+#lab :is(#again, #pass) svg {
+  width: 18px;
+}
+#lab #pass svg:nth-child(2) {
+  display: none;
+}
+#lab .speed {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+#lab .speed select {
+  font:
+    540 14px Geist,
+    sans-serif;
+  color: inherit;
+  min-height: 44px;
+  padding: 0 24px 0 8px;
+  background: transparent;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  appearance: none;
+}
+#lab .picks select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fffcf5;
+  min-height: 44px;
+}
+#lab .speed select:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+#lab .position {
+  flex: 1;
+  min-width: 0;
+  padding: 0 9px;
+}
+#lab .line {
+  position: relative;
+}
+#lab #seek {
+  --track: #d2c3ad;
+  height: 44px;
+  position: relative;
+  z-index: 1;
+}
+#lab .ticks {
+  position: absolute;
+  inset: 1px 9px 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#lab .ticks i {
+  font:
+    500 11px / 1 Mono,
+    monospace;
+  color: var(--faint);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 1px;
+  height: 43px;
+}
+#lab .ticks i:before {
+  content: "";
+  height: 6px;
+  background: currentColor;
+  width: 1px;
+}
+#lab .ticks i:empty:before {
+  height: 3px;
+  opacity: 0.72;
+}
+#lab .ticks i.marked:before {
+  background: var(--accent);
+  height: 9px;
+  width: 2px;
+}
+#lab .ticks i.outside:before {
+  opacity: 0.2;
+}
+#lab .ticks i:not(:empty):nth-child(2) {
+  font-size: 0;
+}
+
+/* Local dialogs and the optional review switcher. */
+#lab dialog {
+  width: min(475px, calc(100% - 24px));
+  max-height: calc(100dvh - 26px);
+  padding: 28px;
+  color: var(--ink);
+  background: #fffcf5;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 12px 48px #29191236;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#lab dialog::backdrop {
+  background: #241c1666;
+}
+#lab dialog form[method="dialog"]:first-child {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+#lab dialog p {
+  font:
+    400 15px / 1.52 Geist,
+    sans-serif;
+  color: #44382e;
+  margin: 12px 0;
+}
+#lab dialog h3 {
+  font-size: 16px;
+  margin-top: 22px;
+}
+#lab dialog .byline {
+  color: var(--accent);
+  font-weight: 550;
+  margin-top: 5px;
+}
+#lab dialog .credit {
+  font-size: 13px;
+  color: var(--faint);
+}
+#lab .primary {
+  background: var(--accent);
+  color: #fffaf0;
+}
+#lab .primary:hover {
+  background: #71241d;
+}
+#lab .picks {
+  display: flex;
+  gap: 20px;
+}
+#lab .picks label {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  flex: 1;
+}
+#lab .loop-field {
+  gap: 9px;
+  min-height: 44px;
+  margin: 12px 0;
+}
+#lab .loop-field input {
+  width: 19px;
+  height: 19px;
+}
+#lab #issue {
+  color: #892b23;
+}
+#lab .resolve {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#lab #proof {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  align-items: center;
+  background: #29241f;
+  color: #faf5eb;
+  border-radius: 25px;
+  box-shadow: 0 3px 8px #2b23161c;
+  overflow: hidden;
+}
+body.proofing:not(.wide, .calm, .clean) #lab #proof {
+  display: flex;
+}
+#lab #proof button {
+  font:
+    500 13px Geist,
+    sans-serif;
+  color: inherit;
+  white-space: nowrap;
+}
+#lab #proof button:focus-visible {
+  outline-color: #f6dcb1;
+  outline-offset: -5px;
+}
+#lab #proof button:hover {
+  background: #4f4539;
+}
+#lab #proof #design {
+  min-width: 164px;
+  padding: 0 6px;
+}
+#lab #design span {
+  font:
+    600 13px Mono,
+    monospace;
+  color: #f4cd8a;
+}
+#lab #choices h2 {
+  margin-bottom: 20px;
+}
+#lab #choices [data-variant] {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 0;
+  border-top: 1px solid var(--rule);
+  min-height: 56px;
+  font-size: 16px;
+}
+#lab #choices [data-variant][aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+#lab #choices [data-variant] i {
+  font:
+    italic 600 21px Source,
+    serif;
+  margin-right: 8px;
+}
+#lab #choices [data-variant] svg {
+  margin-left: auto;
+}
+#lab #choices a {
+  margin-top: 12px;
+}
+
+.reading #lab #guides svg {
+  font:
+    550 12px Geist,
+    sans-serif;
+}
+.reading #lab #guides span {
+  display: none;
+}
+#lab .compact-view,
+#lab :is(.desk, .theatre) .flourish {
+  display: none;
+}
+.reading #lab .instrument #board {
+  clip-path: inset(100%);
+}
+#lab .compact-camera {
+  display: none;
+}
