@@ -1,10 +1,16 @@
 # Inside the Piano
 
-## V2.14.2 · Commandes de jeu · en revue locale
+## V2.17 · Répertoire dans Jouer · revue locale
+
+[Jeu libre](http://127.0.0.1:5770/?mode=jouer) · [Programme](http://127.0.0.1:5770/?mode=jouer&rep-jeu=repertoire) · [Boucle de contrôle](http://127.0.0.1:5770/?mode=jouer&rep-vue=analyse&rep-debut=16&rep-fin=16&rep-boucle=1&rep-vitesse=0.75) · [Comparatif, captures et contrôles](V217.md).
+
+À la racine, lancer `npm run build:v2 && npm run preview:v2`. Le serveur local lit les prises autorisées à la demande. Les exercices synthétiques démarrent sur action explicite et requièrent cette banque.
+
+## V2.14.2 · Commandes de jeu · témoin validé en `69ceb1e`
 
 [Observer](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Étude locale des feutres](http://127.0.0.1:5720/?etude=feutres) · [Comparatifs et contrôles](V2142.md) · [Préparation de la consolidation](../../docs/piano-v2/consolidation-v2142.md).
 
-Depuis la racine, lancer `npm run preview:v2` pour ouvrir le paquet local. Pour le reconstruire, utiliser d’abord `npm run build:v2`. Le rendu C est utilisé dans la visite. Dans Jouer, choisir la plage de notes pour déplier le registre des 88 touches. L’activation du son demande la banque privée de V2.13. La vue reste utilisable en silence.
+Pour le paquet conservé dans `build/piano-v2142`, utiliser `npm run preview:v2 -- --v2142` dans un second terminal.
 
 ## V2.14.1 · Navigation et accords à froid · témoin validé en `07ebc674`
 

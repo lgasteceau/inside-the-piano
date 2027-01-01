@@ -10,6 +10,11 @@ function patch(source, before, after) {
 // Adapt the validated studies only in this isolated browser entry.
 function transform(source, id) {
   if (id.endsWith("/clavier88/bank.ts")) {
+    source = patch(
+      source,
+      "!this.used(old)) ?? list[0]",
+      '!this.used(old) && !this.pinned?.has(old)) ?? (this.pinned?.size ? (()=>{throw Error("Fenêtre PCM saturée")})() : list[0])',
+    );
     const start = source.indexOf("// A classic script"),
       end = source.indexOf("export class Bank");
     if (start < 0 || end <= start) throw Error("Chargeur de prises à vérifier");
@@ -32,13 +37,29 @@ function transform(source, id) {
       "transition.cancel();labels3d.dispose();",
     );
     code = patch(code, "gl.dispose();", "gl.dispose();gl.forceContextLoss();");
+    // A tall viewport must fit the width of the whole open grand.
+    code = patch(
+      code,
+      "Math.max(2.03, camera.aspect * (w < 650 ? 2.75 : 2.16))",
+      "Math.max(2.03, camera.aspect * (document.body.classList.contains('reading') ? 2.30 : w < 650 ? 2.75 : 2.16))",
+    );
+    code = patch(
+      code,
+      "w < 780 && h > 255",
+      "w < 780 && (h > 255 || (w < 540 && h > 160 && document.body.classList.contains('reading')))",
+    );
+    code = patch(
+      code,
+      "? 0.51",
+      "? document.body.classList.contains('reading') ? Math.max(0.51, camera.aspect * 0.39) : 0.51",
+    );
     return `import {travel} from "../piano-v2/play-camera";\n${code}`;
   }
   if (id !== `${root}app.ts`) return;
   let code = patch(
     source,
     "const piano = new Piano([0, 12, 24].includes(requested) ? requested : 0);",
-    "const piano = new PlayEngine(refresh);",
+    "let reader; const piano = new PlayEngine(refresh);",
   );
   code = patch(
     code,
@@ -53,7 +74,7 @@ function transform(source, id) {
   code = patch(
     code,
     'select("3d");\nnew ResizeObserver',
-    'piano.bind(stop);\nselect("3d");\nnew ResizeObserver',
+    'piano.bind(()=>{reader?.pause();stop()});\nselect("3d");\nnew ResizeObserver',
   );
   code = patch(
     code,
@@ -69,11 +90,43 @@ function transform(source, id) {
     });
   `,
   );
+  code = patch(
+    code,
+    "frame = 0;\n  const t = now();",
+    "frame = 0; if(reader?.active) return reader.draw(); const t = now();",
+  );
+  for (const name of ["play", "release", "pedal"]) {
+    const signature = code.match(
+      new RegExp(`function ${name}\\([^\\n]+\\) [{]`),
+    )?.[0];
+    if (!signature) throw Error(name);
+    code = patch(code, signature, signature + " if(reader?.active)return;");
+  }
+  code = patch(
+    code,
+    "window.onkeydown = (e) => {",
+    "window.onkeydown = (e) => { if(reader?.active)return;",
+  );
+
+  code = patch(
+    code,
+    "window.onblur = stop;",
+    "window.onblur = ()=>reader?.active ? reader.pause() : stop();",
+  );
+  code = patch(
+    code,
+    "if (document.hidden) stop();",
+    "if (document.hidden) window.onblur();",
+  );
   code = code.replaceAll(
     "reduced.matches",
     '(reduced.matches||params.has("fixe"))',
   );
-  return `${code}\nimport {PlayEngine} from "../piano-v2/play-engine";import "../piano-v2/play.css";import {installRegister} from "../piano-v2/play-register";installRegister();`;
+  return `${code}\nimport {PlayEngine} from "../piano-v2/play-engine";import "../piano-v2/play.css";import {installRegister} from "../piano-v2/play-register";installRegister();
+  import {mount} from "../piano-v2/repertoire/study.mjs";
+  reader=mount({piano,stop,resize,wake,refresh,windowAt,select,
+    render:poses=>view.draw(poses),reduced:()=>reduced.matches||params.has("fixe")});
+  `;
 }
 export async function buildPlay() {
   const bundle = await build({

@@ -403,6 +403,11 @@ function useVisit(v: Visit, n: Nav, landing: boolean, paperClock: boolean) {
       if (gallery) q.set("galerie", gallery);
       remember(q);
       if (v.inspect) return;
+      if (n.mode === "jouer") {
+        new URLSearchParams(location.search).forEach((value, key) => {
+          if (key.startsWith("rep-")) q.set(key, value);
+        });
+      }
       if (n.fallback) q.set("diagramme", "1");
       const url = location.pathname + (q.size ? `?${q}` : "");
       if (location.pathname + location.search !== url)
@@ -631,6 +636,7 @@ function Study() {
   useLayoutEffect(() => {
     const exit = leavingPlay.current && !playing;
     leavingPlay.current = playing;
+    if (exit) document.documentElement.removeAttribute("data-calm");
     if (!exit || v.clock.reduced || v.capture) return;
     document
       .querySelector(".lab > main")

@@ -33,11 +33,13 @@ export function allowed(name) {
 // running preview's chunks or expose files left in the output directory.
 export async function readArtifact(reference = false) {
   const prior =
-    reference === "2.14.1"
-      ? { version: "2.14.1", id: "ffd59ccd18e676b0" }
-      : reference
-        ? { version: "2.14.0", id: "ef08e8dcfd456ea9" }
-        : null;
+    reference === "2.14.2"
+      ? { version: "2.14.2", id: "5ba00ad60f5d7b9a" }
+      : reference === "2.14.1"
+        ? { version: "2.14.1", id: "ffd59ccd18e676b0" }
+        : reference
+          ? { version: "2.14.0", id: "ef08e8dcfd456ea9" }
+          : null;
   const dist = prior
     ? resolve(root, `../../build/piano-v${prior.version.replaceAll(".", "")}`)
     : folder;

@@ -2802,3 +2802,16 @@
     transition: opacity 180ms ease-out;
   }
 }
+
+html[data-calm] .lab[data-mode="jouer"] .mast {
+  display: none !important;
+}
+html[data-calm] .lab[data-mode="jouer"] {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+html[data-calm] .lab[data-mode="jouer"] .play-space {
+  height: 100dvh !important;
+}
