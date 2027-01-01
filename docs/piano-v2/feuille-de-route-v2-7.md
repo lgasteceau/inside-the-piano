@@ -154,15 +154,31 @@ Avant toute diffusion, confirmer le rendu sur téléphone physique, l’écoute 
 
 Avant diffusion, apprécier au casque ou sur haut-parleurs le délai à chaud et le compromis à froid. À 2 Mbit/s, la cohérence de l’accord est rétablie mais les quatre prises peuvent demander trois secondes. Vérifier également le jeu sur écran tactile physique et Safari. V2.14 reste disponible en `b27a2b2`. La lecture autonome reste à arbitrer. Imports et synchronisations Timeline suspendus.
 
-## V2.14.2 · Commandes de jeu et consolidation Git · en revue locale
+## V2.14.2 · Commandes de jeu · intégrée dans develop en `69ceb1e`
 
 [Visite](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Comparatifs, essais et limites](../../studies/piano-v2/V2142.md). La visite garde le rendu C. La comparaison A/B/C reste dans l’[étude locale des feutres](http://127.0.0.1:5720/?etude=feutres). Le bouton du registre réunit clavier miniature, curseur et sauts d’octave. Forte, Maintien et Tout arrêter restent directement accessibles. La scène gagne 20 px de hauteur à 1 366 × 880 et 57 px à 390 × 844.
 
-L’[inventaire et la simulation vers develop](consolidation-v2142.md) distinguent les 15 commits sauvegardés et les fichiers locaux proposés. Aucune intégration effective. Décider après revue du périmètre à conserver et du moment où déclencher les contrôles distants. La V1 et les données privées restent séparées. Les imports et synchronisations Timeline restent suspendus.
+L’[inventaire de consolidation](consolidation-v2142.md) documente la préparation de cette intégration. Le paquet témoin reste disponible avec `npm run preview:v2 -- --v2142`.
 
-## Suite à arbitrer · Suivre une lecture autonome synchronisée
+## V2.15 à V2.16 · Études du lecteur
 
-Choisir une œuvre admissible et suivre les frappes à vitesse réglable. Vérifier pause, reprise et boucles sans double attaque ni note bloquée. Pour toute œuvre, conserver la preuve de l’édition du domaine public vérifiée d’au moins 95 ans ou l’origine du matériel fourni par Loïc. Documenter séparément les données d’interprétation et la banque sonore.
+Le [cadrage](v2150/README.md) et les travaux sur les sources, la mécanique et les attaques ont été menés séparément. Le moteur V2.15.5 (`44a157d`) et le répertoire hybride V2.16-B (`9147274`) sont les deux études validées à l’origine du lecteur. Les sources musicales restent hors des exercices de contrôle.
+
+## V2.17 · Répertoire dans Jouer · version validée
+
+[Comparatif et essais](../../studies/piano-v2/V217.md). Le jeu libre reste le point d’entrée. Contemplation et Analyse partagent le transport du piano. Les deux exercices synthétiques permettent de vérifier accords, répétitions et pédale. La V2.17 est validée et son [paquet](http://127.0.0.1:5770/?mode=jouer) est conservé séparément.
+
+## V2.17.1 · Consolider le parcours · version validée
+
+[Comparatif V2.17 et V2.17.1](../../studies/piano-v2/V2171.md) · [Boucle 16–18](http://127.0.0.1:5771/?mode=jouer&rep-vue=analyse&rep-debut=16&rep-fin=18&rep-boucle=1&rep-vitesse=0.75). Repérer la mesure, le tour et la pédale sur petit écran. Changer de vitesse pendant une résonance sans réattaquer. Quitter la boucle au terme du tour ou revenir immédiatement au jeu libre. Confirmer à l’écoute les transitions et vérifier le tactile physique, Safari et Firefox. La préproduction et la V1 restent séparées. Imports et synchronisations Timeline restent suspendus.
+
+## V2.18 · Première œuvre du répertoire
+
+- **V2.18-A** · Finaliser la vérification musicologique du Prélude en mi mineur, op. 28 nº 4 de Frédéric Chopin. Reprendre la levée et les 25 mesures sur la gravure Breitkopf & Härtel de 1839, cotage 6088, p. 7, avec une attention particulière aux mesures 16 et 19. Séparer la notation des choix d’interprétation et soumettre le bilan à revue.
+- **V2.18-B** · Après validation, intégrer l’interprétation, les nuances, la pédale et les variations de tempo.
+- **V2.18-C** · Mettre en scène les caméras pour suivre le jeu en Contemplation et en Analyse.
+
+Suivre les frappes à vitesse réglable. Vérifier pause, reprise et boucles sans double attaque ni note bloquée. Pour toute œuvre, conserver la preuve de l’édition du domaine public vérifiée d’au moins 95 ans ou l’origine du matériel fourni par Loïc. Documenter séparément les données d’interprétation et la banque sonore.
 
 ## Diffusion FR/EN, SEO et PWA · Échéance à arbitrer
 

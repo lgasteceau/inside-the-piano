@@ -1,6 +1,6 @@
 import { composition, icon } from "./parts.mjs";
 
-// A is an entrance, never a third playback mode. B and C retain their controls.
+// Both layouts share the same programme and navigation controls.
 export function installNavigation(lab) {
   lab.querySelector(".lenses").insertAdjacentHTML(
     "beforebegin",
@@ -41,13 +41,18 @@ export function layout(page, state) {
     choice.add(new Option("Accords et pédale", "accords"));
     choice.add(new Option("Répétitions", "repetitions"));
     choice.value = state.cursor.id;
-    page.querySelector(".opus").replaceWith(choice);
+    const hint = document.createElement("p");
+    hint.className = "exercise-hint";
+    hint.textContent =
+      state.cursor.id === "accords"
+        ? "Observez les cinq touches remonter pendant que la pédale prolonge le son."
+        : "Suivez le retour du marteau entre les douze frappes du do central.";
+    page.querySelector(".opus").replaceWith(choice, hint);
     page.querySelector(".transport").remove();
     page.querySelector(".study").remove();
     page.querySelector(".cameras").remove();
     page.insertAdjacentHTML("beforeend", entrances);
   } else if (state.analysis) {
-    page.querySelector(".reference span:last-child").textContent = "120 bpm";
     bindIndex(page.querySelector(".index"));
   }
   page.setAttribute(
@@ -97,7 +102,7 @@ function bindIndex(index) {
   });
 }
 
-export function updateIndex(cursor, title) {
+export function updateIndex(cursor) {
   const index = document.querySelector(".index");
   const focus = index.contains(document.activeElement)
     ? document.activeElement
@@ -123,17 +128,27 @@ export function updateIndex(cursor, title) {
         cell.offsetLeft - (strip.clientWidth - cell.offsetWidth) / 2;
     }
   }
-  index.querySelector("#mark").textContent = title;
+  index.querySelector("#extent").textContent =
+    cursor.whole && !cursor.loop ? "Levée et 25 mesures" : rangeLabel(cursor);
 }
 
+export function bounds(cursor) {
+  const first = cursor.first || "L";
+  const end = cursor.last || "L";
+  return first === end ? String(first) : first + "–" + end;
+}
+export function rangeLabel(cursor) {
+  return (
+    (cursor.loop ? "Boucle " : "Passage ") +
+    bounds(cursor).replace(/^L/, "Levée")
+  );
+}
 export function marker(cursor) {
   const pos = cursor.at ? `Mesure ${cursor.at}` : "Levée";
   const parts = [pos];
   if (!cursor.whole || cursor.loop) {
-    const first = cursor.first || "L";
-    const end = cursor.last || "L";
-    const range = first === end ? first : `${first}–${end}`;
-    parts.push(`${cursor.loop ? "Boucle" : "Passage"} ${range}`);
+    parts.push(rangeLabel(cursor));
+    if (cursor.loop) parts.push("Tour " + cursor.turn);
   }
   if (cursor.rate !== 1)
     parts.push(`${String(cursor.rate).replace(".", ",")}×`);

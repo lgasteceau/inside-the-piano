@@ -66,7 +66,7 @@ export const dialogs = `
   <h2 id="record-title">Exercices synthétiques originaux</h2>
   <h3>Accords et pédale</h3><p>Observez les cinq marteaux puis levez les yeux vers les étouffoirs. La pédale forte prolonge le son après le retour des touches.</p>
   <h3>Répétitions</h3><p>Douze frappes du do central par mesure. Ralentissez pour suivre le retour du marteau.</p>
-  <p>La lecture active le son. Changez de vue pendant la lecture. Sélectionner une mesure ou revenir au programme met en pause.</p>
+  <p>La lecture active le son. Changez de vue pendant la lecture. Sélectionner une mesure ou revenir au programme met en pause. Au clavier, utilisez les flèches dans l’index puis Entrée. Échap suspend la lecture. Espace sur le bouton de lecture la reprend.</p>
   <p class="credit">Salamander Grand Piano V3 · Alexander Holm, édition de kinwie, CC BY 3.0.</p>
   <p>En vue Piano entier, faites glisser pour tourner ou utilisez les flèches sur le piano. Pincez ou utilisez + et − pour zoomer. Échap réaffiche les commandes.</p>
   <form method="dialog"><button class="primary">Retour au piano</button></form>
@@ -74,12 +74,13 @@ export const dialogs = `
 <dialog id="excerpt" aria-labelledby="excerpt-title">
   ${close}
   <h2 id="excerpt-title">Choisir un passage</h2>
-  <p>Les deux mesures sont incluses.</p>
+  <p>Le début et la fin sont inclus. La lecture reste en pause.</p>
   <form id="bounds">
     <div class="picks">
       <label>Début<select id="from">${options}</select></label>
       <label>Fin<select id="to">${options}</select></label>
     </div>
+    <button id="single" type="button"></button>
     <label class="loop-field"><input type="checkbox" id="loop"> Répéter ce passage</label>
     <p id="issue" role="alert"></p>
     <div class="resolve"><button id="entire" type="button">Tout l’exercice</button><button type="submit" class="primary">Appliquer</button></div>
@@ -92,7 +93,7 @@ const intro = `<div class="work">
     <p class="author">Exercice synthétique original</p>
     <p class="opus">120 bpm <span>·</span> <i>4/4</i></p>
   </div>
-  <button data-record aria-label="Exercices et crédits" title="Exercices et crédits">${icon("book")}<span>Exercices</span></button>
+  <button data-record aria-label="Guide des exercices et crédits" title="Guide des exercices et crédits">${icon("book")}<span>Guide</span></button>
 </div>`;
 const camera = `<div class="cameras" role="group" aria-label="Point de vue du piano">
   ${Object.entries(angles)
@@ -102,7 +103,7 @@ const camera = `<div class="cameras" role="group" aria-label="Point de vue du pi
 const focus = `<section class="study" aria-label="Mécanique en direct">
   <div class="pose-title"><h2>État du piano</h2>
   <button id="marks" aria-label="Afficher les repères mécaniques" title="Repères mécaniques">${icon("scope")}<span>Repères</span></button></div>
-  <p id="explain"></p>
+  <div id="explain"><span id="held"></span><span id="forte"></span></div>
 </section>`;
 const ruler = `<div class="position">
   <div class="line"><div class="ticks" aria-hidden="true">${Array.from({ length: lastMeasure + 1 }, (_, i) => `<i>${i === 0 ? "L" : i === 1 || i % 5 === 0 ? i : ""}</i>`).join("")}</div>
@@ -115,7 +116,7 @@ const transport = `<div class="transport" role="group" aria-label="Lecture sonor
     ${tool("run", "start", "Lire avec son")}
     ${tool("next-measure", "next", "Mesure suivante")}
   </div>
-  <div class="current"><output id="measure" aria-live="off"></output><span id="round"></span></div>
+  <div class="current"><output id="measure" aria-live="off"></output><span id="round"></span><div class="phase" aria-hidden="true"><div id="progress"></div></div></div>
   ${ruler}
   <div class="tools-rep">
     <label class="speed"><select id="rate" aria-label="Vitesse de lecture">${speeds.map((x) => `<option value="${x}">${String(x).replace(".", ",")}×</option>`).join("")}</select>${icon("down")}</label>
@@ -129,7 +130,7 @@ const grid = `<section class="index" aria-label="Index des mesures">
   <div class="numbers" role="group" aria-label="Accès direct aux mesures">
     ${Array.from({ length: lastMeasure }, (_, i) => `<button aria-label="${nameOf(i + 1)}" data-measure="${i + 1}">${i + 1}</button>`).join("")}
   </div>
-  <p class="reference"><span id="mark"></span><span>4/4</span></p>
+  <p class="reference"><span id="mark"></span><span id="extent"></span></p>
 </section>`;
 
 export function composition(variant) {

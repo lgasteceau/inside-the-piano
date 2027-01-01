@@ -35,16 +35,39 @@ export class Clock {
   constructor(score) {
     this.score = score;
     this.speed = 1;
+    this.turn = 1;
     this.from = 0;
     this.to = score.length;
     this.loop = false;
     this.seek(0);
   }
+  // Inverse maps between output time and musical time since play().
+  // A rate change is scheduled beyond every attack already submitted.
+  elapsed(now) {
+    const part =
+      this.segments.findLast((s) => s.time <= now) ?? this.segments[0];
+    return part.offset + (now - part.time) * part.speed;
+  }
+  deadline(offset) {
+    const part =
+      this.segments.findLast((s) => s.offset <= offset) ?? this.segments[0];
+    return part.time + (offset - part.offset) / part.speed;
+  }
+  retime(time, speed) {
+    const offset = this.elapsed(time);
+    if (this.segments.at(-1).time === time) this.segments.pop();
+    this.segments.push({ time, offset, speed });
+    this.speed = speed;
+  }
   position(now) {
     if (!this.running) return this.base;
-    const t = this.base + (now - this.anchor) * this.speed;
-    if (t < this.to) return t;
-    if (this.loop) return this.from + ((t - this.from) % (this.to - this.from));
+    const span = this.to - this.from;
+    const distance = this.base - this.from + this.elapsed(now);
+    // When looping is turned off, finish the current pass before stopping.
+    if (this.loop) this.wraps = Math.floor(distance / span);
+    this.turn = this.originTurn + this.wraps;
+    const within = distance - this.wraps * span;
+    if (this.loop || within < span) return this.from + within;
     this.seek(this.to);
     return this.to;
   }
@@ -56,6 +79,9 @@ export class Clock {
     if (this.running) return;
     if (this.base === this.to) this.base = this.from;
     this.anchor = now;
+    this.wraps = 0;
+    this.originTurn = this.turn;
+    this.segments = [{ time: now, offset: 0, speed: this.speed }];
     this.running = true;
   }
 }

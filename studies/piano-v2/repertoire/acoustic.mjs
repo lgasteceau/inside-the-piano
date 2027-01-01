@@ -1,4 +1,4 @@
-import { onset, placement } from "./onset.mjs";
+import { maxLead, onset, placement } from "./onset.mjs";
 import { zone, voices } from "../../clavier88/bank";
 import { cancelTransfers } from "../play-fetch";
 
@@ -57,26 +57,26 @@ export class Acoustic {
     clearInterval(this.timer);
     if (c?.running) {
       const t = this.sample(c);
-      if (!reset) {
-        const wrapped =
-          c.loop && c.base + (this.previous - c.anchor) * c.speed >= c.to;
+      if (!reset && c.running) {
+        const elapsed = c.elapsed(this.previous);
+        const wrapped = c.wraps > 0;
         const past = wrapped ? new Map() : this.history;
         const history = new Map();
+        const since = (position) =>
+          this.previous - c.deadline(elapsed - (t - position));
         for (const e of c.score.events) {
-          if (e.at >= t) continue;
-          const age = this.age(e, t, c.speed, past);
-          const released =
-            e.release <= t
-              ? (past.get(e)?.released ?? (t - e.release) / c.speed)
-              : null;
-          const last = past.get(e);
+          if (e.at >= t) break;
+          const old = past.get(e);
+          const wall = this.previous - c.anchor;
           history.set(e, {
             position: t,
-            age,
+            age: old ? old.age + wall : since(e.at),
             released:
-              last?.released != null
-                ? last.released + (t - last.position) / c.speed
-                : released,
+              old?.released != null
+                ? old.released + wall
+                : e.release <= t
+                  ? since(e.release)
+                  : null,
           });
         }
         this.history = history;
@@ -139,7 +139,6 @@ export class Acoustic {
 
       this.cycle = 0;
       this.next = [];
-      c.anchor = 0;
       this.enqueue(c);
       if (c.loop && this.boundary < 4) this.enqueue(c);
       await this.prefetch(0, id);
@@ -198,26 +197,90 @@ export class Acoustic {
     const turn = this.cycle++;
     const start = turn ? c.from : c.base;
     const offset = turn ? c.to - c.base + (turn - 1) * (c.to - c.from) : 0;
-    const origin = (c.anchor + offset / c.speed) / 1000;
+    // Prefetch uses a relative timeline before the audio anchor is known.
+    const at = (delta) =>
+      (c.running ? c.deadline(offset + delta) : (offset + delta) / c.speed) /
+      1000;
+    const origin = at(0);
     const history = turn ? new Map() : this.history;
-    this.boundary = origin + (c.to - start) / c.speed / 1000;
+    this.boundary = at(c.to - start);
     for (const event of c.score.events) {
       if (event.at >= c.to) break;
       const age = Math.max(0, this.age(event, start, c.speed, history));
-      const release =
+      const damp =
         event.release < start
-          ? -(history.get(event)?.released ?? (start - event.release) / c.speed)
-          : (event.release - start) / c.speed;
-      if (release <= -90) continue;
+          ? origin -
+            (history.get(event)?.released ??
+              (start - event.release) / c.speed) /
+              1000
+          : at(event.release - start);
+      if (damp + 0.09 <= origin) continue;
       this.next.push({
         event,
         turn,
         age,
-        when: origin + Math.max(0, event.at - start) / c.speed / 1000,
-        damp: origin + release / 1000,
+        when: at(Math.max(0, event.at - start)),
+        damp,
         limit: this.boundary,
       });
     }
+  }
+  repeat(c, loop) {
+    c.loop = loop;
+    c.turn = 1;
+    if (!c.running) return;
+    c.originTurn = 1 - c.wraps;
+    if (loop) return;
+    // The lookahead can already contain the first chord of the following pass.
+    // Cancel only later passes. Keep the pedal and every voice of this one.
+    this.next = this.next.filter((job) => job.turn <= c.wraps);
+    this.cycle = c.wraps + 1;
+    this.boundary =
+      c.deadline(c.to - c.base + c.wraps * (c.to - c.from)) / 1000;
+    for (const voice of this.live) {
+      if (voice.turn <= c.wraps) continue;
+      voice.source.stop();
+      voice.source.disconnect();
+      this.live.delete(voice);
+    }
+  }
+  retime(c, speed) {
+    // All submitted attacks (including their onset compensation) stay put.
+    // Only the queue and the ends of sustained voices change. Never alter pitch.
+    const { ctx } = this.engine;
+    const pivot = Math.max(
+      ctx.currentTime + maxLead + 0.012,
+      c.segments.at(-1).time / 1000,
+      ...Array.from(this.live, (v) => v.target + 0.007),
+    );
+    const ratio = c.speed / speed;
+    const move = (t) => (t <= pivot ? t : pivot + (t - pivot) * ratio);
+    c.retime(pivot * 1000, speed);
+    this.boundary = move(this.boundary);
+    for (const job of this.next) {
+      job.when = move(job.when);
+      job.damp = move(job.damp);
+      job.limit = move(job.limit);
+    }
+    for (const voice of this.live) {
+      if (voice.damp <= pivot || voice.until <= pivot) continue;
+      voice.damp = move(voice.damp);
+      voice.limit = move(voice.limit);
+      voice.gain.gain.cancelScheduledValues(pivot);
+      this.release(voice, pivot);
+    }
+    this.wake();
+  }
+  release(voice, attack) {
+    const { natural, limit, damp, source, gain } = voice;
+    const until = Math.min(limit, damp + 0.09, natural);
+    const level = (t) => Math.max(0, Math.min(1, (damp + 0.09 - t) / 0.09));
+    const fade = Math.max(attack, Math.min(until - 0.006, damp));
+    gain.gain.linearRampToValueAtTime(level(attack), attack);
+    gain.gain.setValueAtTime(level(fade), fade);
+    gain.gain.linearRampToValueAtTime(0, until);
+    voice.until = until;
+    source.stop(until);
   }
   pump(c) {
     const now = this.engine.ctx.currentTime;
@@ -249,14 +312,14 @@ export class Acoustic {
         if (times.offset >= buffer.duration) continue;
         if (times.when < this.engine.ctx.currentTime + 0.003)
           throw Error("Retard · reprendre");
-        batch.push({ ...job, ...times, lead });
+        batch.push({ ...job, target: job.when, ...times, lead });
       }
       // Reject a whole onset before starting any member of an incomplete chord.
       if (this.live.size + batch.length > voices) throw Error("Limite de voix");
       for (const job of batch) this.schedule(job);
     }
   }
-  schedule({ event, age, when, damp, limit, offset }) {
+  schedule({ event, age, when, damp, limit, offset, target, turn }) {
     const { ctx, bank, bus } = this.engine;
     const { root, rate } = zone(event.n);
     const buffer = bank.get(root);
@@ -264,11 +327,8 @@ export class Acoustic {
     if (!buffer) throw Error("Prise absente");
     if (offset >= buffer.duration) return;
     if (this.live.size >= voices) throw Error("Limite de voix");
-    const until = Math.min(
-      limit,
-      damp + 0.09,
-      when + (buffer.duration - offset) / rate,
-    );
+    const natural = when + (buffer.duration - offset) / rate;
+    const until = Math.min(limit, damp + 0.09, natural);
     if (until <= when) return;
     const source = ctx.createBufferSource(),
       gain = ctx.createGain();
@@ -277,14 +337,9 @@ export class Acoustic {
     const levelNode = ctx.createGain();
     levelNode.gain.value = event.gain;
     source.connect(gain).connect(levelNode).connect(bus);
-    const level = (t) => Math.max(0, Math.min(1, (damp + 0.09 - t) / 0.09));
     const attack = age ? Math.min(when + 0.006, until) : when;
-    const fade = Math.max(attack, Math.min(until - 0.006, damp));
     gain.gain.setValueAtTime(age ? 0 : 1, when);
-    gain.gain.linearRampToValueAtTime(level(attack), attack);
-    gain.gain.setValueAtTime(level(fade), fade);
-    gain.gain.linearRampToValueAtTime(0, until);
-    const voice = { source, gain };
+    const voice = { source, gain, target, damp, limit, natural, turn };
     this.live.add(voice);
     this.peak = Math.max(this.peak, this.live.size);
     source.onended = () => {
@@ -294,6 +349,6 @@ export class Acoustic {
       levelNode.disconnect();
     };
     source.start(when, offset);
-    source.stop(until);
+    this.release(voice, attack);
   }
 }

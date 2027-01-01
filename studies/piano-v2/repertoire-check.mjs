@@ -80,7 +80,7 @@ try {
     const shot = async (label) => {
       if (process.env.CAPTURE)
         await page.screenshot({
-          path: resolve(import.meta.dirname, "review/v217", label + ".jpg"),
+          path: resolve(import.meta.dirname, "review/v2171", label + ".jpg"),
           quality: 84,
         });
     };
@@ -120,10 +120,21 @@ try {
       );
       assert.equal(max, 0);
     };
-    await click("#library");
+    if (mobile) await l("#library").tap();
+    else {
+      await l("#library").press("Enter");
+      assert.equal(
+        await f.evaluate(() => document.activeElement.id),
+        "exercise",
+      );
+    }
     await page.waitForTimeout(500);
     if (!mobile) await shot("programme");
-    await click("[data-enter=analyse]");
+    if (mobile) await l("[data-enter=analyse]").tap();
+    else {
+      await l("[data-enter=analyse]").press("Enter");
+      assert.equal(await f.evaluate(() => document.activeElement.id), "run");
+    }
     assert.match(await l(".author").innerText(), /synthétique original/);
     if (!mobile) {
       await l("[data-measure='15']").focus();
@@ -135,9 +146,16 @@ try {
       );
     }
     await click("#pass");
-    await l("#from").selectOption("16");
-    await l("#to").selectOption("16");
-    await l("#loop").check();
+    if (!mobile) {
+      await click("#single");
+      assert.equal(await l("#from").inputValue(), "16");
+      assert.equal(await l("#to").inputValue(), "16");
+      assert.equal(await l("#loop").isChecked(), true);
+    } else {
+      await l("#from").selectOption("16");
+      await l("#to").selectOption("16");
+      await l("#loop").check();
+    }
     await click("#bounds .primary");
     await l("#rate").selectOption("0.75");
     await f.evaluate(() => window.mix.arm(1));
@@ -160,6 +178,14 @@ try {
     assert.equal(await l("#rate").inputValue(), "0.75");
     assert.equal(await l("#round").innerText(), "Tour 2");
     await shot(mobile ? "mobile" : "analyse");
+    assert.equal(
+      await l("#pass").getAttribute("aria-label"),
+      "Boucle 16 · Modifier",
+    );
+    await click("#pass");
+    await click("#bounds .primary");
+    assert.equal(await pos(), paused);
+    assert.equal(await l("#round").innerText(), "Tour 2");
     const data = await f.evaluate(() => ({
       starts,
       framesSeen,
@@ -194,6 +220,17 @@ try {
     await l("#round").getByText("Tour 2").waitFor();
     await waitPos(paused + 245, base + 1350);
     assert.equal(await l("#round").innerText(), "Tour 2");
+    if (!mobile) {
+      await click("#again");
+      assert.equal(await l("body[data-running]").count(), 1);
+      assert.equal(await l("#again").getAttribute("aria-pressed"), "false");
+      await waitPos(base + 1070, base + 1450);
+      assert.equal(
+        await f.evaluate(() => starts.filter((s) => s.offset === 0).length),
+        20,
+      );
+      assert.equal(await l("#forte[data-down]").count(), 1);
+    }
     await click("#free");
     await quiet();
     assert.equal(await l("#board [aria-pressed=true]").count(), 0);
@@ -207,7 +244,13 @@ try {
       "true",
     );
     await page.keyboard.up("Space");
+    await click("#pedal");
+    await l("#latch").check();
+    await click('[data-midi="60"]');
+    assert.equal(await l("#board [aria-pressed=true]").count(), 1);
     await click("#library");
+    assert.equal(await l("#latch").isChecked(), false);
+    await quiet();
     await mode("programme");
     await l("#exercise").selectOption("repetitions");
     await click('[data-enter="contemplation"]');
@@ -223,6 +266,14 @@ try {
     await quiet();
     await click("#run");
     await waitPos(690, 1800);
+    if (!mobile) {
+      await page.keyboard.press("Escape");
+      await l("body:not([data-running])").waitFor();
+      assert.equal(await f.evaluate(() => document.activeElement.id), "run");
+      await quiet();
+      await page.keyboard.press("Space");
+      await l("body[data-running]").waitFor();
+    }
     await page.locator(".play-sound").click();
     await l("body:not([data-running])").waitFor();
     await l("#sound[aria-pressed=false]").waitFor({ state: "attached" });

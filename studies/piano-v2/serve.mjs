@@ -68,22 +68,18 @@ export async function preview(port = 0, reference = false) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const reference =
-    process.argv[2] === "--v2142"
-      ? "2.14.2"
-      : process.argv[2] === "--v2141"
-        ? "2.14.1"
-        : process.argv[2] === "--reference";
-  const { origin, manifest } = await preview(
-    reference === "2.14.2"
-      ? 5720
-      : reference === "2.14.1"
-        ? 5719
-        : reference
-          ? 5718
-          : Number(process.argv[2] ?? release.port),
-    reference,
-  );
+  const target = process.argv[2];
+  const references = new Map([
+    ["--v2170", [5770, "2.17.0"]],
+    ["--v2142", [5720, "2.14.2"]],
+    ["--v2141", [5719, "2.14.1"]],
+    ["--reference", [5718, true]],
+  ]);
+  const [port, reference] = references.get(target) ?? [
+    Number(target ?? release.port),
+    false,
+  ];
+  const { origin, manifest } = await preview(port, reference);
   console.log(
     `Préproduction locale V${manifest.version} · ${manifest.id} · ${origin}/`,
   );

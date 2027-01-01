@@ -71,7 +71,7 @@ try {
         await page.waitForTimeout(500);
         await page.screenshot({
           path: fileURLToPath(
-            new URL(`../../build/revue2170/${label}.jpg`, import.meta.url),
+            new URL(`../../build/revue2171/${label}.jpg`, import.meta.url),
           ),
           quality: 79,
         });

@@ -155,3 +155,96 @@ for (const speed of [1, 0.75, 0.5]) {
     expect(cursor.turn).toBe(152);
   });
 }
+it("maintient la résonance sous forte, sa durée réelle et le tour à deux changements de vitesse", () => {
+  const ctx = { currentTime: 0.773 };
+  const audio = new Acoustic({ bank: {}, ctx }, () => {});
+  const cursor = new Cursor(
+    new URLSearchParams("debut=16&fin=16&boucle=1"),
+    audio,
+  );
+  const c = cursor.clock;
+  c.play(100);
+  audio.previous = 0;
+  audio.next = [];
+  audio.cycle = 0;
+  audio.enqueue(c);
+  audio.next = audio.next.slice(5);
+  const stops = [];
+  const voice = {
+    target: 0.225,
+    damp: 1.6,
+    limit: 2.1,
+    natural: 10,
+    until: 1.69,
+    source: { context: ctx, stop: (t) => stops.push(t) },
+    gain: {
+      gain: {
+        cancelScheduledValues() {},
+        linearRampToValueAtTime() {},
+        setValueAtTime() {},
+      },
+    },
+  };
+  audio.live.add(voice);
+  cursor.speed(0.5);
+  expect(stops[0]).toBeCloseTo(2.48);
+  expect(audio.next[0].when).toBeCloseTo(1.39);
+  expect(c.position(805)).toBeCloseTo(c.from + 705);
+  expect(c.position(910)).toBeCloseTo(c.from + 760);
+  ctx.currentTime = 0.873;
+  cursor.speed(1);
+  expect(audio.next[0].when).toBeCloseTo(1.15);
+  expect(stops[1]).toBeCloseTo(1.74);
+  audio.now = () => 1060;
+  cursor.pause();
+  expect(cursor.time).toBeCloseTo(c.from + 910);
+  expect(
+    audio.history.get(c.score.events.find((e) => e.at > c.from)).age,
+  ).toBeCloseTo(835);
+  expect(cursor.turn).toBe(1);
+  c.play(2000);
+  expect(c.position(3090)).toBeCloseTo(c.from, 8);
+  expect(cursor.turn).toBe(2);
+});
+it("une limite de boucle n’accumule pas de retard après reprogrammation", () => {
+  const c = new Clock(exercise(true));
+  c.passage(1, 1, true);
+  c.play(100);
+  c.retime(1800, 0.5);
+  c.retime(2200, 0.75);
+  for (const offset of [0, 1700, 1750, 1900, 2000, 300000]) {
+    expect(c.elapsed(c.deadline(offset))).toBeCloseTo(offset, 6);
+  }
+  expect(c.position(2400)).toBeCloseTo(c.from + 50);
+});
+it("termine le tour courant et annule seulement les attaques du tour anticipé", () => {
+  const c = new Clock(exercise(false));
+  c.passage(16, 16, true);
+  c.play(100);
+  const audio = new Acoustic({ bank: {} }, () => {});
+  audio.next = [];
+  audio.cycle = 0;
+  for (let i = 0; i < 4; i++) audio.enqueue(c);
+  const stops = [];
+  for (const turn of [1, 2])
+    audio.live.add({
+      turn,
+      source: { stop: () => stops.push(turn), disconnect() {} },
+    });
+  expect(c.position(2800)).toBeCloseTo(c.from + 700);
+  expect(c.turn).toBe(2);
+  audio.repeat(c, false);
+  expect(stops).toEqual([2]);
+  expect(audio.cycle).toBe(2);
+  expect(audio.next.every((j) => j.turn <= 1)).toBe(true);
+  expect(c.position(2800)).toBeCloseTo(c.from + 700);
+  expect(c.running).toBe(true);
+  audio.repeat(c, true);
+  audio.enqueue(c);
+  expect(audio.next.find((j) => j.turn === 2).when).toBeCloseTo(4.225);
+  expect(c.position(4110)).toBeCloseTo(c.from + 10);
+  expect(c.turn).toBe(2);
+  audio.repeat(c, false);
+  expect(c.position(6200)).toBeCloseTo(c.to);
+  expect(c.running).toBe(false);
+});

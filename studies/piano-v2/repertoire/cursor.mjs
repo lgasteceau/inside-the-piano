@@ -3,24 +3,6 @@ export { lastMeasure };
 export const speeds = [0.5, 0.75, 1];
 export const nameOf = (n) => (n ? "Mesure " + n : "Levée");
 
-// Turn and position come from the same output timestamp, including after a stall.
-class Playback extends Clock {
-  turn = 1;
-  play(now) {
-    this.originTurn = this.turn;
-    super.play(now);
-  }
-  position(now) {
-    if (this.running && this.loop)
-      this.turn =
-        this.originTurn +
-        Math.floor(
-          (this.base - this.from + (now - this.anchor) * this.speed) /
-            (this.to - this.from),
-        );
-    return super.position(now);
-  }
-}
 export class Cursor {
   constructor(params, audio) {
     this.audio = audio;
@@ -38,7 +20,7 @@ export class Cursor {
   choose(id) {
     if (this.clock) this.audio.pause(this.clock, true);
     this.id = id === "repetitions" ? id : "accords";
-    this.clock = new Playback(exercise(this.id === "repetitions"));
+    this.clock = new Clock(exercise(this.id === "repetitions"));
     this.time = 0;
   }
   sample() {
@@ -49,6 +31,11 @@ export class Cursor {
       this.last,
       this.clock.score.bounds.findLastIndex((t) => t <= this.time),
     );
+  }
+  get progress() {
+    const bounds = this.clock.score.bounds;
+    const i = this.at;
+    return (this.time - bounds[i]) / (bounds[i + 1] - bounds[i]);
   }
   get first() {
     return this.clock.first;
@@ -114,20 +101,13 @@ export class Cursor {
     this.clock.seek(this.clock.score.bounds[n]);
     this.sample();
   }
-  change(fn) {
-    const resume = this.running;
-    this.pause();
-    fn();
-    if (resume && !this.finished) this.start();
-  }
   speed(value) {
-    if (speeds.includes(value) && this.rate !== value)
-      this.change(() => (this.clock.speed = value));
+    if (!speeds.includes(value) || this.rate === value) return;
+    if (this.clock.running) this.audio.retime(this.clock, value);
+    else this.clock.speed = value;
   }
   repeat() {
-    this.change(() => {
-      this.clock.loop = !this.loop;
-      this.clock.turn = 1;
-    });
+    this.sample();
+    this.audio.repeat(this.clock, !this.loop);
   }
 }

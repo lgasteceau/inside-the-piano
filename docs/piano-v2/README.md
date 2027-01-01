@@ -1,10 +1,16 @@
 # Inside the Piano V2 · Ivoire & Papier
 
-## V2.14.2 · Commandes de jeu · en revue locale
+## V2.17.1 · Répertoire dans Jouer · consolidation validée
+
+[Jeu libre](http://127.0.0.1:5771/?mode=jouer) · [Programme](http://127.0.0.1:5771/?mode=jouer&rep-jeu=repertoire) · [Essais et comparatif](../../studies/piano-v2/V2171.md) · [Feuille de route](feuille-de-route-v2-7.md).
+
+À la racine, lancer `npm run build:v2 && npm run preview:v2`. La [V2.17 validée](../../studies/piano-v2/V217.md) reste disponible séparément sur le port 5770 avec `npm run preview:v2 -- --v2170`, à partir du paquet conservé localement.
+
+## V2.14.2 · Commandes de jeu · intégrée dans develop en `69ceb1e`
 
 [Visite](http://127.0.0.1:5720/) · [Jouer](http://127.0.0.1:5720/?mode=jouer) · [Bilan et comparatifs](../../studies/piano-v2/V2142.md) · [Simulation vers develop](consolidation-v2142.md) · [Feuille de route](feuille-de-route-v2-7.md).
 
-Lancer `npm run preview:v2` à la racine du dépôt. Le [témoin V2.14.1](http://127.0.0.1:5719/?mode=jouer) validé en `07ebc674` reste accessible avec `npm run preview:v2 -- --v2141` si le paquet d’origine est présent.
+Lancer `npm run preview:v2 -- --v2142` à la racine du dépôt. Le [témoin V2.14.1](http://127.0.0.1:5719/?mode=jouer) validé en `07ebc674` reste accessible avec `npm run preview:v2 -- --v2141` si le paquet d’origine est présent.
 
 ## V2.9.6 · Les cinq parcours de Comprendre · version validée
 
@@ -12,7 +18,7 @@ Lancer `npm run preview:v2` à la racine du dépôt. Le [témoin V2.14.1](http:/
 
 À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
 
-Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5720.
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5771.
 
 ## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
 

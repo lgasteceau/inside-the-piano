@@ -6,6 +6,8 @@ import { project, course } from "./transport.mjs";
 import { lastMeasure, nameOf, Cursor } from "./cursor.mjs";
 import { angles, dialogs, icon, top } from "./parts.mjs";
 import {
+  bounds,
+  rangeLabel,
   installNavigation,
   layout,
   marker,
@@ -40,8 +42,11 @@ export function mount({
       : state.analysis
         ? "d"
         : "e";
+  const cameras = { programme: "e", analyse: "d", contemplation: "e" };
   let freeCamera = "c",
-    freeStart;
+    freeStart,
+    freeFocus,
+    freeLast;
   let lastStatus, lastKeys;
   function pressed(button, on) {
     button.setAttribute("aria-pressed", String(on));
@@ -106,39 +111,48 @@ export function mount({
           ? `Tour ${turn}`
           : "";
     const run = byId("run");
+    const paused = !running && !finished && cursor.time > cursor.clock.from;
+    if (!loop && paused) byId("round").textContent = "Pause";
     const glyph = running ? "pause" : finished ? "reset" : "start";
     if (run.dataset.glyph !== glyph) {
       run.dataset.glyph = glyph;
       run.innerHTML = icon(glyph);
-      label(
-        run,
-        running
-          ? "Suspendre le parcours"
+    }
+    label(
+      run,
+      audio.pending
+        ? "Annuler le chargement"
+        : running
+          ? "Mettre en pause"
           : finished
             ? "Relire avec son"
-            : "Lire avec son",
-      );
-    }
+            : paused
+              ? "Reprendre avec son"
+              : "Lire avec son",
+    );
     byId("previous").disabled = at === first;
     byId("next-measure").disabled = at === last;
     const seek = byId("seek");
     seek.value = String(at);
     seek.setAttribute("aria-valuetext", title);
     seek.style.setProperty("--value", `${(at / lastMeasure) * 100}%`);
-    const passage = cursor.whole ? "Passage" : `${first || "L"}–${last || "L"}`;
-    byId("pass").querySelector("span").textContent = passage;
+    const pass = byId("pass");
+    pass.querySelector("span").textContent =
+      cursor.whole && !loop ? "Passage" : bounds(cursor);
     label(
-      byId("pass"),
-      (cursor.whole ? "Choisir le passage" : `Passage ${passage} inclus`) +
-        (loop ? " · Répétition activée" : " · Régler la répétition"),
+      pass,
+      cursor.whole && !loop
+        ? "Choisir un passage ou une boucle"
+        : rangeLabel(cursor) + " · Modifier",
     );
+    pass.toggleAttribute("data-selected", !cursor.whole || loop);
     pressed(byId("again"), loop);
     byId("rate").value = String(rate);
     document.querySelectorAll(".ticks i").forEach((el, i) => {
       el.classList.toggle("outside", i < first || i > last);
       el.classList.toggle("marked", !cursor.whole && i >= first && i <= last);
     });
-    if (state.analysis) updateIndex(cursor, title);
+    if (state.analysis) updateIndex(cursor);
     locate();
   }
   function pause() {
@@ -167,8 +181,7 @@ export function mount({
   const header = lab.querySelector("header");
   const host = parent.document.documentElement;
   const fitIndex = () => {
-    if (state.library && state.analysis && !state.hidden)
-      updateIndex(cursor, nameOf(cursor.at));
+    if (state.library && state.analysis && !state.hidden) updateIndex(cursor);
   };
   window.addEventListener("resize", fitIndex);
   const restore = () => {
@@ -220,16 +233,17 @@ export function mount({
   function enter(screen, focus = false) {
     const previous = state.screen;
     if (!state.enter(screen)) return;
-    camera = state.analysis ? "d" : "e";
+    cameras[previous] = camera;
+    camera = cameras[screen];
     compose();
     resize();
     showCamera(camera, true);
     if (!focus) return;
     // Keep keyboard focus on a visible control when its original page disappears.
-    let target = byId(screen);
-    if (state.landing)
-      target = page.querySelector(`[data-enter="${previous}"]`);
-    else if (!target.offsetWidth) target = byId("approach");
+    const target = state.landing
+      ? page.querySelector(`[data-enter="${previous}"]`)
+      : byId("run");
+
     target.focus({ preventScroll: true });
   }
   function branch(library, first = false) {
@@ -237,6 +251,10 @@ export function mount({
     if (!first && library) {
       freeCamera = body.dataset.view;
       freeStart = +byId("range").value;
+      freeLast = piano.last;
+      freeFocus = Number(
+        byId("board").querySelector('[tabindex="0"]')?.dataset.midi,
+      );
     }
     state.switchActivity(library);
     stop();
@@ -266,7 +284,14 @@ export function mount({
     } else {
       refreshCursor();
       header.after(instrument);
-      if (freeStart !== undefined) windowAt(freeStart);
+      if (freeStart !== undefined) {
+        piano.last = freeLast;
+        windowAt(freeStart);
+        const key = byId("board").querySelector(
+          '[data-midi="' + freeFocus + '"]',
+        );
+        if (key && !key.hidden) windowAt(freeStart, freeFocus);
+      }
       if (!body.classList.contains("paper") && body.dataset.view !== freeCamera)
         byId(freeCamera).click();
       if (body.classList.contains("wide")) byId("shrink").hidden = false;
@@ -307,7 +332,12 @@ export function mount({
         return branch(false);
       case "library":
         if (state.library) return enter("programme", e.detail === 0);
-        return branch(true);
+        branch(true);
+        if (e.detail === 0)
+          byId(state.landing ? "exercise" : "run").focus({
+            preventScroll: true,
+          });
+        return;
       case "programme":
       case "contemplation":
       case "analyse":
@@ -334,11 +364,19 @@ export function mount({
         refreshCursor();
         break;
       case "pass":
+        modal("excerpt");
+        byId("single").textContent = cursor.at
+          ? "Boucler la mesure " + cursor.at
+          : "Boucler la levée";
         byId("from").value = String(cursor.first);
         byId("to").value = String(cursor.last);
         byId("loop").checked = cursor.loop;
         byId("issue").textContent = "";
-        modal("excerpt");
+        break;
+      case "single":
+        byId("from").value = byId("to").value = String(cursor.at);
+        byId("loop").checked = true;
+        byId("issue").textContent = "";
         break;
       case "entire":
         cursor.range(0, lastMeasure);
@@ -354,13 +392,12 @@ export function mount({
   });
   byId("bounds").onsubmit = (e) => {
     e.preventDefault();
-    if (
-      !cursor.range(
-        +byId("from").value,
-        +byId("to").value,
-        byId("loop").checked,
-      )
-    ) {
+    const from = +byId("from").value,
+      to = +byId("to").value,
+      loop = byId("loop").checked;
+    if (from === cursor.first && to === cursor.last && !cursor.finished) {
+      if (loop !== cursor.loop) cursor.repeat();
+    } else if (!cursor.range(from, to, loop)) {
       byId("issue").textContent =
         "La fin doit suivre le début ou coïncider avec lui.";
       byId("to").focus();
@@ -396,6 +433,17 @@ export function mount({
       e.preventDefault();
       restore();
       return;
+    }
+    if (
+      e.key === "Escape" &&
+      state.library &&
+      cursor.running &&
+      !e.repeat &&
+      !e.target.matches?.("input,select")
+    ) {
+      e.preventDefault();
+      pause();
+      byId("run").focus({ preventScroll: true });
     }
   };
   document.addEventListener("keydown", hotkey);
@@ -440,14 +488,30 @@ export function mount({
         const contacts = poses.filter((p) => p.hammer === 1).length;
         if (+page.dataset.contacts !== contacts)
           page.dataset.contacts = String(contacts);
-        const info = byId("explain");
-        const message =
-          piano.held.size +
-          " touche" +
-          (piano.held.size === 1 ? "" : "s") +
-          " · Forte " +
-          (piano.pedals.size ? "enfoncée" : "relâchée");
-        if (info.textContent !== message) info.textContent = message;
+        const progress = byId("progress");
+        const fraction = cursor.progress;
+        if (!still) progress.style.transform = "scaleX(" + fraction + ")";
+        if (state.analysis) {
+          const mark = byId("mark");
+          const beat = cursor.finished
+            ? "Fin"
+            : cursor.at === 0
+              ? "Levée"
+              : "Temps " + (1 + Math.floor(fraction * 4)) + " / 4";
+          if (mark.textContent !== beat) mark.textContent = beat;
+        }
+        const held = byId("held"),
+          forte = byId("forte");
+        const count = piano.held.size;
+        const message = count
+          ? count + " touche" + (count === 1 ? "" : "s")
+          : "Touches libres";
+        if (held.textContent !== message) held.textContent = message;
+        const down = piano.pedals.size > 0;
+        if (!forte.textContent || forte.hasAttribute("data-down") !== down) {
+          forte.toggleAttribute("data-down", down);
+          forte.textContent = down ? "Forte enfoncée" : "Forte relâchée";
+        }
       }
       if (cursor.clock.running) wake();
     },

@@ -1,10 +1,16 @@
 # Inside the Piano
 
-## V2.17 · Répertoire dans Jouer · revue locale
+## V2.17.1 · Répertoire dans Jouer · consolidation validée
+
+[Jeu libre](http://127.0.0.1:5771/?mode=jouer) · [Programme](http://127.0.0.1:5771/?mode=jouer&rep-jeu=repertoire) · [Boucle 16–18](http://127.0.0.1:5771/?mode=jouer&rep-vue=analyse&rep-debut=16&rep-fin=18&rep-boucle=1&rep-vitesse=0.75) · [Comparatif et essais](V2171.md) · [Feuille de route](../../docs/piano-v2/feuille-de-route-v2-7.md).
+
+Depuis la racine, lancer `npm run build:v2 && npm run preview:v2`. La construction cible `build/piano-v2171`. Le serveur lit les prises autorisées à la demande. Les deux exercices synthétiques requièrent cette banque et un geste explicite pour démarrer. Ctrl+C arrête le serveur.
+
+## V2.17 · Répertoire dans Jouer · version validée
 
 [Jeu libre](http://127.0.0.1:5770/?mode=jouer) · [Programme](http://127.0.0.1:5770/?mode=jouer&rep-jeu=repertoire) · [Boucle de contrôle](http://127.0.0.1:5770/?mode=jouer&rep-vue=analyse&rep-debut=16&rep-fin=16&rep-boucle=1&rep-vitesse=0.75) · [Comparatif, captures et contrôles](V217.md).
 
-À la racine, lancer `npm run build:v2 && npm run preview:v2`. Le serveur local lit les prises autorisées à la demande. Les exercices synthétiques démarrent sur action explicite et requièrent cette banque.
+Pour rouvrir le paquet V2.17 conservé dans `build/piano-v2170`, lancer `npm run preview:v2 -- --v2170` dans un second terminal. La commande vérifie l’empreinte `80d65f974b28f3cd`. Les commandes de construction du bilan V2.17 concernent les sources de cette version.
 
 ## V2.14.2 · Commandes de jeu · témoin validé en `69ceb1e`
 
@@ -26,7 +32,7 @@ Pour le paquet conservé dans `build/piano-v2142`, utiliser `npm run preview:v2 
 
 À la racine, lancer `npm run build:v2` puis `npm run preview:v2`. Choisir librement une question. Dans **Après la frappe → Étouffoir**, essayer la forte puis revenir à l’étouffoir. Vérifier la position du feutre avant et après. Le bouton numéroté change de parcours et **Parcours** en bas rouvre la galerie. Ctrl+C arrête le serveur.
 
-Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5720.
+Les ports des versions antérieures désignent leurs témoins. Pour essayer les mêmes liens dans la version courante, utiliser le port 5771.
 
 ## V2.9.5 · Pédale sostenuto · validée en [`440208d7`](https://github.com/lgasteceau/inside-the-piano/commit/440208d7fba1bcfb3ba057dcc6795203611b8665)
 

@@ -322,6 +322,8 @@ body.reading[data-variant="programme"]:not(.wide) #lab #subnav .actions {
   }
 }
 #lab #exercise {
+  display: block;
+  margin-top: 12px;
   font:
     500 15px Geist,
     sans-serif;
@@ -346,4 +348,226 @@ body.reading[data-variant="programme"]:not(.wide) #lab #subnav .actions {
 }
 body:not(.reading) #play-error {
   display: none;
+}
+
+/* The passage stays readable when the full-size loop button is folded away. */
+#lab .exercise-hint {
+  color: var(--faint);
+  font:
+    430 15px/1.48 Geist,
+    sans-serif;
+  max-width: 32ch;
+  margin-top: 16px;
+  text-wrap: pretty;
+}
+#lab #single {
+  margin-top: 8px;
+  color: var(--accent);
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#lab #explain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#lab #forte {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#lab #forte::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+#lab #forte[data-down] {
+  color: var(--accent);
+  font-weight: 620;
+}
+#lab #forte[data-down]::before {
+  background: currentColor;
+}
+#lab .current {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+#lab .current #measure {
+  font-family: Geist, sans-serif;
+  font-weight: 650;
+  font-size: 15px;
+}
+#lab .phase {
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+#lab #progress {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+#lab .book .current .phase {
+  margin-left: auto;
+  max-width: 96px;
+}
+#lab .book #extent {
+  font-weight: 550;
+}
+#lab #pass[data-selected] {
+  color: var(--accent);
+  font-weight: 600;
+}
+#lab #pass span {
+  font-variant-numeric: tabular-nums;
+}
+#lab #pass {
+  gap: 6px;
+}
+#lab #subnav button:focus-visible,
+#lab #run:focus-visible {
+  outline-offset: -3px;
+}
+#lab #run:focus-visible {
+  outline: 2px solid currentColor;
+}
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  #lab .current #measure {
+    font-size: 13px;
+  }
+  #lab .current .phase {
+    margin: 3px auto 0;
+    width: 45px;
+  }
+  #lab .transport #round {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  #lab .transport .current {
+    min-width: 45px;
+  }
+  #lab #repertoire .transport #pass {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 48px;
+    box-shadow: none;
+    border-radius: 4px;
+  }
+  body[data-loop] #lab #repertoire .transport #pass {
+    background: var(--wash);
+    color: var(--accent);
+  }
+  #lab #repertoire .transport .tools-rep #pass span {
+    display: block;
+    position: static;
+    width: auto;
+    clip-path: none;
+    overflow: visible;
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  #lab #repertoire .transport .tools-rep #pass svg {
+    height: 17px;
+  }
+  #lab #repertoire .exercise-hint {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  #lab #exercise {
+    margin-top: 7px;
+  }
+  #lab .transport .stepping,
+  #lab .transport .tools-rep {
+    gap: 0;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #lab #repertoire .desk .study {
+    display: flex;
+    flex-flow: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #lab .desk .study .pose-title h2 {
+    display: none;
+  }
+  #lab #repertoire .desk .study #explain {
+    min-height: 0;
+  }
+  #lab .desk .study #marks span {
+    display: inline;
+  }
+  #lab .desk .study #marks {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 360px) {
+  #lab .desk .study #marks span {
+    display: none;
+  }
+  #lab .current #measure {
+    font-size: 12px;
+  }
+  #lab .current #round {
+    font-size: 10px;
+  }
+  #lab #repertoire .work .opus {
+    display: none;
+  }
+  #lab .theatre .transport {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 610px) and (max-width: 700px),
+  (max-height: 500px) and (orientation: landscape) {
+  #lab .exercise-hint {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #lab .book .current .phase {
+    width: 32px;
+  }
+  #lab #repertoire .book .current #measure {
+    font-size: 12px;
+  }
+  #lab #repertoire .book .current #round {
+    font-size: 10px;
+  }
+  #lab #repertoire .book .transport #pass {
+    width: 44px;
+  }
+  body[data-variant="table"].analysis #lab #repertoire .desk .study {
+    flex-flow: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #lab #repertoire .desk .study .pose-title h2 {
+    display: none;
+  }
+  body[data-variant="table"] #lab #repertoire .desk .study #explain {
+    display: flex;
+    min-height: 0;
+    margin: 0;
+  }
+  #lab #repertoire .desk .study #marks span {
+    display: none;
+  }
+  #lab #repertoire .work .author {
+    display: inline-flex;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lab .current .phase {
+    display: none;
+  }
 }
